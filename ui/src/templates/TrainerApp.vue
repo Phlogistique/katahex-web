@@ -33,7 +33,16 @@ const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsW
 const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.due <= now.value).map(([id]) => id));
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
-const categories = computed(() => new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)])));
+/** The card list: by category, or all in the order they are taught, each after its prerequisites. */
+const ORDER = 'hex-templates-in-order';
+const inOrder = ref(localStorage.getItem(ORDER) === 'yes');
+const toggleOrder = () => {
+    inOrder.value = !inOrder.value;
+    localStorage.setItem(ORDER, inOrder.value ? 'yes' : 'no');
+};
+const sections = computed(() => inOrder.value
+    ? new Map([['In the order they are taught', CARDS]])
+    : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)])));
 
 const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 
@@ -576,13 +585,15 @@ const lookDiagram = (h: Hex): CellLook => {
             <p class="actions">
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
                 <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
+                <button class="link" @click="toggleOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
             </p>
-            <section v-for="[category, cards] in categories" :key="category">
+            <section v-for="[category, cards] in sections" :key="category">
                 <h2>{{ category }}</h2>
                 <ul>
                     <li v-for="card in cards" :key="card.id" :class="describe(card)">
                         <button class="link" :disabled="!isUnlocked(card)"
                             @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
+                        <span v-if="inOrder" class="status category">{{ card.category }}</span>
                         <span class="status">{{ describe(card) }}</span>
                     </li>
                 </ul>
@@ -642,6 +653,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 li { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #eee; }
 li.locked { opacity: 0.45; }
 .status { color: #777; font-size: 0.9rem; }
+.status.category { margin-left: auto; margin-right: 0.8rem; font-size: 0.8rem; }
 button { font: inherit; padding: 0.45rem 0.9rem; margin: 0 0.4rem 0.4rem 0; border-radius: 6px; border: 1px solid #b33; background: #d0312d; color: white; }
 button.secondary { background: white; color: #b33; }
 button:disabled { opacity: 0.4; }
