@@ -1,6 +1,9 @@
 [
  "edge-template-iii2b",
+ "edge-template-iii2c",
  "edge-template-iii2d",
+ "edge-template-iii2e",
+ "edge-template-iii2f",
  "edge-template-iii2g",
  "edge-template-iv1d",
  "edge-template-iv2c",
@@ -67,6 +70,7 @@
  "pivoting-template-4th-row-a",
  "pivoting-template-4th-row-b",
  "pivoting-template-4th-row-c",
+ "pivoting-template-5th-row-a",
  "pivoting-template-5th-row-d",
  "pivoting-ladder-creation-template",
  "toms-move-alternative-connection-up",
@@ -108,5 +112,6 @@
  "king-br5",
  "king-br6",
  "king-br7",
- "seymour-f-2"
+ "seymour-f-2",
+ "seymour-k-6"
 ]
