@@ -21,6 +21,7 @@ const methods = {
     blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(state, mustplay),
     intrusions: () => current!.intrusions(),
     holdsSome: (after: Uint8Array) => current!.holdsSome(after),
+    inferior: (before: Uint8Array, move: number) => current!.inferior(before, move),
     betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(before, move),
 };
 

@@ -298,11 +298,18 @@ const redMove = async (i: number) => {
     }
     seconds.push(took);
     const better = await call('betterAnswers', before, i);
-    const remark = better.length ? 'This works, but the answers ringed in green also keep every stone connected. ' : '';
+    const inferior = better.length ? null : await call('inferior', before, i);
+    let remark = '';
     if (better.length) {
-        wasteful++;
+        remark = 'This works, but the answers ringed in green also keep every stone connected. ';
         rings.value = new Map(better.map(w => [w, '#1a9850']));
+    } else if (inferior === 'dead') {
+        remark = 'This works, but the cell is dead: a stone there can never matter. ';
+    } else if (inferior !== null) {
+        remark = 'This works, but the cell ringed in green touches everything this one touches, and more: it is never worse. ';
+        rings.value = new Map([[inferior, '#1a9850']]);
     }
+    if (remark) wasteful++;
     const known = await call('knownStatus', after);
     if (known.chain) {
         busy.value = false;

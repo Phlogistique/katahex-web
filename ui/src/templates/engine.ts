@@ -5,7 +5,7 @@
 
 import { type Card, CARDS, cardById } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
-import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, RED, Region, Solver } from './solver.js';
+import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, RED, redGroups, Region, Solver } from './solver.js';
 import { goalOf, patternOf, type Position, positionFromHexboard } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
@@ -99,6 +99,31 @@ export class CardEngine {
             if (result === undefined) unknown.push(i);
         }
         return { wins, unknown };
+    }
+
+    /**
+     * Whether Red's move is provably inferior: 'dead' if no stone there can matter, or else a
+     * cell that touches every cell, red group and edge the move touches, and more; null if
+     * neither.
+     */
+    inferior(before: Uint8Array, move: number): 'dead' | number | null {
+        const alive = before.slice();
+        this.full.fillDead(alive);
+        if (alive[move] !== EMPTY) return 'dead';
+        const { region } = this.setup;
+        const group = redGroups(region, before);
+        const touches = (cell: number) => new Set([
+            ...region.nbrs[cell].filter(j => before[j] !== BLUE).map(j => before[j] === RED ? `g${group[j]}` : `${j}`),
+            ...region.onEdge[cell] ? ['edge'] : [],
+        ]);
+        const mine = touches(move);
+        for (const other of region.nbrs[move]) {
+            if (before[other] !== EMPTY) continue;
+            const theirs = touches(other);
+            const covers = (a: Set<string>, b: Set<string>, self: number) => [...a].every(k => k === `${self}` || b.has(k));
+            if (covers(mine, theirs, other) && !covers(theirs, mine, move)) return other;
+        }
+        return null;
     }
 
     /** After a losing answer: whether some of the stones to connect still reach the edge. */
