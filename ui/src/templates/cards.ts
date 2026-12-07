@@ -208,7 +208,8 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     else if (entry.category === 'inferior-cells') kind = marked || /S red/.test(contents) ? 'cells' : null;
     else if (SPACES.has(entry.category)) kind = carrier;
     else if (entry.category === 'pivoting-templates') kind = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id) ? 'pivot' : carrier;
-    else if (marked) kind = 'puzzle';
+    // A whole board, with Red to move: the solver knows no edge but the bottom one.
+    else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
     else kind = proven(entry.id) ? 'template' : carrier;
     if (!kind) return null;
     return {
