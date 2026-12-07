@@ -1610,13 +1610,13 @@
    "size": "3x5",
    "edges": "none",
    "visible": "-a1 d3 e2 e3",
-   "contents": "R a3 b1 c1 c3 e1 S gray:(d1,d2,e1)"
+   "contents": "R a3 b1 c1 c3 e1"
   },
-  "meaning": "A 5-stone extension of the trapezoid: the extra stone at e1 threatens to connect to the trapezoid in two ways, so all five red stones are connected. The gray cells mark the extension and are part of the carrier.",
+  "meaning": "A 5-stone extension of the trapezoid: the extra stone at e1 threatens to connect to the trapezoid in two ways, so all five red stones are connected.",
   "prerequisites": [
    "trapezoid"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "trapezoid-extension-long",
@@ -1627,13 +1627,13 @@
    "size": "4x6",
    "edges": "none",
    "visible": "-a1--c1 a2 e4 f3 f4",
-   "contents": "R a4 b2 c2 c4 f2 S gray:area(d1,d4,f2,f1)"
+   "contents": "R a4 b2 c2 c4 f2"
   },
-  "meaning": "A 5-stone extension of the trapezoid: the extra stone at f2 threatens to connect to the trapezoid in two ways, so all five red stones are connected. The gray cells mark the extension and are part of the carrier.",
+  "meaning": "A 5-stone extension of the trapezoid: the extra stone at f2 threatens to connect to the trapezoid in two ways, so all five red stones are connected.",
   "prerequisites": [
    "trapezoid"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "interior-ziggurat",
@@ -1644,13 +1644,13 @@
    "size": "4x4",
    "edges": "none",
    "visible": "area(c1,a3,a4,c4,d3,d1)",
-   "contents": "R c1 a4 b4 c4 S area(c1,a3,d3,d1)"
+   "contents": "R c1 a4 b4 c4"
   },
-  "meaning": "An interior ziggurat: a solid row of red stones acts like an edge, so c1 connects to the row a4, b4, c4. The shaded cells mark the ziggurat carrier.",
+  "meaning": "An interior ziggurat: a solid row of red stones acts like an edge, so c1 connects to the row a4, b4, c4.",
   "prerequisites": [
    "ziggurat"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "interior-ziggurat-2",
@@ -1661,13 +1661,13 @@
    "size": "5x4",
    "edges": "none",
    "visible": "area(c1,a3,a5,b5,d3,d1)",
-   "contents": "R c1 a4 b5 c4 S area(c1,a3,d3,d1)"
+   "contents": "R c1 a4 b5 c4"
   },
-  "meaning": "Another interior ziggurat: each cell of the ziggurat's bottom row touches a red stone, which is enough to act as an edge, so c1 connects to a4, b5 and c4. The shaded cells mark the ziggurat carrier.",
+  "meaning": "Another interior ziggurat: a4 and b5 are linked by the bridge through a5 and b4, and b5 touches c4, so this row of stones acts like an edge; each cell of the ziggurat's bottom row touches one of them, so c1 connects to a4, b5 and c4.",
   "prerequisites": [
    "ziggurat"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "interior-iv2a-trapezoid",
@@ -1678,14 +1678,14 @@
    "size": "7x5",
    "edges": "none",
    "visible": "area(d1,a4,d4,e2,e1) area(a5,a7,b7,c6,c5)",
-   "contents": "R d1 e1 a5 c5 a7 c6 S area(d1,a4,d4,e2,e1)"
+   "contents": "R d1 e1 a5 c5 a7 c6"
   },
-  "meaning": "An interior version of edge template IV2a attached to a trapezoid: all the red stones are connected together. The shaded cells mark the IV2a carrier.",
+  "meaning": "An interior version of edge template IV2a attached to a trapezoid: all the red stones are connected together.",
   "prerequisites": [
    "edge-template-iv2a",
    "trapezoid"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "pivoting-template-2nd-row",
@@ -3326,13 +3326,14 @@
   "hexboard": {
    "size": "3x8",
    "edges": "bottom",
-   "contents": "R a2 b2 c2 d2 B a3 b3 c3 d3 S red:(a2--g2 a3--g3) gray:(g3 h2 h3) R h2"
+   "contents": "R a2 b2 c2 d2 h2 B a3 b3 c3 E →:e2 →:f2 →:g2 →:d3 →:e3 →:f3",
+   "visible": "a2--h2 a3--h3"
   },
-  "meaning": "A 2nd row ladder (red shading) reaching a red stone on the 2nd row connects to the bottom edge; the gray cells show edge template II.",
+  "meaning": "Red is laddering along the 2nd row (Red a2 to d2, Blue a3 to d3) toward the red stone at h2, which edge template II connects to the bottom edge, so Red to move escapes. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "edge-template-ii"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "ladder-escape-template-iva-2nd-row",
@@ -3342,13 +3343,14 @@
   "hexboard": {
    "size": "4x11",
    "edges": "bottom",
-   "contents": "R a3 b3 c3 B a4 b4 c4 S red:(a3--f3 a4--f4) gray:area(i1,g2,e4,k4,k2,j1) R i1"
+   "contents": "R a3 b3 c3 i1 B a4 b4 E →:d3 →:e3 →:c4 →:d4",
+   "visible": "i1 j1 g2--k2 a3--k3 a4--k4"
   },
-  "meaning": "A 2nd row ladder (red shading) reaching the stone at i1, which edge template IV1a (gray) connects to the bottom edge, escapes.",
+  "meaning": "Red is laddering along the 2nd row (Red a3 to c3, Blue a4 to c4) toward the red stone at i1, which edge template IV1a connects to the bottom edge, so Red to move escapes. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "edge-template-iv1a"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "ladder-escape-template-iiia-4th-row",
@@ -3358,13 +3360,14 @@
   "hexboard": {
    "size": "5x7",
    "edges": "bottom",
-   "contents": "R a2 b2 c2 B a3 b3 c3 S red:(a2--f2,a3--e3) gray:area(f3,d5,g5,g3) R f3"
+   "contents": "R a2 b2 c2 f3 B a3 b3 E →:d2 →:e2 →:f2 →:c3 →:d3 →:e3",
+   "visible": "a2--f2 a3--g3 e4--g4 d5--g5"
   },
-  "meaning": "A 4th row ladder (red shading) reaching the stone at f3, which the ziggurat (gray) connects to the bottom edge, escapes.",
+  "meaning": "Red is laddering along the 4th row (Red a2 to c2, Blue a3 to c3) toward the red stone at f3, which the ziggurat connects to the bottom edge, so Red to move escapes. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "ziggurat"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "ladder-escape-template-iva-4th-row",
@@ -3374,14 +3377,15 @@
   "hexboard": {
    "size": "6x9",
    "edges": "bottom",
-   "contents": "R a3 b3 c3 d3 B a4 b4 c4 d4 S red:(a3--f3 a4--d4 e2--g2) gray:area(g3,e4,c6,i6,i4,h3) E *:f2 R g3"
+   "contents": "R a3 b3 c3 d3 g3 B a4 b4 c4 E *:f2 →:e2 →:g2 →:e3 →:f3 →:d4",
+   "visible": "e2--g2 a3--h3 a4--i4 d5--i5 c6--i6"
   },
-  "meaning": "A 4th row ladder (red shading) escapes through the stone at g3, held by edge template IV1a (gray), because Red can double bridge to it; Red can also jump ahead by playing at the cell marked *.",
+  "meaning": "Red is laddering along the 4th row (Red a3 to d3, Blue a4 to d4) toward the red stone at g3, which edge template IV1a connects to the bottom edge; Red to move escapes because Red can double bridge to g3, and Red can also jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
   "prerequisites": [
    "edge-template-iv1a",
    "bridge"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "third-row-ladder-escape-two-stones",
@@ -3459,15 +3463,15 @@
   "source": "https://www.hexwiki.net/index.php/Near_ladder_escape",
   "hexboard": {
    "size": "5x11",
-   "edges": "bottom right",
-   "visible": "area(a5,k5,k1,e1)",
-   "contents": "R h3 i2 B i3 B b4 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:f2 B 6:e3 R 7:e2 B 8:f4 R 9:f3 B 10:e4 R 11:g5 S area(c3,b5,h5,h3,i2,i1,g1)"
+   "edges": "bottom",
+   "visible": "area(c3,b5,h5,h3,i2,i1,g1)",
+   "contents": "R h3 i2 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:f2 B 6:e3 R 7:e2 B 8:f4 R 9:f3 B 10:e4 R 11:g5"
   },
-  "meaning": "The position left by 4th row joseki C escapes a 3rd row ladder that comes from far enough away; the key is the move 5, after which Red connects by a span. The connection only needs the shaded area.",
+  "meaning": "Red's stones at h3 and i2 (the position left by 4th row joseki C) escape a 3rd row ladder that comes from far enough away: after the moves 1 to 11, Red is connected to the bottom edge by a span within this area. The key move is 5; if Red just keeps pushing on the 3rd row, Red does not connect.",
   "prerequisites": [
    "span"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "toms-move",
@@ -5023,13 +5027,13 @@
   "source": "https://www.hexwiki.net/index.php/Useless_triangle",
   "hexboard": {
    "size": "7x7",
-   "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 S c5 b6 c6 e7 e6 f6"
+   "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 E *:b6 *:c6 *:e6 *:f6"
   },
-  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here the red stone at c5 with b6 and c6, and the blue stone at e7 with e6 and f6. The shading marks the two triangles.",
+  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here the red stone at c5 with b6 and c6, and the blue stone at e7 with e6 and f6. The cells marked * are the empty cells of the two triangles.",
   "prerequisites": [
    "dead-cell-1"
   ],
-  "shading": "highlight"
+  "transcribed": true
  },
  {
   "id": "inferiority-example-1",
