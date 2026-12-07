@@ -532,6 +532,17 @@ parsed by `hexboard.ts`. A template card has several items, each scheduled on it
 SuperMemo 2 (`srs.ts`): drawing its stones and carrier, and defending it against each first
 intrusion. Grades come from mistakes and from how long each answer took.
 
+Besides the cards written in `cards.ts`, the trainer makes cards from the catalogue
+(`data/catalogue.json`), transcribed from HexWiki, David King's and Matthew Seymour's pages as
+`<hexboard>` tags. A catalogue template gets a defence exercise only if the solver proves it
+within the trainer's budget; those are listed in `data/proved.json`. After a change to the
+catalogue or the solver, regenerate that list from `ui/` (it takes a few minutes):
+
+    npx esbuild scripts/prove-catalogue.ts --bundle --platform=node --outfile=/tmp/prove.cjs && node /tmp/prove.cjs
+
+Other templates, ladder escapes, switchbacks and foldbacks whose diagram marks a region get an
+exercise where the player paints that region around the given stones.
+
 `solver.ts` judges the defences exactly, on the carrier alone, every cell outside it counted as
 Blue's. Templates the player has been introduced to end a line: once Red is joined by known
 templates whose carriers do not overlap, or has two such threats that do not overlap, the

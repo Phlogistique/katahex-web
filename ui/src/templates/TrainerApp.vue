@@ -14,7 +14,7 @@ import { BLUE, EMPTY, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
 
-type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'cells';
+type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells';
 interface Task {
     card: Card;
     kind: TaskKind;
@@ -38,6 +38,8 @@ const categories = computed(() => {
     for (const card of CARDS) result.set(card.category, [...(result.get(card.category) ?? []), card]);
     return result;
 });
+
+const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 
 const describe = (card: Card) => {
     if (!introduced.value.has(card.id)) return isUnlocked(card) ? 'new' : 'locked';
@@ -68,7 +70,8 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
         return [...draw, ...shuffle(defend)];
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
-    return [{ card, kind, item: `${card.id}/${kind}` }];
+    const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
+    return [{ card, kind, item: `${card.id}/${kind}` }, ...space];
 };
 
 const shuffle = <T,>(list: T[]) => {
@@ -142,6 +145,10 @@ let shownAt = 0;
 const drawHexes = shallowRef<Hex[]>([]);
 const drawing = ref(new Map<string, 'carrier' | 'stone'>());
 const reveal = ref(false);
+/** When painting a carrier: the stones already on the board, and the cells to paint. */
+const given = shallowRef(new Map<string, CellLook>());
+let wanted = new Set<string>();
+const drawRings = ref(new Map<string, string>());
 
 /* Sequences */
 let sequence: { cell: number; colour: number; label: string }[] = [];
@@ -176,11 +183,30 @@ const start = async (t: Task) => {
         localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
         return;
     }
-    if (t.kind !== 'draw') await call('open', t.card.id, knownIds());
+    drawRings.value = new Map();
+    given.value = new Map();
+    if (t.kind === 'defend' || t.kind === 'solve') await call('open', t.card.id, knownIds());
     if (t.kind === 'draw') {
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map();
         message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone; drag to colour several.`;
+    } else if (t.kind === 'carrier') {
+        const { position, region, start } = setup.value;
+        const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
+        given.value = new Map(stones.map(([h, fill]) => {
+            const label = position.labels.get(hexKey(h));
+            return [hexKey(h), { fill, label: label && /^[↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
+        }));
+        for (const h of region.hexes) {
+            if (position.labels.get(hexKey(h)) === '+') given.value.set(hexKey(h), { fill: 'plain', label: '+' });
+        }
+        wanted = new Set(region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(hexKey));
+        const near = new Set(blankBoard(setup.value).map(hexKey));
+        drawHexes.value = [...blankBoard(setup.value), ...stones.map(([h]) => h).filter(h => !near.has(hexKey(h)))];
+        drawing.value = new Map();
+        message.value = t.card.kind === 'carrier'
+            ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
+            : 'Paint the cells this sequence needs, around the stones it starts from: tap or drag.';
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
@@ -250,7 +276,7 @@ const patternName = (id: string) => id === 'double' ? 'two common empty neighbou
 const tap = async (h: Hex) => {
     const t = task.value;
     if (!t || busy.value || finished.value || branchWaiting.value) return;
-    if (t.kind === 'draw') return tapDrawing(h);
+    if (t.kind === 'draw' || t.kind === 'carrier') return tapDrawing(h);
     const i = setup.value!.region.at(h);
     if (i === undefined) return;
     if (t.kind === 'cells') {
@@ -380,16 +406,20 @@ const nextBranch = () => {
 
 const tapDrawing = (h: Hex) => {
     const k = hexKey(h);
+    if (fixed(k)) return;
     const next = new Map(drawing.value);
     const current = next.get(k);
     if (current === undefined) next.set(k, 'carrier');
-    else if (current === 'carrier') next.set(k, 'stone');
+    else if (current === 'carrier' && task.value!.kind === 'draw') next.set(k, 'stone');
     else next.delete(k);
     drawing.value = next;
 };
 
+const fixed = (k: string) => ['red', 'blue'].includes(given.value.get(k)?.fill ?? '');
+
 /** A drag gives every cell it passes over what the cell it started on now is. */
 const paintDrawing = (h: Hex, from: Hex) => {
+    if (fixed(hexKey(h)) || fixed(hexKey(from))) return;
     const next = new Map(drawing.value);
     const value = next.get(hexKey(from));
     if (value) next.set(hexKey(h), value);
@@ -404,6 +434,7 @@ const checkDrawing = () => {
     const parse = (k: string): Hex => { const [c, r] = k.split(',').map(Number); return { c, r }; };
     const stones = cells.filter(([, v]) => v === 'stone').map(([k]) => parse(k));
     const carrier = cells.filter(([, v]) => v === 'carrier').map(([k]) => parse(k));
+    if (t.kind === 'carrier') return checkCarrier(new Set(carrier.map(hexKey)), took);
     if (drawingMatches(t.card, stones, carrier)) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, setup.value!.position.region.length));
@@ -414,8 +445,22 @@ const checkDrawing = () => {
     }
 };
 
+const checkCarrier = (painted: Set<string>, took: number) => {
+    const missing = [...wanted].filter(k => !painted.has(k));
+    const extra = [...painted].filter(k => !wanted.has(k));
+    drawRings.value = new Map([...missing.map(k => [k, '#1a9850'] as const), ...extra.map(k => [k, '#d73027'] as const)]);
+    if (!missing.length && !extra.length) {
+        message.value = 'Correct.';
+        finish(gradeOf(0, took, wanted.size));
+    } else {
+        message.value = 'Not quite: the cells you missed are ringed in green, those it does not need in red.';
+        finish(1);
+    }
+};
+
 const giveUp = () => {
     reveal.value = true;
+    if (task.value!.kind === 'carrier') drawRings.value = new Map([...wanted].map(k => [k, '#1a9850']));
     message.value = 'Here it is:';
     finish(0);
 };
@@ -489,8 +534,11 @@ const lookPlay = (h: Hex): CellLook => {
 };
 
 const lookDraw = (h: Hex): CellLook => {
-    const v = drawing.value.get(hexKey(h));
-    return { fill: v === 'stone' ? 'red' : v === 'carrier' ? 'carrier' : 'plain' };
+    const k = hexKey(h);
+    const v = drawing.value.get(k);
+    const fill = v === 'stone' ? 'red' : v === 'carrier' ? 'carrier' : 'plain';
+    const stone = given.value.get(k);
+    return { ...stone, fill: fixed(k) ? stone!.fill : fill, ring: drawRings.value.get(k) };
 };
 
 /** The card's own diagram, as HexWiki shows it. */
@@ -516,7 +564,8 @@ const lookDiagram = (h: Hex): CellLook => {
             <p class="intro">
                 Learn Hex's templates by drawing and defending them. Each card has its items scheduled by
                 spaced repetition, from your mistakes and how fast you answer. Diagrams come from
-                <a href="https://www.hexwiki.net">HexWiki</a>.
+                <a href="https://www.hexwiki.net">HexWiki</a>, <a href="https://www.drking.org.uk/hexagons/hex/templates.html">David King</a>
+                and <a href="https://www.mseymour.ca">Matthew Seymour</a>.
             </p>
             <p class="actions">
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
@@ -547,14 +596,14 @@ const lookDiagram = (h: Hex): CellLook => {
                 <p v-if="task.card.prerequisites.length" class="small">
                     Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
                 </p>
-                <p><a :href="task.card.source" target="_blank">Read about it on HexWiki</a></p>
+                <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
                 <button @click="advance">Start</button>
             </template>
 
-            <template v-else-if="task.kind === 'draw'">
+            <template v-else-if="task.kind === 'draw' || task.kind === 'carrier'">
                 <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
                 <p>{{ message }}</p>
-                <HexBoard v-if="reveal" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
+                <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
                 <p v-if="!finished">
                     <button @click="checkDrawing">Check</button>
                     <button class="secondary" @click="giveUp">Show me</button>

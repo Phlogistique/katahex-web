@@ -9,11 +9,21 @@
  *   template  Blue moves first and Red stays connected: draw it, then defend it.
  *   pivot     Red connects stone A, or plays B and connects B: defend it.
  *   puzzle    Red to move connects the stone marked with an arrow.
- *   sequence  Play Red's numbered moves; Blue's are played for you.
+ *   sequence  Play Red's numbered moves; Blue's are played for you. Paint the space they need,
+ *             if the diagram marks it.
+ *   carrier   Paint the space a pattern needs around its stones (ladder escapes, switchbacks...).
  *   cells     Find the marked cells (dead, captured...).
+ *
+ * After the cards written here come those made from the catalogue (data/catalogue.json), by
+ * `cardOf`.
  */
 
-export type CardKind = 'template' | 'pivot' | 'puzzle' | 'sequence' | 'cells';
+import catalogue from './data/catalogue.json';
+import provenIds from './data/proved.json';
+import { hexKey } from './geometry.js';
+import { positionFromHexboard } from './template.js';
+
+export type CardKind = 'template' | 'pivot' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
 
 export interface Card {
     id: string;
@@ -24,11 +34,13 @@ export interface Card {
     source: string;
     prerequisites: string[];
     note?: string;
+    /** A sequence whose diagram marks the space it needs: the player also paints that space. */
+    space?: boolean;
 }
 
 const WIKI = 'https://www.hexwiki.net/index.php/';
 
-export const CARDS: Card[] = [
+const WRITTEN: Card[] = [
     {
         id: 'bridge', name: 'Bridge', category: 'Interior templates', kind: 'template',
         hexboard: 'size="3x2" edges="none" visible="area(b1,a2,a3,b2)" contents="R a3 R b1"',
@@ -145,5 +157,109 @@ export const CARDS: Card[] = [
         note: 'A 4th row ladder runs right toward the stone at c4. Fold it back into a 2nd row ladder.',
     },
 ];
+
+export interface Entry {
+    id: string;
+    name: string;
+    category: string;
+    source: string;
+    hexboard: Record<string, string>;
+    meaning: string;
+    prerequisites: string[];
+}
+
+/** The catalogue's categories the trainer has exercises for, in the order it teaches them. */
+const CATEGORIES: Record<string, string> = {
+    'edge-templates': 'Edge templates',
+    'interior-templates': 'Interior templates',
+    'second-order-templates': 'Second order templates',
+    'pivoting-templates': 'Pivoting templates',
+    'inferior-cells': 'Inferior cells',
+    'ladder-creation-templates': 'Ladder creation templates',
+    'ladder-escape-templates': 'Ladder escapes',
+    'switchbacks': 'Switchbacks',
+    'foldbacks': 'Foldbacks',
+};
+
+/** Patterns whose point is the space a ladder needs: the player learns their carrier. */
+const SPACES = new Set(['ladder-creation-templates', 'ladder-escape-templates', 'switchbacks', 'foldbacks']);
+
+/**
+ * The card a catalogue entry makes, or null if the trainer has no exercise for it. A template
+ * is defended only if the solver proves it within its budget (`proven`); otherwise the player
+ * learns its carrier, if the diagram marks one.
+ */
+export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | null => {
+    const category = CATEGORIES[entry.category];
+    if (!category) return null;
+    const contents = entry.hexboard.contents ?? '';
+    const marked = /\*:/.test(contents);
+    const carrier = entry.hexboard.visible ? 'carrier' : null;
+    const numbers = [...contents.matchAll(/(?:^|\s)(\d+):/g)].map(match => match[1]);
+    let kind: CardKind | null;
+    // A number on two stones offers either move: no single sequence to play.
+    if (new Set(numbers).size < numbers.length) kind = null;
+    else if (numbers.length) kind = 'sequence';
+    else if (entry.category === 'inferior-cells') kind = marked || /S red/.test(contents) ? 'cells' : null;
+    else if (SPACES.has(entry.category)) kind = carrier;
+    else if (entry.category === 'pivoting-templates') kind = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id) ? 'pivot' : carrier;
+    else if (marked) kind = 'puzzle';
+    else kind = proven(entry.id) ? 'template' : carrier;
+    if (!kind) return null;
+    return {
+        id: entry.id,
+        name: entry.name,
+        category,
+        kind,
+        hexboard: Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' '),
+        source: entry.source,
+        prerequisites: entry.prerequisites,
+        note: entry.meaning,
+        space: kind === 'sequence' && SPACES.has(entry.category) && carrier !== null,
+    };
+};
+
+/** The same stones on the same cells: a written card and a catalogue entry for one pattern. */
+const sameDiagram = (a: string, b: string) => {
+    const shape = (tag: string) => {
+        const p = positionFromHexboard(tag);
+        return [p.region, p.red, p.blue].map(list => list.map(hexKey).sort().join(' ')).join('|');
+    };
+    return shape(a) === shape(b);
+};
+
+const fromCatalogue = (): Card[] => {
+    const proven = new Set<string>(provenIds);
+    const cards = (catalogue as Entry[])
+        .map(entry => cardOf(entry, id => proven.has(id)))
+        .filter((card): card is Card => card !== null);
+    // An entry that repeats a written card is that card.
+    const alias = new Map<string, string>();
+    const fresh = cards.filter(card => {
+        const twin = WRITTEN.find(w => w.id === card.id || sameDiagram(w.hexboard, card.hexboard));
+        if (twin) alias.set(card.id, twin.id);
+        return !twin;
+    });
+    const order = Object.values(CATEGORIES);
+    fresh.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+    const ids = new Set([...WRITTEN, ...fresh].map(card => card.id));
+    const byId = new Map(fresh.map(card => [card.id, {
+        ...card,
+        prerequisites: card.prerequisites.map(id => alias.get(id) ?? id).filter(id => ids.has(id) && id !== card.id),
+    }]));
+    // Each card after its prerequisites, otherwise in category order.
+    const result: Card[] = [];
+    const placed = new Set(WRITTEN.map(card => card.id));
+    const place = (card: Card) => {
+        if (placed.has(card.id)) return;
+        placed.add(card.id);
+        card.prerequisites.forEach(id => byId.has(id) && place(byId.get(id)!));
+        result.push(card);
+    };
+    byId.forEach(place);
+    return result;
+};
+
+export const CARDS: Card[] = [...WRITTEN, ...fromCatalogue()];
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
