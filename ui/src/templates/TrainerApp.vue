@@ -1,0 +1,510 @@
+<script setup lang="ts">
+/*
+ * The template trainer: a list of cards, and sessions that drill them. A template card has
+ * several items, each scheduled on its own: drawing it, and defending it against each first
+ * intrusion. Grades come from mistakes and from how long each answer took.
+ */
+import { computed, ref, shallowRef } from 'vue';
+import HexBoard, { type CellLook } from './HexBoard.vue';
+import { type Card, CARDS, cardById } from './cards.js';
+import { call } from './client.js';
+import { drawingMatches, type Setup, setupOf } from './engine.js';
+import { type Hex, hexKey } from './geometry.js';
+import { BLUE, EMPTY, RED } from './solver.js';
+import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
+import { positionFromHexboard } from './template.js';
+
+type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'cells';
+interface Task {
+    card: Card;
+    kind: TaskKind;
+    /** The item this task reviews; none for an introduction. */
+    item?: string;
+    intrusion?: number;
+}
+
+const INTRODUCED = 'hex-templates-introduced';
+const items = ref<Record<string, ItemState>>(loadItems());
+const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
+
+const now = ref(Date.now());
+const isUnlocked = (card: Card) => card.prerequisites.every(id => introduced.value.has(id));
+const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsWith(`${card.id}/`));
+const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.due <= now.value).map(([id]) => id));
+const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
+
+const categories = computed(() => {
+    const result = new Map<string, Card[]>();
+    for (const card of CARDS) result.set(card.category, [...(result.get(card.category) ?? []), card]);
+    return result;
+});
+
+const describe = (card: Card) => {
+    if (!introduced.value.has(card.id)) return isUnlocked(card) ? 'new' : 'locked';
+    const states = itemsOf(card).map(id => items.value[id]);
+    const due = states.filter(s => s.due <= now.value).length;
+    if (due) return `${due} due`;
+    const next = Math.min(...states.map(s => s.due));
+    const days = Math.max(1, Math.round((next - now.value) / 86400000));
+    return `in ${days} day${days > 1 ? 's' : ''}`;
+};
+
+/* ---- Sessions ---- */
+
+const queue = ref<Task[]>([]);
+const task = shallowRef<Task>();
+const setup = shallowRef<Setup>();
+
+const knownIds = () => [...introduced.value];
+
+/** The items of a card, the first intrusions coming from the solver. */
+const tasksOf = async (card: Card): Promise<Task[]> => {
+    if (card.kind === 'template' || card.kind === 'pivot') {
+        await call('open', card.id, knownIds());
+        const s = setupOf(card);
+        const cells = await call('intrusions');
+        const defend = cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, item: `${card.id}/defend/${hexKey(s.region.hexes[i])}` }));
+        const draw = card.kind === 'template' ? [{ card, kind: 'draw' as const, item: `${card.id}/draw` }] : [];
+        return [...draw, ...shuffle(defend)];
+    }
+    const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
+    return [{ card, kind, item: `${card.id}/${kind}` }];
+};
+
+const shuffle = <T,>(list: T[]) => {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+};
+
+const learn = async (card: Card) => {
+    queue.value = [{ card, kind: 'intro' }, ...await tasksOf(card)];
+    advance();
+};
+
+const practise = async (card: Card) => {
+    queue.value = await tasksOf(card);
+    advance();
+};
+
+const reviewDue = async () => {
+    const due = new Set(dueItems.value);
+    const tasks: Task[] = [];
+    for (const card of CARDS) {
+        if (!itemsOf(card).some(id => due.has(id))) continue;
+        tasks.push(...(await tasksOf(card)).filter(t => t.item && due.has(t.item)));
+    }
+    queue.value = tasks;
+    advance();
+};
+
+const advance = () => {
+    const next = queue.value.shift();
+    task.value = next;
+    if (next) void start(next);
+    else now.value = Date.now();
+};
+
+const quit = () => {
+    queue.value = [];
+    task.value = undefined;
+    now.value = Date.now();
+};
+
+/* ---- One task ---- */
+
+const state = ref<Uint8Array>(new Uint8Array());
+const message = ref('');
+const busy = ref(false);
+const finished = ref(false);
+const rings = ref(new Map<number, string>());
+const tints = ref(new Map<number, string>());
+const legend = ref<{ colour: string; name: string }[]>([]);
+const lastBlue = ref<number>();
+let mistakes = 0;
+let seconds: number[] = [];
+let shownAt = 0;
+
+/* Drawing */
+const drawHexes = shallowRef<Hex[]>([]);
+const drawing = ref(new Map<string, 'carrier' | 'stone'>());
+const reveal = ref(false);
+
+/* Sequences */
+let sequence: { cell: number; colour: number; label: string }[] = [];
+let step = 0;
+const played = ref(new Map<number, string>());
+
+/* Cells */
+const targets = ref(new Set<number>());
+const marked = ref(new Set<number>());
+
+const start = async (t: Task) => {
+    setup.value = setupOf(t.card);
+    state.value = setup.value.start.slice();
+    message.value = '';
+    busy.value = false;
+    finished.value = false;
+    rings.value = new Map();
+    tints.value = new Map();
+    legend.value = [];
+    lastBlue.value = undefined;
+    played.value = new Map();
+    marked.value = new Set();
+    reveal.value = false;
+    mistakes = 0;
+    seconds = [];
+    if (t.kind === 'intro') {
+        introduced.value = new Set([...introduced.value, t.card.id]);
+        localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
+        return;
+    }
+    if (t.kind !== 'draw') await call('open', t.card.id, knownIds());
+    if (t.kind === 'draw') {
+        drawHexes.value = blankBoard(setup.value);
+        drawing.value = new Map();
+        message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone.`;
+    } else if (t.kind === 'defend') {
+        state.value[t.intrusion!] = BLUE;
+        lastBlue.value = t.intrusion;
+        message.value = 'Blue intrudes. Keep Red connected.';
+    } else if (t.kind === 'solve') {
+        message.value = t.card.note ?? 'Red to move: connect.';
+    } else if (t.kind === 'sequence') {
+        const position = positionFromHexboard(t.card.hexboard);
+        const red = new Set(position.red.map(hexKey));
+        sequence = [...position.labels]
+            .filter(([, label]) => /^\d+$/.test(label))
+            .map(([k, label]) => ({ cell: setup.value!.region.index.get(k)!, colour: red.has(k) ? RED : BLUE, label }))
+            .sort((a, b) => Number(a.label) - Number(b.label));
+        step = 0;
+        message.value = t.card.note ?? 'Play Red\'s moves.';
+        playBlueSteps();
+    } else if (t.kind === 'cells') {
+        const position = setup.value.position;
+        targets.value = new Set(setup.value.region.hexes
+            .map((h, i) => [hexKey(h), i] as const)
+            .filter(([k]) => position.labels.get(k) === '*' || position.shades.get(k) === 'red')
+            .map(([, i]) => i));
+        message.value = t.card.note ?? 'Find the marked cells.';
+    }
+    shownAt = performance.now();
+};
+
+/** The template's rows, one more, and two columns either side, all empty. */
+const blankBoard = (s: Setup): Hex[] => {
+    const hexes = s.position.hexes;
+    const xs = hexes.map(h => h.c + h.r / 2);
+    const rs = hexes.map(h => h.r);
+    const edge = s.position.edge;
+    const rMin = edge ? 1 : Math.min(...rs) - 1, rMax = Math.max(...rs) + 1;
+    const xMin = Math.min(...xs) - 2, xMax = Math.max(...xs) + 2;
+    const result: Hex[] = [];
+    for (let r = rMin; r <= rMax; r++) {
+        for (let c = Math.ceil(xMin - r / 2); c + r / 2 <= xMax; c++) result.push({ c, r });
+    }
+    return result;
+};
+
+const elapsed = () => (performance.now() - shownAt) / 1000;
+
+const finish = (grade: Grade | null) => {
+    finished.value = true;
+    const t = task.value!;
+    if (t.item && grade !== null) {
+        items.value = { ...items.value, [t.item]: review(items.value[t.item], grade) };
+        saveItems(items.value);
+    }
+};
+
+const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
+
+const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
+const patternName = (id: string) => id === 'double' ? 'two common empty neighbours' : cardById.get(id)?.name ?? id;
+
+const tap = async (h: Hex) => {
+    const t = task.value;
+    if (!t || busy.value || finished.value) return;
+    if (t.kind === 'draw') return tapDrawing(h);
+    const i = setup.value!.region.at(h);
+    if (i === undefined) return;
+    if (t.kind === 'cells') {
+        const next = new Set(marked.value);
+        if (next.has(i)) next.delete(i);
+        else next.add(i);
+        marked.value = next;
+        return;
+    }
+    if (state.value[i] !== EMPTY) return;
+    if (t.kind === 'sequence') return tapSequence(i);
+    await redMove(i);
+};
+
+/** Red's move in a defence or a puzzle: judged, then answered by Blue unless the line is over. */
+const redMove = async (i: number) => {
+    const took = elapsed();
+    const before = state.value.slice();
+    const after = before.slice();
+    after[i] = RED;
+    state.value = after;
+    busy.value = true;
+    message.value = 'Checking...';
+    const holds = await call('redWins', after, BLUE);
+    if (holds === undefined) {
+        busy.value = false;
+        const { wins } = await call('redAnswers', before);
+        wins.forEach(w => rings.value.set(w, '#1a9850'));
+        message.value = 'I could not check this move in time, so it does not count. Proven answers are ringed.';
+        finish(null);
+        return;
+    }
+    if (!holds) {
+        mistakes++;
+        const { wins } = await call('redAnswers', before);
+        busy.value = false;
+        rings.value = new Map(wins.map(w => [w, '#1a9850']));
+        rings.value.set(i, '#d73027');
+        played.value.set(i, '✗');
+        message.value = wins.length
+            ? 'Blue can now cut. The moves that keep Red connected are ringed in green.'
+            : 'Blue can now cut. Red had already lost here.';
+        finish(gradeOf(mistakes, average([...seconds, took]), 2));
+        return;
+    }
+    seconds.push(took);
+    const known = await call('knownStatus', after);
+    if (known.done) {
+        busy.value = false;
+        if (known.chain) {
+            const links = known.chain.links;
+            tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
+            legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
+        }
+        message.value = !known.chain
+            ? 'Connected: wherever Blue plays, Red completes a template you know.'
+            : known.chain.links.length ? 'Connected by templates you know:' : 'Connected.';
+        finish(gradeOf(mistakes, average(seconds), 2));
+        return;
+    }
+    const b = await call('blueMove', after, known.mustplay);
+    const next = after.slice();
+    next[b] = BLUE;
+    state.value = next;
+    lastBlue.value = b;
+    busy.value = false;
+    message.value = 'Blue intrudes again.';
+    shownAt = performance.now();
+};
+
+const tapDrawing = (h: Hex) => {
+    const k = hexKey(h);
+    const next = new Map(drawing.value);
+    const current = next.get(k);
+    if (current === undefined) next.set(k, 'carrier');
+    else if (current === 'carrier') next.set(k, 'stone');
+    else next.delete(k);
+    drawing.value = next;
+};
+
+const checkDrawing = () => {
+    const t = task.value!;
+    const took = elapsed();
+    const cells = [...drawing.value];
+    const parse = (k: string): Hex => { const [c, r] = k.split(',').map(Number); return { c, r }; };
+    const stones = cells.filter(([, v]) => v === 'stone').map(([k]) => parse(k));
+    const carrier = cells.filter(([, v]) => v === 'carrier').map(([k]) => parse(k));
+    if (drawingMatches(t.card, stones, carrier)) {
+        message.value = 'Correct.';
+        finish(gradeOf(0, took, setup.value!.position.region.length));
+    } else {
+        reveal.value = true;
+        message.value = 'Not quite. Here it is:';
+        finish(1);
+    }
+};
+
+const giveUp = () => {
+    reveal.value = true;
+    message.value = 'Here it is:';
+    finish(0);
+};
+
+const playBlueSteps = () => {
+    const next = state.value.slice();
+    while (step < sequence.length && sequence[step].colour === BLUE) {
+        next[sequence[step].cell] = BLUE;
+        played.value.set(sequence[step].cell, sequence[step].label);
+        step++;
+    }
+    state.value = next;
+    if (step >= sequence.length) {
+        message.value = 'Done.';
+        finish(gradeOf(mistakes, average(seconds), 2));
+    }
+};
+
+const tapSequence = (i: number) => {
+    const expected = sequence[step];
+    seconds.push(elapsed());
+    if (i !== expected.cell) {
+        mistakes++;
+        rings.value = new Map([[expected.cell, '#1a9850'], [i, '#d73027']]);
+    } else {
+        rings.value = new Map();
+    }
+    const next = state.value.slice();
+    next[expected.cell] = RED;
+    state.value = next;
+    played.value.set(expected.cell, expected.label);
+    step++;
+    playBlueSteps();
+    shownAt = performance.now();
+};
+
+const checkCells = () => {
+    const took = elapsed();
+    const right = targets.value.size === marked.value.size && [...targets.value].every(i => marked.value.has(i));
+    rings.value = new Map([...targets.value].map(i => [i, '#1a9850']));
+    for (const i of marked.value) if (!targets.value.has(i)) rings.value.set(i, '#d73027');
+    message.value = right ? 'Correct.' : 'Not quite: the cells are ringed in green.';
+    finish(right ? gradeOf(0, took, 2 * targets.value.size) : 1);
+};
+
+/* ---- How cells look ---- */
+
+const lookPlay = (h: Hex): CellLook => {
+    const s = setup.value!;
+    const k = hexKey(h);
+    const i = s.region.at(h);
+    const t = task.value!;
+    const label = s.position.labels.get(k);
+    const shownLabel = label && /^[A-Z↑↗↘↓↙↖→←]$/.test(label) ? label : undefined;
+    if (i === undefined) {
+        const off = s.position.red.some(r => hexKey(r) === k) ? 'red' : s.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
+        return { fill: off, label: shownLabel };
+    }
+    const colour = state.value[i];
+    const look: CellLook = {
+        fill: colour === RED ? 'red' : colour === BLUE ? 'blue' : 'carrier',
+        label: played.value.get(i) ?? shownLabel,
+        ring: rings.value.get(i),
+        tint: tints.value.get(i),
+    };
+    if (t.kind === 'cells' && marked.value.has(i) && !finished.value) look.ring = '#333';
+    if (t.kind === 'defend' || t.kind === 'solve') {
+        if (i === lastBlue.value && !look.ring) look.label = '•';
+    }
+    return look;
+};
+
+const lookDraw = (h: Hex): CellLook => {
+    const v = drawing.value.get(hexKey(h));
+    return { fill: v === 'stone' ? 'red' : v === 'carrier' ? 'carrier' : 'plain' };
+};
+
+/** The card's own diagram, as HexWiki shows it. */
+const lookDiagram = (h: Hex): CellLook => {
+    const s = setup.value!;
+    const k = hexKey(h);
+    const inRegion = s.region.at(h) !== undefined;
+    const red = s.position.red.some(r => hexKey(r) === k);
+    const blue = s.position.blue.some(b => hexKey(b) === k);
+    const label = s.position.labels.get(k);
+    return {
+        fill: red ? 'red' : blue ? 'blue' : inRegion ? 'carrier' : 'off',
+        label: label && !/^\d+$/.test(label) ? label : undefined,
+        tint: s.position.shades.get(k) === 'red' ? '#f4a3a3' : undefined,
+    };
+};
+</script>
+
+<template>
+    <main class="trainer">
+        <template v-if="!task">
+            <h1>Hex templates</h1>
+            <p class="intro">
+                Learn Hex's templates by drawing and defending them. Each card has its items scheduled by
+                spaced repetition, from your mistakes and how fast you answer. Diagrams come from
+                <a href="https://www.hexwiki.net">HexWiki</a>.
+            </p>
+            <p class="actions">
+                <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
+                <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
+            </p>
+            <section v-for="[category, cards] in categories" :key="category">
+                <h2>{{ category }}</h2>
+                <ul>
+                    <li v-for="card in cards" :key="card.id" :class="describe(card)">
+                        <button class="link" :disabled="!isUnlocked(card)"
+                            @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
+                        <span class="status">{{ describe(card) }}</span>
+                    </li>
+                </ul>
+            </section>
+        </template>
+
+        <template v-else-if="setup">
+            <header class="task-head">
+                <button class="link" @click="quit">← cards</button>
+                <span>{{ task.card.name }}</span>
+                <span class="left">{{ queue.length }} left</span>
+            </header>
+
+            <template v-if="task.kind === 'intro'">
+                <HexBoard :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
+                <p>{{ task.card.note }}</p>
+                <p v-if="task.card.prerequisites.length" class="small">
+                    Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
+                </p>
+                <p><a :href="task.card.source" target="_blank">Read about it on HexWiki</a></p>
+                <button @click="advance">Start</button>
+            </template>
+
+            <template v-else-if="task.kind === 'draw'">
+                <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" @tap="tap" />
+                <p>{{ message }}</p>
+                <HexBoard v-if="reveal" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
+                <p v-if="!finished">
+                    <button @click="checkDrawing">Check</button>
+                    <button class="secondary" @click="giveUp">Show me</button>
+                </p>
+            </template>
+
+            <template v-else>
+                <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" @tap="tap" />
+                <p :class="{ busy }">{{ message }}</p>
+                <ul v-if="legend.length" class="legend">
+                    <li v-for="entry in legend" :key="entry.name + entry.colour">
+                        <span class="swatch" :style="{ background: entry.colour }" /> {{ entry.name }}
+                    </li>
+                </ul>
+                <p v-if="task.kind === 'cells' && !finished"><button @click="checkCells">Check</button></p>
+            </template>
+
+            <p v-if="finished"><button @click="advance">Next</button></p>
+        </template>
+    </main>
+</template>
+
+<style>
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #fbfaf6; color: #222; }
+.trainer { max-width: 34rem; margin: 0 auto; padding: 0.8rem 1rem 3rem; }
+h1 { font-size: 1.5rem; margin: 0.4rem 0; }
+h2 { font-size: 1.05rem; margin: 1.2rem 0 0.3rem; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #eee; }
+li.locked { opacity: 0.45; }
+.status { color: #777; font-size: 0.9rem; }
+button { font: inherit; padding: 0.45rem 0.9rem; margin: 0 0.4rem 0.4rem 0; border-radius: 6px; border: 1px solid #b33; background: #d0312d; color: white; }
+button.secondary { background: white; color: #b33; }
+button:disabled { opacity: 0.4; }
+button.link { background: none; border: none; color: #2259a8; padding: 0; margin: 0; text-align: left; }
+.task-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
+.left, .small { color: #777; font-size: 0.9rem; }
+.busy { color: #777; }
+.legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
+.swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
+</style>

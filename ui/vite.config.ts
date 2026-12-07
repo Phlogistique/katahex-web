@@ -71,7 +71,7 @@ export default defineConfig(({ mode }) => {
             outDir: page ? 'dist-web' : 'dist',
             assetsInlineLimit: page ? 4096 : 100000000,
             cssCodeSplit: false,
-            rollupOptions: page ? { input: here('./web.html') } : undefined,
+            rollupOptions: page ? { input: [here('./web.html'), here('./templates.html')] } : undefined,
         },
     };
 });

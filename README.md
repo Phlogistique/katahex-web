@@ -524,6 +524,24 @@ it away, at a policy of 0.99, 4 times), its second the other 3. Decoys were ofte
 the right move: e7 against d7 and f7 beside it, both under 18%. A question took 20 to 30 seconds
 on 4 CPU cores; the page on a GPU searches several times faster.
 
+### Template trainer
+
+`templates.html` is a separate page, without the engine: flashcards for Hex's templates
+(`ui/src/templates/`). Its diagrams are HexWiki's `<hexboard>` tags, copied as written and
+parsed by `hexboard.ts`. A template card has several items, each scheduled on its own by
+SuperMemo 2 (`srs.ts`): drawing its stones and carrier, and defending it against each first
+intrusion. Grades come from mistakes and from how long each answer took.
+
+`solver.ts` judges the defences exactly, on the carrier alone, every cell outside it counted as
+Blue's. Templates the player has been introduced to end a line: once Red is joined by known
+templates whose carriers do not overlap, or has two such threats that do not overlap, the
+trainer says so and moves on. The same chain finder, with every template in `cards.ts`, lets the
+solver stop reading as soon as Red has a known connection, and gives Blue's mustplay.
+
+Proving that a wrong answer loses is the slow part: the solver knows Red's templates but only
+Blue's bridges, so it reads out Red's every reply. Fourth row templates take up to a few seconds;
+an answer the solver cannot decide in its budget is not graded.
+
 ### Search speed, 11x11 on the Iris Xe laptop
 
 Sweeping in a reversed order -- 8, 16, 32, 32, 16, 8 -- with nothing else on the
