@@ -126,6 +126,28 @@ export class CardEngine {
         return null;
     }
 
+    /**
+     * The known templates Red's move completes: stones and helpers all red, the move among them,
+     * nothing blue in the carrier, and joining groups that touch neither each other nor the edge. Bridges and edge
+     * template II, which nearly every move makes, are left out.
+     */
+    completed(before: Uint8Array, move: number): { pattern: string; carrier: number[] }[] {
+        const after = before.slice();
+        after[move] = RED;
+        const { region } = this.setup;
+        const group = redGroups(region, after);
+        const edgeGroups = new Set(region.hexes.map((_, i) => i).filter(i => region.onEdge[i] && after[i] === RED).map(i => group[i]));
+        return this.known.instances.filter(instance => {
+            if (instance.pattern === 'bridge' || instance.pattern === 'edge-ii') return false;
+            const stones = [...instance.red, ...instance.helpers];
+            if (!stones.includes(move) || stones.some(i => after[i] !== RED)) return false;
+            if (instance.carrier.some(i => after[i] === BLUE)) return false;
+            const joined = new Set(instance.red.map(i => group[i]));
+            const reachesEdge = instance.edge && ![...joined].some(g => edgeGroups.has(g));
+            return joined.size > 1 || reachesEdge;
+        }).map(instance => ({ pattern: instance.pattern, carrier: instance.carrier.filter(i => after[i] === EMPTY) }));
+    }
+
     /** After a losing answer: whether some of the stones to connect still reach the edge. */
     holdsSome(after: Uint8Array): boolean {
         return this.anyStone?.tryRedWins(after, BLUE, BUDGET) === true;

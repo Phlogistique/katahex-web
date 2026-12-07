@@ -22,6 +22,7 @@ const methods = {
     intrusions: () => current!.intrusions(),
     holdsSome: (after: Uint8Array) => current!.holdsSome(after),
     inferior: (before: Uint8Array, move: number) => current!.inferior(before, move),
+    completed: (before: Uint8Array, move: number) => current!.completed(before, move),
     betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(before, move),
 };
 

@@ -266,6 +266,8 @@ const tap = async (h: Hex) => {
 const redMove = async (i: number) => {
     const took = elapsed();
     rings.value = new Map();
+    tints.value = new Map();
+    legend.value = [];
     const before = state.value.slice();
     const after = before.slice();
     after[i] = RED;
@@ -322,6 +324,12 @@ const redMove = async (i: number) => {
         if (branches.length && seconds.length < MAX_ANSWERS) branchWaiting.value = true;
         else finish(defenceGrade());
         return;
+    }
+    const made = await call('completed', before, i);
+    if (made.length) {
+        tints.value = new Map(made.flatMap((m, k) => m.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
+        legend.value = made.map((m, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(m.pattern) }));
+        remark += `Completed: ${made.map(m => patternName(m.pattern)).join(', ')}. `;
     }
     const [b, ...others] = await call('blueMoves', after, known.mustplay);
     for (const other of others) {
