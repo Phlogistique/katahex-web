@@ -216,7 +216,7 @@ export const parseHexboard = (tag: string): Diagram => {
             target = colon[3];
         }
         if (mode === 'S' && label && /^(gray|grey|red|blue|none)$/.test(label)) {
-            shade = label;
+            shade = label === 'grey' ? 'gray' : label;
             label = undefined;
         }
         const set = new SetParser(target, all).parse();
