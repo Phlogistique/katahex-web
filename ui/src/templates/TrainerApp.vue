@@ -315,6 +315,7 @@ const redMove = async (i: number) => {
     const took = elapsed();
     rings.value = new Map();
     tints.value = new Map();
+    played.value = new Map([...played.value].filter(([, label]) => label !== '✓'));
     legend.value = [];
     const before = state.value.slice();
     const after = before.slice();
@@ -347,6 +348,7 @@ const redMove = async (i: number) => {
         return;
     }
     seconds.push(took);
+    const beaten = await settleTries(before, i);
     const better = await call('betterAnswers', before, i);
     const inferior = better.length ? null : await call('inferior', before, i);
     let remark = '';
@@ -359,7 +361,9 @@ const redMove = async (i: number) => {
         remark = 'This works, but the cell ringed in green touches everything this one touches, and more: it is never worse. ';
         rings.value = new Map([[inferior, '#1a9850']]);
     }
-    if (remark) wasteful++;
+    const gaveUp = remark !== '';
+    if (gaveUp) wasteful++;
+    if (beaten) remark += 'This answer also beats Blue\'s other tries marked ✓. ';
     const known = await call('knownStatus', after);
     const { chain, fork } = known;
     if (chain || fork) {
@@ -371,7 +375,7 @@ const redMove = async (i: number) => {
         tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
         legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
         fork?.forEach(t => played.value.set(t.move, '+'));
-        const settles = lastBlue.value !== undefined && !remark && settleOthers(before, after, parts.flatMap(part => part.cells));
+        const settles = lastBlue.value !== undefined && !gaveUp && settleOthers(after, parts.flatMap(part => part.cells));
         message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '')
             + (fork ? 'A fork: Red has threats that do not overlap, so Blue cannot stop them all:'
                 : parts.length ? 'Connected by templates you know:' : 'Connected.');
@@ -402,25 +406,39 @@ const redMove = async (i: number) => {
 
 /**
  * After an answer that connects with known templates: had Blue intruded anywhere else outside
- * their carriers, the same answer would work. Those cells get a ✓, and Blue's other tries from
- * the same position are dropped; after the first answer, so are the intrusions waiting in the
- * queue, settled with this one.
+ * their carriers, the same answer would work. Those cells get a ✓; after the first answer, the
+ * intrusions waiting in the queue are settled with this one.
  */
-const settleOthers = (before: Uint8Array, after: Uint8Array, carrier: number[]): boolean => {
+const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
     const t = task.value!;
     const used = new Set(carrier);
     const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
     if (!free.length) return false;
     free.forEach(i => played.value.set(i, '✓'));
-    const parent = (s: Uint8Array, blue: number) => s.map((c, i) => i === blue ? EMPTY : c).join();
-    const here = parent(before, lastBlue.value!);
-    branches = branches.filter(b => !free.includes(b.blue) || parent(b.state, b.blue) !== here);
     if (seconds.length === 1) {
         const settled = queue.value.filter(q => q.card.id === t.card.id && q.kind === 'defend' && free.includes(q.intrusion!));
         alsoSettled = settled.map(q => q.item!);
         queue.value = queue.value.filter(q => !settled.includes(q));
     }
     return true;
+};
+
+/** Blue's other tries from the same position that this answer also beats: dropped, and marked ✓. */
+const settleTries = async (before: Uint8Array, i: number): Promise<number> => {
+    if (lastBlue.value === undefined) return 0;
+    const parent = (s: Uint8Array, blue: number) => s.map((c, j) => j === blue ? EMPTY : c).join();
+    const here = parent(before, lastBlue.value);
+    const tries = branches.filter(b => parent(b.state, b.blue) === here && b.state[i] === EMPTY);
+    let beaten = 0;
+    for (const b of tries) {
+        const answered = b.state.slice();
+        answered[i] = RED;
+        if (await call('redWins', answered, BLUE) !== true) continue;
+        branches = branches.filter(other => other !== b);
+        played.value.set(b.blue, '✓');
+        beaten++;
+    }
+    return beaten;
 };
 
 /** Back to where Blue had a choice: Blue tries the latest move not yet defended. */
