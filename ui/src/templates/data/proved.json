@@ -1,5 +1,4 @@
 [
- "ziggurat",
  "edge-template-iii2b",
  "edge-template-iii2d",
  "edge-template-iii2g",
@@ -45,10 +44,6 @@
  "edge-template-iv2a-crescented",
  "edge-template-iv2a-crescented-twice",
  "overlap-edge-template-ii",
- "bridge",
- "wheel",
- "trapezoid",
- "crescent",
  "span",
  "parallelogram",
  "box",
