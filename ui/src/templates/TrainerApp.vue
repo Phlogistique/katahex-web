@@ -366,7 +366,7 @@ const redMove = async (i: number) => {
         const links = known.chain.links;
         tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
         legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
-        const settles = seconds.length === 1 && !branches.length && !wasteful && settleOthers(after, known.chain.carrier);
+        const settles = lastBlue.value !== undefined && !remark && settleOthers(before, after, known.chain.carrier);
         message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '')
             + (links.length ? 'Connected by templates you know:' : 'Connected.');
         if (branches.length && seconds.length < MAX_ANSWERS) branchWaiting.value = true;
@@ -395,19 +395,25 @@ const redMove = async (i: number) => {
 };
 
 /**
- * After a first answer that connects with known templates: wherever else Blue intrudes outside
- * their carriers, the same answer works. Those cells get a ✓, and the intrusions waiting in the
- * queue are settled with this one.
+ * After an answer that connects with known templates: had Blue intruded anywhere else outside
+ * their carriers, the same answer would work. Those cells get a ✓, and Blue's other tries from
+ * the same position are dropped; after the first answer, so are the intrusions waiting in the
+ * queue, settled with this one.
  */
-const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
+const settleOthers = (before: Uint8Array, after: Uint8Array, carrier: number[]): boolean => {
     const t = task.value!;
     const used = new Set(carrier);
     const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
     if (!free.length) return false;
     free.forEach(i => played.value.set(i, '✓'));
-    const settled = queue.value.filter(q => q.card.id === t.card.id && q.kind === 'defend' && free.includes(q.intrusion!));
-    alsoSettled = settled.map(q => q.item!);
-    queue.value = queue.value.filter(q => !settled.includes(q));
+    const parent = (s: Uint8Array, blue: number) => s.map((c, i) => i === blue ? EMPTY : c).join();
+    const here = parent(before, lastBlue.value!);
+    branches = branches.filter(b => !free.includes(b.blue) || parent(b.state, b.blue) !== here);
+    if (seconds.length === 1) {
+        const settled = queue.value.filter(q => q.card.id === t.card.id && q.kind === 'defend' && free.includes(q.intrusion!));
+        alsoSettled = settled.map(q => q.item!);
+        queue.value = queue.value.filter(q => !settled.includes(q));
+    }
     return true;
 };
 
@@ -418,6 +424,7 @@ const nextBranch = () => {
     lastBlue.value = blue;
     tints.value = new Map();
     legend.value = [];
+    played.value = new Map([...played.value].filter(([, label]) => label !== '✓'));
     branchWaiting.value = false;
     message.value = 'Back to an earlier position: Blue tries this instead.';
     shownAt = performance.now();
