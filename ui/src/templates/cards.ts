@@ -111,7 +111,7 @@ export const CARDS: Card[] = [
     },
     {
         id: 'iv-2d', name: 'Edge template IV2d', category: 'Edge templates', kind: 'template',
-        hexboard: 'size="4x4" edges="bottom" visible="area(d1,a4,d4)" contents="R arrow(12):d1 b3"',
+        hexboard: 'size="4x4" edges="bottom" visible="area(d1,a4,d4)" contents="R d1 b3"',
         source: `${WIKI}Edge_template_IV2d`, prerequisites: ['ziggurat'],
     },
     {
@@ -127,7 +127,7 @@ export const CARDS: Card[] = [
         note: 'The shaded cell is not part of the template: Blue may own it.',
     },
     {
-        id: 'toms-move', name: "Tom's move", category: 'Ladder escapes', kind: 'puzzle',
+        id: 'toms-move', name: "Tom's move", category: 'Edge templates', kind: 'puzzle',
         hexboard: 'size="5x7" edges="bottom" visible="-(a2 a1 b1 f1 g1 g2)" contents="R arrow(12):b2 a3 a4 B b3 a5"',
         source: `${WIKI}Tom%27s_move`, prerequisites: ['ziggurat', 'iv-2b'],
         note: 'A 2nd and 4th row parallel ladder: connect the stone marked with an arrow, which is connected upwards.',
