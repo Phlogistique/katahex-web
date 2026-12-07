@@ -1615,7 +1615,8 @@
   "meaning": "A 5-stone extension of the trapezoid: the extra stone at e1 threatens to connect to the trapezoid in two ways, so all five red stones are connected. The gray cells mark the extension and are part of the carrier.",
   "prerequisites": [
    "trapezoid"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "trapezoid-extension-long",
@@ -1631,7 +1632,8 @@
   "meaning": "A 5-stone extension of the trapezoid: the extra stone at f2 threatens to connect to the trapezoid in two ways, so all five red stones are connected. The gray cells mark the extension and are part of the carrier.",
   "prerequisites": [
    "trapezoid"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "interior-ziggurat",
@@ -1647,7 +1649,8 @@
   "meaning": "An interior ziggurat: a solid row of red stones acts like an edge, so c1 connects to the row a4, b4, c4. The shaded cells mark the ziggurat carrier.",
   "prerequisites": [
    "ziggurat"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "interior-ziggurat-2",
@@ -1663,7 +1666,8 @@
   "meaning": "Another interior ziggurat: each cell of the ziggurat's bottom row touches a red stone, which is enough to act as an edge, so c1 connects to a4, b5 and c4. The shaded cells mark the ziggurat carrier.",
   "prerequisites": [
    "ziggurat"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "interior-iv2a-trapezoid",
@@ -1680,7 +1684,8 @@
   "prerequisites": [
    "edge-template-iv2a",
    "trapezoid"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "pivoting-template-2nd-row",
@@ -3326,7 +3331,8 @@
   "meaning": "A 2nd row ladder (red shading) reaching a red stone on the 2nd row connects to the bottom edge; the gray cells show edge template II.",
   "prerequisites": [
    "edge-template-ii"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "ladder-escape-template-iva-2nd-row",
@@ -3341,7 +3347,8 @@
   "meaning": "A 2nd row ladder (red shading) reaching the stone at i1, which edge template IV1a (gray) connects to the bottom edge, escapes.",
   "prerequisites": [
    "edge-template-iv1a"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "ladder-escape-template-iiia-4th-row",
@@ -3356,7 +3363,8 @@
   "meaning": "A 4th row ladder (red shading) reaching the stone at f3, which the ziggurat (gray) connects to the bottom edge, escapes.",
   "prerequisites": [
    "ziggurat"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "ladder-escape-template-iva-4th-row",
@@ -3372,7 +3380,8 @@
   "prerequisites": [
    "edge-template-iv1a",
    "bridge"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "third-row-ladder-escape-two-stones",
@@ -3454,10 +3463,11 @@
    "visible": "area(a5,k5,k1,e1)",
    "contents": "R h3 i2 B i3 B b4 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:f2 B 6:e3 R 7:e2 B 8:f4 R 9:f3 B 10:e4 R 11:g5 S area(c3,b5,h5,h3,i2,i1,g1)"
   },
-  "meaning": "The position left by 4th row joseki C escapes a 3rd row ladder that comes from far enough away; the key is the move 5, after which Red connects by a span.",
+  "meaning": "The position left by 4th row joseki C escapes a 3rd row ladder that comes from far enough away; the key is the move 5, after which Red connects by a span. The connection only needs the shaded area.",
   "prerequisites": [
    "span"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "toms-move",
@@ -5015,10 +5025,11 @@
    "size": "7x7",
    "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 S c5 b6 c6 e7 e6 f6"
   },
-  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here the red stone at c5 with b6 and c6, and the blue stone at e7 with e6 and f6.",
+  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here the red stone at c5 with b6 and c6, and the blue stone at e7 with e6 and f6. The shading marks the two triangles.",
   "prerequisites": [
    "dead-cell-1"
-  ]
+  ],
+  "shading": "highlight"
  },
  {
   "id": "inferiority-example-1",
