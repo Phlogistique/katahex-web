@@ -4859,7 +4859,7 @@
    "size": "5x5",
    "edges": "bottom right",
    "visible": "area(b5,e5,e2)",
-   "contents": "a:b5 b:c5 c:d5 d:e5 e:c4 f:d4 g:e4 h:d3 i:e3 j:e2 R e:c4 S red:area(b5,e5,e4,c4)"
+   "contents": "E a:b5 b:c5 c:d5 d:e5 e:c4 f:d4 g:e4 h:d3 i:e3 j:e2 R e:c4 S red:area(b5,e5,e4,c4)"
   },
   "meaning": "In the empty 10-cell acute corner, a red stone at e captures a, b, c, d, f and g, so e capture-dominates those six moves.",
   "prerequisites": []
@@ -5661,9 +5661,9 @@
   "source": "https://www.hexwiki.net/index.php/Dead_cell",
   "hexboard": {
    "size": "5x5",
-   "contents": "B a3 R b4 c2"
+   "contents": "B a3 R b4 c2 E *:b3"
   },
-  "meaning": "b3 is vulnerable for Blue: if Blue plays b3, Red answers c3 and kills it. So if Blue wants to intrude into this bridge, Blue should play c3.",
+  "meaning": "One cell of this bridge is vulnerable for Blue: if Blue plays there, Red answers next to it and Blue's stone is dead. So Blue should intrude at the other cell. Find the vulnerable cell.",
   "prerequisites": [
    "bridge",
    "dead-cell-1"

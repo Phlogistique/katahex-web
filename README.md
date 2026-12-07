@@ -543,6 +543,12 @@ catalogue or the solver, regenerate that list from `ui/` (it takes a few minutes
 Other templates, ladder escapes, switchbacks and foldbacks whose diagram marks a region get an
 exercise where the player paints that region around the given stones.
 
+Captured and vulnerable cells also get an exercise where Blue plays into them and the player
+answers so that Blue's stone is dead. Red's correct answers are stored in `data/kills.json`, which
+the trainer reads without searching. After a change to those cards, regenerate the file from `ui/`:
+
+    npx esbuild scripts/prove-kills.ts --bundle --platform=node --outfile=/tmp/kills.cjs && node /tmp/kills.cjs
+
 `solver.ts` judges the defences exactly, on the carrier alone, every cell outside it counted as
 Blue's. Templates the player has been introduced to end a line: once Red is joined by known
 templates whose carriers do not overlap, or has two such threats that do not overlap, the

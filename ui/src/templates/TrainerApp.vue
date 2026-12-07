@@ -8,13 +8,16 @@ import { computed, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call } from './client.js';
+import kills from './data/kills.json';
 import { drawingMatches, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
+import { killerOf, type Proof, targetsOf } from './kill.js';
 import { BLUE, EMPTY, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
 
-type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells';
+type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells' | 'kill';
+const KILLS: Record<string, Proof> = kills;
 interface Task {
     card: Card;
     kind: TaskKind;
@@ -76,7 +79,8 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
-    return [{ card, kind, item: `${card.id}/${kind}` }, ...space];
+    const kill = card.id in KILLS ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
+    return [{ card, kind, item: `${card.id}/${kind}` }, ...space, ...kill];
 };
 
 const shuffle = <T,>(list: T[]) => {
@@ -165,6 +169,7 @@ const played = ref(new Map<number, string>());
 /* Cells */
 const targets = ref(new Set<number>());
 const marked = ref(new Set<number>());
+let killer: ReturnType<typeof killerOf>;
 
 const start = async (t: Task) => {
     setup.value = setupOf(t.card);
@@ -238,12 +243,11 @@ const start = async (t: Task) => {
         message.value = t.card.note ?? 'Play Red\'s moves.';
         playBlueSteps();
     } else if (t.kind === 'cells') {
-        const position = setup.value.position;
-        targets.value = new Set(setup.value.region.hexes
-            .map((h, i) => [hexKey(h), i] as const)
-            .filter(([k]) => position.labels.get(k) === '*' || position.shades.get(k) === 'red')
-            .map(([, i]) => i));
+        targets.value = new Set(targetsOf(setup.value));
         message.value = t.card.note ?? 'Find the marked cells.';
+    } else if (t.kind === 'kill') {
+        killer = killerOf(t.card.hexboard, setup.value);
+        playBlueKill();
     }
     shownAt = performance.now();
     // Solve the position while the player thinks: the solver keeps what it proves, so judging
@@ -302,6 +306,7 @@ const tap = async (h: Hex) => {
     }
     if (state.value[i] !== EMPTY) return;
     if (t.kind === 'sequence') return tapSequence(i);
+    if (t.kind === 'kill') return tapKill(i);
     await redMove(i);
 };
 
@@ -512,6 +517,42 @@ const tapSequence = (i: number) => {
     shownAt = performance.now();
 };
 
+/** Blue plays where Red must answer, in a position of the stored proof; none left ends the task. */
+const playBlueKill = () => {
+    const proof = KILLS[task.value!.card.id];
+    const moves = Object.entries(proof[killer.keyOf(state.value)] ?? {}).filter(([, answers]) => !answers.includes('-'));
+    if (!moves.length) {
+        message.value = 'Correct: Blue\'s stones there are dead.';
+        finish(gradeOf(0, average(seconds), 3));
+        return;
+    }
+    const [blue] = moves[Math.floor(Math.random() * moves.length)];
+    const next = state.value.slice();
+    next[killer.cellOf(blue)] = BLUE;
+    state.value = next;
+    lastBlue.value = killer.cellOf(blue);
+    message.value = 'Blue plays into cells Red can kill. Answer so that Blue\'s stone is dead.';
+    shownAt = performance.now();
+};
+
+const tapKill = (i: number) => {
+    const t = task.value!;
+    const before = state.value.slice();
+    before[lastBlue.value!] = EMPTY;
+    const answers = KILLS[t.card.id][killer.keyOf(before)][killer.nameOf(lastBlue.value!)];
+    if (!answers.includes(killer.nameOf(i))) {
+        rings.value = new Map([...answers.filter(a => a !== '-').map(a => [killer.cellOf(a), '#1a9850'] as const), [i, '#d73027']]);
+        message.value = 'Not quite: Red kills it at the cells ringed in green.';
+        finish(1);
+        return;
+    }
+    seconds.push(elapsed());
+    const next = state.value.slice();
+    next[i] = RED;
+    state.value = next;
+    playBlueKill();
+};
+
 const checkCells = () => {
     const took = elapsed();
     const right = targets.value.size === marked.value.size && [...targets.value].every(i => marked.value.has(i));
@@ -542,7 +583,7 @@ const lookPlay = (h: Hex): CellLook => {
         tint: tints.value.get(i),
     };
     if (t.kind === 'cells' && marked.value.has(i) && !finished.value) look.ring = '#333';
-    if (t.kind === 'defend' || t.kind === 'solve') {
+    if (t.kind === 'defend' || t.kind === 'solve' || t.kind === 'kill') {
         if (i === lastBlue.value && !look.ring) look.label = '•';
     }
     return look;
