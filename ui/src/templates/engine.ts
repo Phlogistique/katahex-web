@@ -47,11 +47,13 @@ const patternsOf = (cards: Card[]): Pattern[] =>
     cards.filter(card => card.kind === 'template').map(card => patternOf(card.id, positionFromHexboard(card.hexboard)));
 
 export interface Known {
+    /** How Red is connected, by stones or by known templates; null if Red is not yet. */
     chain: Chain | null;
-    /** With Blue to move: where Blue must play to stop Red's known one-move connections. */
+    /**
+     * With Blue to move: where Blue must play to stop Red's known one-move connections, or, if
+     * Blue cannot stop them all, where Blue can stop some.
+     */
     mustplay: number[];
-    /** Red is connected, by stones or by known templates, whatever Blue does. */
-    done: boolean;
 }
 
 export class CardEngine {
@@ -64,8 +66,9 @@ export class CardEngine {
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, patternsOf(CARDS));
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
-        const knowsBridge = known.some(c => c.id === 'bridge') && known.some(c => c.id === 'edge-ii');
-        this.known = new Solver(region, goal, patternsOf(known), knowsBridge);
+        // Two groups with two empty cells in common are connected, but unless they make a bridge
+        // the player still has to answer there: the line goes on.
+        this.known = new Solver(region, goal, patternsOf(known), false);
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
@@ -86,22 +89,24 @@ export class CardEngine {
         return { wins, unknown };
     }
 
-    /** With Blue to move: is Red connected by what the player knows? */
+    /**
+     * With Blue to move: is Red connected by what the player knows? Two threats that do not
+     * overlap are not enough: Blue plays in one, and the player has to answer in the other.
+     */
     knownStatus(state: Uint8Array): Known {
-        if (this.known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], done: true };
+        if (this.known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [] };
         const chain = this.known.chain(state);
-        if (chain) return { chain, mustplay: [], done: true };
-        let must: number[] | null = null;
+        if (chain) return { chain, mustplay: [] };
+        const areas: number[][] = [];
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
             const s = state.slice();
             s[m] = RED;
             const threat = this.known.connected(s) ? [] : this.known.chain(s)?.carrier;
-            if (threat === undefined) continue;
-            const area = new Set([m, ...threat]);
-            must = (must ?? [...state.keys()].filter(i => state[i] === EMPTY)).filter(i => area.has(i));
+            if (threat !== undefined) areas.push([m, ...threat]);
         }
-        return { chain: null, mustplay: must ?? [], done: must !== null && must.length === 0 };
+        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
+        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())] };
     }
 
     /**
@@ -117,11 +122,34 @@ export class CardEngine {
         return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
-    /** The first intrusions to drill: every empty cell of the template that is not dead. */
+    /**
+     * The first intrusions to drill: every empty cell of the template that is not dead, one per
+     * set of cells the template's symmetries swap.
+     */
     intrusions(): number[] {
         const alive = this.setup.start.slice();
         this.full.fillDead(alive);
-        return [...alive.keys()].filter(i => alive[i] === EMPTY);
+        const symmetries = this.symmetries();
+        return [...alive.keys()].filter(i => alive[i] === EMPTY && symmetries.every(map => map[i] >= i));
+    }
+
+    /** The maps of cells to cells that leave the position and its goal as they are. */
+    private symmetries(): number[][] {
+        const { position, region, start, goal } = this.setup;
+        const terminals = new Set(goal.flat());
+        const result: number[][] = [];
+        for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
+            const moved = region.hexes.map(transform);
+            for (const target of region.hexes) {
+                const dc = target.c - moved[0].c, dr = target.r - moved[0].r;
+                if (position.edge && dr !== 0) continue;
+                const map = moved.map(h => region.at({ c: h.c + dc, r: h.r + dr }));
+                const same = (j: number | undefined, i: number) =>
+                    j !== undefined && start[j] === start[i] && terminals.has(j) === terminals.has(i);
+                if (map.every(same)) result.push(map as number[]);
+            }
+        }
+        return result;
     }
 }
 

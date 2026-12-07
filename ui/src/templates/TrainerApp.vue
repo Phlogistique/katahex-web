@@ -276,16 +276,12 @@ const redMove = async (i: number) => {
     }
     seconds.push(took);
     const known = await call('knownStatus', after);
-    if (known.done) {
+    if (known.chain) {
         busy.value = false;
-        if (known.chain) {
-            const links = known.chain.links;
-            tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
-            legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
-        }
-        message.value = !known.chain
-            ? 'Connected: wherever Blue plays, Red completes a template you know.'
-            : known.chain.links.length ? 'Connected by templates you know:' : 'Connected.';
+        const links = known.chain.links;
+        tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
+        legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
+        message.value = links.length ? 'Connected by templates you know:' : 'Connected.';
         finish(gradeOf(mistakes, average(seconds), 2));
         return;
     }
