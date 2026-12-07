@@ -5,7 +5,7 @@
 
 import { type Card, CARDS, cardById } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
-import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, RED, redGroups, Region, Solver } from './solver.js';
+import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { goalOf, patternOf, type Position, positionFromHexboard } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
@@ -39,11 +39,26 @@ export const setupOf = (card: Card): Setup => {
  * Every template card, as patterns for the chain finder. All are proven templates. One that
  * connects any one of several stones is no link between them, so it is left out.
  */
-const patternsOf = (cards: Card[]): Pattern[] => cards
-    .filter(card => card.kind === 'template')
-    .map(card => [card, positionFromHexboard(card.hexboard)] as const)
-    .filter(([, position]) => !position.anyOf)
-    .map(([card, position]) => patternOf(card.id, position));
+const patternsOf = (cards: Card[]): Pattern[] => cards.map(lemmaOf).filter(p => p !== null);
+
+/** A card as a pattern for the chain finder, if it is a template that connects all its stones. */
+export const lemmaOf = (card: Card): Pattern | null => {
+    const position = positionFromHexboard(card.hexboard);
+    return card.kind === 'template' && !position.anyOf ? patternOf(card.id, position) : null;
+};
+
+/** A template's stored proofs: see scripts/prove-catalogue.ts. */
+export interface TemplateProofs {
+    /** The templates the proofs rely on. */
+    library: string[];
+    valid: Proof;
+    /** By cell: Blue's proof that the template fails without it. */
+    minimal: Record<number, Proof>;
+    /** Cells the template does not need. */
+    spare: number[];
+    /** Cells the solver could not settle within its budget. */
+    undecided: number[];
+}
 
 export interface Known {
     /** How Red is connected, by stones or by known templates; null if Red is not yet. */

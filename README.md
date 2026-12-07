@@ -535,10 +535,16 @@ intrusion. Grades come from mistakes and from how long each answer took.
 Besides the cards written in `cards.ts`, the trainer makes cards from the catalogue
 (`data/catalogue.json`), transcribed from HexWiki, David King's and Matthew Seymour's pages as
 `<hexboard>` tags. A catalogue template gets a defence exercise only if the solver proves it
-within the trainer's budget; those are listed in `data/proved.json`. After a change to the
-catalogue or the solver, regenerate that list from `ui/` (it takes a few minutes):
+within the trainer's budget; those are listed in `data/proved.json`. The same script stores, in
+`data/proofs.json`, a proof of each template's validity and of its minimality (that every cell
+is needed). After a change to the catalogue or the solver, regenerate both from `ui/` (it takes
+about an hour):
 
     npx esbuild scripts/prove-catalogue.ts --bundle --platform=node --outfile=/tmp/prove.cjs && node /tmp/prove.cjs
+
+Check the stored proofs, which takes a few minutes and needs no search:
+
+    npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
 
 Other templates, ladder escapes, switchbacks and foldbacks whose diagram marks a region get an
 exercise where the player paints that region around the given stones.

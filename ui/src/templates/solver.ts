@@ -168,6 +168,12 @@ export interface Chain {
 
 class OutOfBudget extends Error {}
 
+/** The winner's move by position, a position named by the cells changed since the start ("3B 7R"). */
+export type Proof = Record<string, number>;
+
+const diffKey = (start: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => s[i] !== start[i])
+    .map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
+
 const INFINITY = 1e9;
 
 /** A short string naming a position: two bits per cell, seven cells per character. */
@@ -381,9 +387,7 @@ export class Solver {
 
     /** Whether Red wins this position with `toMove` to play. */
     redWins(state: Uint8Array, toMove: Colour): boolean {
-        const s = state.slice();
-        this.fillDead(s);
-        return this.prove(s, toMove, INFINITY, INFINITY).proof === 0;
+        return this.prove(this.filled(state), toMove, INFINITY, INFINITY).proof === 0;
     }
 
     /** Like redWins, but gives up, answering undefined, after searching `budget` positions. */
@@ -397,6 +401,68 @@ export class Solver {
         } finally {
             this.budget = Infinity;
         }
+    }
+
+    /**
+     * After `redWins` or `tryRedWins` has settled this position: the winner's move in every
+     * position of the proof, as `checkProof` reads it.
+     */
+    proofOf(state: Uint8Array, toMove: Colour): Proof {
+        const winner = this.table.get(keyOf(this.filled(state)) + toMove)!.proof === 0 ? RED : BLUE;
+        const proof: Proof = {};
+        const seen = new Set<string>();
+        const walk = (s: Uint8Array, mover: Colour) => {
+            const key = keyOf(s) + mover;
+            if (seen.has(key)) return;
+            seen.add(key);
+            const moves = this.expand(s, mover);
+            if (typeof moves === 'boolean') return;
+            const other = mover === RED ? BLUE : RED;
+            if (mover !== winner) return moves.forEach(m => walk(this.child(s, m, mover), other));
+            const m = moves.find(m => {
+                const entry = this.table.get(keyOf(this.child(s, m, mover)) + other);
+                return entry?.[winner === RED ? 'proof' : 'disproof'] === 0;
+            })!;
+            proof[diffKey(state, s)] = m;
+            walk(this.child(s, m, mover), other);
+        };
+        walk(this.filled(state), toMove);
+        return proof;
+    }
+
+    /**
+     * Whether `proof` shows that `winner` wins, without searching: the winner plays the stored
+     * moves, the other player tries every move the mustplay leaves, and each line ends in a
+     * position whose outcome the chain finder or Blue's cut rules settle.
+     */
+    checkProof(state: Uint8Array, toMove: Colour, winner: Colour, proof: Proof): boolean {
+        const memo = new Map<string, boolean>();
+        const holds = (s: Uint8Array, mover: Colour): boolean => {
+            const key = keyOf(s) + mover;
+            if (!memo.has(key)) {
+                const moves = this.expand(s, mover);
+                const other = mover === RED ? BLUE : RED;
+                const m = proof[diffKey(state, s)];
+                memo.set(key, typeof moves === 'boolean' ? moves === (winner === RED)
+                    : mover === winner ? s[m] === EMPTY && holds(this.child(s, m, mover), other)
+                        : moves.every(m => holds(this.child(s, m, mover), other)));
+            }
+            return memo.get(key)!;
+        };
+        return holds(this.filled(state), toMove);
+    }
+
+    private filled(state: Uint8Array) {
+        const s = state.slice();
+        this.fillDead(s);
+        return s;
+    }
+
+    private child(s: Uint8Array, m: number, mover: Colour) {
+        const child = s.slice();
+        child[m] = mover;
+        this.fillDead(child);
+        return child;
     }
 
     /**
@@ -483,12 +549,7 @@ export class Solver {
         // Red needs one move that wins (an OR node), Blue needs one that cuts.
         const [mine, theirs] = toMove === RED ? ['proof', 'disproof'] as const : ['disproof', 'proof'] as const;
         const limit = { proof, disproof };
-        const children = moves.map(m => {
-            const child = s.slice();
-            child[m] = toMove;
-            this.fillDead(child);
-            return child;
-        });
+        const children = moves.map(m => this.child(s, m, toMove));
         for (;;) {
             const entries = children.map(c => this.table.get(keyOf(c) + other) ?? { proof: 1, disproof: 1 });
             entry[mine] = Math.min(...entries.map(e => e[mine]));
