@@ -56,15 +56,37 @@ export class Walls {
         // Blue may own, is a Blue stone like any other.
         const ring = this.outerRing();
         this.banned = new Uint8Array(this.hexes.length);
-        this.side = new Uint8Array(this.hexes.length);
-        this.hexes.forEach((h, i) => {
-            if (above(h) && x(h) === 0) this.banned[i] = 1;
-            else if (ring.has(i)) this.side[i] = x(h) <= 0 ? 1 : 2;
-        });
+        this.hexes.forEach((h, i) => { if (above(h) && x(h) === 0) this.banned[i] = 1; });
         const crosses = (a: Hex, b: Hex) => above(a) && above(b) && Math.sign(x(a)) !== Math.sign(x(b));
         this.adjacent = this.hexes.map((h, i) => this.banned[i] ? [] : neighbours(h)
             .map(o => this.index.get(hexKey(o)))
             .filter((j): j is number => j !== undefined && !this.banned[j] && !crosses(h, this.hexes[j])));
+        // The obvious test, which side of the line an outside cell is on, fails where the outside
+        // runs slantwise under the stone: it would end on both sides. So each side is the stretch of
+        // the outside followed round from where the line leaves it at the top.
+        this.side = new Uint8Array(this.hexes.length);
+        let joined = false;
+        const top = [...ring].filter(i => this.banned[i]).sort((a, b) => this.hexes[b].r - this.hexes[a].r)[0];
+        for (const o of top === undefined ? [] : neighbours(this.hexes[top])) {
+            const start = this.index.get(hexKey(o));
+            if (start === undefined || !ring.has(start) || this.banned[start] || this.side[start]) continue;
+            const side = x(o) < 0 ? 1 : 2;
+            const stack = [start];
+            this.side[start] = side;
+            while (stack.length) {
+                for (const j of this.adjacent[stack.pop()!]) {
+                    if (!ring.has(j)) continue;
+                    if (this.side[j]) {
+                        joined ||= this.side[j] !== side;
+                        continue;
+                    }
+                    this.side[j] = side;
+                    stack.push(j);
+                }
+            }
+        }
+        // Both sides meet below the stone: the outside does not go round it.
+        if (joined) this.side.fill(0);
 
         this.placements = this.hexes.map(() => []);
         // Blue's templates: wherever one fits on these cells without crossing the line.
