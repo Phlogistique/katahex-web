@@ -220,7 +220,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 };
 
 /** The same stones on the same cells: a written card and a catalogue entry for one pattern. */
-const sameDiagram = (a: string, b: string) => {
+export const sameDiagram = (a: string, b: string) => {
     const shape = (tag: string) => {
         const p = positionFromHexboard(tag);
         return [p.region, p.red, p.blue].map(list => list.map(hexKey).sort().join(' ')).join('|');
