@@ -68,12 +68,15 @@ export interface Known {
      * Blue cannot stop them all, where Blue can stop some.
      */
     mustplay: number[];
+    /** Once the player knows forks: Red's threats with no cell in common, so Blue cannot stop them all. */
+    fork: { move: number; chain: Chain }[] | null;
 }
 
 export class CardEngine {
     readonly setup: Setup;
     private full: Solver;
     private known: Solver;
+    private forks: boolean;
     /** For a template with helper stones: the solver whose goal connects every stone. */
     private allStones?: Solver;
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
@@ -96,6 +99,7 @@ export class CardEngine {
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
         this.known = new Solver(region, goal, patternsOf(known), false);
+        this.forks = known.some(card => card.id === 'fork');
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
@@ -191,19 +195,24 @@ export class CardEngine {
      * overlap are not enough: Blue plays in one, and the player has to answer in the other.
      */
     knownStatus(state: Uint8Array): Known {
-        if (this.known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [] };
+        if (this.known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], fork: null };
         const chain = this.known.chain(state);
-        if (chain) return { chain, mustplay: [] };
-        const areas: number[][] = [];
+        if (chain) return { chain, mustplay: [], fork: null };
+        const threats: { move: number; chain: Chain }[] = [];
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
             const s = state.slice();
             s[m] = RED;
-            const threat = this.known.connected(s) ? [] : this.known.chain(s)?.carrier;
-            if (threat !== undefined) areas.push([m, ...threat]);
+            const threat = this.known.connected(s) ? { carrier: [], links: [] } : this.known.chain(s);
+            if (threat) threats.push({ move: m, chain: threat });
         }
+        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
         const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())] };
+        if (must.length || !this.forks) return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null };
+        // Two threats that do not overlap, or else all of them.
+        const pair = areas.flatMap((a, i) => areas.slice(i + 1).map((b, j) => [i, i + 1 + j]))
+            .find(([i, j]) => !areas[i].some(c => areas[j].includes(c)));
+        return { chain: null, mustplay: [], fork: pair ? pair.map(i => threats[i]) : threats };
     }
 
     /**

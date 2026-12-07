@@ -50,9 +50,16 @@ const WRITTEN: Card[] = [
         source: `${WIKI}Edge_template_II`, prerequisites: [],
     },
     {
+        id: 'fork', name: 'Fork', category: 'Edge templates', kind: 'cells',
+        hexboard: 'size="3x4" edges="bottom" visible="area(c1,a3,d3,d1)" contents="R c1 E *:b2 *:d2"',
+        source: `${WIKI}Ziggurat`, prerequisites: ['bridge', 'edge-ii'],
+        note: 'A fork: two threats that do not overlap. Blue can stop only one, so Red is connected. '
+            + 'Find two cells where a red stone would connect with templates you know, using cells that do not overlap.',
+    },
+    {
         id: 'ziggurat', name: 'Ziggurat (III1a)', category: 'Edge templates', kind: 'template',
         hexboard: 'size="3x4" edges="bottom" visible="area(c1,a3,d3,d1)" contents="R c1"',
-        source: `${WIKI}Ziggurat`, prerequisites: ['bridge', 'edge-ii'],
+        source: `${WIKI}Ziggurat`, prerequisites: ['bridge', 'edge-ii', 'fork'],
     },
     {
         id: 'dead-interior-1', name: 'Dead cell: surrounded by a red ring', category: 'Inferior cells', kind: 'cells',

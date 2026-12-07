@@ -12,7 +12,7 @@ import kills from './data/kills.json';
 import { drawingMatches, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
-import { BLUE, EMPTY, RED } from './solver.js';
+import { BLUE, type Chain, EMPTY, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
 
@@ -361,14 +361,20 @@ const redMove = async (i: number) => {
     }
     if (remark) wasteful++;
     const known = await call('knownStatus', after);
-    if (known.chain) {
+    const { chain, fork } = known;
+    if (chain || fork) {
         busy.value = false;
-        const links = known.chain.links;
-        tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
-        legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
-        const settles = lastBlue.value !== undefined && !remark && settleOthers(before, after, known.chain.carrier);
+        const names = (c: Chain) => c.links.map(link => patternName(link.pattern)).join(', ');
+        const parts = chain
+            ? chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
+            : fork!.map(t => ({ cells: [t.move, ...t.chain.carrier], name: `Red plays +${t.chain.links.length ? `, then ${names(t.chain)}` : ''}` }));
+        tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
+        legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
+        fork?.forEach(t => played.value.set(t.move, '+'));
+        const settles = lastBlue.value !== undefined && !remark && settleOthers(before, after, parts.flatMap(part => part.cells));
         message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '')
-            + (links.length ? 'Connected by templates you know:' : 'Connected.');
+            + (fork ? 'A fork: Red has threats that do not overlap, so Blue cannot stop them all:'
+                : parts.length ? 'Connected by templates you know:' : 'Connected.');
         if (branches.length && seconds.length < MAX_ANSWERS) branchWaiting.value = true;
         else finish(defenceGrade());
         return;
@@ -424,7 +430,7 @@ const nextBranch = () => {
     lastBlue.value = blue;
     tints.value = new Map();
     legend.value = [];
-    played.value = new Map([...played.value].filter(([, label]) => label !== '✓'));
+    played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '+'));
     branchWaiting.value = false;
     message.value = 'Back to an earlier position: Blue tries this instead.';
     shownAt = performance.now();
