@@ -166,7 +166,7 @@ const start = async (t: Task) => {
     if (t.kind === 'draw') {
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map();
-        message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone.`;
+        message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone; drag to colour several.`;
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
@@ -302,6 +302,15 @@ const tapDrawing = (h: Hex) => {
     if (current === undefined) next.set(k, 'carrier');
     else if (current === 'carrier') next.set(k, 'stone');
     else next.delete(k);
+    drawing.value = next;
+};
+
+/** A drag gives every cell it passes over what the cell it started on now is. */
+const paintDrawing = (h: Hex, from: Hex) => {
+    const next = new Map(drawing.value);
+    const value = next.get(hexKey(from));
+    if (value) next.set(hexKey(h), value);
+    else next.delete(hexKey(h));
     drawing.value = next;
 };
 
@@ -460,7 +469,7 @@ const lookDiagram = (h: Hex): CellLook => {
             </template>
 
             <template v-else-if="task.kind === 'draw'">
-                <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" @tap="tap" />
+                <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
                 <p>{{ message }}</p>
                 <HexBoard v-if="reveal" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
                 <p v-if="!finished">
