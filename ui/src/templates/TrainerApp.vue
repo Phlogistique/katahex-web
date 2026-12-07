@@ -132,6 +132,8 @@ let seconds: number[] = [];
 let branches: { state: Uint8Array; blue: number }[] = [];
 /** A line is over and another of Blue's tries waits for the player. */
 const branchWaiting = ref(false);
+/** Other intrusions the same answer settles, graded with this one. */
+let alsoSettled: string[] = [];
 /** A defence that branches a lot stops after this many answers. */
 const MAX_ANSWERS = 30;
 let shownAt = 0;
@@ -167,6 +169,7 @@ const start = async (t: Task) => {
     wasteful = 0;
     seconds = [];
     branches = [];
+    alsoSettled = [];
     branchWaiting.value = false;
     if (t.kind === 'intro') {
         introduced.value = new Set([...introduced.value, t.card.id]);
@@ -226,7 +229,9 @@ const finish = (grade: Grade | null) => {
     finished.value = true;
     const t = task.value!;
     if (t.item && grade !== null) {
-        items.value = { ...items.value, [t.item]: review(items.value[t.item], grade) };
+        const next = { ...items.value };
+        for (const item of [t.item, ...alsoSettled]) next[item] = review(next[item], grade);
+        items.value = next;
         saveItems(items.value);
     }
 };
@@ -303,7 +308,9 @@ const redMove = async (i: number) => {
         const links = known.chain.links;
         tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
         legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
-        message.value = remark + (links.length ? 'Connected by templates you know:' : 'Connected.');
+        const settles = seconds.length === 1 && !branches.length && !wasteful && settleOthers(after, known.chain.carrier);
+        message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '')
+            + (links.length ? 'Connected by templates you know:' : 'Connected.');
         if (branches.length && seconds.length < MAX_ANSWERS) branchWaiting.value = true;
         else finish(defenceGrade());
         return;
@@ -321,6 +328,23 @@ const redMove = async (i: number) => {
     busy.value = false;
     message.value = remark + 'Blue intrudes again.';
     shownAt = performance.now();
+};
+
+/**
+ * After a first answer that connects with known templates: wherever else Blue intrudes outside
+ * their carriers, the same answer works. Those cells get a ✓, and the intrusions waiting in the
+ * queue are settled with this one.
+ */
+const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
+    const t = task.value!;
+    const used = new Set(carrier);
+    const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
+    if (!free.length) return false;
+    free.forEach(i => played.value.set(i, '✓'));
+    const settled = queue.value.filter(q => q.card.id === t.card.id && q.kind === 'defend' && free.includes(q.intrusion!));
+    alsoSettled = settled.map(q => q.item!);
+    queue.value = queue.value.filter(q => !settled.includes(q));
+    return true;
 };
 
 /** Back to where Blue had a choice: Blue tries the latest move not yet defended. */
