@@ -3326,10 +3326,10 @@
   "hexboard": {
    "size": "3x8",
    "edges": "bottom",
-   "contents": "R a2 b2 c2 d2 h2 B a3 b3 c3 E →:e2 →:f2 →:g2 →:d3 →:e3 →:f3",
+   "contents": "R a2 b2 c2 ↑:d2 h2 B a3 b3 c3 E →:e2 →:f2 →:g2 →:d3 →:e3 →:f3",
    "visible": "a2--h2 a3--h3"
   },
-  "meaning": "Red is laddering along the 2nd row (Red a2 to d2, Blue a3 to d3) toward the red stone at h2, which edge template II connects to the bottom edge, so Red to move escapes. The cells marked → are the empty cells of the ladder.",
+  "meaning": "Red has laddered along the 2nd row (Red a2 to d2, Blue a3 to c3) toward the red stone at h2, which edge template II connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches h2. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "edge-template-ii"
   ],
@@ -3343,10 +3343,10 @@
   "hexboard": {
    "size": "4x11",
    "edges": "bottom",
-   "contents": "R a3 b3 c3 i1 B a4 b4 E →:d3 →:e3 →:c4 →:d4",
+   "contents": "R a3 b3 ↑:c3 i1 B a4 b4 E →:d3 →:e3 →:c4 →:d4",
    "visible": "i1 j1 g2--k2 a3--k3 a4--k4"
   },
-  "meaning": "Red is laddering along the 2nd row (Red a3 to c3, Blue a4 to c4) toward the red stone at i1, which edge template IV1a connects to the bottom edge, so Red to move escapes. The cells marked → are the empty cells of the ladder.",
+  "meaning": "Red has laddered along the 2nd row (Red a3 to c3, Blue a4 and b4) toward the red stone at i1, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches i1. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "edge-template-iv1a"
   ],
@@ -3360,10 +3360,10 @@
   "hexboard": {
    "size": "5x7",
    "edges": "bottom",
-   "contents": "R a2 b2 c2 f3 B a3 b3 E →:d2 →:e2 →:f2 →:c3 →:d3 →:e3",
-   "visible": "a2--f2 a3--g3 e4--g4 d5--g5"
+   "contents": "R a2 b2 ↑:c2 f3 B a3 b3 E →:d2 →:e2 →:f2 →:c3 →:d3 →:e3",
+   "visible": "a2--f2 a3--g3 a4--d4 e4--g4 a5--c5 d5--g5"
   },
-  "meaning": "Red is laddering along the 4th row (Red a2 to c2, Blue a3 to c3) toward the red stone at f3, which the ziggurat connects to the bottom edge, so Red to move escapes. The cells marked → are the empty cells of the ladder.",
+  "meaning": "Red has laddered along the 4th row (Red a2 to c2, Blue a3 and b3) toward the red stone at f3, which the ziggurat connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches f3. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "ziggurat"
   ],
@@ -3377,10 +3377,10 @@
   "hexboard": {
    "size": "6x9",
    "edges": "bottom",
-   "contents": "R a3 b3 c3 d3 g3 B a4 b4 c4 E *:f2 →:e2 →:g2 →:e3 →:f3 →:d4",
-   "visible": "e2--g2 a3--h3 a4--i4 d5--i5 c6--i6"
+   "contents": "R a3 b3 c3 ↑:d3 g3 B a4 b4 c4 E *:f2 →:e2 →:g2 →:e3 →:f3 →:d4",
+   "visible": "e2--g2 a3--h3 a4--i4 a5--c5 d5--i5 a6 b6 c6--i6"
   },
-  "meaning": "Red is laddering along the 4th row (Red a3 to d3, Blue a4 to d4) toward the red stone at g3, which edge template IV1a connects to the bottom edge; Red to move escapes because Red can double bridge to g3, and Red can also jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
+  "meaning": "Red has laddered along the 4th row (Red a3 to d3, Blue a4 to c4) toward the red stone at g3, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and Red can double bridge to g3 or jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
   "prerequisites": [
    "edge-template-iv1a",
    "bridge"
@@ -3476,7 +3476,7 @@
  {
   "id": "toms-move",
   "name": "Tom's move",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move",
   "hexboard": {
    "size": "5x7",
@@ -3493,7 +3493,7 @@
  {
   "id": "toms-move-alternative-connection-up",
   "name": "Tom's move: alternative connection up",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move",
   "hexboard": {
    "size": "5x7",
@@ -3509,7 +3509,7 @@
  {
   "id": "toms-move-tall-variant",
   "name": "Tom's move: tall variant",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move",
   "hexboard": {
    "size": "6x7",
@@ -3525,7 +3525,7 @@
  {
   "id": "toms-move-bridge-first",
   "name": "Tom's move: bridge-first variant",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move",
   "hexboard": {
    "size": "5x8",
@@ -3541,7 +3541,7 @@
  {
   "id": "toms-move-bridge-first-position",
   "name": "Tom's move: bridge-first position",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move",
   "hexboard": {
    "size": "7x7",
@@ -3555,7 +3555,7 @@
  {
   "id": "toms-move-3rd-5th",
   "name": "Tom's move for 3rd and 5th row parallel ladders",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move_for_3rd_and_5th_row_parallel_ladders",
   "hexboard": {
    "size": "6x12",
@@ -3575,7 +3575,7 @@
  {
   "id": "toms-move-3rd-5th-tall",
   "name": "Tom's move for 3rd and 5th row parallel ladders: tall variant",
-  "category": "ladder-escape-templates",
+  "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Tom's_move",
   "hexboard": {
    "size": "7x12",
