@@ -141,9 +141,11 @@ let shownAt = 0;
 const drawHexes = shallowRef<Hex[]>([]);
 const drawing = ref(new Map<string, 'carrier' | 'stone'>());
 const reveal = ref(false);
-/** When painting a carrier: the stones already on the board, and the cells to paint. */
+/** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
-let wanted = new Set<string>();
+let wanted = new Map<string, 'carrier' | 'stone'>();
+/** For a ladder escape, only the column the ladder comes in by is given: the stones are drawn too. */
+const drawStones = ref(false);
 const drawRings = ref(new Map<string, string>());
 
 /* Sequences */
@@ -188,19 +190,26 @@ const start = async (t: Task) => {
         message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone; drag to colour several.`;
     } else if (t.kind === 'carrier') {
         const { position, region, start } = setup.value;
-        const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
-        given.value = new Map(stones.map(([h, fill]) => {
-            const label = position.labels.get(hexKey(h));
-            return [hexKey(h), { fill, label: label && /^[↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
-        }));
-        for (const h of region.hexes) {
-            if (position.labels.get(hexKey(h)) === '+') given.value.set(hexKey(h), { fill: 'plain', label: '+' });
-        }
-        wanted = new Set(region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(hexKey));
+        const entry = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
+        drawStones.value = entry.length > 0;
+        const stones = [...drawStones.value ? [] : position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
+        given.value = new Map<string, CellLook>([
+            ...stones.map(([h, fill]): [string, CellLook] => {
+                const label = position.labels.get(hexKey(h));
+                return [hexKey(h), { fill, label: label && /^[↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
+            }),
+            ...entry.map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: '+' }]),
+        ]);
+        wanted = new Map([
+            ...region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const),
+            ...drawStones.value ? position.red.map(h => [hexKey(h), 'stone'] as const) : [],
+        ]);
         const near = new Set(blankBoard(setup.value).map(hexKey));
-        drawHexes.value = [...blankBoard(setup.value), ...stones.map(([h]) => h).filter(h => !near.has(hexKey(h)))];
+        drawHexes.value = [...blankBoard(setup.value), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map();
-        message.value = t.card.kind === 'carrier'
+        message.value = drawStones.value
+            ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
+            : t.card.kind === 'carrier'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
             : 'Paint the cells this sequence needs, around the stones it starts from: tap or drag.';
     } else if (t.kind === 'defend') {
@@ -406,7 +415,7 @@ const tapDrawing = (h: Hex) => {
     const next = new Map(drawing.value);
     const current = next.get(k);
     if (current === undefined) next.set(k, 'carrier');
-    else if (current === 'carrier' && task.value!.kind === 'draw') next.set(k, 'stone');
+    else if (current === 'carrier' && (task.value!.kind === 'draw' || drawStones.value)) next.set(k, 'stone');
     else next.delete(k);
     drawing.value = next;
 };
@@ -430,7 +439,7 @@ const checkDrawing = () => {
     const parse = (k: string): Hex => { const [c, r] = k.split(',').map(Number); return { c, r }; };
     const stones = cells.filter(([, v]) => v === 'stone').map(([k]) => parse(k));
     const carrier = cells.filter(([, v]) => v === 'carrier').map(([k]) => parse(k));
-    if (t.kind === 'carrier') return checkCarrier(new Set(carrier.map(hexKey)), took);
+    if (t.kind === 'carrier') return checkCarrier(took);
     if (drawingMatches(t.card, stones, carrier)) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, setup.value!.position.region.length));
@@ -441,22 +450,23 @@ const checkDrawing = () => {
     }
 };
 
-const checkCarrier = (painted: Set<string>, took: number) => {
-    const missing = [...wanted].filter(k => !painted.has(k));
-    const extra = [...painted].filter(k => !wanted.has(k));
+const checkCarrier = (took: number) => {
+    const missing = [...wanted].filter(([k, v]) => drawing.value.get(k) !== v).map(([k]) => k);
+    const extra = [...drawing.value.keys()].filter(k => !wanted.has(k));
     drawRings.value = new Map([...missing.map(k => [k, '#1a9850'] as const), ...extra.map(k => [k, '#d73027'] as const)]);
     if (!missing.length && !extra.length) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, wanted.size));
     } else {
-        message.value = 'Not quite: the cells you missed are ringed in green, those it does not need in red.';
+        message.value = 'Not quite. Here it is: the cells you missed or got wrong are ringed in green, those it does not need in red.';
+        drawing.value = new Map(wanted);
         finish(1);
     }
 };
 
 const giveUp = () => {
     reveal.value = true;
-    if (task.value!.kind === 'carrier') drawRings.value = new Map([...wanted].map(k => [k, '#1a9850']));
+    if (task.value!.kind === 'carrier') drawing.value = new Map(wanted);
     message.value = 'Here it is:';
     finish(0);
 };
