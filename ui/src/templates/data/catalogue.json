@@ -1,65 +1,5 @@
 [
  {
-  "id": "edge-template-ii",
-  "name": "Edge template II",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Edge_templates_with_one_stone",
-  "hexboard": {
-   "size": "2x2",
-   "edges": "bottom",
-   "visible": "-a1",
-   "contents": "R b1"
-  },
-  "meaning": "A red stone on the 2nd row is connected to the bottom edge: if Blue takes one of the two edge cells below it, Red takes the other. Matthew Seymour's book calls it template A-2.",
-  "prerequisites": []
- },
- {
-  "id": "ziggurat",
-  "name": "Ziggurat (edge template III1a)",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
-  "hexboard": {
-   "size": "3x4",
-   "edges": "bottom",
-   "visible": "area(c1,a3,d3,d1)",
-   "contents": "R c1"
-  },
-  "meaning": "A single red stone on the 3rd row is connected to the bottom edge using this 8-cell carrier, even if Blue moves first. It is the most common 3rd row template. Matthew Seymour's book calls it template A-3.",
-  "prerequisites": [
-   "edge-template-ii"
-  ]
- },
- {
-  "id": "edge-template-iii1b",
-  "name": "Edge template III1b",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
-  "hexboard": {
-   "size": "3x5",
-   "edges": "bottom",
-   "visible": "area(c1,a3,e3,e1)",
-   "contents": "R d1 S c3"
-  },
-  "meaning": "A single red stone on the 3rd row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Shaded cells are outside the carrier. Matthew Seymour's book calls it template B-3.",
-  "prerequisites": [
-   "ziggurat"
-  ]
- },
- {
-  "id": "edge-template-iii2a",
-  "name": "Edge template III2a",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
-  "hexboard": {
-   "size": "3x3",
-   "edges": "bottom",
-   "visible": "-a1",
-   "contents": "R b1 c1"
-  },
-  "meaning": "With red stones at b1, c1 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark b1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template C-3.",
-  "prerequisites": []
- },
- {
   "id": "edge-template-iii2b",
   "name": "Edge template III2b",
   "category": "edge-templates",
@@ -128,7 +68,7 @@
   },
   "meaning": "With red stones at b1, d1 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. David King's diagram marks b1 with ↑ as the stone that must connect; the other stones help.",
   "prerequisites": [
-   "edge-template-ii",
+   "edge-ii",
    "edge-template-iii2b",
    "ziggurat"
   ]
@@ -146,39 +86,6 @@
   },
   "meaning": "With red stones at c1, a2 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first.",
   "prerequisites": []
- },
- {
-  "id": "edge-template-iv1a",
-  "name": "Edge template IV1a",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "4x7",
-   "edges": "bottom",
-   "visible": "area(e1,c2,a4,g4,g2,f1)",
-   "contents": "R e1"
-  },
-  "meaning": "A single red stone on the 4th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Matthew Seymour's book calls it template A-4.",
-  "prerequisites": [
-   "ziggurat",
-   "edge-template-iii1b"
-  ]
- },
- {
-  "id": "edge-template-iv1b",
-  "name": "Edge template IV1b",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "4x8",
-   "edges": "bottom",
-   "visible": "area(e1,c2,a4,h4,h2,g1)",
-   "contents": "R f1 S e3"
-  },
-  "meaning": "A single red stone on the 4th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Shaded cells are outside the carrier. Matthew Seymour's book calls it template B-4.",
-  "prerequisites": [
-   "ziggurat"
-  ]
  },
  {
   "id": "edge-template-iv1c",
@@ -270,38 +177,6 @@
   "prerequisites": []
  },
  {
-  "id": "edge-template-iv2a",
-  "name": "Edge template IV2a",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom",
-   "visible": "area(c1,b2,a4,d4,d1)",
-   "contents": "R c1 d1"
-  },
-  "meaning": "With red stones at c1, d1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark c1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template C-4.",
-  "prerequisites": [
-   "trapezoid"
-  ]
- },
- {
-  "id": "edge-template-iv2b",
-  "name": "Edge template IV2b",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "4x5",
-   "edges": "bottom",
-   "visible": "area(c1,b2,a4,e4,e2,d1)",
-   "contents": "R c1 b2"
-  },
-  "meaning": "With red stones at c1, b2 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark c1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template E-4.",
-  "prerequisites": [
-   "crescent"
-  ]
- },
- {
   "id": "edge-template-iv2c",
   "name": "Edge template IV2c",
   "category": "edge-templates",
@@ -315,22 +190,6 @@
   "meaning": "With red stones at e1, f1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier. Matthew Seymour's diagram marks one stone with ↑; the pattern is symmetric, so either e1 or f1 can be that stone. Matthew Seymour's book calls it template F-4.",
   "prerequisites": [
    "ziggurat"
-  ]
- },
- {
-  "id": "edge-template-iv2d",
-  "name": "Edge template IV2d",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom",
-   "visible": "area(d1,a4,d4)",
-   "contents": "R d1 b3"
-  },
-  "meaning": "With red stones at d1, b3 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark d1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template D-4.",
-  "prerequisites": [
-   "edge-template-iii2e"
   ]
  },
  {
@@ -454,7 +313,7 @@
   },
   "meaning": "With red stones at d1, f1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark one stone with ↑; the pattern is symmetric, so either d1 or f1 can be that stone. Matthew Seymour's book calls it template L-4.",
   "prerequisites": [
-   "edge-template-iv2d",
+   "iv-2d",
    "edge-template-iii2e"
   ]
  },
@@ -604,10 +463,10 @@
   "meaning": "A single red stone on the 5th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Matthew Seymour's book calls it template A-5.",
   "prerequisites": [
    "ziggurat",
-   "edge-template-iv1a",
-   "edge-template-iv1b",
-   "edge-template-iii1b",
-   "edge-template-iv2a",
+   "iv-1a",
+   "iv-1b",
+   "iii-1b",
+   "iv-2a",
    "edge-template-iv2p"
   ]
  },
@@ -667,10 +526,10 @@
   "meaning": "A single red stone on the 5th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier.",
   "prerequisites": [
    "ziggurat",
-   "edge-template-iii1b",
+   "iii-1b",
    "edge-template-iv1d",
    "toms-move-3rd-5th",
-   "edge-template-iv2b"
+   "iv-2b"
   ]
  },
  {
@@ -1014,8 +873,8 @@
   },
   "meaning": "A single red stone on the 6th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier.",
   "prerequisites": [
-   "edge-template-iv1a",
-   "edge-template-iv1b",
+   "iv-1a",
+   "iv-1b",
    "toms-move",
    "trapezoid",
    "ziggurat"
@@ -1079,7 +938,7 @@
   "meaning": "With red stones at g1, h1 (the top one on the 6th row), Red is connected to the bottom edge, even if Blue moves first.",
   "prerequisites": [
    "ziggurat",
-   "edge-template-iv1b"
+   "iv-1b"
   ]
  },
  {
@@ -1181,7 +1040,7 @@
   },
   "meaning": "Edge template IV2a with an extra red stone at d3 no longer needs the corner cell d4: the three stones connect to the bottom edge on the smaller carrier.",
   "prerequisites": [
-   "edge-template-iv2a"
+   "iv-2a"
   ]
  },
  {
@@ -1197,7 +1056,7 @@
   },
   "meaning": "Edge template IV1a with an extra red stone at c2: the corner cell a4 can be removed and the stone marked ↑ still connects to the bottom edge.",
   "prerequisites": [
-   "edge-template-iv1a"
+   "iv-1a"
   ]
  },
  {
@@ -1213,7 +1072,7 @@
   },
   "meaning": "Edge template IV1a with an extra red stone at g2: the corner cell g4 can be removed and the stone marked ↑ still connects to the bottom edge.",
   "prerequisites": [
-   "edge-template-iv1a"
+   "iv-1a"
   ]
  },
  {
@@ -1277,7 +1136,7 @@
   },
   "meaning": "Crescenting edge template IV2a lifts it one row: the red stones at c2, d1 and e1 connect to the bottom edge.",
   "prerequisites": [
-   "edge-template-iv2a",
+   "iv-2a",
    "crescent"
   ]
  },
@@ -1311,70 +1170,8 @@
   },
   "meaning": "Two edge templates whose overlap is exactly edge template II remain valid together (Theorem 7): here the red stones at d1, d3 and f1 all connect to the bottom edge.",
   "prerequisites": [
-   "edge-template-ii",
+   "edge-ii",
    "edge-template-iv2l"
-  ]
- },
- {
-  "id": "bridge",
-  "name": "Bridge",
-  "category": "interior-templates",
-  "source": "https://www.hexwiki.net/index.php/Interior_template",
-  "hexboard": {
-   "size": "3x2",
-   "edges": "none",
-   "visible": "area(b1,a2,a3,b2)",
-   "contents": "R a3 R b1"
-  },
-  "meaning": "Two red stones with two empty common neighbours are connected: if Blue takes one common cell, Red takes the other.",
-  "prerequisites": []
- },
- {
-  "id": "wheel",
-  "name": "Wheel",
-  "category": "interior-templates",
-  "source": "https://www.hexwiki.net/index.php/Interior_template",
-  "hexboard": {
-   "size": "3x3",
-   "edges": "none",
-   "visible": "-a1 c3",
-   "contents": "R a3 R b1 R c2"
-  },
-  "meaning": "Three red stones around an empty centre, each pair forming a bridge, are all connected together.",
-  "prerequisites": [
-   "bridge"
-  ]
- },
- {
-  "id": "trapezoid",
-  "name": "Trapezoid",
-  "category": "interior-templates",
-  "source": "https://www.hexwiki.net/index.php/Interior_template",
-  "hexboard": {
-   "size": "3x3",
-   "edges": "none",
-   "visible": "-c3",
-   "contents": "R a1 a3 b3 c1"
-  },
-  "meaning": "The four red stones are connected together through the four empty cells between them.",
-  "prerequisites": [
-   "bridge"
-  ]
- },
- {
-  "id": "crescent",
-  "name": "Crescent",
-  "category": "interior-templates",
-  "source": "https://www.hexwiki.net/index.php/Interior_template",
-  "hexboard": {
-   "size": "3x3",
-   "edges": "none",
-   "visible": "-c3",
-   "contents": "R a1 a3 b3 c2"
-  },
-  "meaning": "The four red stones are connected together through the empty cells between them.",
-  "prerequisites": [
-   "bridge"
   ]
  },
  {
@@ -1682,42 +1479,10 @@
   },
   "meaning": "An interior version of edge template IV2a attached to a trapezoid: all the red stones are connected together.",
   "prerequisites": [
-   "edge-template-iv2a",
+   "iv-2a",
    "trapezoid"
   ],
   "transcribed": true
- },
- {
-  "id": "pivoting-template-2nd-row",
-  "name": "Pivoting template (2nd row)",
-  "category": "pivoting-templates",
-  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
-  "hexboard": {
-   "size": "2x3",
-   "edges": "bottom",
-   "visible": "-b1",
-   "contents": "R A:a1 E B:c1"
-  },
-  "meaning": "Red can keep threatening to connect stone A to the bottom edge until Red either connects A, or occupies the empty cell B and connects B to the bottom edge.",
-  "prerequisites": [
-   "edge-template-ii"
-  ]
- },
- {
-  "id": "pivoting-template-3rd-row-a",
-  "name": "Pivoting template (3rd row, first)",
-  "category": "pivoting-templates",
-  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
-  "hexboard": {
-   "size": "3x5",
-   "edges": "bottom",
-   "visible": "area(c1,a3,d3,e1)-d1",
-   "contents": "R A:c1 E B:e1"
-  },
-  "meaning": "Red can keep threatening to connect stone A to the bottom edge until Red either connects A, or occupies the empty cell B and connects B to the bottom edge.",
-  "prerequisites": [
-   "ziggurat"
-  ]
  },
  {
   "id": "pivoting-template-3rd-row-b",
@@ -1805,8 +1570,8 @@
   "meaning": "Red can keep threatening to connect stone A to the bottom edge until Red either connects A, or occupies the empty cell B and connects B to the bottom edge. This is the worked example on the page.",
   "prerequisites": [
    "ziggurat",
-   "edge-template-iii1b",
-   "edge-template-iv1a",
+   "iii-1b",
+   "iv-1a",
    "edge-template-v2f"
   ]
  },
@@ -2380,7 +2145,7 @@
   },
   "meaning": "With a blue stone at b3, Red still connects the 3rd row stone to the bottom edge or gets a 2nd row ladder going left in b2 and a3.",
   "prerequisites": [
-   "edge-template-iii1b"
+   "iii-1b"
   ]
  },
  {
@@ -3331,7 +3096,7 @@
   },
   "meaning": "Red has laddered along the 2nd row (Red a2 to d2, Blue a3 to c3) toward the red stone at h2, which edge template II connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches h2. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
-   "edge-template-ii"
+   "edge-ii"
   ],
   "transcribed": true
  },
@@ -3348,7 +3113,7 @@
   },
   "meaning": "Red has laddered along the 2nd row (Red a3 to c3, Blue a4 and b4) toward the red stone at i1, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches i1. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
-   "edge-template-iv1a"
+   "iv-1a"
   ],
   "transcribed": true
  },
@@ -3382,7 +3147,7 @@
   },
   "meaning": "Red has laddered along the 4th row (Red a3 to d3, Blue a4 to c4) toward the red stone at g3, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and Red can double bridge to g3 or jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
   "prerequisites": [
-   "edge-template-iv1a",
+   "iv-1a",
    "bridge"
   ],
   "transcribed": true
@@ -3474,23 +3239,6 @@
   "transcribed": true
  },
  {
-  "id": "toms-move",
-  "name": "Tom's move",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a2 a1 b1 f1 g1 g2)",
-   "contents": "R arrow(12):b2 a3 a4 B b3 a5 E *:d3"
-  },
-  "meaning": "With a parallel ladder on the 2nd and 4th rows and enough empty space, Red plays at * and connects the stone marked ↑ to the bottom edge.",
-  "prerequisites": [
-   "edge-template-iv2b",
-   "ziggurat"
-  ]
- },
- {
   "id": "toms-move-alternative-connection-up",
   "name": "Tom's move: alternative connection up",
   "category": "edge-templates",
@@ -3568,7 +3316,7 @@
    "edge-template-v2m",
    "toms-move",
    "ziggurat",
-   "edge-template-iv2b",
+   "iv-2b",
    "edge-template-iv1d"
   ]
  },
@@ -4136,21 +3884,6 @@
   ]
  },
  {
-  "id": "foldback-c4",
-  "name": "C4 foldback",
-  "category": "foldbacks",
-  "source": "https://www.hexwiki.net/index.php/Foldback",
-  "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R e1 B d1--h1 h2 a3 R f2 R c1 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:d3 R 5:e2 B 6:f3 R 7:e3 B 8:d5 R 9:d4 B 10:c5 R 11:c4"
-  },
-  "meaning": "A stone at c4 gives a 4th-to-2nd row foldback even where it does not escape a 4th row ladder; Blue cannot yield, because c4 escapes the 3rd row ladder.",
-  "prerequisites": [
-   "foldback"
-  ]
- },
- {
   "id": "foldback-a3-a5-4-to-2",
   "name": "A3+A5 foldback (4th to 2nd row)",
   "category": "foldbacks",
@@ -4194,20 +3927,6 @@
   "prerequisites": [
    "foldback"
   ]
- },
- {
-  "id": "dead-cell-1",
-  "name": "Dead cell pattern (1)",
-  "category": "inferior-cells",
-  "source": "https://www.hexwiki.net/index.php/Dead_cell",
-  "hexboard": {
-   "size": "2x3",
-   "edges": "none",
-   "visible": "-a1",
-   "contents": "R a2 b1 c1 c2 E *:b2"
-  },
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
  },
  {
   "id": "dead-cell-2",
@@ -4266,20 +3985,6 @@
   "prerequisites": []
  },
  {
-  "id": "dead-cell-6",
-  "name": "Dead cell pattern (6)",
-  "category": "inferior-cells",
-  "source": "https://www.hexwiki.net/index.php/Dead_cell",
-  "hexboard": {
-   "size": "2x5",
-   "edges": "bottom",
-   "visible": "-a1",
-   "contents": "R b2 d2 E *:c2"
-  },
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
- },
- {
   "id": "dead-cell-7",
   "name": "Dead cell pattern (7)",
   "category": "inferior-cells",
@@ -4332,23 +4037,7 @@
   },
   "meaning": "Both c3 and d3 are dead, so either one can be coloured blue without changing the position, but not both at once.",
   "prerequisites": [
-   "dead-cell-1"
-  ]
- },
- {
-  "id": "captured-cells-edge-template-ii",
-  "name": "Captured cells of edge template II",
-  "category": "inferior-cells",
-  "source": "https://www.hexwiki.net/index.php/Captured_cell",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "area(c3,a5,d5,d3)",
-   "contents": "R c4 S red:(b5 c5) E a:b5 b:c5"
-  },
-  "meaning": "The two shaded cells are captured by Red: if Blue plays a, Red plays b and kills a, and the other way round.",
-  "prerequisites": [
-   "edge-template-ii"
+   "dead-interior-1"
   ]
  },
  {
@@ -4363,7 +4052,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4378,7 +4067,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4393,7 +4082,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4408,7 +4097,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4423,7 +4112,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4438,7 +4127,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4453,7 +4142,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4468,7 +4157,7 @@
   },
   "meaning": "The two red-shaded cells are captured by Red: if Blue plays in one, Red plays the other and Blue's stone becomes dead.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4484,8 +4173,8 @@
   },
   "meaning": "Red b2 captures the two cells marked *, which then make the cells marked + dead and therefore also captured.",
   "prerequisites": [
-   "captured-cells-edge-template-ii",
-   "dead-cell-1"
+   "captured-ii",
+   "dead-interior-1"
   ]
  },
  {
@@ -4595,7 +4284,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4611,7 +4300,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4627,7 +4316,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4643,7 +4332,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4659,7 +4348,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4675,7 +4364,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4691,7 +4380,7 @@
   },
   "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4739,7 +4428,7 @@
   },
   "meaning": "If Blue plays a or b, Red can answer at c, which captures all five cells and so capture-dominates the plain reply.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -4803,7 +4492,7 @@
   },
   "meaning": "In edge template IV2d, the three red-shaded cells are Red fillin with concession {b} or {a, c}; the cells marked * are already captured.",
   "prerequisites": [
-   "edge-template-iv2d"
+   "iv-2d"
   ]
  },
  {
@@ -4877,7 +4566,7 @@
   },
   "meaning": "The blue stone at b2 can be replaced by a red stone without changing the position: this is the useless triangle.",
   "prerequisites": [
-   "dead-cell-1"
+   "dead-interior-1"
   ]
  },
  {
@@ -5031,7 +4720,7 @@
   },
   "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here the red stone at c5 with b6 and c6, and the blue stone at e7 with e6 and f6. The cells marked * are the empty cells of the two triangles.",
   "prerequisites": [
-   "dead-cell-1"
+   "dead-interior-1"
   ],
   "transcribed": true
  },
@@ -5048,7 +4737,7 @@
   },
   "meaning": "Both cells marked X are inferior for Red: after Blue Y, both are captured by Red, since Red gets at least one of them and kills the other.",
   "prerequisites": [
-   "captured-cells-edge-template-ii"
+   "captured-ii"
   ]
  },
  {
@@ -5064,7 +4753,7 @@
   },
   "meaning": "X is inferior for Red because Blue Y strongly reverses it: the position after Red X and Blue Y is equivalent to the position before.",
   "prerequisites": [
-   "edge-template-iv2b"
+   "iv-2b"
   ]
  },
  {
@@ -5080,7 +4769,7 @@
   },
   "meaning": "Two adjacent red stones on the 2nd row stay connected to the bottom edge even if Blue moves twice in the carrier: a single Blue intrusion is not even a threat.",
   "prerequisites": [
-   "edge-template-ii"
+   "edge-ii"
   ]
  },
  {
@@ -5128,7 +4817,7 @@
   },
   "meaning": "Three adjacent red stones on the 4th row stay connected to the bottom edge even if Blue moves twice in the carrier.",
   "prerequisites": [
-   "edge-template-iv2a"
+   "iv-2a"
   ]
  },
  {
@@ -5666,7 +5355,7 @@
   "meaning": "One cell of this bridge is vulnerable for Blue: if Blue plays there, Red answers next to it and Blue's stone is dead. So Blue should intrude at the other cell. Find the vulnerable cell.",
   "prerequisites": [
    "bridge",
-   "dead-cell-1"
+   "dead-interior-1"
   ],
   "transcribed": true
  },
@@ -6171,7 +5860,7 @@
   },
   "meaning": "The red stone marked ↑ (b1, 2nd row) is connected to the bottom edge, with help from the other red stones (c1).",
   "prerequisites": [
-   "edge-template-ii"
+   "edge-ii"
   ],
   "transcribed": true
  },

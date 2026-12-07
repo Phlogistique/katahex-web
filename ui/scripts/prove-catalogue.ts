@@ -10,7 +10,7 @@
  */
 import { writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
-import { type Card, cardOf, CARDS, type Entry, sameDiagram } from '../src/templates/cards.js';
+import { type Card, cardOf, CARDS, type Entry } from '../src/templates/cards.js';
 import { BUDGET, setupOf } from '../src/templates/engine.js';
 import { BLUE, EMPTY, type Pattern, Solver } from '../src/templates/solver.js';
 import { patternOf, positionFromHexboard } from '../src/templates/template.js';
@@ -22,12 +22,9 @@ const lemma = (card: Card): Pattern | null => {
     const position = positionFromHexboard(card.hexboard);
     return card.kind === 'template' && !position.anyOf ? patternOf(card.id, position) : null;
 };
-const writtenCards = CARDS.filter(card => !fromCatalogue.has(card.id));
-const written = writtenCards.map(lemma).filter(p => p !== null);
-// Entries that repeat a written card are not cards of their own.
+const written = CARDS.filter(card => !fromCatalogue.has(card.id)).map(lemma).filter(p => p !== null);
 const candidates = entries.map(entry => cardOf(entry, () => true))
-    .filter((card): card is Card => (card?.kind === 'template' || card?.kind === 'pivot')
-        && !writtenCards.some(w => w.id === card.id || sameDiagram(w.hexboard, card.hexboard)))
+    .filter((card): card is Card => card?.kind === 'template' || card?.kind === 'pivot')
     .map(card => ({ card, size: setupOf(card).region.size }))
     .sort((a, b) => a.size - b.size);
 

@@ -20,8 +20,6 @@
 
 import catalogue from './data/catalogue.json';
 import provenIds from './data/proved.json';
-import { hexKey } from './geometry.js';
-import { positionFromHexboard } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
 
@@ -219,34 +217,15 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     };
 };
 
-/** The same stones on the same cells: a written card and a catalogue entry for one pattern. */
-export const sameDiagram = (a: string, b: string) => {
-    const shape = (tag: string) => {
-        const p = positionFromHexboard(tag);
-        return [p.region, p.red, p.blue].map(list => list.map(hexKey).sort().join(' ')).join('|');
-    };
-    return shape(a) === shape(b);
-};
-
 const fromCatalogue = (): Card[] => {
     const proven = new Set<string>(provenIds);
     const cards = (catalogue as Entry[])
         .map(entry => cardOf(entry, id => proven.has(id)))
         .filter((card): card is Card => card !== null);
-    // An entry that repeats a written card is that card.
-    const alias = new Map<string, string>();
-    const fresh = cards.filter(card => {
-        const twin = WRITTEN.find(w => w.id === card.id || sameDiagram(w.hexboard, card.hexboard));
-        if (twin) alias.set(card.id, twin.id);
-        return !twin;
-    });
     const order = Object.values(CATEGORIES);
-    fresh.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
-    const ids = new Set([...WRITTEN, ...fresh].map(card => card.id));
-    return fresh.map(card => ({
-        ...card,
-        prerequisites: card.prerequisites.map(id => alias.get(id) ?? id).filter(id => ids.has(id) && id !== card.id),
-    }));
+    cards.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+    const ids = new Set([...WRITTEN, ...cards].map(card => card.id));
+    return cards.map(card => ({ ...card, prerequisites: card.prerequisites.filter(id => ids.has(id)) }));
 };
 
 /** Ladders come after the rest, then the patterns built on them, written cards included. */
