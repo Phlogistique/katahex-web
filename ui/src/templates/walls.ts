@@ -63,14 +63,22 @@ export class Walls {
             .filter((j): j is number => j !== undefined && !this.banned[j] && !crosses(h, this.hexes[j])));
         // The obvious test, which side of the line an outside cell is on, fails where the outside
         // runs slantwise under the stone: it would end on both sides. So each side is the stretch of
-        // the outside followed round from where the line leaves it at the top.
+        // the outside followed round from where it crosses the line highest: at a cell on the line,
+        // or between two neighbours either side of it.
         this.side = new Uint8Array(this.hexes.length);
         let joined = false;
-        const top = [...ring].filter(i => this.banned[i]).sort((a, b) => this.hexes[b].r - this.hexes[a].r)[0];
-        for (const o of top === undefined ? [] : neighbours(this.hexes[top])) {
-            const start = this.index.get(hexKey(o));
+        let top = 0, seeds: number[] = [];
+        for (const i of ring) {
+            const across = this.banned[i] ? [i] : neighbours(this.hexes[i])
+                .map(o => this.index.get(hexKey(o)))
+                .filter(j => j !== undefined && ring.has(j) && crosses(this.hexes[i], this.hexes[j]));
+            if (!across.length || this.hexes[i].r <= top) continue;
+            top = this.hexes[i].r;
+            seeds = this.banned[i] ? neighbours(this.hexes[i]).map(o => this.index.get(hexKey(o))!) : [i, ...across as number[]];
+        }
+        for (const start of seeds) {
             if (start === undefined || !ring.has(start) || this.banned[start] || this.side[start]) continue;
-            const side = x(o) < 0 ? 1 : 2;
+            const side = x(this.hexes[start]) < 0 ? 1 : 2;
             const stack = [start];
             this.side[start] = side;
             while (stack.length) {
