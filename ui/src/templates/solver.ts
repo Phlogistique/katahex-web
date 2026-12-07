@@ -3,18 +3,20 @@
  * puzzle's visible cells. Every cell outside the region counts as Blue's.
  *
  * Red wins when some goal alternative has all its terminals (stones, or the edge) in one red
- * group. The search is a plain and/or tree with a transposition table, made fast enough by
- * three things a Hex player also uses:
+ * group. The search is a proof-number search (see `prove`), made fast enough by things a Hex
+ * player also uses:
  *   - dead cells (whose non-blue neighbours all touch each other) are filled with Blue;
  *   - known templates prove a connection without reading it out: Red has won if the terminals
  *     are chained by template instances whose carriers do not overlap (the AND rule);
  *   - Blue's mustplay: wherever Red has a move that would make such a chain, Blue has to play
- *     on that move or inside the chain's carrier.
+ *     on that move or inside the chain's carrier;
+ *   - Red's mustplay, the same from Blue's side, with Blue's templates (see walls.ts).
  * The same chain finder tells the player when a line is over: Red is connected by templates
  * they already know.
  */
 
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, neighbours } from './geometry.js';
+import { Walls } from './walls.js';
 
 export const EMPTY = 0;
 export const RED = 1;
@@ -166,9 +168,30 @@ export interface Chain {
 
 class OutOfBudget extends Error {}
 
+const INFINITY = 1e9;
+
+/** A short string naming a position: two bits per cell, seven cells per character. */
+function keyOf(s: Uint8Array): string {
+    let key = '';
+    for (let i = 0; i < s.length; i += 7) {
+        let code = 0;
+        for (let j = i; j < i + 7 && j < s.length; j++) code = code << 2 | s[j];
+        key += String.fromCharCode(code);
+    }
+    return key;
+}
+
+interface Entry {
+    proof: number;
+    disproof: number;
+    /** The moves worth trying, until the position is settled. */
+    moves?: number[];
+}
+
 export class Solver {
     readonly instances: Instance[];
-    private table = new Map<string, boolean>();
+    private table = new Map<string, Entry>();
+    private chains = new Map<string, Chain | null>();
     /** Positions searched, for measuring. */
     nodes = 0;
     /** Positions the current call may still search before it gives up with OutOfBudget. */
@@ -182,6 +205,24 @@ export class Solver {
         readonly doubleLinks = true,
     ) {
         this.instances = placePatterns(region, patterns);
+        // Blue's templates, for a goal that joins stones to the edge: cutting any one stone off
+        // the edge is enough.
+        const [alternative] = goal;
+        if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean)) {
+            const blue = patterns.filter(p => !p.helpers?.length);
+            this.walls = alternative.filter(t => t !== EDGE).map(t => new Walls(region, region.hexes[t], blue));
+        }
+    }
+
+    private walls: Walls[] = [];
+
+    /** A wall of Blue templates that cuts some stone off: its carrier, or null. */
+    blueChain(s: Uint8Array): number[] | null {
+        for (const wall of this.walls) {
+            const carrier = wall.chain(s);
+            if (carrier) return carrier;
+        }
+        return null;
     }
 
     connected(state: Uint8Array): boolean {
@@ -283,6 +324,16 @@ export class Solver {
      * terminals; null if there are none. Prefers the fewest links.
      */
     chain(state: Uint8Array, maxLinks = 4): Chain | null {
+        const key = keyOf(state) + maxLinks;
+        let result = this.chains.get(key);
+        if (result === undefined) {
+            result = this.findChain(state, maxLinks);
+            this.chains.set(key, result);
+        }
+        return result;
+    }
+
+    private findChain(state: Uint8Array, maxLinks: number): Chain | null {
         const group = redGroups(this.region, state);
         const links = this.links(state, group);
         for (const alternative of this.goal) {
@@ -320,13 +371,7 @@ export class Solver {
     redWins(state: Uint8Array, toMove: Colour): boolean {
         const s = state.slice();
         this.fillDead(s);
-        const key = String.fromCharCode(...s) + toMove;
-        let result = this.table.get(key);
-        if (result === undefined) {
-            result = this.search(s, toMove);
-            this.table.set(key, result);
-        }
-        return result;
+        return this.prove(s, toMove, INFINITY, INFINITY).proof === 0;
     }
 
     /** Like redWins, but gives up, answering undefined, after searching `budget` positions. */
@@ -342,11 +387,13 @@ export class Solver {
         }
     }
 
-    private search(s: Uint8Array, toMove: Colour): boolean {
-        this.nodes++;
-        if (--this.budget < 0) throw new OutOfBudget();
+    /**
+     * A position's outcome if it is plain, or the moves worth trying there, best first: the
+     * player's mustplay, which leaves out moves that lose to a threat outright.
+     */
+    private expand(s: Uint8Array, toMove: Colour): boolean | number[] {
         if (this.connected(s)) return true;
-        if (this.cut(s) || this.bridgeCut(s)) return false;
+        if (this.cut(s) || this.bridgeCut(s) || this.blueChain(s)) return false;
         if (this.chain(s)) return true;
 
         const empties: number[] = [];
@@ -364,7 +411,7 @@ export class Solver {
             let must = new Set(empties);
             for (const b of empties) {
                 s[b] = BLUE;
-                const bridges = this.cut(s) ? [] : this.bridgeCut(s);
+                const bridges = this.cut(s) ? [] : this.bridgeCut(s) ?? this.blueChain(s);
                 const bottlenecks = bridges ? [] : this.bottlenecks(s);
                 s[b] = EMPTY;
                 if (!bridges && bottlenecks.length < 2) continue;
@@ -372,13 +419,13 @@ export class Solver {
                 must = new Set([...must].filter(i => area.has(i)));
                 if (must.size === 0) return false;
             }
-            for (const m of must) {
+            // Moves that bring Red closest to connecting first.
+            return [...must].map(m => {
                 s[m] = RED;
-                const wins = this.redWins(s, BLUE);
+                const d = this.distance(s);
                 s[m] = EMPTY;
-                if (wins) return true;
-            }
-            return false;
+                return [m, d];
+            }).sort((a, b) => a[1] - b[1]).map(([m]) => m);
         }
 
         // Blue's mustplay: every Red move that would connect outright must be answered inside it.
@@ -397,14 +444,58 @@ export class Solver {
         // Cells that cut outright first, then those inside the most threats.
         const cuts = new Set(this.bottlenecks(s));
         const score = (i: number) => (cuts.has(i) ? 1000 : 0) + (hits.get(i) ?? 0);
-        const order = [...must].sort((a, b) => score(b) - score(a));
-        for (const b of order) {
-            s[b] = BLUE;
-            const redHolds = this.redWins(s, RED);
-            s[b] = EMPTY;
-            if (!redHolds) return false;
+        return [...must].sort((a, b) => score(b) - score(a));
+    }
+
+    /**
+     * Depth-first proof-number search: it keeps, for each position, how many positions at
+     * least must still be solved to prove it (proof) or disprove it (disproof), and always
+     * works on the line that is cheapest to settle. A Red move is as hard to prove as all of
+     * Blue's answers together, so lines where Blue has few sensible answers come first.
+     */
+    private prove(s: Uint8Array, toMove: Colour, proof: number, disproof: number): Entry {
+        const key = keyOf(s) + toMove;
+        let entry = this.table.get(key);
+        if (!entry) {
+            this.nodes++;
+            if (--this.budget < 0) throw new OutOfBudget();
+            const expanded = this.expand(s, toMove);
+            entry = typeof expanded === 'boolean'
+                ? (expanded ? { proof: 0, disproof: INFINITY } : { proof: INFINITY, disproof: 0 })
+                : { proof: 1, disproof: 1, moves: expanded };
+            this.table.set(key, entry);
         }
-        return true;
+        const moves = entry.moves;
+        if (!moves) return entry;
+        const other = toMove === RED ? BLUE : RED;
+        // Red needs one move that wins (an OR node), Blue needs one that cuts.
+        const [mine, theirs] = toMove === RED ? ['proof', 'disproof'] as const : ['disproof', 'proof'] as const;
+        const limit = { proof, disproof };
+        const children = moves.map(m => {
+            const child = s.slice();
+            child[m] = toMove;
+            this.fillDead(child);
+            return child;
+        });
+        for (;;) {
+            const entries = children.map(c => this.table.get(keyOf(c) + other) ?? { proof: 1, disproof: 1 });
+            entry[mine] = Math.min(...entries.map(e => e[mine]));
+            entry[theirs] = Math.min(INFINITY, entries.reduce((sum, e) => sum + e[theirs], 0));
+            if (entry.proof >= limit.proof || entry.disproof >= limit.disproof) break;
+            let best = 0, second = INFINITY;
+            entries.forEach((e, i) => {
+                if (e[mine] < entries[best][mine]) best = i;
+            });
+            entries.forEach((e, i) => {
+                if (i !== best) second = Math.min(second, e[mine]);
+            });
+            const childLimit = { proof: 0, disproof: 0 };
+            childLimit[mine] = Math.min(limit[mine], second + 1);
+            childLimit[theirs] = limit[theirs] - entry[theirs] + entries[best][theirs];
+            this.prove(children[best], other, childLimit.proof, childLimit.disproof);
+        }
+        if (entry.proof === 0 || entry.disproof === 0) delete entry.moves;
+        return entry;
     }
 
     /**
@@ -490,6 +581,32 @@ export class Solver {
             return nodes.some(node => !seen[node]);
         });
         return cut ? [...used] : null;
+    }
+
+    /**
+     * How many more stones Red needs to connect the first alternative, counting empty cells on
+     * the shortest path.
+     */
+    private distance(s: Uint8Array): number {
+        const n = this.region.size;
+        const [alternative] = this.goal;
+        const nodes = alternative.map(t => terminalNode(this.region, t));
+        const dist = new Int32Array(n + 1).fill(1 << 20);
+        const deque: number[] = [nodes[0]];
+        dist[nodes[0]] = 0;
+        while (deque.length) {
+            const cell = deque.shift()!;
+            for (const other of this.region.graph[cell]) {
+                if (other !== n && s[other] === BLUE) continue;
+                const step = other === n || s[other] === RED ? 0 : 1;
+                if (dist[cell] + step < dist[other]) {
+                    dist[other] = dist[cell] + step;
+                    if (step === 0) deque.unshift(other);
+                    else deque.push(other);
+                }
+            }
+        }
+        return Math.max(...nodes.map(node => dist[node]));
     }
 
     /** The cells where `mover` can play and win. */

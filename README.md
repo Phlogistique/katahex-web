@@ -538,9 +538,12 @@ templates whose carriers do not overlap, or has two such threats that do not ove
 trainer says so and moves on. The same chain finder, with every template in `cards.ts`, lets the
 solver stop reading as soon as Red has a known connection, and gives Blue's mustplay.
 
-Proving that a wrong answer loses is the slow part: the solver knows Red's templates but only
-Blue's bridges, so it reads out Red's every reply. Fourth row templates take up to a few seconds;
-an answer the solver cannot decide in its budget is not graded.
+To prove that a wrong answer loses, the solver also uses Blue's templates (`walls.ts`): Blue cuts
+a stone off if it joins the outside on the stone's left to the outside on its right, so Red's
+templates, with the colours swapped, chain Blue's walls. The search is a proof-number search,
+which reads first the lines where the opponent has fewest sensible answers. Every answer to a
+fourth row template takes under a second, and every first move of Tom's move about 7 seconds in
+all; an answer the solver cannot decide in its budget is not graded.
 
 ### Search speed, 11x11 on the Iris Xe laptop
 
