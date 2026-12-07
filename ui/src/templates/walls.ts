@@ -35,7 +35,8 @@ export class Walls {
     private readonly banned: Uint8Array;
     /** Outside cells: 1 on the stone's left, 2 on its right, 0 for the region and the line. */
     private readonly side: Uint8Array;
-    private readonly placements: Placement[] = [];
+    /** Blue's template placements, by their first stone. */
+    private readonly placements: Placement[][];
 
     constructor(region: Region, stone: Hex, patterns: Pattern[]) {
         this.n = region.size;
@@ -65,6 +66,7 @@ export class Walls {
             .map(o => this.index.get(hexKey(o)))
             .filter((j): j is number => j !== undefined && !this.banned[j] && !crosses(h, this.hexes[j])));
 
+        this.placements = this.hexes.map(() => []);
         // Blue's templates: wherever one fits on these cells without crossing the line.
         const seen = new Set<string>();
         for (const pattern of patterns) {
@@ -89,7 +91,7 @@ export class Walls {
                     const id = [placed.stones, placed.carrier, placed.edge].map(l => [...l].sort()).join('|');
                     if (seen.has(id)) continue;
                     seen.add(id);
-                    this.placements.push(placed as Placement);
+                    this.placements[placed.stones[0]!].push(placed as Placement);
                 }
             }
         }
@@ -170,7 +172,8 @@ export class Walls {
         for (const [pair, cells] of shared) {
             if (cells.length >= 2) links.push({ groups: pair.split(',').map(Number), carrier: cells.slice(0, 2) });
         }
-        for (const p of this.placements) {
+        const candidates = this.placements.filter((_, cell) => this.blue(s, cell)).flat();
+        for (const p of candidates) {
             if (!p.stones.every(i => this.blue(s, i)) || !p.edge.every(i => this.blue(s, i))) continue;
             if (p.carrier.some(i => s[i] !== EMPTY && s[i] !== BLUE) || p.carrier.some(i => this.banned[i])) continue;
             if (p.edge.length && p.edge.some(i => group[i] !== group[p.edge[0]])) continue;

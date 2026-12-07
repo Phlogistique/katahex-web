@@ -190,8 +190,11 @@ interface Entry {
 
 export class Solver {
     readonly instances: Instance[];
+    /** The instances by their first stone, so that only those on red cells are looked at. */
+    private readonly byStone: Instance[][];
     private table = new Map<string, Entry>();
     private chains = new Map<string, Chain | null>();
+    private blueChains = new Map<string, number[] | null>();
     /** Positions searched, for measuring. */
     nodes = 0;
     /** Positions the current call may still search before it gives up with OutOfBudget. */
@@ -205,6 +208,8 @@ export class Solver {
         readonly doubleLinks = true,
     ) {
         this.instances = placePatterns(region, patterns);
+        this.byStone = region.hexes.map(() => []);
+        for (const instance of this.instances) this.byStone[instance.red[0]].push(instance);
         // Blue's templates, for a goal that joins stones to the edge: cutting any one stone off
         // the edge is enough.
         const [alternative] = goal;
@@ -218,11 +223,17 @@ export class Solver {
 
     /** A wall of Blue templates that cuts some stone off: its carrier, or null. */
     blueChain(s: Uint8Array): number[] | null {
-        for (const wall of this.walls) {
-            const carrier = wall.chain(s);
-            if (carrier) return carrier;
+        const key = keyOf(s);
+        let result = this.blueChains.get(key);
+        if (result === undefined) {
+            result = null;
+            for (const wall of this.walls) {
+                result = wall.chain(s);
+                if (result) break;
+            }
+            this.blueChains.set(key, result);
         }
-        return null;
+        return result;
     }
 
     connected(state: Uint8Array): boolean {
@@ -282,7 +293,8 @@ export class Solver {
     private links(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        for (const instance of this.instances) {
+        const candidates = this.byStone.filter((_, cell) => state[cell] === RED).flat();
+        for (const instance of candidates) {
             if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
             if (instance.carrier.some(i => state[i] === BLUE)) continue;
             const groups = new Set(instance.red.map(i => group[i]));
