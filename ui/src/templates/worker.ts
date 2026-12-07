@@ -18,8 +18,9 @@ const methods = {
     redWins: (state: Uint8Array, toMove: 1 | 2) => current!.redWins(state, toMove),
     redAnswers: (state: Uint8Array) => current!.redAnswers(state),
     knownStatus: (state: Uint8Array) => current!.knownStatus(state),
-    blueMove: (state: Uint8Array, mustplay: number[]) => current!.blueMove(state, mustplay),
+    blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(state, mustplay),
     intrusions: () => current!.intrusions(),
+    betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(before, move),
 };
 
 export type Methods = typeof methods;

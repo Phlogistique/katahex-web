@@ -125,7 +125,15 @@ const tints = ref(new Map<number, string>());
 const legend = ref<{ colour: string; name: string }[]>([]);
 const lastBlue = ref<number>();
 let mistakes = 0;
+/** Answers that connected what they had to, but gave up stones that another answer kept. */
+let wasteful = 0;
 let seconds: number[] = [];
+/** The other moves Blue could have tried in this defence, each to be defended in turn. */
+let branches: { state: Uint8Array; blue: number }[] = [];
+/** A line is over and another of Blue's tries waits for the player. */
+const branchWaiting = ref(false);
+/** A defence that branches a lot stops after this many answers. */
+const MAX_ANSWERS = 30;
 let shownAt = 0;
 
 /* Drawing */
@@ -156,7 +164,10 @@ const start = async (t: Task) => {
     marked.value = new Set();
     reveal.value = false;
     mistakes = 0;
+    wasteful = 0;
     seconds = [];
+    branches = [];
+    branchWaiting.value = false;
     if (t.kind === 'intro') {
         introduced.value = new Set([...introduced.value, t.card.id]);
         localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
@@ -220,6 +231,9 @@ const finish = (grade: Grade | null) => {
     }
 };
 
+/** A defence's grade; an answer that gave up stones for nothing makes it hard at best. */
+const defenceGrade = () => Math.min(gradeOf(mistakes, average(seconds), 2), wasteful ? 3 : 5) as Grade;
+
 const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
 
 const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
@@ -227,7 +241,7 @@ const patternName = (id: string) => id === 'double' ? 'two common empty neighbou
 
 const tap = async (h: Hex) => {
     const t = task.value;
-    if (!t || busy.value || finished.value) return;
+    if (!t || busy.value || finished.value || branchWaiting.value) return;
     if (t.kind === 'draw') return tapDrawing(h);
     const i = setup.value!.region.at(h);
     if (i === undefined) return;
@@ -246,6 +260,7 @@ const tap = async (h: Hex) => {
 /** Red's move in a defence or a puzzle: judged, then answered by Blue unless the line is over. */
 const redMove = async (i: number) => {
     const took = elapsed();
+    rings.value = new Map();
     const before = state.value.slice();
     const after = before.slice();
     after[i] = RED;
@@ -271,27 +286,52 @@ const redMove = async (i: number) => {
         message.value = wins.length
             ? 'Blue can now cut. The moves that keep Red connected are ringed in green.'
             : 'Blue can now cut. Red had already lost here.';
-        finish(gradeOf(mistakes, average([...seconds, took]), 2));
+        seconds.push(took);
+        finish(defenceGrade());
         return;
     }
     seconds.push(took);
+    const better = await call('betterAnswers', before, i);
+    const remark = better.length ? 'This works, but the answers ringed in green also keep every stone connected. ' : '';
+    if (better.length) {
+        wasteful++;
+        rings.value = new Map(better.map(w => [w, '#1a9850']));
+    }
     const known = await call('knownStatus', after);
     if (known.chain) {
         busy.value = false;
         const links = known.chain.links;
         tints.value = new Map(links.flatMap((link, k) => link.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
         legend.value = links.map((link, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(link.pattern) }));
-        message.value = links.length ? 'Connected by templates you know:' : 'Connected.';
-        finish(gradeOf(mistakes, average(seconds), 2));
+        message.value = remark + (links.length ? 'Connected by templates you know:' : 'Connected.');
+        if (branches.length && seconds.length < MAX_ANSWERS) branchWaiting.value = true;
+        else finish(defenceGrade());
         return;
     }
-    const b = await call('blueMove', after, known.mustplay);
+    const [b, ...others] = await call('blueMoves', after, known.mustplay);
+    for (const other of others) {
+        const branch = after.slice();
+        branch[other] = BLUE;
+        branches.push({ state: branch, blue: other });
+    }
     const next = after.slice();
     next[b] = BLUE;
     state.value = next;
     lastBlue.value = b;
     busy.value = false;
-    message.value = 'Blue intrudes again.';
+    message.value = remark + 'Blue intrudes again.';
+    shownAt = performance.now();
+};
+
+/** Back to where Blue had a choice: Blue tries the latest move not yet defended. */
+const nextBranch = () => {
+    const { state: branch, blue } = branches.pop()!;
+    state.value = branch;
+    lastBlue.value = blue;
+    tints.value = new Map();
+    legend.value = [];
+    branchWaiting.value = false;
+    message.value = 'Back to an earlier position: Blue tries this instead.';
     shownAt = performance.now();
 };
 
@@ -487,6 +527,7 @@ const lookDiagram = (h: Hex): CellLook => {
                     </li>
                 </ul>
                 <p v-if="task.kind === 'cells' && !finished"><button @click="checkCells">Check</button></p>
+                <p v-if="branchWaiting"><button @click="nextBranch">Blue tries another move</button></p>
             </template>
 
             <p v-if="finished"><button @click="advance">Next</button></p>

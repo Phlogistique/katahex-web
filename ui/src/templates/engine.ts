@@ -60,11 +60,18 @@ export class CardEngine {
     readonly setup: Setup;
     private full: Solver;
     private known: Solver;
+    /** For a template with helper stones: the solver whose goal connects every stone. */
+    private allStones?: Solver;
 
     constructor(readonly card: Card, knownIds: string[]) {
         this.setup = setupOf(card);
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, patternsOf(CARDS));
+        const { position } = this.setup;
+        if (card.kind === 'template' && position.red.length > position.terminals.length) {
+            const stones = position.red.map(h => region.at(h)!);
+            this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], patternsOf(CARDS));
+        }
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
@@ -90,6 +97,24 @@ export class CardEngine {
     }
 
     /**
+     * The answers that would have kept every stone of the template connected, if Red's move
+     * does not and some would: the move connects what it must, but gives up more than it needs.
+     */
+    betterAnswers(before: Uint8Array, move: number): number[] {
+        const solver = this.allStones;
+        if (!solver) return [];
+        const after = before.slice();
+        after[move] = RED;
+        if (solver.tryRedWins(after, BLUE, BUDGET) !== false) return [];
+        return [...before.keys()].filter(i => {
+            if (before[i] !== EMPTY) return false;
+            const s = before.slice();
+            s[i] = RED;
+            return solver.tryRedWins(s, BLUE, BUDGET) === true;
+        });
+    }
+
+    /**
      * With Blue to move: is Red connected by what the player knows? Two threats that do not
      * overlap are not enough: Blue plays in one, and the player has to answer in the other.
      */
@@ -110,16 +135,21 @@ export class CardEngine {
     }
 
     /**
-     * Blue's next intrusion: inside the mustplay of Red's known threats when there is one, so
-     * that the move has to be answered; never a dead cell.
+     * Blue's next intrusions, one per line the player must defend: every live cell inside the
+     * mustplay of Red's known threats, one per set of cells the position's symmetries swap.
+     * With no known threat, one live cell at random.
      */
-    blueMove(state: Uint8Array, mustplay: number[]): number {
+    blueMoves(state: Uint8Array, mustplay: number[]): number[] {
         const alive = state.slice();
         this.full.fillDead(alive);
         const live = (i: number) => state[i] === EMPTY && alive[i] === EMPTY;
         const pool = mustplay.filter(live);
-        const candidates = pool.length ? pool : [...state.keys()].filter(live);
-        return candidates[Math.floor(Math.random() * candidates.length)];
+        if (pool.length === 0) {
+            const any = [...state.keys()].filter(live);
+            return [any[Math.floor(Math.random() * any.length)]];
+        }
+        const symmetries = this.symmetries(state);
+        return pool.filter(i => symmetries.every(map => map[i] >= i));
     }
 
     /**
@@ -129,13 +159,13 @@ export class CardEngine {
     intrusions(): number[] {
         const alive = this.setup.start.slice();
         this.full.fillDead(alive);
-        const symmetries = this.symmetries();
+        const symmetries = this.symmetries(this.setup.start);
         return [...alive.keys()].filter(i => alive[i] === EMPTY && symmetries.every(map => map[i] >= i));
     }
 
-    /** The maps of cells to cells that leave the position and its goal as they are. */
-    private symmetries(): number[][] {
-        const { position, region, start, goal } = this.setup;
+    /** The maps of cells to cells that leave a position and the goal as they are. */
+    private symmetries(state: Uint8Array): number[][] {
+        const { position, region, goal } = this.setup;
         const terminals = new Set(goal.flat());
         const result: number[][] = [];
         for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
@@ -145,7 +175,7 @@ export class CardEngine {
                 if (position.edge && dr !== 0) continue;
                 const map = moved.map(h => region.at({ c: h.c + dc, r: h.r + dr }));
                 const same = (j: number | undefined, i: number) =>
-                    j !== undefined && start[j] === start[i] && terminals.has(j) === terminals.has(i);
+                    j !== undefined && state[j] === state[i] && terminals.has(j) === terminals.has(i);
                 if (map.every(same)) result.push(map as number[]);
             }
         }
