@@ -111,7 +111,7 @@ export const CARDS: Card[] = [
     },
     {
         id: 'iv-2d', name: 'Edge template IV2d', category: 'Edge templates', kind: 'template',
-        hexboard: 'size="4x4" edges="bottom" visible="area(d1,a4,d4)" contents="R d1 b3"',
+        hexboard: 'size="4x4" edges="bottom" visible="area(d1,a4,d4)" contents="R arrow(12):d1 b3"',
         source: `${WIKI}Edge_template_IV2d`, prerequisites: ['ziggurat'],
     },
     {
