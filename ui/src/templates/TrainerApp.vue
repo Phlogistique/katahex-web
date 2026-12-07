@@ -6,7 +6,7 @@
  */
 import { computed, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook } from './HexBoard.vue';
-import { type Card, CARDS, cardById } from './cards.js';
+import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call } from './client.js';
 import { drawingMatches, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
@@ -33,11 +33,7 @@ const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsW
 const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.due <= now.value).map(([id]) => id));
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
-const categories = computed(() => {
-    const result = new Map<string, Card[]>();
-    for (const card of CARDS) result.set(card.category, [...(result.get(card.category) ?? []), card]);
-    return result;
-});
+const categories = computed(() => new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)])));
 
 const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 

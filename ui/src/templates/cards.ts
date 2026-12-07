@@ -173,10 +173,10 @@ const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
     'second-order-templates': 'Second order templates',
-    'pivoting-templates': 'Pivoting templates',
     'inferior-cells': 'Inferior cells',
     'ladder-creation-templates': 'Ladder creation templates',
     'ladder-escape-templates': 'Ladder escapes',
+    'pivoting-templates': 'Pivoting templates',
     'switchbacks': 'Switchbacks',
     'foldbacks': 'Foldbacks',
 };
@@ -243,23 +243,34 @@ const fromCatalogue = (): Card[] => {
     const order = Object.values(CATEGORIES);
     fresh.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
     const ids = new Set([...WRITTEN, ...fresh].map(card => card.id));
-    const byId = new Map(fresh.map(card => [card.id, {
+    return fresh.map(card => ({
         ...card,
         prerequisites: card.prerequisites.map(id => alias.get(id) ?? id).filter(id => ids.has(id) && id !== card.id),
-    }]));
-    // Each card after its prerequisites, otherwise in category order.
+    }));
+};
+
+/** Ladders come after the rest, then the patterns built on them, written cards included. */
+const LATER = ['Ladder creation templates', 'Ladder escapes', 'Pivoting templates', 'Switchbacks', 'Foldbacks'];
+
+/** Each card after its prerequisites, otherwise in the order above. */
+const ordered = (cards: Card[]): Card[] => {
+    const stage = (card: Card) => LATER.indexOf(card.category) + 1;
+    const byId = new Map(cards.map(card => [card.id, card]));
     const result: Card[] = [];
-    const placed = new Set(WRITTEN.map(card => card.id));
+    const placed = new Set<string>();
     const place = (card: Card) => {
         if (placed.has(card.id)) return;
         placed.add(card.id);
         card.prerequisites.forEach(id => byId.has(id) && place(byId.get(id)!));
         result.push(card);
     };
-    byId.forEach(place);
+    [...cards].sort((a, b) => stage(a) - stage(b)).forEach(place);
     return result;
 };
 
-export const CARDS: Card[] = [...WRITTEN, ...fromCatalogue()];
+export const CARDS: Card[] = ordered([...WRITTEN, ...fromCatalogue()]);
+
+/** The categories, in the order the trainer teaches them. */
+export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
