@@ -206,6 +206,9 @@ const start = async (t: Task) => {
         message.value = t.card.note ?? 'Find the marked cells.';
     }
     shownAt = performance.now();
+    // Solve the position while the player thinks: the solver keeps what it proves, so judging
+    // the answer is then quick.
+    if (t.kind === 'defend' || t.kind === 'solve') void call('redAnswers', state.value.slice());
 };
 
 /** The template's rows, one more, and two columns either side, all empty. */
