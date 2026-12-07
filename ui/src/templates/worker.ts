@@ -20,6 +20,7 @@ const methods = {
     knownStatus: (state: Uint8Array) => current!.knownStatus(state),
     blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(state, mustplay),
     intrusions: () => current!.intrusions(),
+    holdsSome: (after: Uint8Array) => current!.holdsSome(after),
     betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(before, move),
 };
 

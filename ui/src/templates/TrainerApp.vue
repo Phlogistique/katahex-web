@@ -284,13 +284,14 @@ const redMove = async (i: number) => {
     if (!holds) {
         mistakes++;
         const { wins } = await call('redAnswers', before);
+        const some = wins.length > 0 && await call('holdsSome', after);
         busy.value = false;
         rings.value = new Map(wins.map(w => [w, '#1a9850']));
         rings.value.set(i, '#d73027');
         played.value.set(i, '✗');
-        message.value = wins.length
-            ? 'Blue can now cut. The moves that keep Red connected are ringed in green.'
-            : 'Blue can now cut. Red had already lost here.';
+        message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
+            : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
+            : 'Blue can now cut. The moves that keep Red connected are ringed in green.';
         seconds.push(took);
         finish(defenceGrade());
         return;

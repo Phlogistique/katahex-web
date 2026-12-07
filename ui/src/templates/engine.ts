@@ -6,7 +6,7 @@
 import { type Card, CARDS, cardById } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, RED, Region, Solver } from './solver.js';
-import { patternOf, type Position, positionFromHexboard } from './template.js';
+import { goalOf, patternOf, type Position, positionFromHexboard } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -30,21 +30,20 @@ export const setupOf = (card: Card): Setup => {
     const start = new Uint8Array(region.size);
     for (const h of position.red) start[region.at(h)!] = RED;
     for (const h of position.blue) start[region.at(h)!] = BLUE;
-    const cell = (h: Hex) => region.at(h)!;
-    let goal: Goal;
-    if (card.kind === 'pivot') {
-        const labelled = (label: string) => region.hexes.findIndex(h => position.labels.get(hexKey(h)) === label);
-        goal = [[labelled('A'), EDGE], [labelled('B'), EDGE]];
-    } else {
-        const terminals = position.terminals.map(cell);
-        goal = [position.edge ? [...terminals, EDGE] : terminals];
-    }
+    const labelled = (label: string) => region.hexes.findIndex(h => position.labels.get(hexKey(h)) === label);
+    const goal: Goal = card.kind === 'pivot' ? [[labelled('A'), EDGE], [labelled('B'), EDGE]] : goalOf(position, region);
     return { position, region, start, goal };
 };
 
-/** Every template card, as patterns for the chain finder. All are proven templates. */
-const patternsOf = (cards: Card[]): Pattern[] =>
-    cards.filter(card => card.kind === 'template').map(card => patternOf(card.id, positionFromHexboard(card.hexboard)));
+/**
+ * Every template card, as patterns for the chain finder. All are proven templates. One that
+ * connects any one of several stones is no link between them, so it is left out.
+ */
+const patternsOf = (cards: Card[]): Pattern[] => cards
+    .filter(card => card.kind === 'template')
+    .map(card => [card, positionFromHexboard(card.hexboard)] as const)
+    .filter(([, position]) => !position.anyOf)
+    .map(([card, position]) => patternOf(card.id, position));
 
 export interface Known {
     /** How Red is connected, by stones or by known templates; null if Red is not yet. */
@@ -62,12 +61,18 @@ export class CardEngine {
     private known: Solver;
     /** For a template with helper stones: the solver whose goal connects every stone. */
     private allStones?: Solver;
+    /** For an edge template with several stones to connect: any one of them reaching the edge. */
+    private anyStone?: Solver;
 
     constructor(readonly card: Card, knownIds: string[]) {
         this.setup = setupOf(card);
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, patternsOf(CARDS));
         const { position } = this.setup;
+        const [alternative] = goal;
+        if (goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
+            this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), patternsOf(CARDS));
+        }
         if (card.kind === 'template' && position.red.length > position.terminals.length) {
             const stones = position.red.map(h => region.at(h)!);
             this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], patternsOf(CARDS));
@@ -94,6 +99,11 @@ export class CardEngine {
             if (result === undefined) unknown.push(i);
         }
         return { wins, unknown };
+    }
+
+    /** After a losing answer: whether some of the stones to connect still reach the edge. */
+    holdsSome(after: Uint8Array): boolean {
+        return this.anyStone?.tryRedWins(after, BLUE, BUDGET) === true;
     }
 
     /**

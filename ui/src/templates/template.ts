@@ -19,8 +19,13 @@ export interface Position {
     labels: Map<string, string>;
     /** Shading colours from the diagram, by `hexKey`. */
     shades: Map<string, string>;
-    /** Red's stones to connect: those marked with an arrow, or else all of them. */
+    /**
+     * Red's stones to connect: those marked with an arrow, or else all of them. In an edge
+     * template, several arrows mean that any one of those stones reaching the edge is enough.
+     */
     terminals: Hex[];
+    /** Several stones carry an arrow. */
+    anyOf: boolean;
 }
 
 export const positionFromHexboard = (tag: string): Position => {
@@ -51,7 +56,15 @@ export const positionFromHexboard = (tag: string): Position => {
         labels,
         shades,
         terminals: arrows.length ? arrows : red,
+        anyOf: arrows.length > 1,
     };
+};
+
+/** What Red has to connect, as the solver's goal over a region of the position. */
+export const goalOf = (position: Position, region: Region): Goal => {
+    const terminals = position.terminals.map(h => region.at(h)!);
+    if (!position.edge) return [terminals];
+    return position.anyOf ? terminals.map(t => [t, EDGE]) : [[...terminals, EDGE]];
 };
 
 /** The region, its starting state, and the goal: the terminals joined, with the edge if any. */
@@ -60,9 +73,7 @@ export const problemOf = (position: Position) => {
     const state = new Uint8Array(region.size);
     for (const h of position.red) if (region.at(h) !== undefined) state[region.at(h)!] = RED;
     for (const h of position.blue) if (region.at(h) !== undefined) state[region.at(h)!] = BLUE;
-    const terminals = position.terminals.map(h => region.at(h)!);
-    const goal: Goal = [position.edge ? [...terminals, EDGE] : terminals];
-    return { region, state, goal };
+    return { region, state, goal: goalOf(position, region) };
 };
 
 /** A template as a library entry for the solver's chain finder. */
