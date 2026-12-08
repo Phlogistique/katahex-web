@@ -217,6 +217,12 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   none, recursively. It halved the positions read but tripled the cost per position, so it was
   removed. It would need an incremental computation.
 - **A "pass trick" with proof carriers:** slower (the carriers were too coarse), removed.
+- **Computing each move's threat from its parent position** (groups and template matches found
+  once per position, then merged for each Red or Blue move): no faster than starting over, because
+  most of the time goes into the double links and the chain search, which still run per move.
+  Not kept.
+- **Proof-number tuning** (the 1+ε trick, initial proof numbers from Red's distance to connect):
+  between half and twice the positions depending on the template, with no consistent gain.
 - **KataHex for move ordering:** not needed once the search was proof-number based, and too heavy
   for a browser. Dropped.
 - **Ordering Blue's tries strongest first in the trainer:** finding which tries are strongest means
@@ -228,6 +234,10 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - The solver agrees with a naive exhaustive search on every small card, on 4,352 positions from
   catalogue diagrams up to 16 empty cells with random added stones.
 - The walls agree with the plain cut test on 12,000 random positions.
+- `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,184 positions up to
+  12 empty cells). It found that edge templates were placed on the bottom row of diagrams without
+  an edge, so two stones that each reached that row counted as connected; edge templates now apply
+  only where there is an edge. The stored proofs still checked after the fix.
 - A dominated answer always lost nothing: across 222 winning answers, 31 are flagged as dominated
   and every dominating cell also wins.
 
@@ -246,7 +256,14 @@ solver already does; it missed a threat built on a larger template.
 
 ### Speed
 
-- Each position costs about 0.55 ms after indexing instances and walls (2 ms before).
+- Each position costs 0.2 to 0.5 ms since template matching uses bitsets (0.4 to 1.1 ms before).
+  The rest of the time is spread over the double links, the chain search, the red groups and the
+  cut tests, none above 12% of the total.
+- The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's
+  proofs (validity only, up to 40 empty cells), it read 455,000 positions.
+- The worker answers calls in order, so the player's first answer waits for the warm-up
+  (`redAnswers` on the first position) to end. On the machine that ran `scripts/bench-solver.ts`, the warm-up takes 0.1 s on IV1a and
+  IV1b, 3 s on Tom's move and V2g.
 - IV1a: worst answer under 0.5 s. IV1b: about 0.6 s. Tom's move: every first move decided in 4 to
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
