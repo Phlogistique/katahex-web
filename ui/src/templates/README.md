@@ -170,9 +170,9 @@ one of the stones is connected.
 **Three kinds of multi-stone goal.** "Every stone connected" and "one stone connected, Red
 chooses" are the same thing: if Red can pick the stone before Blue plays, that stone connects
 whatever Blue does. "One stone connected, Blue's play decides which" is different. About 13 edge
-templates, the 19 pivots and the parallel ladder escapes have it. They are trained, but they are
-left out of the chain finder's library, because "A or B reaches the edge" does not join one fixed
-group to the edge.
+templates, the 19 pivots and the parallel ladder escapes have it. They are trained. Such templates
+are left out of the chain finder's library, because "A or B reaches the edge" does not join one
+fixed group to the edge; pivots are links only when B joins A's group (see the solver).
 
 ## Card order
 
@@ -210,6 +210,14 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - **Dead cells** are filled with Blue first.
 - **Chain finder:** Red is connected if template instances with disjoint carriers chain the goal's
   ends (the AND rule of virtual connections), plus "double links" (two common empty neighbours).
+- **OR rule** (full solver only): two groups are joined if two Red moves would each join them,
+  through cells that do not overlap. A move joins them by touching them, or through templates
+  whose carriers do not overlap.
+- **Pivots as links:** a proven pivot joins its stone A's group to the edge if a Red stone on B
+  would join that group too (by touching it, or through one template), through cells outside the
+  pivot's. Blue moves first; Red either connects A, or plays B, connects B to the edge, and B
+  joins A's group. Pivots are never Blue walls. The known solver uses the pivots the player
+  learned.
   Instances are indexed by their first stone.
 - **Blue's mustplay:** after each Red move that would connect outright, Blue must answer inside
   that threat's area (the move plus its carrier). The intersection of all those areas is Blue's

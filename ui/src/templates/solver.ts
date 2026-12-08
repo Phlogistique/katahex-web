@@ -40,6 +40,11 @@ export interface Pattern {
     edge: boolean;
     /** Placed like an edge template, at the same distance from the edge, without joining it. */
     nearEdge?: boolean;
+    /**
+     * For a pivot, the empty cell B: Blue moves first, and Red connects its stone A (`red`) to
+     * the edge, or plays B and connects B to the edge.
+     */
+    pivot?: Hex;
 }
 
 export class Region {
@@ -95,6 +100,7 @@ export interface Instance {
     carrier: number[];
     helpers: number[];
     edge: boolean;
+    pivot?: number;
 }
 
 export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] => {
@@ -124,6 +130,7 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                     helpers: helperCells as number[],
                     edge: pattern.edge,
                 };
+                if (pattern.pivot) instance.pivot = place(transform(pattern.pivot));
                 const id = `${pattern.id}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
                 if (seen.has(id)) continue;
                 seen.add(id);
@@ -265,6 +272,7 @@ interface Entry {
 
 export class Solver {
     readonly instances: Instance[];
+    private readonly pivots: Instance[];
     /** The instances' indices by their first stone, so that only those on red cells are looked at. */
     private readonly byStone: number[][];
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
@@ -291,7 +299,8 @@ export class Solver {
          */
         readonly orRule = true,
     ) {
-        this.instances = placePatterns(region, patterns);
+        this.instances = placePatterns(region, patterns.filter(p => !p.pivot));
+        this.pivots = placePatterns(region, patterns.filter(p => p.pivot));
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
         this.byCell = region.hexes.map(() => []);
@@ -309,7 +318,7 @@ export class Solver {
         // the edge is enough.
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean)) {
-            const blue = patterns.filter(p => !p.helpers?.length);
+            const blue = patterns.filter(p => !p.helpers?.length && !p.pivot);
             this.walls = alternative.filter(t => t !== EDGE).map(t => new Walls(region, region.hexes[t], blue));
         }
     }
@@ -429,6 +438,7 @@ export class Solver {
             if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
             if (!instance.carrier.some(i => state[i] === BLUE)) add(instance);
         }
+        result.push(...this.pivotLinks(state, group, red, blue));
         if (!this.orRule) return result;
         const doubles = doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
@@ -455,29 +465,13 @@ export class Solver {
             const key = a < b ? `${a},${b}` : `${b},${a}`;
             threats.set(key, [...threats.get(key) ?? [], cells]);
         };
-        const { words, masks } = this;
         for (let m = 0; m < n; m++) {
             if (state[m] !== EMPTY) continue;
-            // What a Red stone on m would join, each with the cells it needs besides m.
             const attached: { groups: number[]; carrier: number[] }[] = [];
-            const touching = new Set<number>();
-            for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
-            if (this.region.onEdge[m]) touching.add(n);
-            attached.push({ groups: [...touching], carrier: [] });
-            for (const k of this.byCell[m]) {
-                let lacking = 0;
-                for (let w = 0, o = 2 * words * k; w < words; w++) {
-                    const missing = masks[o + w] & ~red[w];
-                    lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w];
-                }
-                if (lacking) continue;
-                const instance = this.instances[k];
-                const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
-                if (instance.edge) groups.add(n);
-                const carrier = instance.carrier.filter(i => state[i] === EMPTY);
-                if (instance.red.includes(m)) attached.push({ groups: [...groups], carrier });
+            for (const one of this.attachments(m, state, group, red, blue)) {
+                if (!one.helper) attached.push(one);
                 // A stone on m as a helper joins the template's stones to each other.
-                else for (const a of groups) for (const b of groups) if (a < b) threat(a, b, [m, ...carrier]);
+                else for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier]);
             }
             attached.forEach((one, i) => {
                 for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier]);
@@ -507,6 +501,59 @@ export class Solver {
                     break;
                 }
             }
+        }
+        return result;
+    }
+
+    /**
+     * What a Red stone on the empty cell m would join, by touching groups (and the edge) or
+     * through one template, each with the empty cells it needs besides m. `helper`: m is a helper
+     * stone of the template, so it joins the template's stones to each other, not to m.
+     */
+    private attachments(m: number, state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array) {
+        const n = this.region.size;
+        const { words, masks } = this;
+        const touching = new Set<number>();
+        for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
+        if (this.region.onEdge[m]) touching.add(n);
+        const result = [{ groups: [...touching], carrier: [] as number[], helper: false }];
+        for (const k of this.byCell[m]) {
+            let lacking = 0;
+            for (let w = 0, o = 2 * words * k; w < words; w++) {
+                const missing = masks[o + w] & ~red[w];
+                lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w];
+            }
+            if (lacking) continue;
+            const instance = this.instances[k];
+            const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
+            if (instance.edge) groups.add(n);
+            result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), helper: !instance.red.includes(m) });
+        }
+        return result;
+    }
+
+    /**
+     * A pivot joins its stone A's group to the edge if a Red stone on B would join that group too,
+     * through cells outside the pivot's. Wherever Blue plays, Red either connects A, or plays B,
+     * connects it to the edge, and B joins A's group.
+     */
+    private pivotLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
+        const n = this.region.size;
+        const result: Link[] = [];
+        for (const pivot of this.pivots) {
+            const b = pivot.pivot!;
+            const a = group[pivot.red[0]];
+            if (state[pivot.red[0]] !== RED || a === n || pivot.helpers.some(i => state[i] !== RED)) continue;
+            if (pivot.carrier.some(i => state[i] === BLUE)) continue;
+            const carrier = pivot.carrier.filter(i => state[i] === EMPTY);
+            if (state[b] === RED) {
+                if (group[b] === a) result.push({ groups: [a, n], carrier, pattern: pivot.pattern });
+                continue;
+            }
+            const inside = new Set(carrier);
+            const join = this.attachments(b, state, group, red, blue)
+                .find(one => !one.helper && one.groups.includes(a) && !one.carrier.some(i => inside.has(i)));
+            if (join) result.push({ groups: [a, n], carrier: [...carrier, ...join.carrier], pattern: pivot.pattern });
         }
         return result;
     }
