@@ -826,12 +826,11 @@ const lookDraw = (h: Hex): CellLook => {
     return { ...stone, fill: fixed(k) ? stone!.fill : fill, ring: drawRings.value.get(k) };
 };
 
-/** A lemma: its stones, the stones it joins ringed, and its carrier tinted. */
+/** A lemma's cells alone: its stones, those it joins ringed, and its carrier. */
+const lemmaHexes = (lemma: Lemma) => [...lemma.stones, ...lemma.carrier].map(i => setup.value!.region.hexes[i]);
 const lookLemma = (lemma: Lemma, h: Hex): CellLook => {
-    const i = setup.value!.region.at(h);
-    if (i === undefined) return { fill: 'off' };
-    if (lemma.stones.includes(i)) return { fill: 'red', ring: lemma.ends.includes(i) ? '#222' : undefined };
-    return lemma.carrier.includes(i) ? { fill: 'carrier', tint: COLOURS[0] } : { fill: 'carrier', dim: true };
+    const i = setup.value!.region.at(h)!;
+    return lemma.stones.includes(i) ? { fill: 'red', ring: lemma.ends.includes(i) ? '#222' : undefined } : { fill: 'carrier' };
 };
 
 /** The card's own diagram, as HexWiki shows it. */
@@ -940,10 +939,10 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <details v-if="lemmas.length" class="lemmas" :open="newLemmas.size > 0">
                     <summary>Lemmas your lines proved on this card ({{ lemmas.length }})</summary>
                     <p class="small">Each joins the ringed stones{{ setup.position.edge ? ', or a ringed stone and the edge,' : '' }}
-                        with the green cells, wherever it fits on the board. A line ends once your templates and lemmas connect Red.</p>
+                        with its empty cells, wherever it fits on the board, turned or mirrored. A line ends once your templates and lemmas connect Red.</p>
                     <ul>
                         <li v-for="lemma in lemmas" :key="lemma.number" :class="{ new: newLemmas.has(lemma.number) }">
-                            <HexBoard :hexes="setup.position.hexes" :look="h => lookLemma(lemma, h)" :edge="setup.position.edge" @tap="() => {}" />
+                            <HexBoard :hexes="lemmaHexes(lemma)" :look="h => lookLemma(lemma, h)" :edge="setup.position.edge" @tap="() => {}" />
                             <span>Lemma {{ lemma.number }}{{ lemma.ends.includes(EDGE) ? ', to the edge' : '' }}{{ newLemmas.has(lemma.number) ? ' (new)' : '' }}</span>
                         </li>
                     </ul>

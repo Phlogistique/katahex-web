@@ -388,7 +388,8 @@ the user's point of view, why would every first Blue stone come with different r
 second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
-drawn below the board, the stones each joins ringed, its carrier green, the new ones highlighted.
+drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
+highlighted.
 
 **Measurements.** A script played the solver's winning answers in the browser, every exercise of
 a card in one session, with the same order of first intrusions before and after lemmas, the
