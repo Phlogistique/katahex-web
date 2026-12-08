@@ -1,36 +1,48 @@
 /*
  * Ladder escapes, as links for the chain finder.
  *
- * A catalogue escape marks with + the column a ladder enters. Its proof position adds the ladder
- * stone on row k in the column before, the cells below it in its column (where Blue blocks, and
- * below), and for k = 3 the 1st row cell behind them. Blue moves first; Red connects that stone.
+ * A catalogue escape marks with + the column a ladder enters. Its proof positions add the ladder
+ * stone on row k in the column before (the escape's ladder stone), the cells below it in its column
+ * (where Blue blocks, and below), and the cells below row k-1 in the k-2 columns behind it. Blue
+ * moves first; Red connects the ladder stone.
  *
  * Why a ladder of any length into a proven escape connects (Solver.ladderLinks):
  *   - On the 2nd row, if Blue does not play the cell below and ahead of the ladder stone, Red
  *     plays it and touches the edge. If Blue does, Red pushes one column on and the ladder is one
  *     shorter.
- *   - On the 3rd row, Blue can also play the 1st row cell under that block. Red then plays the
- *     block, Blue must take the 1st row cell behind it, and Red pushes on the 2nd row: a 2nd row
- *     ladder, one column further on. Any other Blue move lets Red connect within the ladder stone's
- *     column, the next column and the 1st row cell behind (test-solver.ts checks it). So a 3rd row
- *     escape must also stop a 2nd row ladder arriving in its ladder stone's column, with Blue on
- *     the 1st row cell behind: its second proof position.
+ *   - On the 3rd row, Blue can also drop the ladder: play the 1st row cell under the block. Red
+ *     then plays the block, Blue must take the 1st row cell behind it, and Red pushes on the 2nd
+ *     row, with the 3rd row above empty. Any other Blue move lets Red connect within the ladder
+ *     stone's column, the next column and the 1st row cell behind (test-solver.ts checks it). So
+ *     the proof positions of a 3rd row escape are a 3rd row ladder stone in the escape's ladder
+ *     stone's column and in the column before, and a 2nd row ladder stone in the column before,
+ *     with the 3rd row above it empty: Blue's drops closer to the escape happen inside the first
+ *     two, and a drop further away reaches the third. A 2nd row ladder that reaches the escape's
+ *     own column is not enough: there Red may need to climb back to the 3rd row earlier.
+ *   - On the 4th and 5th rows, Blue can drop the ladder in more ways, and Red's winning answers
+ *     can leave Blue's stones where a ladder needs empty cells, so the argument above does not
+ *     carry over. These escapes are links only for ladders that start at most REACH columns
+ *     before the escape's ladder stone: each such start is a proof position, so the proof covers
+ *     every drop.
  */
 
 import type { Card } from './cards.js';
 import { type Hex, hexKey } from './geometry.js';
-import { BLUE, EDGE, type Goal, type Pattern, RED, Region } from './solver.js';
+import { BLUE, EDGE, EMPTY, type Goal, type Pattern, RED, Region } from './solver.js';
 import { positionFromHexboard } from './template.js';
 
-/** The ladder rows whose escapes are links: on higher rows Blue has more ways to drop the ladder. */
-const ROWS = [2, 3];
+const ROWS = [2, 3, 4, 5];
+/** How many columns before the escape's ladder stone a ladder on row 4 or 5 may start. */
+const REACH = 2;
 
 export interface Escape {
     region: Region;
-    /** A proof position for each row in `pattern.ladder.rows`: Blue to move, Red connects the ladder stone. */
+    /** The proof positions: Blue to move, Red connects the ladder stone. */
     arrivals: { start: Uint8Array; goal: Goal }[];
     /** The diagram's own cells, those the minimality proofs test. */
     own: number[];
+    /** For each stone marked ↓, by index: the cells of the path that grounds it in the proof. */
+    paths: Map<number, number[]>;
     pattern: Pattern;
 }
 
@@ -45,52 +57,78 @@ export const escapeOf = (card: Card): Escape | null => {
     if (!ROWS.includes(row) || plus.some(h => h.c + h.r !== plus[0].c + plus[0].r || h.r > row)) return null;
     const step = { c: -1, r: 0 }, down = { c: 1, r: -1 };
     const stone = add(plus.find(h => h.r === row)!, 1, step);
-    const added = [stone, ...Array.from({ length: row - 1 }, (_, k) => add(stone, k + 1, down))];
-    const behind = row === 3 ? [add(add(stone, 1, step), 2, down)] : [];
-    added.push(...behind);
+    // Cell (m, r): row r, m columns before the escape's ladder stone.
+    const cell = (m: number, r: number) => add(add(stone, m, step), row - r, down);
+    const rows = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
+    const column = (m: number) => rows(row).map(r => cell(m, r));
+    // What a ladder stone m columns before needs empty (Solver.ladderLinks): the columns between,
+    // the cells below it, and the cells below row k-1 in the k-2 columns behind it.
+    const needs = (m: number) => [
+        ...rows(m).flatMap(i => column(i - 1)),
+        ...rows(row - 1).map(r => cell(m, r)),
+        ...rows(row - 2).flatMap(b => rows(row - 2).map(r => cell(m + b, r))),
+    ];
+    const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows(REACH + 1).map(m => m - 1);
+    const positions = ladders.map(m => ({ red: [cell(m, row)], empty: needs(m) }));
+    if (row === 3) positions.push({ red: [cell(1, 2), cell(2, 2)], empty: [...column(0), ...column(1), cell(2, 3)] });
+    const window = [...new Map(positions.flatMap(p => [...p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
     // A stone marked ↓ touches the edge outside the diagram: through red cells, for the proof.
-    const outside = new Set([...position.hexes, ...added].map(hexKey));
+    const outside = new Set([...position.hexes, ...window].map(hexKey));
     const grounded = position.red.filter(h => position.labels.get(hexKey(h)) === '↓');
-    const paths = grounded.map(h => pathDown(h, outside));
-    if (paths.some(path => path === null) || added.some(h => position.hexes.some(o => hexKey(o) === hexKey(h)))) return null;
+    const paths = grounded.map(h => pathDown(h, outside, stone.c + stone.r));
+    if (paths.some(path => path === null) || window.some(h => position.hexes.some(o => hexKey(o) === hexKey(h)))) return null;
     const ground = paths.flat() as Hex[];
-    const region = new Region([...position.region, ...added, ...ground], true);
+    const region = new Region([...position.region, ...window, ...ground], true);
     const at = (h: Hex) => region.at(h)!;
     const base = new Uint8Array(region.size);
     for (const h of [...position.red, ...ground]) base[at(h)] = RED;
-    for (const h of position.blue) if (region.at(h) !== undefined) base[at(h)] = BLUE;
-    const arrivals = ROWS.filter(j => j <= row).reverse().map(j => {
+    for (const h of [...position.blue, ...window]) if (region.at(h) !== undefined) base[at(h)] = BLUE;
+    const arrivals = positions.map(({ red, empty }) => {
         const start = base.slice();
-        const ladder = add(stone, row - j, down);
-        start[at(ladder)] = RED;
-        if (j < row) behind.forEach(h => start[at(h)] = BLUE);
-        return { start, goal: [[at(ladder), EDGE]] };
+        for (const h of empty) start[at(h)] = EMPTY;
+        for (const h of red) start[at(h)] = RED;
+        return { start, goal: [[at(red[0]), EDGE]] as Goal };
     });
     const stones = new Set([...position.red, ...position.blue, ...ground].map(hexKey));
     return {
         region,
         arrivals,
         own: position.region.map(at),
+        paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),
         pattern: {
             id: card.id,
             red: [stone],
             helpers: position.red,
-            carrier: [...position.region, ...added.slice(1)].filter(h => !stones.has(hexKey(h))),
+            carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
-            ladder: { row, rows: ROWS.filter(j => j <= row).reverse(), step, down },
+            ladder: { row, step, down, reach: row > 3 ? REACH : Infinity },
             grounded,
         },
     };
 };
 
-/** The shortest way from a stone down to the 1st row through cells not in `taken`, if any. */
-const pathDown = (from: Hex, taken: Set<string>): Hex[] | null => {
-    let paths: Hex[][] = [[]];
-    for (let r = from.r - 1; r >= 1; r--) {
-        paths = paths.flatMap(path => {
-            const last = path.at(-1) ?? from;
-            return [{ c: last.c, r }, { c: last.c + 1, r }].filter(h => !taken.has(hexKey(h))).map(h => [...path, h]);
-        });
+/**
+ * The shortest way from a stone to the 1st row, if any: through cells next to no cell in `taken`
+ * that the stone is not next to, so that the proof gains no red neighbour, and ahead of the column
+ * `after`, whose cells a longer ladder may need.
+ */
+const neighbours = (h: Hex): Hex[] => [[0, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1]].map(([dc, dr]) => ({ c: h.c + dc, r: h.r + dr }));
+const pathDown = (from: Hex, taken: Set<string>, after: number): Hex[] | null => {
+    const previous = new Map<string, Hex | null>([[hexKey(from), null]]);
+    const touched = new Set([from, ...neighbours(from)].map(hexKey));
+    const queue = [from];
+    for (const h of queue) {
+        if (h.r === 1) {
+            const path: Hex[] = [];
+            for (let at: Hex | null = h; at && hexKey(at) !== hexKey(from); at = previous.get(hexKey(at))!) path.unshift(at);
+            return path;
+        }
+        for (const next of neighbours(h)) {
+            if (next.r < 1 || next.r > from.r || next.c + next.r <= after || next.c + next.r > from.c + from.r + 8 || previous.has(hexKey(next))) continue;
+            if (taken.has(hexKey(next)) || neighbours(next).some(n => taken.has(hexKey(n)) && !touched.has(hexKey(n)))) continue;
+            previous.set(hexKey(next), h);
+            queue.push(next);
+        }
     }
-    return paths[0] ?? null;
+    return null;
 };

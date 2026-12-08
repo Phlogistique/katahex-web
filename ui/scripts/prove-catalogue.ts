@@ -4,11 +4,18 @@
  *     trainer's budget, with Blue to move. Only those get a defence exercise. Also the ladder
  *     escapes proven in each of their positions (ladders.ts), with a larger budget: the solver
  *     uses those as links.
+ *   - src/templates/data/proved-offline.json: the catalogue's templates and pivots the solver
+ *     proves only with OFFLINE_BUDGET. The solver uses them, but the trainer gives no defence
+ *     exercise for them. With --offline, every template that fails within the trainer's budget
+ *     is tried again with OFFLINE_BUDGET; otherwise only those already in the file are.
+ *     --add=id,id proves only those, with OFFLINE_BUDGET if needed, and adds them to the stored
+ *     results, with every stored template smaller than each as its library. Templates tried with
+ *     OFFLINE_BUDGET also get it for the minimality proofs that MINIMALITY_BUDGET leaves undecided.
  *   - src/templates/data/proofs.json: for each proven template, Red's moves that win (validity),
  *     and for each empty cell, Blue's moves that win once Blue owns it (minimality); a red stone
  *     that is not a terminal is removed instead. scripts/check-proofs.ts checks them.
- * Diagrams with more empty cells than MAX_EMPTY are skipped: every position there takes the
- * solver too long. Run from ui/ (it takes about an hour):
+ * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json: every
+ * position there takes the solver too long. Run from ui/ (it takes about an hour):
  *   npx esbuild scripts/prove-catalogue.ts --bundle --platform=node --outfile=/tmp/prove.cjs && node /tmp/prove.cjs
  *
  * Templates are proved from the smallest up, each with the proven templates of fewer cells: a
@@ -16,14 +23,18 @@
  */
 import { writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
-import { type Card, cardOf, CARDS, type Entry, SILENT_ESCAPES } from '../src/templates/cards.js';
-import { BUDGET, lemmaOf, proofSetupOf, type TemplateProofs } from '../src/templates/engine.js';
+import stored from '../src/templates/data/proofs.json';
+import { type Card, cardOf, CARDS, type Entry, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from '../src/templates/cards.js';
+import { BUDGET, lemmaOf, proofSetupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import { escapeOf } from '../src/templates/ladders.js';
 import { BLUE, EMPTY, type Goal, type Pattern, RED, Solver } from '../src/templates/solver.js';
 
 const MAX_EMPTY = 40;
 /** Offline, so a minimality proof may search longer than the trainer would. Ladder escapes are not cards: their validity too. */
 const MINIMALITY_BUDGET = 10 * BUDGET;
+const OFFLINE_BUDGET = 100 * BUDGET;
+const added = process.argv.find(arg => arg.startsWith('--add='))?.slice('--add='.length).split(',');
+const retried = (id: string) => process.argv.includes('--offline') || PROVEN_OFFLINE.has(id) || !!added?.includes(id);
 const entries = catalogue as Entry[];
 const fromCatalogue = new Set(entries.map(entry => entry.id));
 const isTemplate = (card: Card | null): card is Card => card?.kind === 'template' || card?.kind === 'pivot';
@@ -33,48 +44,62 @@ const candidates = [
     ...[...CARDS, ...SILENT_ESCAPES].filter(card => escapeOf(card)),
 ].map(card => ({ card, size: proofSetupOf(card).region.size })).sort((a, b) => a.size - b.size);
 
-const proved = new Set<string>();
-const proofs: Record<string, TemplateProofs> = {};
-const lemmas: { size: number; id: string; pattern: Pattern }[] = [];
-for (const { card, size } of candidates) {
-    const { region, arrivals, cells } = proofSetupOf(card);
+const proved = new Set<string>(added ? [...PROVEN, ...PROVEN_OFFLINE] : []);
+const offline = new Set<string>(added ? PROVEN_OFFLINE : []);
+const proofs: Record<string, TemplateProofs> = added ? stored as Record<string, TemplateProofs> : {};
+const lemmas: { size: number; id: string; pattern: Pattern }[] = added
+    ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaOf(card)! })).filter(l => l.pattern)
+    : [];
+for (const { card, size } of candidates.filter(({ card }) => !added || added.includes(card.id))) {
+    const { region, arrivals, cells, paths } = proofSetupOf(card);
     const empty = arrivals[0].start.filter(colour => colour === EMPTY).length;
-    if (empty > MAX_EMPTY) continue;
+    if (empty > MAX_EMPTY && !PROVEN_OFFLINE.has(card.id)) continue;
     const library = lemmas.filter(l => l.size < size);
     // A solver per check: one solver's caches, never emptied, outgrow a Map over all the cells.
     const solverOf = (goal: Goal) => new Solver(region, goal, library.map(l => l.pattern));
     const begin = performance.now();
-    const budget = escapeOf(card) ? MINIMALITY_BUDGET : BUDGET;
-    const valid = [];
-    for (const { start, goal } of arrivals) {
-        const solver = solverOf(goal);
-        const result = solver.tryRedWins(start, BLUE, budget);
-        valid.push(result ? solver.proofOf(start, BLUE) : null);
-        if (!result) break;
+    const prove = (budget: number) => {
+        const valid = [];
+        for (const { start, goal } of arrivals) {
+            const solver = solverOf(goal);
+            const result = solver.tryRedWins(start, BLUE, budget);
+            valid.push(result ? solver.proofOf(start, BLUE) : null);
+            if (!result) break;
+        }
+        return valid.length === arrivals.length && valid.every(Boolean) ? valid : null;
+    };
+    let valid = prove(escapeOf(card) ? MINIMALITY_BUDGET : BUDGET);
+    if (!valid && !escapeOf(card) && retried(card.id)) {
+        valid = prove(OFFLINE_BUDGET);
+        if (valid) offline.add(card.id);
     }
-    const holds = valid.length === arrivals.length && valid.every(Boolean);
+    const holds = valid !== null;
     console.log(card.id, holds, empty, `${Math.round(performance.now() - begin)} ms`);
     if (!holds) continue;
     proved.add(card.id);
-    const record: TemplateProofs = { library: library.map(l => l.id), valid: valid[0]!, minimal: {}, spare: [], undecided: [] };
-    if (arrivals.length > 1) record.others = valid.slice(1) as TemplateProofs['valid'][];
+    const record: TemplateProofs = { library: library.map(l => l.id), valid: valid![0]!, minimal: {}, spare: [], undecided: [] };
+    if (arrivals.length > 1) record.others = valid!.slice(1) as TemplateProofs['valid'][];
     const terminals = new Set(arrivals.flatMap(a => a.goal.flat()));
     for (const i of cells) {
         const first = arrivals[0].start;
         if (terminals.has(i) || (first[i] !== EMPTY && first[i] !== RED)) continue;
         // Needed if some position fails without it.
-        let undecided = false;
-        for (const [k, { start, goal }] of arrivals.entries()) {
-            const without = start.slice();
-            without[i] = start[i] === EMPTY ? BLUE : EMPTY;
-            const check = solverOf(goal);
-            const result = check.tryRedWins(without, BLUE, MINIMALITY_BUDGET);
-            if (result === undefined) undecided = true;
-            if (result !== false) continue;
-            record.minimal[i] = check.proofOf(without, BLUE);
-            if (k) (record.minimalIn ??= {})[i] = k;
-            break;
-        }
+        const needed = (budget: number) => {
+            let undecided = false;
+            for (const [k, { start, goal }] of arrivals.entries()) {
+                const without = withoutCell(start, i, paths);
+                const check = solverOf(goal);
+                const result = check.tryRedWins(without, BLUE, budget);
+                if (result === undefined) undecided = true;
+                if (result !== false) continue;
+                record.minimal[i] = check.proofOf(without, BLUE);
+                if (k) (record.minimalIn ??= {})[i] = k;
+                return true;
+            }
+            return undecided ? undefined : false;
+        };
+        let undecided = needed(MINIMALITY_BUDGET) === undefined;
+        if (undecided && retried(card.id)) undecided = needed(OFFLINE_BUDGET) === undefined;
         if (!(i in record.minimal)) (undecided ? record.undecided : record.spare).push(i);
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);
@@ -82,6 +107,7 @@ for (const { card, size } of candidates) {
     const pattern = lemmaOf(card);
     if (pattern) lemmas.push({ size, id: card.id, pattern });
 }
-const list = entries.map(entry => entry.id).filter(id => proved.has(id));
-writeFileSync('src/templates/data/proved.json', `${JSON.stringify(list, null, 1)}\n`);
+const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
+writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
+writeFileSync('src/templates/data/proved-offline.json', list(offline));
 writeFileSync('src/templates/data/proofs.json', `${JSON.stringify(proofs)}\n`);

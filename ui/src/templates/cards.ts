@@ -19,6 +19,7 @@
  */
 
 import catalogue from './data/catalogue.json';
+import offlineIds from './data/proved-offline.json';
 import provenIds from './data/proved.json';
 import { positionFromHexboard } from './template.js';
 
@@ -250,6 +251,8 @@ const goalText = (hexboard: string): string => {
 
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
 export const PROVEN = new Set<string>(provenIds);
+/** Catalogue templates and pivots the solver proves only with a larger budget: lemmas, but no defence exercise. */
+export const PROVEN_OFFLINE = new Set<string>(offlineIds);
 
 const fromCatalogue = (): Card[] => {
     const cards = (catalogue as Entry[])
@@ -294,5 +297,9 @@ export const SILENT_ESCAPES: Card[] = (catalogue as Entry[])
     .filter(entry => entry.category === 'ladder-escape-templates' && !cardById.has(entry.id))
     .map(entry => ({ id: entry.id, name: entry.name, category: CATEGORIES[entry.category], kind: 'carrier', hexboard: hexboardOf(entry), source: entry.source, prerequisites: [] }));
 
-/** Every card, and the silent escapes, by id: for the scripts that prove and check templates. */
-export const problemById = new Map([...CARDS, ...SILENT_ESCAPES].map(card => [card.id, card]));
+/** Every card, and the silent escapes, by id, catalogue templates and pivots as such even if unproven: for the solver and the scripts that prove and check templates. */
+export const problemById = new Map([
+    ...WRITTEN,
+    ...(catalogue as Entry[]).map(entry => cardOf(entry, () => true)).filter((card): card is Card => card !== null),
+    ...SILENT_ESCAPES,
+].map(card => [card.id, card]));

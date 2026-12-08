@@ -5,12 +5,12 @@
  */
 import proofs from '../src/templates/data/proofs.json';
 import { problemById } from '../src/templates/cards.js';
-import { lemmaOf, proofSetupOf, type TemplateProofs } from '../src/templates/engine.js';
-import { BLUE, EMPTY, RED, Solver } from '../src/templates/solver.js';
+import { lemmaOf, proofSetupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
+import { BLUE, RED, Solver } from '../src/templates/solver.js';
 
 let failures = 0;
 for (const [id, record] of Object.entries(proofs as Record<string, TemplateProofs>)) {
-    const { region, arrivals } = proofSetupOf(problemById.get(id)!);
+    const { region, arrivals, paths } = proofSetupOf(problemById.get(id)!);
     const library = record.library.map(l => lemmaOf(problemById.get(l)!)!);
     const solverOf = (k: number) => new Solver(region, arrivals[k].goal, library);
     const wrong: string[] = [];
@@ -20,8 +20,7 @@ for (const [id, record] of Object.entries(proofs as Record<string, TemplateProof
     for (const [cell, proof] of Object.entries(record.minimal)) {
         const k = record.minimalIn?.[+cell] ?? 0;
         const { start } = arrivals[k];
-        const without = start.slice();
-        without[+cell] = start[+cell] === EMPTY ? BLUE : EMPTY;
+        const without = withoutCell(start, +cell, paths);
         if (!solverOf(k).checkProof(without, BLUE, BLUE, proof)) wrong.push(`cell ${cell}`);
     }
     if (wrong.length) console.log(id, 'does not check:', wrong.join(', '));

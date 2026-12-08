@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
 import proofs from '../src/templates/data/proofs.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
-import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
+import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
@@ -140,49 +140,46 @@ const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null &
 const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 let laddered = 0;
 for (const escape of escapes) {
-    const { row, rows, step, down } = escape.pattern.ladder!;
-    escape.arrivals.forEach((arrival, k) => {
-        const j = rows[k], anchor = add(escape.pattern.red[0], row - j, down);
-        for (let m = 0; m <= 3; m++) {
-            const stone = add(anchor, m, step);
-            const extra: Hex[] = [];
-            for (let i = 1; i <= m; i++) for (let d = 0; d < j; d++) extra.push(add(add(anchor, i, step), d, down));
-            for (let b = 1; b <= j - 2; b++) for (let d = 2; d < j; d++) extra.push(add(add(stone, b, step), d, down));
-            const hexes = [...escape.region.hexes, ...extra.filter(h => escape.region.at(h) === undefined)];
-            const region = new Region(hexes, true);
-            const start = new Uint8Array(hexes.length);
-            start.set(arrival.start);
-            for (const h of [anchor, ...extra]) start[region.at(h)!] = EMPTY;
-            start[region.at(stone)!] = RED;
-            const solver = new Solver(region, [[region.at(stone)!, EDGE]], library);
-            const empties = [...start.keys()].filter(i => start[i] === EMPTY);
-            for (let trial = 0; trial < 12; trial++) {
-                const s = start.slice();
-                const order = [...empties].sort(() => random() - 0.5);
-                for (const i of order.slice(0, Math.max(empties.length - MAX_EMPTY - 2, Math.floor(random() * 4)))) s[i] = random() < 0.4 ? RED : BLUE;
-                if (solver.connected(s) || !solver.chain(s)?.links.some(link => link.pattern === escape.pattern.id)) continue;
-                laddered++;
-                if (!minimax(solver, s, BLUE, new Map())) {
-                    failures++;
-                    console.log(`ladders: ${escape.pattern.id} row ${j}, ${m} columns ${s.join('')}: a ladder link joins a position Blue wins`);
-                }
+    const { row, step, down } = escape.pattern.ladder!;
+    const anchor = escape.pattern.red[0];
+    for (let m = 0; m <= 3; m++) {
+        const stone = add(anchor, m, step);
+        const extra: Hex[] = [];
+        for (let i = 1; i <= m; i++) for (let d = 0; d < row; d++) extra.push(add(add(anchor, i, step), d, down));
+        for (let b = 1; b <= row - 2; b++) for (let d = 2; d < row; d++) extra.push(add(add(stone, b, step), d, down));
+        const hexes = [...escape.region.hexes, ...extra.filter(h => escape.region.at(h) === undefined)];
+        const region = new Region(hexes, true);
+        const start = new Uint8Array(hexes.length);
+        start.set(escape.arrivals[0].start);
+        for (const h of [anchor, ...extra]) start[region.at(h)!] = EMPTY;
+        start[region.at(stone)!] = RED;
+        const solver = new Solver(region, [[region.at(stone)!, EDGE]], library);
+        const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+        for (let trial = 0; trial < 12; trial++) {
+            const s = start.slice();
+            const order = [...empties].sort(() => random() - 0.5);
+            for (const i of order.slice(0, Math.max(empties.length - MAX_EMPTY - 2, Math.floor(random() * 4)))) s[i] = random() < 0.4 ? RED : BLUE;
+            if (solver.connected(s) || !solver.chain(s)?.links.some(link => link.pattern === escape.pattern.id)) continue;
+            laddered++;
+            if (!minimax(solver, s, BLUE, new Map())) {
+                failures++;
+                console.log(`ladders: ${escape.pattern.id}, ${m} columns ${s.join('')}: a ladder link joins a position Blue wins`);
             }
         }
-    });
+    }
 }
 console.log(`ladders: ${laddered} positions joined by a ladder link`);
 
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
-    const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
+    const { region, arrivals: [{ start, goal }], paths } = proofSetupOf(problemById.get(id)!);
     const patterns = record.library.map(l => lemmaOf(problemById.get(l)!)!);
     const solver = new Solver(region, goal, patterns);
     const valid = solver.tryRedWins(start, BLUE, GOLDEN_NODES);
     if (valid === undefined) return null;
     const validNodes = solver.nodes;
     const minimal = Object.keys(record.minimal).map(Number).filter(cell => !record.minimalIn?.[cell]).map(cell => {
-        const without = start.slice();
-        without[cell] = start[cell] === EMPTY ? BLUE : EMPTY;
+        const without = withoutCell(start, cell, paths);
         const nodes = solver.nodes;
         const result = solver.tryRedWins(without, BLUE, GOLDEN_NODES);
         return [cell, result ?? null, solver.nodes - nodes, result === undefined ? null : hash(solver.proofOf(without, BLUE))];

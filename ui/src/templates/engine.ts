@@ -3,7 +3,7 @@
  * now connected by templates the player knows, and where Blue intrudes next. Runs in a worker.
  */
 
-import { type Card, CARDS, cardById, PROVEN, SILENT_ESCAPES } from './cards.js';
+import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
@@ -41,7 +41,9 @@ export const setupOf = (card: Card): Setup => {
  * template that connects any one of several stones is no link between them, so it is left out.
  */
 const patternsOf = (cards: Card[]): Pattern[] => cards
-    .filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id)).map(lemmaOf).filter(p => p !== null);
+    .filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id))
+    .map(card => PROVEN_OFFLINE.has(card.id) ? problemById.get(card.id)! : card)
+    .map(lemmaOf).filter(p => p !== null);
 /** What the full solver knows. */
 export const allPatterns = () => patternsOf([...CARDS, ...SILENT_ESCAPES]);
 
@@ -59,14 +61,25 @@ export const lemmaOf = (card: Card): Pattern | null => {
 };
 
 /**
- * The positions a template's stored proofs are about: one for a template or a pivot, one per
- * ladder row for a ladder escape (see ladders.ts). `cells`: those the minimality proofs test.
+ * The positions a template's stored proofs are about: one for a template or a pivot,
+ * several for a ladder escape (see ladders.ts). `cells`: those the minimality proofs test.
  */
-export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: Uint8Array; goal: Goal }[]; cells: number[] } => {
+export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: Uint8Array; goal: Goal }[]; cells: number[]; paths?: Map<number, number[]> } => {
     const escape = escapeOf(card);
-    if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own };
+    if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own, paths: escape.paths };
     const { region, start, goal } = setupOf(card);
     return { region, arrivals: [{ start, goal }], cells: [...start.keys()] };
+};
+
+/**
+ * A minimality proof's position: `start` without cell i. An empty cell becomes Blue's; a red stone
+ * is removed, and so is the path that grounds it if it is marked ↓.
+ */
+export const withoutCell = (start: Uint8Array, i: number, paths?: Map<number, number[]>): Uint8Array => {
+    const without = start.slice();
+    without[i] = start[i] === EMPTY ? BLUE : EMPTY;
+    for (const j of paths?.get(i) ?? []) without[j] = BLUE;
+    return without;
 };
 
 /** A template's stored proofs: see scripts/prove-catalogue.ts. */
