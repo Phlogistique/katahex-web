@@ -223,6 +223,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   pivot's. Blue moves first; Red either connects A, or plays B, connects B to the edge, and B
   joins A's group. Pivots are never Blue walls. The known solver uses the pivots the player
   learned.
+- **Ladders as links:** a red stone on the 2nd or 3rd row joins the edge if a ladder from it runs
+  through empty columns into a proven ladder escape (`ladders.ts` explains why this holds for any
+  length). The known solver uses the escapes the player learned.
   Instances are indexed by their first stone.
 - **Blue's mustplay:** after each Red move that would connect outright, Blue must answer inside
   that threat's area (the move plus its carrier). The intersection of all those areas is Blue's
@@ -482,8 +485,19 @@ patterns for the solver, so III2e has no see-also. Such links would have to be w
   ladder enters; the ladder stone sits on row k in the previous column with Blue to move, and Blue
   must block in its column at row k-1. Rows behind the stone must be empty for threats on rows 3
   and up. With two empty rows behind the stone, ladder plus escape proves on rows 2 to 4. Composing
-  creation and escape as fixed templates hit the budget in all 91 cases tried. A ladder needs to
-  become its own kind of link in the solver. Not done.
+  creation and escape as fixed templates hit the budget in all 91 cases tried, so ladders became
+  their own kind of link in the solver (2nd and 3rd row only).
+- **A 3rd row escape must also stop a 2nd row ladder:** Blue can drop a 3rd row ladder to the 2nd
+  row by playing on the 1st row under the block. So a 3rd row escape is proven only if Red also
+  wins when a 2nd row ladder arrives below the 3rd row ladder stone's cell. All 15 2nd row escapes
+  and 14 of the 21 3rd row ones are proven. 3rd row escapes 11, 12, 13, 17, 19, 20 and 21 hold
+  against a 3rd row ladder but Blue wins the 2nd row position within the diagram's cells. Yet when
+  Blue drops a 3rd row ladder up to 6 columns before escapes 11, 13 and 19, Red still wins, and
+  one of Red's winning moves returns to the 3rd row. No single proof position covers that, so
+  these 7 are not links.
+- **Higher rows:** on the 4th row and up, Blue has several ways to drop the ladder, and a 5th row
+  ladder forces Blue to answer only through the threat of IV1a, which needs about 3 empty columns
+  behind the stone and 3 ahead. Not done.
 - **Parallel ladder escapes** need two ladder stones advancing together and an "either one"
   goal; the catalogue texts also say some only work at distance 2 or more.
 - **Demer and Selinger, "On 3-terminal positions in Hex" (arXiv:2507.08247).**

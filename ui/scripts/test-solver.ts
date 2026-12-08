@@ -6,7 +6,8 @@
  *   with a plain minimax search that knows no templates.
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
- * - Ladders: the local fact ladders.ts relies on for 3rd row ladders.
+ * - Ladders: the local fact ladders.ts relies on for 3rd row ladders, and positions joined by a
+ *   ladder link into a proven escape are won by Red according to the minimax search.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -18,6 +19,8 @@ import catalogue from '../src/templates/data/catalogue.json';
 import proofs from '../src/templates/data/proofs.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
 import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
+import type { Hex } from '../src/templates/geometry.js';
+import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
 
 const GOLDEN = 'scripts/solver-golden.json';
@@ -130,6 +133,44 @@ for (let z = 3; z < ladder.length; z++) {
         console.log(`ladders: after Blue on ${JSON.stringify(ladder[z])}, a 3rd row ladder stone does not connect locally`);
     }
 }
+
+// Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
+// finder joins with a ladder link are won by Red according to the minimax search.
+const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && library.some(p => p.id === e.pattern.id)) as Escape[];
+const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
+let laddered = 0;
+for (const escape of escapes) {
+    const { row, rows, step, down } = escape.pattern.ladder!;
+    escape.arrivals.forEach((arrival, k) => {
+        const j = rows[k], anchor = add(escape.pattern.red[0], row - j, down);
+        for (let m = 0; m <= 3; m++) {
+            const stone = add(anchor, m, step);
+            const extra: Hex[] = [];
+            for (let i = 1; i <= m; i++) for (let d = 0; d < j; d++) extra.push(add(add(anchor, i, step), d, down));
+            for (let b = 1; b <= j - 2; b++) for (let d = 2; d < j; d++) extra.push(add(add(stone, b, step), d, down));
+            const hexes = [...escape.region.hexes, ...extra.filter(h => escape.region.at(h) === undefined)];
+            const region = new Region(hexes, true);
+            const start = new Uint8Array(hexes.length);
+            start.set(arrival.start);
+            for (const h of [anchor, ...extra]) start[region.at(h)!] = EMPTY;
+            start[region.at(stone)!] = RED;
+            const solver = new Solver(region, [[region.at(stone)!, EDGE]], library);
+            const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+            for (let trial = 0; trial < 12; trial++) {
+                const s = start.slice();
+                const order = [...empties].sort(() => random() - 0.5);
+                for (const i of order.slice(0, Math.max(empties.length - MAX_EMPTY - 2, Math.floor(random() * 4)))) s[i] = random() < 0.4 ? RED : BLUE;
+                if (solver.connected(s) || !solver.chain(s)?.links.some(link => link.pattern === escape.pattern.id)) continue;
+                laddered++;
+                if (!minimax(solver, s, BLUE, new Map())) {
+                    failures++;
+                    console.log(`ladders: ${escape.pattern.id} row ${j}, ${m} columns ${s.join('')}: a ladder link joins a position Blue wins`);
+                }
+            }
+        }
+    });
+}
+console.log(`ladders: ${laddered} positions joined by a ladder link`);
 
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
