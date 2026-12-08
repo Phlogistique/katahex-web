@@ -248,7 +248,11 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   for a browser. Dropped.
 - **Ordering Blue's tries strongest first in the trainer:** finding which tries are strongest means
   finding every winning answer to each, 6 to 24 seconds per position on Tom's move. Not done. It
-  could be precomputed offline per card.
+  could be precomputed offline per card. Sorting the tries by how many of Red's known threats they
+  cut, a cheap stand-in, lost in both directions with the measurements below (Lemmas): most
+  cuts first took 50 answers instead of 35 on IV1a's second order and 115 instead of 86 on
+  IV1b's; fewest cuts first took 27 on IV1a but 31 instead of 10 on Tom's move with "once your
+  answers settle one part". Not kept.
 
 ### Correctness checks
 
