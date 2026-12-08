@@ -7,7 +7,7 @@
 import { computed, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
-import { call } from './client.js';
+import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
 import { drawingMatches, type Known, type Lemma, type Setup, setupOf } from './engine.js';
@@ -312,7 +312,7 @@ const start = async (t: Task) => {
     shownAt = performance.now();
     // Solve the position while the player thinks: the solver keeps what it proves, so judging
     // the answer is then quick.
-    if (t.kind === 'defend' || t.kind === 'solve') void call('redAnswers', state.value.slice());
+    if (t.kind === 'defend' || t.kind === 'solve') void call('warmUp', state.value.slice());
 };
 
 /** The template's rows, one more, and two columns either side, all empty. */
@@ -410,12 +410,13 @@ const redMove = async (i: number) => {
     }
     if (!holds) {
         mistakes++;
+        rings.value.set(i, '#d73027');
+        played.value.set(i, '✗');
+        message.value = 'Blue can now cut. Looking for the moves that keep Red connected...';
         const { wins } = await call('redAnswers', before);
         const some = wins.length > 0 && await call('holdsSome', after);
         busy.value = false;
-        rings.value = new Map(wins.map(w => [w, '#1a9850']));
-        rings.value.set(i, '#d73027');
-        played.value.set(i, '✗');
+        wins.forEach(w => rings.value.set(w, '#1a9850'));
         message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
             : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
             : 'Blue can now cut. The moves that keep Red connected are ringed in green.';
@@ -951,6 +952,9 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
 
             <p v-if="finished"><button @click="advance">Next</button></p>
         </template>
+        <div v-if="solverWork.calls || solverWork.answers" class="solver-bar"
+            :class="{ unknown: !solverWork.answers }"
+            :style="solverWork.answers ? { width: `${100 * solverWork.answers.done / solverWork.answers.total}%` } : {}" />
     </main>
 </template>
 
@@ -976,6 +980,11 @@ button.link { background: none; border: none; color: #2259a8; padding: 0; margin
 .busy { color: #777; }
 .legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
 .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
+/* While the solver works. Hidden for the first 0.3 s, so that quick calls do not flash it. */
+.solver-bar { position: fixed; left: 0; bottom: 0; height: 3px; background: #d0312d; opacity: 0; animation: solver-show 0s 0.3s forwards; }
+.solver-bar.unknown { width: 30%; animation: solver-show 0s 0.3s forwards, solver-slide 1.2s linear infinite; }
+@keyframes solver-show { to { opacity: 0.6; } }
+@keyframes solver-slide { from { left: -30%; } to { left: 100%; } }
 .lemmas { margin-top: 1rem; }
 .lemmas ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .lemmas li { flex-direction: column; align-items: center; width: 9.5rem; border: none; font-size: 0.85rem; }

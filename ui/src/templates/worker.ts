@@ -5,7 +5,7 @@
 
 import { cardById } from './cards.js';
 import { CardEngine, type LemmaBook } from './engine.js';
-import { BLUE, EMPTY, type Goal } from './solver.js';
+import { BLUE, EMPTY, type Goal, RED } from './solver.js';
 
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved during this session, by card. */
@@ -15,6 +15,56 @@ let current: CardEngine | undefined;
 /** While one link of a split is played: the empty cells outside it, which count as Blue's. */
 let outside: number[] = [];
 const masked = (state: Uint8Array) => state.map((c, i) => c === EMPTY && outside.includes(i) ? BLUE : c);
+
+/**
+ * Red's answers in one position, judged one empty cell per task: a call that comes in meanwhile,
+ * such as the player's answer, waits for one cell instead of all of them.
+ */
+interface Answers {
+    engine: CardEngine;
+    state: Uint8Array;
+    cells: number[];
+    done: number;
+    wins: number[];
+    unknown: number[];
+    waiting: ((answers: { wins: number[]; unknown: number[] }) => void)[];
+}
+let answers: Answers | undefined;
+
+const judgeNext = (job: Answers) => {
+    const cell = job.cells[job.done++];
+    const s = job.state.slice();
+    s[cell] = RED;
+    const result = job.engine.redWins(s, BLUE);
+    if (result === true) job.wins.push(cell);
+    if (result === undefined) job.unknown.push(cell);
+    if (job.done === job.cells.length) {
+        job.waiting.forEach(resolve => resolve({ wins: job.wins, unknown: job.unknown }));
+        job.waiting = [];
+    }
+    self.postMessage({ progress: job.done < job.cells.length ? { done: job.done, total: job.cells.length } : null });
+};
+
+const tick = new MessageChannel();
+tick.port1.onmessage = () => {
+    if (!answers || answers.done === answers.cells.length) return;
+    judgeNext(answers);
+    tick.port2.postMessage(null);
+};
+
+/** Starts finding Red's answers in this position, unless that is already under way or done. */
+const startAnswers = (state: Uint8Array): Answers => {
+    const s = masked(state);
+    if (answers && answers.engine === current && `${answers.state}` === `${s}`) return answers;
+    // Someone still waiting for the previous position's answers gets them first.
+    const previous = answers;
+    while (previous?.waiting.length) judgeNext(previous);
+    answers = { engine: current!, state: s, cells: [...s.keys()].filter(i => s[i] === EMPTY), done: 0, wins: [], unknown: [], waiting: [] };
+    if (!answers.cells.length) return answers;
+    self.postMessage({ progress: { done: 0, total: answers.cells.length } });
+    tick.port2.postMessage(null);
+    return answers;
+};
 
 const engine = (cardId: string, known: string[], link?: Goal) => {
     const key = `${cardId}|${[...known].sort()}|${JSON.stringify(link)}`;
@@ -40,7 +90,15 @@ const methods = {
         outside = cells;
     },
     redWins: (state: Uint8Array, toMove: 1 | 2) => current!.redWins(masked(state), toMove),
-    redAnswers: (state: Uint8Array) => current!.redAnswers(masked(state)),
+    /** Finds Red's answers in the background, for `redAnswers` to return at once later. */
+    warmUp(state: Uint8Array) {
+        startAnswers(state);
+    },
+    redAnswers: (state: Uint8Array) => new Promise<{ wins: number[]; unknown: number[] }>(resolve => {
+        const job = startAnswers(state);
+        if (job.done === job.cells.length) resolve({ wins: job.wins, unknown: job.unknown });
+        else job.waiting.push(resolve);
+    }),
     knownStatus: (state: Uint8Array) => current!.knownStatus(masked(state)),
     splitPlan: (state: Uint8Array) => current!.splitPlan(masked(state)),
     settledLink: (state: Uint8Array) => current!.settledLink(masked(state)),
@@ -57,8 +115,8 @@ const methods = {
 
 export type Methods = typeof methods;
 
-self.onmessage = (event: MessageEvent<{ id: number; method: keyof Methods; args: unknown[] }>) => {
+self.onmessage = async (event: MessageEvent<{ id: number; method: keyof Methods; args: unknown[] }>) => {
     const { id, method, args } = event.data;
-    const result = (methods[method] as (...a: unknown[]) => unknown)(...args);
+    const result = await (methods[method] as (...a: unknown[]) => unknown)(...args);
     self.postMessage({ id, result });
 };

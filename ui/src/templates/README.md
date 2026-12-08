@@ -264,9 +264,14 @@ solver already does; it missed a threat built on a larger template.
   cut tests, none above 12% of the total.
 - The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's
   proofs (validity only, up to 40 empty cells), it read 455,000 positions.
-- The worker answers calls in order, so the player's first answer waits for the warm-up
-  (`redAnswers` on the first position) to end. On the machine that ran `scripts/bench-solver.ts`,
-  the warm-up takes 0.1 s on IV1a and IV1b, 3 s on Tom's move and V2g.
+- **The warm-up** (`warmUp` in `worker.ts`) finds Red's winning answers in the exercise's first
+  position while the player thinks: 0.1 s on IV1a and IV1b, 3 s on Tom's move and V2g on the
+  machine that ran `scripts/bench-solver.ts`. It judges one empty cell per worker task, so the
+  player's answer waits for one cell, not for all of them: on Tom's move, a right answer played
+  0.8 s in was judged in 0.8 s, against 3.5 s when the warm-up ran in one block. After a wrong
+  answer the trainer says so at once, and rings the right answers when the warm-up ends.
+- A thin bar at the bottom of the page shows the solver working: the warm-up's progress, or a
+  sliding segment for other calls. It appears only after 0.3 s, so quick calls do not flash it.
 - IV1a: worst answer under 0.5 s. IV1b: about 0.6 s. Tom's move: every first move decided in 4 to
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
