@@ -575,10 +575,12 @@ const closeLine = async (end: Uint8Array, cells: number[]) => {
         cells.forEach(c => n!.cells.add(c));
         end.forEach((c, i) => c !== n!.state[i] && n!.cells.add(i));
     }
-    const found: Lemma[] = [];
-    for (let n = node; n && --n.open === 0; n = n.parent) found.push(...await call('learn', n.goal, n.state, [...n.cells]));
-    if (!found.length) return;
-    lemmas.value = [...lemmas.value, ...found];
+    const learnt: Lemma[] = [];
+    for (let n = node; n && --n.open === 0; n = n.parent) learnt.push(...await call('learn', n.goal, n.state, [...n.cells]));
+    if (!learnt.length) return;
+    // A lemma found higher up the line replaces those that are steps of it.
+    lemmas.value = await call('lemmas');
+    const found = learnt.filter(l => lemmas.value.some(k => k.number === l.number));
     newLemmas.value = new Set(found.map(l => l.number));
     message.value += ` Your lines proved ${found.length > 1 ? 'new lemmas' : 'a new lemma'}: ${found.map(l => l.number).join(', ')} (below).`;
 };
