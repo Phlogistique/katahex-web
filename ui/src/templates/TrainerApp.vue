@@ -717,6 +717,8 @@ const lookDiagram = (h: Hex): CellLook => {
 </template>
 
 <style>
+/* A swipe down on a phone would reload the page and lose the exercise. */
+html { overscroll-behavior-y: none; }
 body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #fbfaf6; color: #222; }
 .trainer { max-width: 34rem; margin: 0 auto; padding: 0.8rem 1rem 3rem; }
 h1 { font-size: 1.5rem; margin: 0.4rem 0; }
