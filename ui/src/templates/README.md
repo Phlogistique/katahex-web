@@ -395,9 +395,12 @@ highlighted.
 a card in one session, with the same order of first intrusions before and after lemmas, the
 cards placed before the card known, the split setting off.
 
-- **IV1b:** 107 answers before, in each of three orders; 37, 79 and 36 after.
-- **IV1a:** 16, 21 and 16 before; 16, 35 and 16 after. Lemmas add known threats, which changes
-  Blue's mustplay and so Blue's first try: in the second order it leads to a longer line.
+- **IV1b:** 107 answers before, in each of three orders; 37, 89 and 36 after.
+- **IV1a:** 16, 21 and 16 before; 16, 35 and 16 after. In the second order, at the position where
+  they part, Red has two known threats with no common cell, one of them direct, so Blue tries every
+  cell of either. With lemma 1 known, Red has a third threat, listed first, and Blue tries the same
+  8 cells in another order. Its new first try needs a longer line, and the same answer settles
+  fewer of the other tries with a ✓.
 - **Tom's move:** 31 before and 30 after with the setting off; 8 and 9 with "once your answers
   settle one part". 7 lemmas are recorded, none ends a line (see the open items).
 
