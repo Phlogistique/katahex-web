@@ -152,8 +152,19 @@ let mistakes = 0;
 /** Answers that connected what they had to, but gave up stones that another answer kept. */
 let wasteful = 0;
 let seconds: number[] = [];
+/**
+ * A position after Red's answer, while Blue's tries from it are defended: the cells the lines
+ * from it have used, and how many tries are still open.
+ */
+interface Node { goal: Goal; state: Uint8Array; cells: Set<number>; open: number; parent: Node | null }
+/** The position whose Blue try the player is answering; null before Red's first answer of a defence or a part. */
+let node: Node | null = null;
+/** Connections the player's own lines have proven: the goal, the position, and the empty cells the proof needs. */
+let proofs: { goal: Goal; state: Uint8Array; carrier: number[] }[] = [];
+/** The goal now defended: the card's, or one link of a split. */
+let goal: Goal = [];
 /** The other moves Blue could have tried in this defence, each to be defended in turn. */
-let branches: { state: Uint8Array; blue: number }[] = [];
+let branches: { state: Uint8Array; blue: number; node: Node | null }[] = [];
 /** A line is over and another of Blue's tries waits for the player. */
 const branchWaiting = ref(false);
 /** "Blue tries another move", or the next link of a split. */
@@ -210,6 +221,9 @@ const start = async (t: Task) => {
     seconds = [];
     branches = [];
     parts = null;
+    node = null;
+    proofs = [];
+    goal = setup.value.goal;
     outside.value = new Set();
     alsoSettled = [];
     branchWaiting.value = false;
@@ -398,6 +412,17 @@ const redMove = async (i: number) => {
         const { cells, text } = showConnection(known);
         const settles = lastBlue.value !== undefined && !gaveUp && settleOthers(after, cells);
         message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '') + text;
+        await closeLine(after, cells);
+        await lineOver();
+        return;
+    }
+    const earlier = proofs.find(p => JSON.stringify(p.goal) === JSON.stringify(goal) && applies(p, after));
+    if (earlier) {
+        busy.value = false;
+        tints.value = new Map(earlier.carrier.map(c => [c, COLOURS[0]]));
+        legend.value = [{ colour: COLOURS[0], name: 'your earlier defence' }];
+        message.value = `${remark}Connected: an earlier line of yours defended this connection with only the coloured cells, and Blue has none of them.`;
+        await closeLine(after, earlier.carrier);
         await lineOver();
         return;
     }
@@ -420,11 +445,12 @@ const redMove = async (i: number) => {
         }
     }
     if (splitMode.value === 'answers' && !parts) {
-        const settled = await call('settledLink', after);
+        const proven = proofs.filter(p => applies(p, after)).map(p => ({ goal: p.goal, area: p.carrier }));
+        const settled = await call('settledLink', after, proven);
         if (settled) {
             parts = { second: null, branches };
             branches = [];
-            remark += 'Your answers connect a red group one way with templates you know: the dimmed cells. Blue now attacks the other way. ';
+            remark += 'Your answers connect a red group one way, with templates you know or an earlier defence: the dimmed cells. Blue now attacks the other way. ';
             if (!await playLink(after, settled.other, settled.area, remark)) await lineOver();
             return;
         }
@@ -452,10 +478,13 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
 /** Blue's move in a line, its other tries kept for later. */
 const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string) => {
     const [b, ...others] = await call('blueMoves', after, mustplay);
+    // Blue's tries cover the cells every known threat needs; elsewhere, one of the threats stays.
+    const cover = await call('threatCover', after);
+    node = { goal, state: after, cells: new Set(cover), open: 1 + others.length, parent: node };
     for (const other of others) {
         const branch = after.slice();
         branch[other] = BLUE;
-        branches.push({ state: branch, blue: other });
+        branches.push({ state: branch, blue: other, node });
     }
     const next = after.slice();
     next[b] = BLUE;
@@ -468,6 +497,9 @@ const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string)
 
 /** Starts one link of a split, unless what the player knows already settles it: then shows that, and returns false. */
 const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: string): Promise<boolean> => {
+    // The line that led here proves nothing on its own: its proof would need both links.
+    node = null;
+    goal = link;
     await call('focus', link, cells);
     outside.value = new Set(cells);
     tints.value = new Map();
@@ -488,12 +520,36 @@ const lineOver = async () => {
     if (!branches.length && parts && !parts.second) {
         await call('focus', null, []);
         outside.value = new Set();
+        goal = setup.value!.goal;
         branches = parts.branches;
         parts = null;
     }
     if (!branches.length && !parts) return finish(defenceGrade());
     nextLabel.value = branches.length ? 'Blue tries another move' : 'Next part';
     branchWaiting.value = true;
+};
+
+/** Whether an earlier proof holds here: its red stones are all there, and Blue has none of its cells. */
+const applies = (proof: { state: Uint8Array; carrier: number[] }, state: Uint8Array) =>
+    proof.state.every((c, i) => c !== RED || state[i] === RED)
+    && proof.carrier.every(c => state[c] !== BLUE && !outside.value.has(c));
+
+/**
+ * A line is over at `end`, connected with `cells`. Every position on the way to it used them.
+ * A position whose tries are all over becomes a proof if the solver confirms that Blue owning
+ * every other cell does not break it: Blue's tries settled with ✓, or not tried at all, may
+ * need cells no line used.
+ */
+const closeLine = async (end: Uint8Array, cells: number[]) => {
+    for (let n = node; n; n = n.parent) {
+        cells.forEach(c => n!.cells.add(c));
+        end.forEach((c, i) => c !== n!.state[i] && n!.cells.add(i));
+    }
+    for (let n = node; n && --n.open === 0; n = n.parent) {
+        const state = n.state;
+        const carrier = [...n.cells].filter(c => state[c] === EMPTY);
+        if (await call('holdsIn', n.goal, state, carrier)) proofs.push({ goal: n.goal, state, carrier });
+    }
 };
 
 /** The second link of a split, played outside the first one's area. */
@@ -541,6 +597,7 @@ const settleTries = async (before: Uint8Array, i: number): Promise<number> => {
         answered[i] = RED;
         if (await call('redWins', answered, BLUE) !== true) continue;
         branches = branches.filter(other => other !== b);
+        if (b.node) b.node.open--;
         played.value.set(b.blue, '✓');
         beaten++;
     }
@@ -553,7 +610,8 @@ const nextBranch = () => {
         void nextLink();
         return;
     }
-    const { state: branch, blue } = branches.pop()!;
+    const { state: branch, blue, node: from } = branches.pop()!;
+    node = from;
     state.value = branch;
     lastBlue.value = blue;
     tints.value = new Map();

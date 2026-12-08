@@ -269,20 +269,47 @@ export class CardEngine {
     }
 
     /**
-     * A link through a red group that what the player knows already settles, its area, and the
-     * other link, which Red still wins outside that area; null if none.
+     * A link through a red group that what the player knows or has proven already settles, its
+     * area, and the other link, which Red still wins outside that area; null if none.
+     * `proven`: links the player's own lines proved, each with the cells its proof needs.
      */
-    settledLink(state: Uint8Array): { known: Known; area: number[]; other: Goal } | null {
+    settledLink(state: Uint8Array, proven: { goal: Goal; area: number[] }[]): { area: number[]; other: Goal } | null {
+        const group = redGroups(this.setup.region, state);
+        const ends = (goal: Goal) => goal[0].map(t => group[t === EDGE ? this.setup.region.edgeNode : t]).sort().join();
         for (const pair of this.links2(this.setup.goal, state)) {
             for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                const known = this.statusOf(one, state, 1);
-                if (!known.chain && !known.fork && !known.split) continue;
-                const area = areaOf(known).filter(i => state[i] === EMPTY);
+                const proof = proven.find(p => p.goal.length === 1 && ends(p.goal) === ends(one));
+                const known = proof ? null : this.statusOf(one, state, 1);
+                if (known && !known.chain && !known.fork && !known.split) continue;
+                const area = (proof?.area ?? areaOf(known!)).filter(i => state[i] === EMPTY);
                 const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
+                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { area, other };
             }
         }
         return null;
+    }
+
+    /** Whether Red wins the goal with Blue owning every empty cell outside the area. */
+    holdsIn(goal: Goal, state: Uint8Array, area: number[]): boolean {
+        const inside = new Set(area);
+        const only = state.map((c, i) => c === EMPTY && !inside.has(i) ? BLUE : c);
+        return this.fullSolver(goal).tryRedWins(only, BLUE, BUDGET) === true;
+    }
+
+    /**
+     * The cells of enough of Red's known threats that, wherever Blue plays outside the cells
+     * they all need, one of them stays.
+     */
+    threatCover(state: Uint8Array): number[] {
+        const areas = this.threatsOf(this.known, state).map(t => [t.move, ...t.chain.carrier]).sort((a, b) => a.length - b.length);
+        if (!areas.length) return [];
+        const chosen = [areas[0]];
+        let left = areas[0];
+        for (let next; (next = areas.find(area => left.some(c => !area.includes(c))));) {
+            chosen.push(next);
+            left = left.filter(c => next.includes(c));
+        }
+        return [...new Set(chosen.flat())];
     }
 
     private fullSolver(goal: Goal): Solver {
@@ -302,6 +329,15 @@ export class CardEngine {
         if (known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], fork: null, split: null };
         const chain = known.chain(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
+        const threats = this.threatsOf(known, state);
+        const direct = threats.filter(t => !t.chain.links.length);
+        if (this.forks && direct.length > 1) return { chain: null, mustplay: [], fork: direct.slice(0, 2), split: null };
+        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
+        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
+        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
+    }
+
+    private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain }[] {
         const threats: { move: number; chain: Chain }[] = [];
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
@@ -310,11 +346,7 @@ export class CardEngine {
             const threat = known.connected(s) ? { carrier: [], links: [] } : known.chain(s);
             if (threat) threats.push({ move: m, chain: threat });
         }
-        const direct = threats.filter(t => !t.chain.links.length);
-        if (this.forks && direct.length > 1) return { chain: null, mustplay: [], fork: direct.slice(0, 2), split: null };
-        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
-        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
+        return threats;
     }
 
     /**
