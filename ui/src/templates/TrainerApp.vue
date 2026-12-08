@@ -12,7 +12,7 @@ import kills from './data/kills.json';
 import { drawingMatches, type Known, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
-import { BLUE, type Chain, EMPTY, type Goal, RED } from './solver.js';
+import { BLUE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
 
@@ -434,10 +434,9 @@ const redMove = async (i: number) => {
 
 /** Colours the templates and threats that connect Red; returns their cells and what to say. */
 const showConnection = (known: Known): { cells: number[]; text: string } => {
-    const names = (c: Chain) => c.links.map(link => patternName(link.pattern)).join(', ');
     const partsOf = (k: Known): { cells: number[]; name: string }[] => k.chain
         ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
-        : k.fork?.map(t => ({ cells: [t.move, ...t.chain.carrier], name: `Red plays +${t.chain.links.length ? `, then ${names(t.chain)}` : ''}` }))
+        : k.fork?.map(t => ({ cells: [t.move], name: 'Red plays +' }))
         ?? k.split!.flatMap(partsOf);
     const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
     const parts = partsOf(known);
@@ -445,7 +444,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part:'
-        : known.fork ? 'A fork: Red has threats that do not overlap, so Blue cannot stop them all:'
+        : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both:'
         : parts.length ? 'Connected by templates you know:' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
 };

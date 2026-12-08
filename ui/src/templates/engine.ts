@@ -68,7 +68,10 @@ export interface Known {
      * Blue cannot stop them all, where Blue can stop some.
      */
     mustplay: number[];
-    /** Once the player knows forks: Red's threats with no cell in common, so Blue cannot stop them all. */
+    /**
+     * Once the player knows forks of direct connections: two cells that each connect Red at
+     * once, so Blue cannot stop both. Forks of threats that need templates are left to the player.
+     */
     fork: { move: number; chain: Chain }[] | null;
     /**
      * Two links through a red group, each settled as above, in areas with no cell in common: Blue
@@ -114,7 +117,7 @@ export class CardEngine {
         // the player still has to answer there: the line goes on.
         this.knownPatterns = patternsOf(known);
         this.known = new Solver(region, goal, this.knownPatterns, false);
-        this.forks = known.some(card => card.id === 'fork');
+        this.forks = known.some(card => card.id === 'direct-fork');
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
@@ -307,13 +310,11 @@ export class CardEngine {
             const threat = known.connected(s) ? { carrier: [], links: [] } : known.chain(s);
             if (threat) threats.push({ move: m, chain: threat });
         }
+        const direct = threats.filter(t => !t.chain.links.length);
+        if (this.forks && direct.length > 1) return { chain: null, mustplay: [], fork: direct.slice(0, 2), split: null };
         const areas = threats.map(t => [t.move, ...t.chain.carrier]);
         const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        if (must.length || !this.forks) return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
-        // Two threats that do not overlap, or else all of them.
-        const pair = areas.flatMap((a, i) => areas.slice(i + 1).map((b, j) => [i, i + 1 + j]))
-            .find(([i, j]) => !areas[i].some(c => areas[j].includes(c)));
-        return { chain: null, mustplay: [], fork: pair ? pair.map(i => threats[i]) : threats, split: null };
+        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
     }
 
     /**
