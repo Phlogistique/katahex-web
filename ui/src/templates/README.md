@@ -21,7 +21,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Defend (templates and pivots).** Blue intrudes and the player answers, until Red is connected
   by templates the player already knows. Each first intrusion is its own item.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
-  defence.
+  defence. The 2nd-to-4th row switchback is a puzzle on its minimal carrier: Red's only winning
+  line is the switchback and the 4th row ladder back to the stone marked ↑. Its card also has a
+  carrier item.
 - **Sequence.** The player replays a numbered line.
 - **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
   cells, or the cells of a fork).
@@ -135,7 +137,7 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 351 cards: 121 templates, 9 pivots, 1 puzzle, 39 sequences, 43 cells cards
+Today the trainer has 351 cards: 121 templates, 9 pivots, 2 puzzles, 38 sequences, 43 cells cards
 and 138 carrier cards.
 
 ## Goals

@@ -270,7 +270,7 @@ const start = async (t: Task) => {
             ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
             : t.card.kind === 'carrier'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
-            : 'Paint the cells this sequence needs, around the stones it starts from: tap or drag.';
+            : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
