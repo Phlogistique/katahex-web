@@ -38,6 +38,8 @@ export interface Pattern {
     /** The empty cells the connection needs, stones excluded. */
     carrier: Hex[];
     edge: boolean;
+    /** Placed like an edge template, at the same distance from the edge, without joining it. */
+    nearEdge?: boolean;
 }
 
 export class Region {
@@ -101,14 +103,15 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
     const hasEdge = region.onEdge.some(Boolean);
     for (const pattern of patterns) {
         if (pattern.edge && !hasEdge) continue;
-        for (const transform of pattern.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
+        const anchored = pattern.edge || pattern.nearEdge;
+        for (const transform of anchored ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
             const red = pattern.red.map(transform);
             const carrier = pattern.carrier.map(transform);
             const anchor = red[0];
             for (const target of region.hexes) {
                 const dc = target.c - anchor.c;
-                const dr = pattern.edge ? 0 : target.r - anchor.r;
-                if (pattern.edge && target.r !== anchor.r) continue;
+                const dr = anchored ? 0 : target.r - anchor.r;
+                if (anchored && target.r !== anchor.r) continue;
                 const place = (h: Hex) => region.at({ c: h.c + dc, r: h.r + dr });
                 const redCells = red.map(place);
                 const carrierCells = carrier.map(place);
@@ -308,6 +311,21 @@ export class Solver {
 
     private walls: Walls[] = [];
 
+    /**
+     * Connections the player has proven, shared by the solvers of one card and only ever added
+     * to: placed like templates as they arrive.
+     */
+    lemmas: Pattern[] = [];
+    private lemmasPlaced = 0;
+    private lemmaInstances: Instance[] = [];
+
+    private placeLemmas() {
+        if (this.lemmasPlaced === this.lemmas.length) return;
+        this.lemmaInstances.push(...placePatterns(this.region, this.lemmas.slice(this.lemmasPlaced)));
+        this.lemmasPlaced = this.lemmas.length;
+        this.chains.clear();
+    }
+
     /** A wall of Blue templates that cuts some stone off: its carrier, or null. */
     blueChain(s: Uint8Array): number[] | null {
         const key = keyOf(s);
@@ -386,23 +404,23 @@ export class Solver {
             if (state[i] === RED) red[i >> 5] |= 1 << (i & 31);
             if (state[i] === BLUE) blue[i >> 5] |= 1 << (i & 31);
         }
+        const add = (instance: Instance) => {
+            const groups = new Set(instance.red.map(i => group[i]));
+            if (instance.edge) groups.add(n);
+            if (groups.size > 1) result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), pattern: instance.pattern });
+        };
         for (let cell = 0; cell < n; cell++) {
             if (state[cell] !== RED) continue;
             for (const k of this.byStone[cell]) {
                 // Every stone red, and no blue cell in the carrier.
                 let missing = 0;
                 for (let w = 0, o = 2 * words * k; w < words; w++) missing |= masks[o + w] & ~red[w] | masks[o + words + w] & blue[w];
-                if (missing) continue;
-                const instance = this.instances[k];
-                const groups = new Set(instance.red.map(i => group[i]));
-                if (instance.edge) groups.add(n);
-                if (groups.size < 2) continue;
-                result.push({
-                    groups: [...groups],
-                    carrier: instance.carrier.filter(i => state[i] === EMPTY),
-                    pattern: instance.pattern,
-                });
+                if (!missing) add(this.instances[k]);
             }
+        }
+        for (const instance of this.lemmaInstances) {
+            if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
+            if (!instance.carrier.some(i => state[i] === BLUE)) add(instance);
         }
         if (this.doubleLinks) result.push(...doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
@@ -418,6 +436,7 @@ export class Solver {
      * terminals; null if there are none. Prefers the fewest links.
      */
     chain(state: Uint8Array, maxLinks = 4): Chain | null {
+        this.placeLemmas();
         const key = keyOf(state) + maxLinks;
         let result = this.chains.get(key);
         if (result === undefined) {
