@@ -19,6 +19,8 @@ import { BUDGET, lemmaOf, setupOf, type TemplateProofs } from '../src/templates/
 import { BLUE, EMPTY, type Pattern, RED, Solver } from '../src/templates/solver.js';
 
 const MAX_EMPTY = 40;
+/** Offline, so a minimality proof may search longer than the trainer would. */
+const MINIMALITY_BUDGET = 10 * BUDGET;
 const entries = catalogue as Entry[];
 const fromCatalogue = new Set(entries.map(entry => entry.id));
 const isTemplate = (card: Card | null): card is Card => card?.kind === 'template' || card?.kind === 'pivot';
@@ -46,7 +48,7 @@ for (const { card, size } of candidates) {
         if (terminals.has(i) || (start[i] !== EMPTY && start[i] !== RED)) continue;
         const without = start.slice();
         without[i] = start[i] === EMPTY ? BLUE : EMPTY;
-        const holds = solver.tryRedWins(without, BLUE, BUDGET);
+        const holds = solver.tryRedWins(without, BLUE, MINIMALITY_BUDGET);
         if (holds === false) record.minimal[i] = solver.proofOf(without, BLUE);
         else (holds ? record.spare : record.undecided).push(i);
     }
