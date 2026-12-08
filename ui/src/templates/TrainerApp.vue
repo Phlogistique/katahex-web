@@ -44,9 +44,9 @@ const toggleOrder = () => {
     localStorage.setItem(ORDER, inOrder.value ? 'yes' : 'no');
 };
 /**
- * Experimental: split a defence in two links whose areas do not overlap, played one after the
- * other. The first link's area is the smallest the solver finds, or the cells the player's
- * answers to it used.
+ * Experimental: split a defence in two links whose areas do not overlap. Either the solver picks
+ * the smallest area for the first link, and the links are played one after the other; or, once
+ * the player's answers settle one link with known templates, Blue attacks only the other one.
  */
 type SplitMode = 'off' | 'solver' | 'answers';
 const SPLIT_LINKS = 'hex-templates-split-links';
@@ -162,14 +162,9 @@ const nextLabel = ref('');
 const outside = ref(new Set<number>());
 /**
  * A defence split in two links: the second, to play once the first is done, and Blue's other
- * tries from before the split, to play once both are. When the first link's area comes from
- * the player's answers: that link, and the cells its lines have used so far.
+ * tries from before the split, to play once both are.
  */
-let parts: {
-    second: { link: Goal; outside: number[]; state: Uint8Array } | null;
-    branches: typeof branches;
-    proof: { link: Goal; cells: Set<number> } | null;
-} | null = null;
+let parts: { second: { link: Goal; outside: number[]; state: Uint8Array } | null; branches: typeof branches } | null = null;
 /** Other intrusions the same answer settles, graded with this one. */
 let alsoSettled: string[] = [];
 /** A defence that branches a lot stops after this many answers. */
@@ -380,8 +375,7 @@ const redMove = async (i: number) => {
         return;
     }
     seconds.push(took);
-    // Blue's tries the solver settles would leave holes in a proof built from the answers.
-    const beaten = parts?.proof ? 0 : await settleTries(before, i);
+    const beaten = await settleTries(before, i);
     const better = await call('betterAnswers', before, i);
     const inferior = better.length ? null : await call('inferior', before, i);
     let remark = '';
@@ -418,7 +412,7 @@ const redMove = async (i: number) => {
         const plan = await call('splitPlan', after);
         if (plan) {
             const area = new Set(plan.area);
-            parts = { second: { link: plan.links[1], outside: plan.area, state: after }, branches, proof: null };
+            parts = { second: { link: plan.links[1], outside: plan.area, state: after }, branches };
             branches = [];
             remark += 'Red\'s connection splits in two parts that need no common cell. First the part inside the bright cells. ';
             if (!await playLink(after, plan.links[0], [...after.keys()].filter(c => after[c] === EMPTY && !area.has(c)), remark)) await lineOver();
@@ -426,13 +420,12 @@ const redMove = async (i: number) => {
         }
     }
     if (splitMode.value === 'answers' && !parts) {
-        message.value = 'Looking for a split...';
-        const links = await call('linksThrough', after);
-        if (links) {
-            parts = { second: { link: links[1], outside: [], state: after }, branches, proof: { link: links[0], cells: new Set() } };
+        const settled = await call('settledLink', after);
+        if (settled) {
+            parts = { second: null, branches };
             branches = [];
-            remark += 'Red\'s connection goes through a group. First connect it one way; then the other way, outside the cells your answers used. ';
-            if (!await playLink(after, links[0], [], remark)) await lineOver();
+            remark += 'Your answers connect a red group one way with templates you know: the dimmed cells. Blue now attacks the other way. ';
+            if (!await playLink(after, settled.other, settled.area, remark)) await lineOver();
             return;
         }
     }
@@ -448,7 +441,6 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
         ?? k.split!.flatMap(partsOf);
     const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
     const parts = partsOf(known);
-    for (const part of parts) part.cells.forEach(c => proofCells()?.add(c));
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
     legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
@@ -458,13 +450,8 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     return { cells: parts.flatMap(part => part.cells), text };
 };
 
-/** In the first link of a split from the player's answers: the cells its lines have used so far. */
-const proofCells = () => parts?.proof?.cells;
-
 /** Blue's move in a line, its other tries kept for later. */
 const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string) => {
-    // Blue tries only the cells every known threat needs: elsewhere one of them stays.
-    if (proofCells()) (await call('threatArea', after)).forEach(c => proofCells()!.add(c));
     const [b, ...others] = await call('blueMoves', after, mustplay);
     for (const other of others) {
         const branch = after.slice();
@@ -498,7 +485,6 @@ const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: st
 /** A line is over: next comes another of Blue's tries, the next link of a split, or the end. */
 const lineOver = async () => {
     busy.value = false;
-    if (parts?.second) state.value.forEach((c, i) => c !== parts!.second!.state[i] && proofCells()?.add(i));
     if (seconds.length >= MAX_ANSWERS) return finish(defenceGrade());
     if (!branches.length && parts && !parts.second) {
         await call('focus', null, []);
@@ -511,17 +497,10 @@ const lineOver = async () => {
     branchWaiting.value = true;
 };
 
-/**
- * The second link of a split, played outside the first one's area. If that area came from the
- * player's answers and the second link does not hold outside it, the whole defence goes on from
- * the split instead.
- */
+/** The second link of a split, played outside the first one's area. */
 const nextLink = async () => {
-    const { link, state: start } = parts!.second!;
-    let cells = parts!.second!.outside;
-    const proof = parts!.proof;
+    const { link, outside: cells, state: start } = parts!.second!;
     parts!.second = null;
-    parts!.proof = null;
     branchWaiting.value = false;
     busy.value = true;
     state.value = start;
@@ -529,17 +508,6 @@ const nextLink = async () => {
     tints.value = new Map();
     legend.value = [];
     played.value = new Map();
-    if (proof) {
-        message.value = 'Checking...';
-        await call('focus', null, []);
-        outside.value = new Set();
-        if (!await call('splitHolds', start, [proof.link, link], [...proof.cells])) {
-            const known = await call('knownStatus', start);
-            await blueIntrudes(start, known.mustplay, 'Red cannot connect the other way outside the cells your answers used, so the whole connection goes on from here. Blue intrudes.');
-            return;
-        }
-        cells = [...proof.cells].filter(c => start[c] === EMPTY);
-    }
     if (!await playLink(start, link, cells, 'Now the other part, inside the bright cells. ')) await lineOver();
 };
 
@@ -806,7 +774,7 @@ const lookDiagram = (h: Hex): CellLook => {
                     <select :value="splitMode" @change="setSplitMode">
                         <option value="off">no</option>
                         <option value="solver">in the smallest area</option>
-                        <option value="answers">in the cells your answers use</option>
+                        <option value="answers">once your answers settle one part</option>
                     </select>
                 </label>
             </p>

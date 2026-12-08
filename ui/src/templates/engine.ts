@@ -265,28 +265,21 @@ export class CardEngine {
         return null;
     }
 
-    /** For a defence in two steps whose area comes from the player's answers: two links Red wins each on its own. */
-    linksThrough(state: Uint8Array): [Goal, Goal] | null {
+    /**
+     * A link through a red group that what the player knows already settles, its area, and the
+     * other link, which Red still wins outside that area; null if none.
+     */
+    settledLink(state: Uint8Array): { known: Known; area: number[]; other: Goal } | null {
         for (const pair of this.links2(this.setup.goal, state)) {
             for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                if (this.fullSolver(one).tryRedWins(state, BLUE, BUDGET) === true
-                    && this.fullSolver(other).tryRedWins(state, BLUE, BUDGET) === true) return [one, other];
+                const known = this.statusOf(one, state, 1);
+                if (!known.chain && !known.fork && !known.split) continue;
+                const area = areaOf(known).filter(i => state[i] === EMPTY);
+                const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
+                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
             }
         }
         return null;
-    }
-
-    /** Whether Red wins the first link inside the area, and the second outside it. */
-    splitHolds(state: Uint8Array, [one, other]: [Goal, Goal], area: number[]): boolean {
-        const inside = new Set(area);
-        const only = (keep: boolean) => state.map((c, i) => c === EMPTY && inside.has(i) !== keep ? BLUE : c);
-        return this.fullSolver(one).tryRedWins(only(true), BLUE, BUDGET) === true
-            && this.fullSolver(other).tryRedWins(only(false), BLUE, BUDGET) === true;
-    }
-
-    /** Every cell of Red's known one-move threats. */
-    threatArea(state: Uint8Array): number[] {
-        return [...new Set(this.threatsOf(this.known, state).flatMap(t => [t.move, ...t.chain.carrier]))];
     }
 
     private fullSolver(goal: Goal): Solver {
@@ -306,17 +299,6 @@ export class CardEngine {
         if (known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], fork: null, split: null };
         const chain = known.chain(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
-        const threats = this.threatsOf(known, state);
-        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
-        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        if (must.length || !this.forks) return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
-        // Two threats that do not overlap, or else all of them.
-        const pair = areas.flatMap((a, i) => areas.slice(i + 1).map((b, j) => [i, i + 1 + j]))
-            .find(([i, j]) => !areas[i].some(c => areas[j].includes(c)));
-        return { chain: null, mustplay: [], fork: pair ? pair.map(i => threats[i]) : threats, split: null };
-    }
-
-    private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain }[] {
         const threats: { move: number; chain: Chain }[] = [];
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
@@ -325,7 +307,13 @@ export class CardEngine {
             const threat = known.connected(s) ? { carrier: [], links: [] } : known.chain(s);
             if (threat) threats.push({ move: m, chain: threat });
         }
-        return threats;
+        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
+        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
+        if (must.length || !this.forks) return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
+        // Two threats that do not overlap, or else all of them.
+        const pair = areas.flatMap((a, i) => areas.slice(i + 1).map((b, j) => [i, i + 1 + j]))
+            .find(([i, j]) => !areas[i].some(c => areas[j].includes(c)));
+        return { chain: null, mustplay: [], fork: pair ? pair.map(i => threats[i]) : threats, split: null };
     }
 
     /**
