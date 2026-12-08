@@ -10,10 +10,10 @@ import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { drawingMatches, type Known, type Setup, setupOf } from './engine.js';
+import { drawingMatches, type Known, type Lemma, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
-import { BLUE, EMPTY, type Goal, RED } from './solver.js';
+import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
 
@@ -110,18 +110,21 @@ let learning: Card | null = null;
 
 const learn = async (card: Card) => {
     learning = card;
+    await call('forget');
     queue.value = [{ card, kind: 'intro' }, ...await tasksOf(card)];
     advance();
 };
 
 const practise = async (card: Card) => {
     learning = null;
+    await call('forget');
     queue.value = await tasksOf(card);
     advance();
 };
 
 const reviewDue = async () => {
     learning = null;
+    await call('forget');
     const due = new Set(dueItems.value);
     const tasks: Task[] = [];
     for (const card of CARDS) {
@@ -166,8 +169,10 @@ let seconds: number[] = [];
 interface Node { goal: Goal; state: Uint8Array; cells: Set<number>; open: number; parent: Node | null }
 /** The position whose Blue try the player is answering; null before Red's first answer of a defence or a part. */
 let node: Node | null = null;
-/** Connections the player's own lines have proven: the goal, the position, and the empty cells the proof needs. */
-let proofs: { goal: Goal; state: Uint8Array; carrier: number[] }[] = [];
+/** The connections the player's lines proved on this card during the session. */
+const lemmas = ref<Lemma[]>([]);
+/** Those the last line added. */
+const newLemmas = ref(new Set<number>());
 /** The goal now defended: the card's, or one link of a split. */
 let goal: Goal = [];
 /** The other moves Blue could have tried in this defence, each to be defended in turn. */
@@ -229,7 +234,7 @@ const start = async (t: Task) => {
     branches = [];
     parts = null;
     node = null;
-    proofs = [];
+    newLemmas.value = new Set();
     goal = setup.value.goal;
     outside.value = new Set();
     alsoSettled = [];
@@ -242,7 +247,10 @@ const start = async (t: Task) => {
     }
     drawRings.value = new Map();
     given.value = new Map();
-    if (t.kind === 'defend' || t.kind === 'solve') await call('open', t.card.id, knownIds());
+    if (t.kind === 'defend' || t.kind === 'solve') {
+        await call('open', t.card.id, knownIds());
+        lemmas.value = await call('lemmas');
+    }
     if (t.kind === 'draw') {
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map();
@@ -344,7 +352,9 @@ const defenceGrade = () => Math.min(gradeOf(mistakes, average(seconds), 2), wast
 const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
 
 const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
-const patternName = (id: string) => id === 'double' ? 'two common empty neighbours' : cardById.get(id)?.name ?? id;
+const patternName = (id: string) => id === 'double' ? 'two common empty neighbours'
+    : id.startsWith('lemma-') ? `your lemma ${id.slice('lemma-'.length)}`
+    : cardById.get(id)?.name ?? id;
 
 const tap = async (h: Hex) => {
     const t = task.value;
@@ -434,16 +444,6 @@ const redMove = async (i: number) => {
         await lineOver();
         return;
     }
-    const earlier = proofs.find(p => JSON.stringify(p.goal) === JSON.stringify(goal) && applies(p, after));
-    if (earlier) {
-        busy.value = false;
-        tints.value = new Map(earlier.carrier.map(c => [c, COLOURS[0]]));
-        legend.value = [{ colour: COLOURS[0], name: 'your earlier defence' }];
-        message.value = `${remark}Connected: an earlier line of yours defended this connection with only the coloured cells, and Blue has none of them.`;
-        await closeLine(after, earlier.carrier);
-        await lineOver();
-        return;
-    }
     const made = await call('completed', before, i);
     if (made.length) {
         tints.value = new Map(made.flatMap((m, k) => m.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
@@ -463,12 +463,11 @@ const redMove = async (i: number) => {
         }
     }
     if (splitMode.value === 'answers' && !parts) {
-        const proven = proofs.filter(p => applies(p, after)).map(p => ({ goal: p.goal, area: p.carrier }));
-        const settled = await call('settledLink', after, proven);
+        const settled = await call('settledLink', after);
         if (settled) {
             parts = { second: null, branches };
             branches = [];
-            remark += 'Your answers connect a red group one way, with templates you know or an earlier defence: the dimmed cells. Blue now attacks the other way. ';
+            remark += 'Your answers connect a red group one way, with templates or lemmas you know: the dimmed cells. Blue now attacks the other way. ';
             if (!await playLink(after, settled.other, settled.area, remark)) await lineOver();
             return;
         }
@@ -489,7 +488,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part:'
         : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both:'
-        : parts.length ? 'Connected by templates you know:' : 'Connected.';
+        : parts.length ? 'Connected by templates and lemmas you know:' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
 };
 
@@ -547,27 +546,22 @@ const lineOver = async () => {
     branchWaiting.value = true;
 };
 
-/** Whether an earlier proof holds here: its red stones are all there, and Blue has none of its cells. */
-const applies = (proof: { state: Uint8Array; carrier: number[] }, state: Uint8Array) =>
-    proof.state.every((c, i) => c !== RED || state[i] === RED)
-    && proof.carrier.every(c => state[c] !== BLUE && !outside.value.has(c));
-
 /**
  * A line is over at `end`, connected with `cells`. Every position on the way to it used them.
- * A position whose tries are all over becomes a proof if the solver confirms that Blue owning
- * every other cell does not break it: Blue's tries settled with ✓, or not tried at all, may
- * need cells no line used.
+ * A position whose tries are all over is proven with the
+ * cells its lines used: it becomes lemmas (see `learn` in engine.ts).
  */
 const closeLine = async (end: Uint8Array, cells: number[]) => {
     for (let n = node; n; n = n.parent) {
         cells.forEach(c => n!.cells.add(c));
         end.forEach((c, i) => c !== n!.state[i] && n!.cells.add(i));
     }
-    for (let n = node; n && --n.open === 0; n = n.parent) {
-        const state = n.state;
-        const carrier = [...n.cells].filter(c => state[c] === EMPTY);
-        if (await call('holdsIn', n.goal, state, carrier)) proofs.push({ goal: n.goal, state, carrier });
-    }
+    const found: Lemma[] = [];
+    for (let n = node; n && --n.open === 0; n = n.parent) found.push(...await call('learn', n.goal, n.state, [...n.cells]));
+    if (!found.length) return;
+    lemmas.value = [...lemmas.value, ...found];
+    newLemmas.value = new Set(found.map(l => l.number));
+    message.value += ` Your lines proved ${found.length > 1 ? 'new lemmas' : 'a new lemma'}: ${found.map(l => l.number).join(', ')} (below).`;
 };
 
 /** The second link of a split, played outside the first one's area. */
@@ -636,6 +630,7 @@ const nextBranch = () => {
     legend.value = [];
     played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '+'));
     branchWaiting.value = false;
+    newLemmas.value = new Set();
     message.value = 'Back to an earlier position: Blue tries this instead.';
     shownAt = performance.now();
 };
@@ -815,6 +810,14 @@ const lookDraw = (h: Hex): CellLook => {
     return { ...stone, fill: fixed(k) ? stone!.fill : fill, ring: drawRings.value.get(k) };
 };
 
+/** A lemma: its stones, the stones it joins ringed, and its carrier tinted. */
+const lookLemma = (lemma: Lemma, h: Hex): CellLook => {
+    const i = setup.value!.region.at(h);
+    if (i === undefined) return { fill: 'off' };
+    if (lemma.stones.includes(i)) return { fill: 'red', ring: lemma.ends.includes(i) ? '#222' : undefined };
+    return lemma.carrier.includes(i) ? { fill: 'carrier', tint: COLOURS[0] } : { fill: 'carrier', dim: true };
+};
+
 /** The card's own diagram, as HexWiki shows it. */
 /** In an introduction: another card shown below it, from its "See also". */
 const peek = shallowRef<{ card: Card; setup: Setup }>();
@@ -918,6 +921,17 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 </ul>
                 <p v-if="task.kind === 'cells' && !finished"><button @click="checkCells">Check</button></p>
                 <p v-if="branchWaiting"><button @click="nextBranch">{{ nextLabel }}</button></p>
+                <details v-if="lemmas.length" class="lemmas" :open="newLemmas.size > 0">
+                    <summary>Lemmas your lines proved on this card ({{ lemmas.length }})</summary>
+                    <p class="small">Each joins the ringed stones{{ setup.position.edge ? ', or a ringed stone and the edge,' : '' }}
+                        with the green cells, wherever it fits on the board. A line ends once your templates and lemmas connect Red.</p>
+                    <ul>
+                        <li v-for="lemma in lemmas" :key="lemma.number" :class="{ new: newLemmas.has(lemma.number) }">
+                            <HexBoard :hexes="setup.position.hexes" :look="h => lookLemma(lemma, h)" :edge="setup.position.edge" @tap="() => {}" />
+                            <span>Lemma {{ lemma.number }}{{ lemma.ends.includes(EDGE) ? ', to the edge' : '' }}{{ newLemmas.has(lemma.number) ? ' (new)' : '' }}</span>
+                        </li>
+                    </ul>
+                </details>
             </template>
 
             <p v-if="finished"><button @click="advance">Next</button></p>
@@ -947,4 +961,8 @@ button.link { background: none; border: none; color: #2259a8; padding: 0; margin
 .busy { color: #777; }
 .legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
 .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
+.lemmas { margin-top: 1rem; }
+.lemmas ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.lemmas li { flex-direction: column; align-items: center; width: 9.5rem; border: none; font-size: 0.85rem; }
+.lemmas li.new { background: #eaf6e6; border-radius: 6px; }
 </style>

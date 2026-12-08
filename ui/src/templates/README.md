@@ -60,10 +60,12 @@ All under `ui/src/templates/` unless noted.
   (`proofOf`, `checkProof`).
 - **`walls.ts`** finds Blue's cutting walls with Red's templates swapped to Blue.
 - **`engine.ts`** wraps the solver for one card: `CardEngine` holds a full solver (every proven
-  template) and a known solver (the templates the player has been introduced to), and answers the
-  trainer's questions (does this answer win, is the line settled, which Blue moves to try, is this
-  answer inferior, can the connection split).
-- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC.
+  template) and a known solver (the templates the player has been introduced to, and the lemmas
+  their lines proved), and answers the trainer's questions (does this answer win, is the line
+  settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
+  does a proven position give).
+- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
+  keeps each card's lemmas for the session.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** holds the hand-written cards (`WRITTEN`), turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and prepends the goal sentence to every template note
@@ -336,7 +338,7 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
     cells, then the second outside them ("Next part"). An answer outside the area is refused.
   - **"once your answers settle one part"** (the owner's idea). The player defends the whole
     connection as usual and is never told which part to prove. After each answer, if one link
-    through a red group is settled by known templates, or by an earlier recorded proof (below), and
+    through a red group is settled by known templates or lemmas (below), and
     the solver confirms the other link still wins with that area given to Blue, the area is dimmed
     and Blue attacks only the other link.
 
@@ -344,23 +346,44 @@ A version where the player first proved a link chosen by the trainer, with the a
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
 Tom's move, leaving nothing for the second link.
 
-### Recording the player's proofs
+### Lemmas: the connections the player's lines prove
 
-Every non-settled Red answer opens a node: the goal, the position, the cells used so far (starting
-with the threats that justify Blue's mustplay) and the number of Blue tries still open. When a line
-ends, its cells (the moves played and the cells of the templates or fork that ended it) are added
-to every ancestor. When all of a node's tries are done, the solver checks Red still wins with Blue
-owning every cell outside those cells (`holdsIn`); if so, the node becomes a recorded proof.
+The owner's idea: once the player has defended a connection, they should not have to defend it
+again, in this exercise or in the card's other exercises, and a part of it should count wherever
+it comes back.
 
-- **✓ branches are left out of the proof**, as the owner specified: their cells are not added. The
-  solver check catches the case where a ✓ try needed a cell no played line touched.
-- **A recorded proof applies** to a later position that has all of its red stones and no Blue stone
-  (or dimmed cell) in its area. The line then ends with "an earlier line of yours defended this
-  connection".
+**Nodes.** Every non-settled Red answer opens a node: the goal, the position, the cells used so far
+(starting with the threats that justify Blue's mustplay) and the number of Blue tries still open.
+When a line ends, its cells (the moves played and the cells of the templates, lemmas or fork that
+ended it) are added to every ancestor. When all of a node's tries are done, `learn` (`engine.ts`)
+turns the node's position and cells into lemmas:
 
-On Tom's move, 10 proofs were recorded and none reused. Two reasons: a proof is complete only once
-its whole subtree has been played, after which Blue's other tries start from older positions that
-lack its red stones; and the areas cover almost every empty cell (13 of 15, 21 of 21).
+- **Check.** The solver checks that Red wins with Blue owning every other cell. Some of Blue's
+  tries were not played out: those settled by a ✓ (as the owner specified, their cells are not
+  added), those outside Blue's mustplay, and those symmetric to a try that was played (for these,
+  the cells of the lines are added with their images under the position's symmetries). They may
+  need a cell no line used; the check rejects the position then. The solver only ever checks the
+  player's cells, it never adds any: if it found lemmas by itself, the player would have nothing to
+  do.
+- **Shrink.** The solver gives Blue each cell in turn and keeps it Blue's if Red still wins. Only the
+  stones that touch the remaining cells, or are in an end's group, stay. A small lemma fits more
+  positions.
+- **Nothing known twice.** A lemma that the player's templates and earlier lemmas already chain is
+  not recorded.
+
+**Use.** A lemma is a pattern for the chain finder, like a template: the stones it joins, its other
+stones as helpers, its carrier. It is placed wherever it fits, turned or mirrored; in a diagram with
+an edge, at the same distance from the edge (`nearEdge` in `solver.ts`). So a lemma ends a line,
+combines with templates and other lemmas by the AND rule, counts in Blue's mustplay, and settles a
+link in the "once your answers settle one part" mode. The legend names it "your lemma N".
+
+**Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
+next one (`forget` in `worker.ts`). Before, each exercise started with no proofs. The owner: "from
+the user's point of view, why would every first Blue stone come with different rules than every
+second Blue stone?"
+
+**Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
+drawn below the board, the stones each joins ringed, its carrier green, the new ones highlighted.
 
 ### Measurements on Tom's move
 
@@ -472,8 +495,12 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
 
 ## Open items
 
-- **Proof recording and "in the smallest area":** neither saves answers on Tom's move beyond the
-  other options. Candidates for removal if they show no gain on other puzzles.
+- **"In the smallest area"** saves no answers on Tom's move beyond the other options. A candidate
+  for removal if it shows no gain on other puzzles.
+- **Lemmas within one puzzle:** on Tom's move, lemmas are recorded but end no line. A node becomes
+  a lemma only once its whole subtree is played, and Blue's other tries then start from older
+  positions, which lack the lemma's stones.
+- **Lemmas across sessions:** they could be kept in localStorage, by card.
 - **Hand-written see-also links** for readings like III2e.
 - **Second-order template semantics** (above).
 - **`data/proofs.json` size:** 4 MB, almost all minimality proofs (IV1d alone 1.2 MB). Positions

@@ -4,10 +4,12 @@
  */
 
 import { cardById } from './cards.js';
-import { CardEngine } from './engine.js';
+import { CardEngine, type LemmaBook } from './engine.js';
 import { BLUE, EMPTY, type Goal } from './solver.js';
 
 const engines = new Map<string, CardEngine>();
+/** The lemmas the player's lines proved during this session, by card. */
+const books = new Map<string, LemmaBook>();
 let opened: { cardId: string; known: string[] } | undefined;
 let current: CardEngine | undefined;
 /** While one link of a split is played: the empty cells outside it, which count as Blue's. */
@@ -16,11 +18,17 @@ const masked = (state: Uint8Array) => state.map((c, i) => c === EMPTY && outside
 
 const engine = (cardId: string, known: string[], link?: Goal) => {
     const key = `${cardId}|${[...known].sort()}|${JSON.stringify(link)}`;
-    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, link));
+    if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
+    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, link, books.get(cardId)));
     return engines.get(key)!;
 };
 
 const methods = {
+    /** A new session: the lemmas of the last one are forgotten, and so are the engines that use them. */
+    forget() {
+        engines.clear();
+        books.clear();
+    },
     open(cardId: string, known: string[]) {
         opened = { cardId, known };
         current = engine(cardId, known);
@@ -35,8 +43,9 @@ const methods = {
     redAnswers: (state: Uint8Array) => current!.redAnswers(masked(state)),
     knownStatus: (state: Uint8Array) => current!.knownStatus(masked(state)),
     splitPlan: (state: Uint8Array) => current!.splitPlan(masked(state)),
-    settledLink: (state: Uint8Array, proven: { goal: Goal; area: number[] }[]) => current!.settledLink(masked(state), proven),
-    holdsIn: (goal: Goal, state: Uint8Array, area: number[]) => current!.holdsIn(goal, masked(state), area),
+    settledLink: (state: Uint8Array) => current!.settledLink(masked(state)),
+    learn: (goal: Goal, state: Uint8Array, cells: number[]) => current!.learn(goal, masked(state), cells),
+    lemmas: () => current!.book.lemmas,
     threatCover: (state: Uint8Array) => current!.threatCover(masked(state)),
     blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(masked(state), mustplay),
     intrusions: () => current!.intrusions(),

@@ -80,6 +80,22 @@ export interface Known {
     split: [Known, Known] | null;
 }
 
+/** A connection the player's lines proved: Red joins its ends with these stones and empty cells, Blue owning every other cell. */
+export interface Lemma {
+    /** Numbered in the order they were found, from 1. */
+    number: number;
+    /** A stone of each red group it joins, or EDGE. */
+    ends: number[];
+    stones: number[];
+    carrier: number[];
+}
+
+/** The lemmas of one card, shared by its engines: as the player sees them, and as patterns for the chain finder. */
+export interface LemmaBook {
+    lemmas: Lemma[];
+    patterns: Pattern[];
+}
+
 const areaOf = (known: Known): number[] => known.chain?.carrier
     ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
     ?? known.split!.flatMap(areaOf);
@@ -98,7 +114,7 @@ export class CardEngine {
     private anyStone?: Solver;
 
     /** `link`: a goal in place of the card's, for one link of a split. */
-    constructor(readonly card: Card, knownIds: string[], link?: Goal) {
+    constructor(readonly card: Card, knownIds: string[], link?: Goal, readonly book: LemmaBook = { lemmas: [], patterns: [] }) {
         const setup = setupOf(card);
         this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
@@ -117,6 +133,7 @@ export class CardEngine {
         // the player still has to answer there: the line goes on.
         this.knownPatterns = patternsOf(known);
         this.known = new Solver(region, goal, this.knownPatterns, false);
+        this.known.lemmas = book.patterns;
         this.forks = known.some(card => card.id === 'direct-fork');
     }
 
@@ -269,19 +286,15 @@ export class CardEngine {
     }
 
     /**
-     * A link through a red group that what the player knows or has proven already settles, its
-     * area, and the other link, which Red still wins outside that area; null if none.
-     * `proven`: links the player's own lines proved, each with the cells its proof needs.
+     * A link through a red group that the player's templates and lemmas already settle, its area,
+     * and the other link, which Red still wins outside that area; null if none.
      */
-    settledLink(state: Uint8Array, proven: { goal: Goal; area: number[] }[]): { area: number[]; other: Goal } | null {
-        const group = redGroups(this.setup.region, state);
-        const ends = (goal: Goal) => goal[0].map(t => group[t === EDGE ? this.setup.region.edgeNode : t]).sort().join();
+    settledLink(state: Uint8Array): { area: number[]; other: Goal } | null {
         for (const pair of this.links2(this.setup.goal, state)) {
             for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                const proof = proven.find(p => p.goal.length === 1 && ends(p.goal) === ends(one));
-                const known = proof ? null : this.statusOf(one, state, 1);
-                if (known && !known.chain && !known.fork && !known.split) continue;
-                const area = (proof?.area ?? areaOf(known!)).filter(i => state[i] === EMPTY);
+                const known = this.statusOf(one, state, 1);
+                if (!known.chain && !known.fork && !known.split) continue;
+                const area = areaOf(known).filter(i => state[i] === EMPTY);
                 const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
                 if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { area, other };
             }
@@ -289,11 +302,71 @@ export class CardEngine {
         return null;
     }
 
-    /** Whether Red wins the goal with Blue owning every empty cell outside the area. */
-    holdsIn(goal: Goal, state: Uint8Array, area: number[]): boolean {
-        const inside = new Set(area);
-        const only = state.map((c, i) => c === EMPTY && !inside.has(i) ? BLUE : c);
-        return this.fullSolver(goal).tryRedWins(only, BLUE, BUDGET) === true;
+    /**
+     * A position the player's lines proved: Red joins the goal's ends with `cells`, Blue owning
+     * every other cell. Records it as lemmas, and returns those the player did not know yet.
+     *
+     * The solver first checks the claim, since Blue's tries settled by a ✓, or never tried
+     * because a symmetric one was, may need cells no line used. It then gives Blue every cell
+     * the connection does not need, one at a time, and keeps only the stones it touches. A lemma
+     * that the player's templates and earlier lemmas already chain is left out.
+     */
+    learn(goal: Goal, state: Uint8Array, cells: number[]): Lemma[] {
+        if (goal.length !== 1) return [];
+        const stones = [...state.keys()].filter(i => state[i] === RED);
+        const used = new Set(cells);
+        for (const map of this.symmetries(state)) cells.forEach(c => used.add(map[c]));
+        const whole = this.shrink(goal[0], stones, [...used].filter(i => state[i] === EMPTY));
+        if (!whole) return [];
+        const canonical = this.canonical(whole.stones, whole.carrier);
+        const known = this.knownSolver([whole.ends]);
+        if (known.connected(canonical) || known.chain(canonical)) return [];
+        const added = { ...whole, number: this.book.lemmas.length + 1 };
+        this.book.lemmas.push(added);
+        this.book.patterns.push(this.patternOfLemma(added));
+        return [added];
+    }
+
+    /**
+     * The lemma joining `ends` with some of `carrier`: none of its cells can be given to Blue,
+     * and its stones are only those that touch them or the ends. Null if Red does not win.
+     */
+    private shrink(ends: number[], stones: number[], carrier: number[]): Omit<Lemma, 'number'> | null {
+        const solver = this.fullSolver([ends]);
+        const holds = (s: number[], c: number[]) => solver.tryRedWins(this.canonical(s, c), BLUE, BUDGET) === true;
+        if (!holds(stones, carrier)) return null;
+        let kept = carrier;
+        for (const cell of carrier) {
+            const without = kept.filter(i => i !== cell);
+            if (holds(stones, without)) kept = without;
+        }
+        const { nbrs } = this.setup.region;
+        const needed = new Set([...ends.filter(t => t !== EDGE), ...stones.filter(i => nbrs[i].some(j => kept.includes(j)))]);
+        for (const i of needed) for (const j of nbrs[i]) if (stones.includes(j)) needed.add(j);
+        const fewer = stones.filter(i => needed.has(i));
+        return { ends, stones: holds(fewer, kept) ? fewer : stones, carrier: kept };
+    }
+
+    /** The stones red, the carrier empty, every other cell Blue's. */
+    private canonical(stones: number[], carrier: number[]): Uint8Array {
+        const state = new Uint8Array(this.setup.region.size).fill(BLUE);
+        for (const i of stones) state[i] = RED;
+        for (const i of carrier) state[i] = EMPTY;
+        return state;
+    }
+
+    /** A lemma as a pattern, placed anywhere it fits, turned or mirrored, at the same distance from the edge. */
+    private patternOfLemma(lemma: Lemma): Pattern {
+        const { hexes, onEdge } = this.setup.region;
+        const ends = lemma.ends.filter(t => t !== EDGE);
+        return {
+            id: `lemma-${lemma.number}`,
+            red: ends.map(i => hexes[i]),
+            helpers: lemma.stones.filter(i => !ends.includes(i)).map(i => hexes[i]),
+            carrier: lemma.carrier.map(i => hexes[i]),
+            edge: lemma.ends.includes(EDGE),
+            nearEdge: onEdge.some(Boolean),
+        };
     }
 
     /**
@@ -321,7 +394,11 @@ export class CardEngine {
     private knownSolver(goal: Goal): Solver {
         if (goal === this.setup.goal) return this.known;
         const key = JSON.stringify(goal);
-        if (!this.links.has(key)) this.links.set(key, new Solver(this.setup.region, goal, this.knownPatterns, false));
+        if (!this.links.has(key)) {
+            const solver = new Solver(this.setup.region, goal, this.knownPatterns, false);
+            solver.lemmas = this.book.patterns;
+            this.links.set(key, solver);
+        }
         return this.links.get(key)!;
     }
 
