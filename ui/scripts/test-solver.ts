@@ -6,6 +6,7 @@
  *   with a plain minimax search that knows no templates.
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
+ * - Ladders: the local fact ladders.ts relies on for 3rd row ladders.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -15,9 +16,9 @@
 import { readFileSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
 import proofs from '../src/templates/data/proofs.json';
-import { type Card, cardById, cardOf, CARDS, type Entry } from '../src/templates/cards.js';
-import { lemmaOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
-import { BLUE, type Colour, EMPTY, type Pattern, RED, Solver } from '../src/templates/solver.js';
+import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
+import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
+import { BLUE, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
 
 const GOLDEN = 'scripts/solver-golden.json';
 /** Positions a golden template's validity proof may take, for the template to be in the file. */
@@ -64,7 +65,7 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     return result;
 };
 
-const library: Pattern[] = CARDS.map(lemmaOf).filter(p => p !== null);
+const library: Pattern[] = allPatterns();
 const isProblem = (card: Card | null): card is Card => !!card && ['template', 'pivot', 'puzzle'].includes(card.kind);
 const diagrams = [...CARDS, ...(catalogue as Entry[]).map(entry => cardOf(entry, () => true))].filter(isProblem);
 
@@ -116,15 +117,29 @@ for (const card of diagrams) {
 }
 console.log(`links: ${linked} positions joined by a pivot`);
 
+// A 3rd row ladder stone, the cells below it, the 1st row cell behind and the next column: after
+// any Blue move but the block and the cell under it, Red to move connects within these cells.
+const ladder = [{ c: 0, r: 3 }, { c: 1, r: 2 }, { c: 2, r: 1 }, { c: 1, r: 1 }, { c: 1, r: 3 }, { c: 2, r: 2 }, { c: 3, r: 1 }];
+const ladderSolver = new Solver(new Region(ladder, true), [[0, EDGE]], []);
+for (let z = 3; z < ladder.length; z++) {
+    const s = new Uint8Array(ladder.length);
+    s[0] = RED;
+    s[z] = BLUE;
+    if (!minimax(ladderSolver, s, RED, new Map())) {
+        failures++;
+        console.log(`ladders: after Blue on ${JSON.stringify(ladder[z])}, a 3rd row ladder stone does not connect locally`);
+    }
+}
+
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
-    const { region, start, goal } = setupOf(cardById.get(id)!);
-    const patterns = record.library.map(l => lemmaOf(cardById.get(l)!)!);
+    const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
+    const patterns = record.library.map(l => lemmaOf(problemById.get(l)!)!);
     const solver = new Solver(region, goal, patterns);
     const valid = solver.tryRedWins(start, BLUE, GOLDEN_NODES);
     if (valid === undefined) return null;
     const validNodes = solver.nodes;
-    const minimal = Object.keys(record.minimal).map(Number).map(cell => {
+    const minimal = Object.keys(record.minimal).map(Number).filter(cell => !record.minimalIn?.[cell]).map(cell => {
         const without = start.slice();
         without[cell] = start[cell] === EMPTY ? BLUE : EMPTY;
         const nodes = solver.nodes;

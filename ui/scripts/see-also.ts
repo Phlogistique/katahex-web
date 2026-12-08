@@ -8,7 +8,7 @@
  *   npx esbuild scripts/see-also.ts --bundle --platform=node --outfile=/tmp/see-also.cjs && node /tmp/see-also.cjs
  */
 import { writeFileSync } from 'fs';
-import { CARDS, cardById } from '../src/templates/cards.js';
+import { CARDS, cardById, problemById } from '../src/templates/cards.js';
 import proofs from '../src/templates/data/proofs.json';
 import { lemmaOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
 import { BLUE, type Chain, type Colour, EMPTY, RED, Solver } from '../src/templates/solver.js';
@@ -23,7 +23,7 @@ for (const [id, { library, valid }] of Object.entries(proofs as Record<string, T
     const card = cardById.get(id);
     if (!card || card.kind !== 'template') continue;
     const { region, start, goal } = setupOf(card);
-    const solver = new Solver(region, goal, library.map(other => lemmaOf(cardById.get(other)!)!));
+    const solver = new Solver(region, goal, library.map(other => lemmaOf(problemById.get(other)!)!));
     // The search's own steps, as checkProof walks them.
     const { expand, child, filled } = solver as unknown as {
         expand(s: Uint8Array, mover: Colour): boolean | number[];

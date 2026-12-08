@@ -3,9 +3,10 @@
  * now connected by templates the player knows, and where Blue intrudes next. Runs in a worker.
  */
 
-import { type Card, CARDS, cardById } from './cards.js';
+import { type Card, CARDS, cardById, PROVEN, SILENT_ESCAPES } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
+import { escapeOf } from './ladders.js';
 import { goalOf, patternOf, type Position, positionFromHexboard } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
@@ -36,13 +37,18 @@ export const setupOf = (card: Card): Setup => {
 };
 
 /**
- * Every template and pivot card, as patterns for the chain finder. All are proven. A template that
- * connects any one of several stones is no link between them, so it is left out.
+ * Every template, pivot and proven ladder escape card, as patterns for the chain finder. A
+ * template that connects any one of several stones is no link between them, so it is left out.
  */
-const patternsOf = (cards: Card[]): Pattern[] => cards.map(lemmaOf).filter(p => p !== null);
+const patternsOf = (cards: Card[]): Pattern[] => cards
+    .filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id)).map(lemmaOf).filter(p => p !== null);
+/** What the full solver knows. */
+export const allPatterns = () => patternsOf([...CARDS, ...SILENT_ESCAPES]);
 
-/** A card as a pattern for the chain finder, if it is a pivot or a template that connects all its stones. */
+/** A card as a pattern for the chain finder, if it is a pivot, a ladder escape or a template that connects all its stones. */
 export const lemmaOf = (card: Card): Pattern | null => {
+    const escape = escapeOf(card);
+    if (escape) return escape.pattern;
     const position = positionFromHexboard(card.hexboard);
     if (card.kind === 'pivot') {
         const labelled = (label: string) => position.region.find(h => position.labels.get(hexKey(h)) === label)!;
@@ -52,11 +58,26 @@ export const lemmaOf = (card: Card): Pattern | null => {
     return card.kind === 'template' && !position.anyOf ? patternOf(card.id, position) : null;
 };
 
+/**
+ * The positions a template's stored proofs are about: one for a template or a pivot, one per
+ * ladder row for a ladder escape (see ladders.ts). `cells`: those the minimality proofs test.
+ */
+export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: Uint8Array; goal: Goal }[]; cells: number[] } => {
+    const escape = escapeOf(card);
+    if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own };
+    const { region, start, goal } = setupOf(card);
+    return { region, arrivals: [{ start, goal }], cells: [...start.keys()] };
+};
+
 /** A template's stored proofs: see scripts/prove-catalogue.ts. */
 export interface TemplateProofs {
     /** The templates the proofs rely on. */
     library: string[];
+    /** Validity, in the first position of `proofSetupOf`; `others`, in the others. */
     valid: Proof;
+    others?: Proof[];
+    /** For a cell whose minimality proof is in another position than the first: which. */
+    minimalIn?: Record<number, number>;
     /** By cell: Blue's proof that the template fails without it. */
     minimal: Record<number, Proof>;
     /** Cells the template does not need. */
@@ -126,15 +147,15 @@ export class CardEngine {
         const setup = setupOf(card);
         this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
-        this.full = new Solver(region, goal, patternsOf(CARDS));
+        this.full = new Solver(region, goal, allPatterns());
         const { position } = this.setup;
         const [alternative] = goal;
         if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
-            this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), patternsOf(CARDS));
+            this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
         }
         if (!link && card.kind === 'template' && position.red.length > position.terminals.length) {
             const stones = position.red.map(h => region.at(h)!);
-            this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], patternsOf(CARDS));
+            this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], allPatterns());
         }
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
@@ -434,7 +455,7 @@ export class CardEngine {
 
     private fullSolver(goal: Goal): Solver {
         const key = `full${JSON.stringify(goal)}`;
-        if (!this.links.has(key)) this.links.set(key, new Solver(this.setup.region, goal, patternsOf(CARDS)));
+        if (!this.links.has(key)) this.links.set(key, new Solver(this.setup.region, goal, allPatterns()));
         return this.links.get(key)!;
     }
 

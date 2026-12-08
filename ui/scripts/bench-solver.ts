@@ -10,7 +10,7 @@
  * A proof also prints the positions it searched: if they change, the search changed, not just its speed.
  */
 import proofs from '../src/templates/data/proofs.json';
-import { cardById, CARDS } from '../src/templates/cards.js';
+import { cardById, CARDS, problemById } from '../src/templates/cards.js';
 import { CardEngine, lemmaOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
 import { BLUE, Solver } from '../src/templates/solver.js';
 
@@ -39,7 +39,7 @@ for (const id of WARM_UP) {
 for (const id of PROOFS) {
     const record = (proofs as Record<string, TemplateProofs>)[id];
     const { region, start, goal } = setupOf(cardById.get(id)!);
-    const solver = new Solver(region, goal, record.library.map(l => lemmaOf(cardById.get(l)!)!));
+    const solver = new Solver(region, goal, record.library.map(l => lemmaOf(problemById.get(l)!)!));
     const begin = performance.now();
     const result = solver.tryRedWins(start, BLUE, Infinity);
     const time = ms(begin);

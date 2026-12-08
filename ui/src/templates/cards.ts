@@ -221,7 +221,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
     else kind = proven(entry.id) ? 'template' : carrier;
     if (!kind) return null;
-    const hexboard = Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
+    const hexboard = hexboardOf(entry);
     return {
         id: entry.id,
         name: entry.name,
@@ -235,6 +235,9 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     };
 };
 
+/** An entry's diagram as the attributes of a <hexboard> tag. */
+export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
+
 /** Which red stones a template's defence must connect, as the trainer judges it. */
 const goalText = (hexboard: string): string => {
     const { red, terminals, anyOf, edge } = positionFromHexboard(hexboard);
@@ -245,10 +248,12 @@ const goalText = (hexboard: string): string => {
     return red.length === 1 ? `Connect the red stone${to}.` : edge ? 'Connect every red stone to the edge.' : 'Connect all the red stones to each other.';
 };
 
+/** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
+export const PROVEN = new Set<string>(provenIds);
+
 const fromCatalogue = (): Card[] => {
-    const proven = new Set<string>(provenIds);
     const cards = (catalogue as Entry[])
-        .map(entry => cardOf(entry, id => proven.has(id)))
+        .map(entry => cardOf(entry, id => PROVEN.has(id)))
         .filter((card): card is Card => card !== null);
     const order = Object.values(CATEGORIES);
     cards.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
@@ -283,3 +288,11 @@ export const CARDS: Card[] = ordered([...WRITTEN, ...fromCatalogue()].map(card =
 export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
+
+/** Ladder escapes whose diagram draws no region, so no exercise: the solver still uses them once proven. */
+export const SILENT_ESCAPES: Card[] = (catalogue as Entry[])
+    .filter(entry => entry.category === 'ladder-escape-templates' && !cardById.has(entry.id))
+    .map(entry => ({ id: entry.id, name: entry.name, category: CATEGORIES[entry.category], kind: 'carrier', hexboard: hexboardOf(entry), source: entry.source, prerequisites: [] }));
+
+/** Every card, and the silent escapes, by id: for the scripts that prove and check templates. */
+export const problemById = new Map([...CARDS, ...SILENT_ESCAPES].map(card => [card.id, card]));
