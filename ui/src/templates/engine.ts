@@ -36,14 +36,19 @@ export const setupOf = (card: Card): Setup => {
 };
 
 /**
- * Every template card, as patterns for the chain finder. All are proven templates. One that
+ * Every template and pivot card, as patterns for the chain finder. All are proven. A template that
  * connects any one of several stones is no link between them, so it is left out.
  */
 const patternsOf = (cards: Card[]): Pattern[] => cards.map(lemmaOf).filter(p => p !== null);
 
-/** A card as a pattern for the chain finder, if it is a template that connects all its stones. */
+/** A card as a pattern for the chain finder, if it is a pivot or a template that connects all its stones. */
 export const lemmaOf = (card: Card): Pattern | null => {
     const position = positionFromHexboard(card.hexboard);
+    if (card.kind === 'pivot') {
+        const labelled = (label: string) => position.region.find(h => position.labels.get(hexKey(h)) === label)!;
+        const a = labelled('A');
+        return { ...patternOf(card.id, position), red: [a], helpers: position.red.filter(h => hexKey(h) !== hexKey(a)), pivot: labelled('B') };
+    }
     return card.kind === 'template' && !position.anyOf ? patternOf(card.id, position) : null;
 };
 

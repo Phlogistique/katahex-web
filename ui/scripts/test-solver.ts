@@ -4,6 +4,8 @@
  *
  * - Exhaustive: on small positions (catalogue diagrams with random stones added), redWins agrees
  *   with a plain minimax search that knows no templates.
+ * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
+ *   according to the minimax search. The exhaustive test alone meets too few of them.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -91,6 +93,28 @@ for (const card of diagrams) {
     }
 }
 console.log(`exhaustive: ${checked} positions, ${Math.round((performance.now() - exhaustiveStart) / 1000)} s`);
+
+const pivots = new Set(library.filter(p => p.pivot).map(p => p.id));
+let linked = 0;
+for (const card of diagrams) {
+    const { region, start, goal } = setupOf(card);
+    const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+    if (empties.length > 26) continue;
+    const solver = new Solver(region, goal, library);
+    for (let trial = 0; trial < 100; trial++) {
+        const s = start.slice();
+        const order = [...empties].sort(() => random() - 0.5);
+        const filled = Math.max(empties.length - MAX_EMPTY - 2, Math.floor(random() * 6));
+        for (const i of order.slice(0, filled)) s[i] = random() < 0.4 ? RED : BLUE;
+        if (solver.connected(s) || !solver.chain(s)?.links.some(link => pivots.has(link.pattern))) continue;
+        linked++;
+        if (!minimax(solver, s, BLUE, new Map())) {
+            failures++;
+            console.log(`links: ${card.id} ${s.join('')}: a pivot link joins a position Blue wins`);
+        }
+    }
+}
+console.log(`links: ${linked} positions joined by a pivot`);
 
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
