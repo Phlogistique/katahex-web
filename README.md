@@ -526,47 +526,9 @@ on 4 CPU cores; the page on a GPU searches several times faster.
 
 ### Template trainer
 
-`templates.html` is a separate page, without the engine: flashcards for Hex's templates
-(`ui/src/templates/`). Its diagrams are HexWiki's `<hexboard>` tags, copied as written and
-parsed by `hexboard.ts`. A template card has several items, each scheduled on its own by
-SuperMemo 2 (`srs.ts`): drawing its stones and carrier, and defending it against each first
-intrusion. Grades come from mistakes and from how long each answer took.
-
-Besides the cards written in `cards.ts`, the trainer makes cards from the catalogue
-(`data/catalogue.json`), transcribed from HexWiki, David King's and Matthew Seymour's pages as
-`<hexboard>` tags. A catalogue template gets a defence exercise only if the solver proves it
-within the trainer's budget; those are listed in `data/proved.json`. The same script stores, in
-`data/proofs.json`, a proof of each template's validity and of its minimality (that every cell
-is needed). After a change to the catalogue or the solver, regenerate both from `ui/` (it takes
-about an hour):
-
-    npx esbuild scripts/prove-catalogue.ts --bundle --platform=node --outfile=/tmp/prove.cjs && node /tmp/prove.cjs
-
-Check the stored proofs, which takes a few minutes and needs no search:
-
-    npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
-
-Other templates, ladder escapes, switchbacks and foldbacks whose diagram marks a region get an
-exercise where the player paints that region around the given stones.
-
-Captured and vulnerable cells also get an exercise where Blue plays into them and the player
-answers so that Blue's stone is dead. Red's correct answers are stored in `data/kills.json`, which
-the trainer reads without searching. After a change to those cards, regenerate the file from `ui/`:
-
-    npx esbuild scripts/prove-kills.ts --bundle --platform=node --outfile=/tmp/kills.cjs && node /tmp/kills.cjs
-
-`solver.ts` judges the defences exactly, on the carrier alone, every cell outside it counted as
-Blue's. Templates the player has been introduced to end a line: once Red is joined by known
-templates whose carriers do not overlap, or has two such threats that do not overlap, the
-trainer says so and moves on. The same chain finder, with every template in `cards.ts`, lets the
-solver stop reading as soon as Red has a known connection, and gives Blue's mustplay.
-
-To prove that a wrong answer loses, the solver also uses Blue's templates (`walls.ts`): Blue cuts
-a stone off if it joins the outside on the stone's left to the outside on its right, so Red's
-templates, with the colours swapped, chain Blue's walls. The search is a proof-number search,
-which reads first the lines where the opponent has fewest sensible answers. Every answer to a
-fourth row template takes under a second, and every first move of Tom's move about 7 seconds in
-all; an answer the solver cannot decide in its budget is not graded.
+`templates.html` is a separate page, without the engine: flashcards for Hex's templates, judged by
+an exact solver and scheduled by SuperMemo 2. See
+[`ui/src/templates/README.md`](ui/src/templates/README.md).
 
 ### Search speed, 11x11 on the Iris Xe laptop
 
