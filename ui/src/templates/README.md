@@ -368,8 +368,14 @@ turns the node's position and cells into lemmas:
 - **Shrink.** The solver gives Blue each cell in turn and keeps it Blue's if Red still wins. Only the
   stones that touch the remaining cells, or are in an end's group, stay. A small lemma fits more
   positions.
+- **Cut.** For each red group between the ends, and the edge, the solver shrinks one link (end to
+  group) inside the cells, then checks that the other link holds in the cells left. Both orders are
+  tried. If one works, the two links are lemmas instead of the whole, each cut again in turn: a
+  connection A, M1, M2, B gives A to M1, M1 to M2 and M2 to B. One way to share the cells is tried
+  per group and per order, not every partition of the cells, which grows exponentially with their
+  number. A `learn` makes at most 8 cuts (`MAX_SPLITS`).
 - **Nothing known twice.** A lemma that the player's templates and earlier lemmas already chain is
-  not recorded.
+  not recorded. A whole that its links chain is not recorded either.
 
 **Use.** A lemma is a pattern for the chain finder, like a template: the stones it joins, its other
 stones as helpers, its carrier. It is placed wherever it fits, turned or mirrored; in a diagram with

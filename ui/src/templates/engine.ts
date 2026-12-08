@@ -96,6 +96,9 @@ export interface LemmaBook {
     patterns: Pattern[];
 }
 
+/** A lemma never splits more than this many times, so that the solver's checks stay quick. */
+const MAX_SPLITS = 8;
+
 const areaOf = (known: Known): number[] => known.chain?.carrier
     ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
     ?? known.split!.flatMap(areaOf);
@@ -308,8 +311,10 @@ export class CardEngine {
      *
      * The solver first checks the claim, since Blue's tries settled by a ✓, or never tried
      * because a symmetric one was, may need cells no line used. It then gives Blue every cell
-     * the connection does not need, one at a time, and keeps only the stones it touches. A lemma
-     * that the player's templates and earlier lemmas already chain is left out.
+     * the connection does not need, one at a time, and keeps only the stones it touches. Last, it
+     * cuts the connection through each red group between its ends: if one link holds in some of
+     * the cells and the other link in the rest, each link is a lemma too, cut again in turn.
+     * Lemmas that the player's templates and earlier lemmas already chain are left out.
      */
     learn(goal: Goal, state: Uint8Array, cells: number[]): Lemma[] {
         if (goal.length !== 1) return [];
@@ -318,13 +323,49 @@ export class CardEngine {
         for (const map of this.symmetries(state)) cells.forEach(c => used.add(map[c]));
         const whole = this.shrink(goal[0], stones, [...used].filter(i => state[i] === EMPTY));
         if (!whole) return [];
-        const canonical = this.canonical(whole.stones, whole.carrier);
-        const known = this.knownSolver([whole.ends]);
-        if (known.connected(canonical) || known.chain(canonical)) return [];
-        const added = { ...whole, number: this.book.lemmas.length + 1 };
-        this.book.lemmas.push(added);
-        this.book.patterns.push(this.patternOfLemma(added));
-        return [added];
+        const found: Lemma[] = [];
+        let splits = MAX_SPLITS;
+        const record = (lemma: Omit<Lemma, 'number'>) => {
+            const canonical = this.canonical(lemma.stones, lemma.carrier);
+            const known = this.knownSolver([lemma.ends]);
+            const isKnown = () => known.connected(canonical) || known.chain(canonical) !== null;
+            if (isKnown()) return;
+            for (const [one, two] of splits-- > 0 ? this.cuts(lemma) : []) {
+                record(one);
+                record(two);
+                break;
+            }
+            // Its links usually chain it now, unless they take more links than the chain finder tries.
+            if (isKnown()) return;
+            const added = { ...lemma, number: this.book.lemmas.length + 1 };
+            this.book.lemmas.push(added);
+            this.book.patterns.push(this.patternOfLemma(added));
+            found.push(added);
+        };
+        record(whole);
+        return found;
+    }
+
+    /** Ways to cut a lemma in two links through a red group, or the edge, between its ends. */
+    private *cuts(lemma: Omit<Lemma, 'number'>): Generator<[Omit<Lemma, 'number'>, Omit<Lemma, 'number'>]> {
+        if (lemma.ends.length !== 2) return;
+        const { region } = this.setup;
+        const [a, b] = lemma.ends;
+        const group = redGroups(region, this.canonical(lemma.stones, lemma.carrier));
+        const node = (t: number) => group[t === EDGE ? region.edgeNode : t];
+        const middles = new Map<number, number>();
+        for (const i of lemma.stones) if (node(i) !== node(a) && node(i) !== node(b) && !middles.has(node(i))) middles.set(node(i), i);
+        // A stone touching the edge stands for it: the edge is one group with every such stone.
+        const edge = region.edgeNode;
+        if (region.onEdge.some(Boolean) && node(a) !== edge && node(b) !== edge) middles.set(edge, EDGE);
+        for (const m of middles.values()) {
+            for (const [first, second] of [[[a, m], [m, b]], [[m, b], [a, m]]]) {
+                const one = this.shrink(first, lemma.stones, lemma.carrier);
+                if (!one) continue;
+                const two = this.shrink(second, lemma.stones, lemma.carrier.filter(i => !one.carrier.includes(i)));
+                if (two) yield first[0] === a ? [one, two] : [two, one];
+            }
+        }
     }
 
     /**
