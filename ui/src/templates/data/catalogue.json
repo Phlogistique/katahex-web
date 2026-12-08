@@ -2149,22 +2149,6 @@
   ]
  },
  {
-  "id": "second-order-ladder-creation-template",
-  "name": "Second order ladder creation template",
-  "category": "ladder-creation-templates",
-  "source": "https://www.hexwiki.net/index.php/Second_order_template",
-  "hexboard": {
-   "size": "4x6",
-   "edges": "bottom",
-   "visible": "-area(a1,a3,c1)-f1",
-   "contents": "R d1 c2 S red:(b3 a4) E arrow(9):(b3 a4)"
-  },
-  "meaning": "Even if Blue moves twice, Red connects the stones to the bottom edge or gets a 2nd row ladder going left in the arrowed cells.",
-  "prerequisites": [
-   "ladder-creation-template-4th-row-c"
-  ]
- },
- {
   "id": "ladder-escape-2nd-row-1",
   "name": "2nd row ladder escape template (1)",
   "category": "ladder-escape-templates",
@@ -4747,84 +4731,6 @@
   ]
  },
  {
-  "id": "second-order-template-2nd-row",
-  "name": "Second order template (2nd row)",
-  "category": "second-order-templates",
-  "source": "https://www.hexwiki.net/index.php/Second_order_template",
-  "hexboard": {
-   "size": "2x3",
-   "edges": "bottom",
-   "visible": "-a1",
-   "contents": "R b1 c1"
-  },
-  "meaning": "Two adjacent red stones on the 2nd row stay connected to the bottom edge even if Blue moves twice in the carrier: a single Blue intrusion is not even a threat.",
-  "prerequisites": [
-   "edge-ii"
-  ]
- },
- {
-  "id": "second-order-template-3rd-row-a",
-  "name": "Second order template (3rd row, a)",
-  "category": "second-order-templates",
-  "source": "https://www.hexwiki.net/index.php/Second_order_template",
-  "hexboard": {
-   "size": "3x6",
-   "edges": "bottom",
-   "visible": "-a1 b1 a2",
-   "contents": "R d1 e1"
-  },
-  "meaning": "Two adjacent red stones on the 3rd row stay connected to the bottom edge even if Blue moves twice: Red has three non-overlapping threats, so one Blue move always leaves a first order template.",
-  "prerequisites": [
-   "ziggurat"
-  ]
- },
- {
-  "id": "second-order-template-3rd-row-b",
-  "name": "Second order template (3rd row, b)",
-  "category": "second-order-templates",
-  "source": "https://www.hexwiki.net/index.php/Second_order_template",
-  "hexboard": {
-   "size": "3x4",
-   "edges": "bottom",
-   "visible": "-a1 a2 b1",
-   "contents": "R c1 b2"
-  },
-  "meaning": "These two red stones stay connected to the bottom edge even if Blue moves twice in the carrier.",
-  "prerequisites": [
-   "ziggurat"
-  ]
- },
- {
-  "id": "second-order-template-4th-row",
-  "name": "Second order template (4th row)",
-  "category": "second-order-templates",
-  "source": "https://www.hexwiki.net/index.php/Second_order_template",
-  "hexboard": {
-   "size": "4x6",
-   "edges": "bottom",
-   "visible": "-area(a1,a3,c1)",
-   "contents": "R d1 e1 f1"
-  },
-  "meaning": "Three adjacent red stones on the 4th row stay connected to the bottom edge even if Blue moves twice in the carrier.",
-  "prerequisites": [
-   "iv-2a"
-  ]
- },
- {
-  "id": "second-order-template-5th-row",
-  "name": "Second order template (5th row)",
-  "category": "second-order-templates",
-  "source": "https://www.hexwiki.net/index.php/Second_order_template",
-  "hexboard": {
-   "size": "5x9",
-   "edges": "bottom",
-   "visible": "-area(a1,a4,d1)",
-   "contents": "R f1 g1 h1"
-  },
-  "meaning": "Three adjacent red stones on the 5th row stay connected to the bottom edge even if Blue moves twice in the carrier.",
-  "prerequisites": []
- },
- {
   "id": "bolstered-red-a",
   "name": "Bolstered intrusion point (red stone at A)",
   "category": "bolstered-templates",
@@ -5537,7 +5443,7 @@
   "hexboard": {
    "size": "5x9",
    "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 h1 i1 a2 b2 c2 d2 i2 a3 b3 a4)",
+   "visible": "-(a1 b1 c1 d1 e1 h1 i1 a2 b2 c2 d2 i2 a3 b3 a4 c5)",
    "contents": "R arrow(12):f1 b4"
   },
   "meaning": "",

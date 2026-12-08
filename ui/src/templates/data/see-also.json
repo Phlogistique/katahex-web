@@ -18,9 +18,6 @@
  "ziggurat": [
   "edge-template-iii2c"
  ],
- "second-order-template-3rd-row-b": [
-  "edge-template-iii2b"
- ],
  "box": [
   "fork"
  ],
@@ -107,9 +104,6 @@
   "edge-template-iii2d",
   "crescent"
  ],
- "second-order-template-3rd-row-a": [
-  "iii-2a"
- ],
  "king-a5-14": [
   "fork",
   "edge-template-iii2d",
@@ -190,9 +184,6 @@
  "long-span-edge": [
   "crescent",
   "fork"
- ],
- "second-order-template-4th-row": [
-  "iv-2a"
  ],
  "king-a5-24": [
   "fork",
@@ -627,9 +618,6 @@
   "iv-1a",
   "iv-1b",
   "edge-template-v2d"
- ],
- "second-order-template-5th-row": [
-  "edge-template-v2b"
  ],
  "edge-template-v2j": [
   "fork",
