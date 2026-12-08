@@ -285,12 +285,17 @@ export class Solver {
         readonly region: Region,
         readonly goal: Goal,
         patterns: Pattern[],
-        /** Whether two groups with two common empty neighbours count as connected, as a bridge. */
-        readonly doubleLinks = true,
+        /**
+         * Whether to join two groups that two Red moves would each join, through cells that do not
+         * overlap (the OR rule), two common empty neighbours being the simplest case.
+         */
+        readonly orRule = true,
     ) {
         this.instances = placePatterns(region, patterns);
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
+        this.byCell = region.hexes.map(() => []);
+        this.instances.forEach((instance, k) => new Set([...instance.red, ...instance.helpers]).forEach(i => this.byCell[i].push(k)));
         const words = this.words = (region.size >> 5) + 1;
         this.masks = new Int32Array(this.instances.length * 2 * words);
         this.instances.forEach((instance, k) => {
@@ -310,6 +315,8 @@ export class Solver {
     }
 
     private walls: Walls[] = [];
+    /** The instances' indices by each of their stones and helpers. */
+    private readonly byCell: number[][];
 
     /**
      * Connections the player has proven, shared by the solvers of one card and only ever added
@@ -422,12 +429,85 @@ export class Solver {
             if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
             if (!instance.carrier.some(i => state[i] === BLUE)) add(instance);
         }
-        if (this.doubleLinks) result.push(...doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
+        if (!this.orRule) return result;
+        const doubles = doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
             if (state[i] !== EMPTY) return;
             for (const j of this.region.nbrs[i]) if (state[j] === RED) touching.push(group[j]);
             if (this.region.onEdge[i]) touching.push(n);
-        }).map(link => ({ ...link, pattern: 'double' })));
+        });
+        result.push(...doubles.map(link => ({ ...link, pattern: 'double' })));
+        const joined = new Set(doubles.map(link => link.groups.join()));
+        return [...result, ...this.orLinks(state, group, red, blue).filter(link => !joined.has(link.groups.join()))];
+    }
+
+    /**
+     * The OR rule. A threat joins two groups if a Red stone on one empty cell would join them, by
+     * touching them or through templates whose carriers do not overlap: its cells are that cell and
+     * those carriers. Threats between the same two groups whose cells have none in common all
+     * together join the groups: wherever Blue plays, Red plays one of the threats Blue missed.
+     */
+    private orLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
+        const n = this.region.size;
+        const threats = new Map<string, number[][]>();
+        const threat = (a: number, b: number, cells: number[]) => {
+            if (a === b) return;
+            const key = a < b ? `${a},${b}` : `${b},${a}`;
+            threats.set(key, [...threats.get(key) ?? [], cells]);
+        };
+        const { words, masks } = this;
+        for (let m = 0; m < n; m++) {
+            if (state[m] !== EMPTY) continue;
+            // What a Red stone on m would join, each with the cells it needs besides m.
+            const attached: { groups: number[]; carrier: number[] }[] = [];
+            const touching = new Set<number>();
+            for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
+            if (this.region.onEdge[m]) touching.add(n);
+            attached.push({ groups: [...touching], carrier: [] });
+            for (const k of this.byCell[m]) {
+                let lacking = 0;
+                for (let w = 0, o = 2 * words * k; w < words; w++) {
+                    const missing = masks[o + w] & ~red[w];
+                    lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w];
+                }
+                if (lacking) continue;
+                const instance = this.instances[k];
+                const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
+                if (instance.edge) groups.add(n);
+                const carrier = instance.carrier.filter(i => state[i] === EMPTY);
+                if (instance.red.includes(m)) attached.push({ groups: [...groups], carrier });
+                // A stone on m as a helper joins the template's stones to each other.
+                else for (const a of groups) for (const b of groups) if (a < b) threat(a, b, [m, ...carrier]);
+            }
+            attached.forEach((one, i) => {
+                for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier]);
+                for (const other of attached.slice(i + 1)) {
+                    if (one.carrier.some(c => other.carrier.includes(c))) continue;
+                    for (const a of one.groups) for (const b of other.groups) threat(a, b, [m, ...one.carrier, ...other.carrier]);
+                }
+            });
+        }
+        const result: Link[] = [];
+        for (const [key, list] of threats) {
+            if (list.length < 2) continue;
+            // Threats taken smallest first while they leave fewer cells common to all of them.
+            const sorted = list.sort((x, y) => x.length - y.length);
+            for (const first of sorted) {
+                let common = first;
+                const carrier = new Set(first);
+                for (const other of sorted) {
+                    const fewer = common.filter(c => other.includes(c));
+                    if (fewer.length === common.length) continue;
+                    common = fewer;
+                    other.forEach(c => carrier.add(c));
+                    if (!common.length) break;
+                }
+                if (!common.length) {
+                    result.push({ groups: key.split(',').map(Number), carrier: [...carrier], pattern: 'or' });
+                    break;
+                }
+            }
+        }
         return result;
     }
 
