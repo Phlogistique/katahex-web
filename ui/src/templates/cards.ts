@@ -186,7 +186,6 @@ export interface Entry {
 const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
-    'second-order-templates': 'Second order templates',
     'inferior-cells': 'Inferior cells',
     'ladder-creation-templates': 'Ladder creation templates',
     'ladder-escape-templates': 'Ladder escapes',
