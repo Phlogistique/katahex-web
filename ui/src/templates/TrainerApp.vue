@@ -9,6 +9,7 @@ import HexBoard, { type CellLook } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
+import seeAlso from './data/see-also.json';
 import { drawingMatches, type Known, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
@@ -234,6 +235,7 @@ const start = async (t: Task) => {
     alsoSettled = [];
     branchWaiting.value = false;
     if (t.kind === 'intro') {
+        peek.value = undefined;
         introduced.value = new Set([...introduced.value, t.card.id]);
         localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
         return;
@@ -814,8 +816,13 @@ const lookDraw = (h: Hex): CellLook => {
 };
 
 /** The card's own diagram, as HexWiki shows it. */
-const lookDiagram = (h: Hex): CellLook => {
-    const s = setup.value!;
+/** In an introduction: another card shown below it, from its "See also". */
+const peek = shallowRef<{ card: Card; setup: Setup }>();
+const SEE_ALSO: Record<string, string[]> = seeAlso;
+
+const lookDiagram = (h: Hex): CellLook => diagramLook(setup.value!, h);
+
+const diagramLook = (s: Setup, h: Hex): CellLook => {
     const k = hexKey(h);
     const inRegion = s.region.at(h) !== undefined;
     const red = s.position.red.some(r => hexKey(r) === k);
@@ -877,6 +884,16 @@ const lookDiagram = (h: Hex): CellLook => {
                 <p v-if="task.card.prerequisites.length" class="small">
                     Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
                 </p>
+                <p v-if="SEE_ALSO[task.card.id]" class="small">
+                    See also, the templates its defence ends on:
+                    <template v-for="(id, k) in SEE_ALSO[task.card.id]" :key="id">
+                        {{ k ? ', ' : '' }}<button class="link" @click="peek = { card: cardById.get(id)!, setup: setupOf(cardById.get(id)!) }">{{ cardById.get(id)!.name }}</button>
+                    </template>.
+                </p>
+                <template v-if="peek">
+                    <HexBoard :hexes="peek.setup.position.hexes" :look="h => diagramLook(peek!.setup, h)" :edge="peek.setup.position.edge" @tap="() => {}" />
+                    <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
+                </template>
                 <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
                 <button @click="advance">Start</button>
             </template>

@@ -1,0 +1,642 @@
+{
+ "edge-template-iii2d": [
+  "fork"
+ ],
+ "ziggurat-corner-clipped": [
+  "fork"
+ ],
+ "iii-2a": [
+  "fork",
+  "edge-template-iii2d"
+ ],
+ "edge-template-iii2c": [
+  "fork"
+ ],
+ "edge-template-iii2g": [
+  "fork"
+ ],
+ "ziggurat": [
+  "edge-template-iii2c"
+ ],
+ "second-order-template-3rd-row-b": [
+  "edge-template-iii2b"
+ ],
+ "box": [
+  "fork"
+ ],
+ "shopping-cart": [
+  "fork"
+ ],
+ "iii-1b": [
+  "fork"
+ ],
+ "edge-template-iv2a-corner-clipped": [
+  "fork"
+ ],
+ "ziggurat-bent-both": [
+  "fork"
+ ],
+ "trapezoid-extension": [
+  "trapezoid",
+  "fork"
+ ],
+ "king-br3": [
+  "trapezoid"
+ ],
+ "edge-template-iv2e": [
+  "fork"
+ ],
+ "edge-template-iv2i": [
+  "wheel"
+ ],
+ "scooter": [
+  "fork"
+ ],
+ "bicycle": [
+  "fork"
+ ],
+ "king-a4-8": [
+  "fork"
+ ],
+ "edge-template-iii2f": [
+  "ziggurat",
+  "edge-template-iii2c",
+  "iii-1b",
+  "iii-2a"
+ ],
+ "edge-template-iv3a": [
+  "fork",
+  "crescent"
+ ],
+ "king-br5": [
+  "trapezoid"
+ ],
+ "edge-template-iv2f": [
+  "edge-template-iii2d",
+  "iii-1b"
+ ],
+ "edge-template-iv2h": [
+  "edge-template-iii2d"
+ ],
+ "king-a4-11": [
+  "fork",
+  "edge-template-iii2d"
+ ],
+ "king-a5-9": [
+  "fork"
+ ],
+ "iv-2b": [
+  "ziggurat",
+  "fork",
+  "crescent"
+ ],
+ "edge-template-iv3b": [
+  "fork"
+ ],
+ "edge-template-iv3c": [
+  "edge-template-iii2e",
+  "fork",
+  "edge-template-iii2c",
+  "iii-1b"
+ ],
+ "edge-template-v2k": [
+  "span"
+ ],
+ "edge-template-iv2a-crescented": [
+  "fork",
+  "edge-template-iii2d",
+  "crescent"
+ ],
+ "second-order-template-3rd-row-a": [
+  "iii-2a"
+ ],
+ "king-a5-14": [
+  "fork",
+  "edge-template-iii2d",
+  "edge-template-iii2c",
+  "edge-template-iv2e",
+  "iii-2a"
+ ],
+ "edge-template-iv2k": [
+  "ziggurat",
+  "iii-1b",
+  "fork",
+  "edge-template-iii2b",
+  "edge-template-iii2c"
+ ],
+ "edge-template-iv2p": [
+  "fork"
+ ],
+ "long-span": [
+  "crescent"
+ ],
+ "edge-template-iv2o": [
+  "edge-template-iii2d",
+  "ziggurat",
+  "ziggurat-bent-left",
+  "iii-1b"
+ ],
+ "overlap-edge-template-ii": [
+  "fork",
+  "iii-1b"
+ ],
+ "long-crescent": [
+  "crescent"
+ ],
+ "long-trapezoid": [
+  "crescent"
+ ],
+ "long-trapezoid-2": [
+  "crescent"
+ ],
+ "trapezoid-extension-long": [
+  "trapezoid",
+  "fork",
+  "interior-ziggurat"
+ ],
+ "king-a5-7": [
+  "fork",
+  "iii-1b",
+  "edge-template-iii2g",
+  "edge-template-iv2e"
+ ],
+ "king-a5-10": [
+  "fork"
+ ],
+ "edge-template-iv2l": [
+  "iv-2a",
+  "fork",
+  "edge-template-iv3b",
+  "edge-template-iv3a"
+ ],
+ "edge-template-v2c": [
+  "edge-template-iii2d",
+  "fork",
+  "edge-template-iii2g",
+  "interior-ziggurat"
+ ],
+ "edge-template-v2e": [
+  "ziggurat",
+  "iii-1b",
+  "edge-template-iv2k",
+  "edge-template-iv2j",
+  "edge-template-iii2c"
+ ],
+ "edge-template-iv2a-crescented-twice": [
+  "crescent",
+  "fork",
+  "edge-template-iii2d"
+ ],
+ "long-span-edge": [
+  "crescent",
+  "fork"
+ ],
+ "second-order-template-4th-row": [
+  "iv-2a"
+ ],
+ "king-a5-24": [
+  "fork",
+  "edge-template-iii2d",
+  "crescent",
+  "edge-template-iii2c",
+  "iii-1b"
+ ],
+ "edge-template-iv2c": [
+  "fork"
+ ],
+ "edge-template-iv1a-large-clipped-left": [
+  "ziggurat",
+  "iii-2a",
+  "iii-1b"
+ ],
+ "edge-template-iv1a-large-clipped-right": [
+  "iii-1b",
+  "ziggurat",
+  "iii-2a"
+ ],
+ "king-a6-4": [
+  "ziggurat",
+  "fork",
+  "iv-2d"
+ ],
+ "iv-1a": [
+  "iii-1b",
+  "edge-template-iv2c",
+  "ziggurat"
+ ],
+ "edge-template-iv2m": [
+  "edge-template-iv2i",
+  "iii-1b"
+ ],
+ "edge-template-v2a": [
+  "iii-1b"
+ ],
+ "edge-template-v-bridge": [
+  "ziggurat",
+  "fork",
+  "wheel",
+  "iii-1b",
+  "edge-template-iii2d",
+  "edge-template-iv3b",
+  "edge-template-iii2e"
+ ],
+ "interior-iv2a-trapezoid": [
+  "fork",
+  "crescent",
+  "trapezoid"
+ ],
+ "king-a5-2": [
+  "iv-2d",
+  "iii-1b"
+ ],
+ "king-a5-13": [
+  "fork",
+  "ziggurat-corner-clipped",
+  "iii-1b",
+  "ziggurat",
+  "edge-template-iii2c",
+  "edge-template-iv2e"
+ ],
+ "king-a6-1": [
+  "fork",
+  "crescent",
+  "ziggurat",
+  "edge-template-iii2c",
+  "iii-1b",
+  "ziggurat-corner-clipped",
+  "edge-template-iv2e",
+  "edge-template-iv2p",
+  "iv-2d",
+  "edge-template-iv3b",
+  "trapezoid",
+  "edge-template-iv3c",
+  "edge-template-iv2j",
+  "edge-template-v2k",
+  "interior-ziggurat"
+ ],
+ "king-a6-6": [
+  "ziggurat",
+  "crescent",
+  "edge-template-iv2j",
+  "iii-1b",
+  "edge-template-iv2k",
+  "edge-template-iii2c"
+ ],
+ "edge-template-v2d": [
+  "fork"
+ ],
+ "king-a5-15": [
+  "fork",
+  "trapezoid",
+  "iii-2a",
+  "edge-template-iv2j",
+  "iii-1b",
+  "edge-template-iv2a-corner-clipped",
+  "edge-template-iii2g",
+  "edge-template-iii2b",
+  "bicycle",
+  "ziggurat",
+  "edge-template-iii2c",
+  "edge-template-iii2d"
+ ],
+ "king-a5-16": [
+  "ziggurat",
+  "edge-template-iii2f",
+  "edge-template-iii2g",
+  "iii-1b",
+  "fork"
+ ],
+ "iv-1b": [
+  "ziggurat",
+  "fork"
+ ],
+ "edge-template-iv2q": [
+  "ziggurat",
+  "iii-2a",
+  "iii-1b",
+  "edge-template-iv2e",
+  "iv-2a",
+  "iv-2b",
+  "fork",
+  "edge-template-iv3b",
+  "edge-template-iv3a"
+ ],
+ "edge-template-v2b": [
+  "ziggurat",
+  "iii-1b",
+  "edge-template-iii2c",
+  "fork",
+  "edge-template-iv2a-crescented",
+  "edge-template-v2d"
+ ],
+ "edge-template-v2f": [
+  "ziggurat",
+  "edge-template-iii2d",
+  "edge-template-iv1a-large-clipped-left",
+  "iv-2b",
+  "edge-template-iii2c",
+  "fork",
+  "scooter",
+  "iii-1b",
+  "iii-2a"
+ ],
+ "king-a5-27": [
+  "fork"
+ ],
+ "king-a5-18": [
+  "edge-template-iii2e",
+  "edge-template-iii2c",
+  "fork",
+  "iii-1b",
+  "edge-template-iii2g",
+  "edge-template-iv3c",
+  "iii-2a",
+  "edge-template-iii2b",
+  "ziggurat-bent-left",
+  "edge-template-iv2e",
+  "ziggurat"
+ ],
+ "king-a5-19": [
+  "fork",
+  "edge-template-iv2i",
+  "edge-template-iii2g",
+  "edge-template-iii2c",
+  "iii-1b",
+  "iii-2a",
+  "ziggurat",
+  "edge-template-iv2j",
+  "edge-template-iii2d",
+  "edge-template-iv2e",
+  "edge-template-iii2b",
+  "ziggurat-bent-left",
+  "parallelogram"
+ ],
+ "king-a5-21": [
+  "fork",
+  "edge-template-iii2b",
+  "edge-template-iii2e",
+  "edge-template-iii2c",
+  "iii-1b",
+  "ziggurat",
+  "crescent",
+  "iii-2a"
+ ],
+ "king-a6-5": [
+  "fork",
+  "ziggurat",
+  "crescent",
+  "edge-template-iii2e",
+  "iii-1b",
+  "wheel",
+  "iv-2d",
+  "edge-template-iii2c",
+  "edge-template-iv2i",
+  "iv-2a",
+  "trapezoid",
+  "ziggurat-corner-clipped",
+  "edge-template-iv2f",
+  "edge-template-iv2g",
+  "edge-template-iv2h",
+  "edge-template-v2k",
+  "edge-template-iv2a-corner-clipped",
+  "box",
+  "edge-template-iii2g",
+  "edge-template-iv3c",
+  "edge-template-iv2j",
+  "ziggurat-bent-left",
+  "scooter"
+ ],
+ "king-a6-9": [
+  "fork",
+  "edge-template-iii2e",
+  "edge-template-iv3b",
+  "iii-1b",
+  "edge-template-iii2d",
+  "ziggurat",
+  "iv-2d",
+  "edge-template-iii2g",
+  "iv-2a",
+  "span"
+ ],
+ "edge-template-v2l": [
+  "ziggurat",
+  "fork",
+  "iii-1b",
+  "edge-template-iii2d",
+  "crescent"
+ ],
+ "king-a5-12": [
+  "fork",
+  "trapezoid",
+  "wheel",
+  "crescent",
+  "iv-2a",
+  "ziggurat",
+  "iii-1b",
+  "edge-template-iii2d",
+  "edge-template-iii2c",
+  "iii-2a",
+  "edge-template-iv2e",
+  "edge-template-iii2b",
+  "shopping-cart",
+  "ziggurat-bent-left",
+  "box",
+  "edge-template-v2d"
+ ],
+ "king-a6-10": [
+  "fork",
+  "ziggurat",
+  "iii-1b",
+  "ziggurat-bent-left"
+ ],
+ "edge-template-v2i": [
+  "ziggurat",
+  "iv-2a",
+  "fork",
+  "edge-template-iv2e",
+  "trapezoid",
+  "iii-1b",
+  "iii-2a",
+  "edge-template-iii2b",
+  "shopping-cart",
+  "ziggurat-bent-left",
+  "crescent",
+  "box",
+  "edge-template-v2d"
+ ],
+ "king-a5-22": [
+  "fork",
+  "edge-template-iv2i",
+  "ziggurat",
+  "edge-template-v2k",
+  "edge-template-iii2d",
+  "iii-1b",
+  "iv-1a",
+  "edge-template-v2d"
+ ],
+ "king-a6-2": [
+  "fork",
+  "ziggurat",
+  "crescent",
+  "interior-ziggurat",
+  "edge-template-iii2c",
+  "iii-1b",
+  "iii-2a"
+ ],
+ "king-a6-3": [
+  "fork",
+  "edge-template-iii2d",
+  "iv-2a",
+  "edge-template-iv2i",
+  "ziggurat",
+  "edge-template-iii2c",
+  "edge-template-iv2j",
+  "edge-template-iv2k",
+  "ziggurat-bent-left",
+  "iii-1b"
+ ],
+ "edge-template-iv2r": [
+  "fork",
+  "crescent",
+  "ziggurat",
+  "edge-template-iii2b",
+  "edge-template-iii2g",
+  "iv-2b"
+ ],
+ "edge-template-v2h": [
+  "fork",
+  "ziggurat",
+  "edge-template-iii2c",
+  "edge-template-iii2f",
+  "iii-1b",
+  "trapezoid",
+  "wheel",
+  "edge-template-iii2g",
+  "edge-template-iv2j",
+  "span",
+  "bicycle"
+ ],
+ "toms-move-alternative-connection-up": [
+  "fork",
+  "crescent",
+  "edge-template-iii2b",
+  "edge-template-iii2g",
+  "iv-2b",
+  "ziggurat"
+ ],
+ "king-a5-8": [
+  "fork",
+  "edge-template-iii2d",
+  "crescent",
+  "iv-2b",
+  "ziggurat",
+  "edge-template-iv2o",
+  "wheel",
+  "iv-1a",
+  "iii-1b",
+  "edge-template-iv2e",
+  "shopping-cart",
+  "ziggurat-bent-left"
+ ],
+ "edge-template-v2g": [
+  "fork",
+  "span",
+  "ziggurat",
+  "edge-template-v2a",
+  "iii-1b",
+  "edge-template-iii2c",
+  "edge-template-v2k",
+  "wheel",
+  "bicycle",
+  "edge-template-v2d"
+ ],
+ "king-a5-17": [
+  "ziggurat",
+  "iii-1b",
+  "fork",
+  "ziggurat-corner-clipped",
+  "edge-template-v2k",
+  "iv-1b",
+  "iv-2a",
+  "iv-2b",
+  "edge-template-iv2i",
+  "edge-template-iv2p",
+  "edge-template-v2d"
+ ],
+ "king-a6-7": [
+  "fork",
+  "edge-template-iii2d",
+  "ziggurat",
+  "edge-template-iii2b",
+  "iv-2d",
+  "edge-template-iii2e",
+  "ziggurat-bent-left",
+  "scooter",
+  "shopping-cart",
+  "edge-template-iii2c",
+  "iii-1b",
+  "iii-2a"
+ ],
+ "seymour-k-6": [
+  "fork",
+  "crescent",
+  "ziggurat",
+  "edge-template-iii2b",
+  "edge-template-iii2c",
+  "iii-1b",
+  "iii-2a",
+  "edge-template-iii2f",
+  "parallelogram",
+  "edge-template-iv2i",
+  "interior-ziggurat",
+  "ziggurat-bent-left",
+  "trapezoid",
+  "edge-template-iii2e",
+  "iv-2a",
+  "edge-template-v2k",
+  "span",
+  "shopping-cart",
+  "edge-template-iii2g",
+  "edge-template-iv2j",
+  "iv-1b",
+  "ziggurat-corner-clipped",
+  "iv-2d",
+  "scooter",
+  "king-a5-21",
+  "edge-template-iv2p"
+ ],
+ "edge-template-iv1d": [
+  "ziggurat",
+  "fork",
+  "toms-move-alternative-connection-up",
+  "iii-1b"
+ ],
+ "toms-move-tall-variant": [
+  "fork",
+  "crescent",
+  "ziggurat",
+  "trapezoid",
+  "iv-2b",
+  "edge-template-iii2b"
+ ],
+ "edge-template-v1a": [
+  "ziggurat",
+  "fork",
+  "crescent",
+  "iii-1b",
+  "iv-1a",
+  "iv-1b",
+  "edge-template-v2d"
+ ],
+ "second-order-template-5th-row": [
+  "edge-template-v2b"
+ ],
+ "edge-template-v2j": [
+  "fork",
+  "ziggurat",
+  "edge-template-iv2o",
+  "edge-template-iii2c",
+  "crescent",
+  "iii-1b"
+ ]
+}
