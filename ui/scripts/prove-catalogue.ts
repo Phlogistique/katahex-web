@@ -36,7 +36,8 @@ for (const { card, size } of candidates) {
     const empty = start.filter(colour => colour === EMPTY).length;
     if (empty > MAX_EMPTY) continue;
     const library = lemmas.filter(l => l.size < size);
-    const solver = new Solver(region, goal, library.map(l => l.pattern));
+    const solverOf = () => new Solver(region, goal, library.map(l => l.pattern));
+    const solver = solverOf();
     const begin = performance.now();
     const result = solver.tryRedWins(start, BLUE, BUDGET);
     console.log(card.id, result, empty, `${Math.round(performance.now() - begin)} ms`);
@@ -48,8 +49,10 @@ for (const { card, size } of candidates) {
         if (terminals.has(i) || (start[i] !== EMPTY && start[i] !== RED)) continue;
         const without = start.slice();
         without[i] = start[i] === EMPTY ? BLUE : EMPTY;
-        const holds = solver.tryRedWins(without, BLUE, MINIMALITY_BUDGET);
-        if (holds === false) record.minimal[i] = solver.proofOf(without, BLUE);
+        // A solver per cell: one solver's caches, never emptied, outgrow a Map over all the cells.
+        const check = solverOf();
+        const holds = check.tryRedWins(without, BLUE, MINIMALITY_BUDGET);
+        if (holds === false) record.minimal[i] = check.proofOf(without, BLUE);
         else (holds ? record.spare : record.undecided).push(i);
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);
