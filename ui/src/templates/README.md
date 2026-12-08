@@ -21,9 +21,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Defend (templates and pivots).** Blue intrudes and the player answers, until Red is connected
   by templates the player already knows. Each first intrusion is its own item.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
-  defence. The 2nd-to-4th row switchback is a puzzle on its minimal carrier: Red's only winning
-  line is the switchback and the 4th row ladder back to the stone marked ↑. Its card also has a
-  carrier item.
+  defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
+  ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
 - **Sequence.** The player replays a numbered line.
 - **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
   cells, or the cells of a fork).
@@ -108,7 +107,7 @@ Decisions about the data:
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
   4th row ones got back the empty cells below the ladder.
-- **Duplicates of hand-written cards were removed** (20 entries) and their prerequisites point at
+- **Duplicates of hand-written cards were removed** (21 entries) and their prerequisites point at
   the written ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
 - **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
@@ -139,7 +138,7 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 351 cards: 121 templates, 9 pivots, 2 puzzles, 38 sequences, 43 cells cards
+Today the trainer has 350 cards: 121 templates, 9 pivots, 2 puzzles, 37 sequences, 43 cells cards
 and 138 carrier cards.
 
 ## Goals

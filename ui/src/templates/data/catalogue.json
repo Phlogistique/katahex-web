@@ -3337,19 +3337,6 @@
   ]
  },
  {
-  "id": "switchback",
-  "name": "Switchback",
-  "category": "switchbacks",
-  "source": "https://www.hexwiki.net/index.php/Switchback",
-  "hexboard": {
-   "size": "4x8",
-   "edges": "bottom",
-   "contents": "R arrow(12):d1 B d2 R h1 B b2 R c2 B b4 R c3 B c4 R d3 B d4 R e3 B e4 R g3 B f3 R 9:g1 B 10:f2 R 11:f1 B 12:e2 R 13:e1"
-  },
-  "meaning": "A 2nd row ladder that reaches a stone on the 4th row switches back: Red turns it into a 4th row ladder in the opposite direction, which connects to the stone marked ↑.",
-  "prerequisites": []
- },
- {
   "id": "switchback-a3",
   "name": "A3 switchback (3rd to 5th row)",
   "category": "switchbacks",

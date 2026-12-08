@@ -33,7 +33,7 @@ export interface Card {
     source: string;
     prerequisites: string[];
     note?: string;
-    /** A sequence or puzzle whose diagram marks the space it needs: the player also paints that space. */
+    /** A sequence whose diagram marks the space it needs: the player also paints that space. */
     space?: boolean;
 }
 
@@ -158,11 +158,11 @@ const WRITTEN: Card[] = [
         note: 'A 2nd and 4th row parallel ladder: connect the stone marked with an arrow, which is connected upwards.',
     },
     {
-        id: 'switchback-a4', name: 'Switchback, 2nd to 4th row', category: 'Switchbacks', kind: 'puzzle', space: true,
-        hexboard: 'size="4x8" edges="bottom" visible="d1--h1 c2--h2 c3--g3 c4--g4" contents="R arrow(12):d1 c2 c3 d3 e3 h1 B d2 c4 d4 e4"',
+        id: 'switchback', name: 'Switchback, 2nd to 4th row', category: 'Switchbacks', kind: 'puzzle',
+        hexboard: 'size="4x8" edges="bottom" visible="d1--h1 c2--h2 c3--g3 c4--g4" contents="R arrow(12):d1 c2 h1 B d2"',
         source: `${WIKI}Switchback`, prerequisites: ['bridge', 'edge-ii'],
-        note: 'Red\'s 2nd row ladder has run right from the stone marked ↑, toward the stone on the 4th row. '
-            + 'Switch back: connect that stone to the edge, then ladder along the 4th row back to the stone marked ↑.',
+        note: 'Push a 2nd row ladder to the right from the stone marked ↑, toward the stone on the 4th row. '
+            + 'Then switch back: connect that stone to the edge, and ladder along the 4th row back to the stone marked ↑.',
     },
     {
         id: 'foldback-c4', name: 'Foldback, 4th to 2nd row', category: 'Foldbacks', kind: 'sequence',
