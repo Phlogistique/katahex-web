@@ -50,9 +50,16 @@ const WRITTEN: Card[] = [
         source: `${WIKI}Edge_template_II`, prerequisites: [],
     },
     {
+        id: 'direct-fork', name: 'Fork of direct connections', category: 'Edge templates', kind: 'cells',
+        hexboard: 'size="3x4" edges="bottom" contents="R b1 c1 a3 c3 E *:a2 *:b2 *:c2"',
+        source: `${WIKI}Ziggurat`, prerequisites: ['bridge', 'edge-ii'],
+        note: 'Find every cell where one red stone would connect the top stones to the edge at once. '
+            + 'Two of them that do not overlap make a fork: Blue can take only one.',
+    },
+    {
         id: 'fork', name: 'Fork', category: 'Edge templates', kind: 'cells',
         hexboard: 'size="3x4" edges="bottom" visible="area(c1,a3,d3,d1)" contents="R c1 E *:b2 *:d2"',
-        source: `${WIKI}Ziggurat`, prerequisites: ['bridge', 'edge-ii'],
+        source: `${WIKI}Ziggurat`, prerequisites: ['direct-fork'],
         note: 'A fork: two threats that do not overlap. Blue can stop only one, so Red is connected. '
             + 'Find two cells where a red stone would connect with templates you know, using cells that do not overlap.',
     },
