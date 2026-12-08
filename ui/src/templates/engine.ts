@@ -96,7 +96,7 @@ export interface LemmaBook {
     patterns: Pattern[];
 }
 
-/** A lemma never splits more than this many times, so that the solver's checks stay quick. */
+/** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
 
 const areaOf = (known: Known): number[] => known.chain?.carrier
@@ -355,7 +355,7 @@ export class CardEngine {
         const node = (t: number) => group[t === EDGE ? region.edgeNode : t];
         const middles = new Map<number, number>();
         for (const i of lemma.stones) if (node(i) !== node(a) && node(i) !== node(b) && !middles.has(node(i))) middles.set(node(i), i);
-        // A stone touching the edge stands for it: the edge is one group with every such stone.
+        // The stones touching the edge are in the edge's group: the edge stands for them.
         const edge = region.edgeNode;
         if (region.onEdge.some(Boolean) && node(a) !== edge && node(b) !== edge) middles.set(edge, EDGE);
         for (const m of middles.values()) {

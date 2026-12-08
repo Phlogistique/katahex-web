@@ -390,6 +390,16 @@ second Blue stone?"
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, the stones each joins ringed, its carrier green, the new ones highlighted.
 
+**Measurements.** A script played the solver's winning answers in the browser, every exercise of
+a card in one session, with the same order of first intrusions before and after lemmas, the
+cards placed before the card known, the split setting off.
+
+- **IV1b:** 107 answers before, in each of three orders; 37, 79 and 36 after.
+- **IV1a:** 16, 21 and 16 before; 16, 35 and 16 after. Lemmas add known threats, which changes
+  Blue's mustplay and so Blue's first try: in the second order it leads to a longer line.
+- **Tom's move:** 31 before and 30 after with the setting off; 8 and 9 with "once your answers
+  settle one part". 7 lemmas are recorded, none ends a line (see the open items).
+
 **Splits.** The line that led to a split ends once both links do, with the cells either link used,
 the settled link's area included. Before, it never ended, so the nodes above it never became
 lemmas.
