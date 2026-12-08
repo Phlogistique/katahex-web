@@ -70,35 +70,50 @@ export interface Known {
     mustplay: number[];
     /** Once the player knows forks: Red's threats with no cell in common, so Blue cannot stop them all. */
     fork: { move: number; chain: Chain }[] | null;
+    /**
+     * Two links through a red group, each settled as above, in areas with no cell in common: Blue
+     * attacks one at a time, and Red answers in the same one.
+     */
+    split: [Known, Known] | null;
 }
+
+const areaOf = (known: Known): number[] => known.chain?.carrier
+    ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
+    ?? known.split!.flatMap(areaOf);
 
 export class CardEngine {
     readonly setup: Setup;
     private full: Solver;
     private known: Solver;
     private forks: boolean;
+    private knownPatterns: Pattern[];
+    /** Solvers for the links of a split, by goal. */
+    private links = new Map<string, Solver>();
     /** For a template with helper stones: the solver whose goal connects every stone. */
     private allStones?: Solver;
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
     private anyStone?: Solver;
 
-    constructor(readonly card: Card, knownIds: string[]) {
-        this.setup = setupOf(card);
+    /** `link`: a goal in place of the card's, for one link of a split. */
+    constructor(readonly card: Card, knownIds: string[], link?: Goal) {
+        const setup = setupOf(card);
+        this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, patternsOf(CARDS));
         const { position } = this.setup;
         const [alternative] = goal;
-        if (goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
+        if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), patternsOf(CARDS));
         }
-        if (card.kind === 'template' && position.red.length > position.terminals.length) {
+        if (!link && card.kind === 'template' && position.red.length > position.terminals.length) {
             const stones = position.red.map(h => region.at(h)!);
             this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], patternsOf(CARDS));
         }
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
-        this.known = new Solver(region, goal, patternsOf(known), false);
+        this.knownPatterns = patternsOf(known);
+        this.known = new Solver(region, goal, this.knownPatterns, false);
         this.forks = known.some(card => card.id === 'fork');
     }
 
@@ -195,24 +210,88 @@ export class CardEngine {
      * overlap are not enough: Blue plays in one, and the player has to answer in the other.
      */
     knownStatus(state: Uint8Array): Known {
-        if (this.known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], fork: null };
-        const chain = this.known.chain(state);
-        if (chain) return { chain, mustplay: [], fork: null };
+        return this.statusOf(this.setup.goal, state, 2);
+    }
+
+    /** The status for a goal, also trying to split it in two links up to `splits` deep. */
+    private statusOf(goal: Goal, state: Uint8Array, splits: number): Known {
+        const whole = this.settled(this.knownSolver(goal), state);
+        if (whole.chain || whole.fork || !splits || goal.length !== 1) return whole;
+        for (const [one, other] of this.links2(goal, state)) {
+            const a = this.statusOf(one, state, splits - 1);
+            if (!a.chain && !a.fork && !a.split) continue;
+            const b = this.statusOf(other, state, splits - 1);
+            if (!b.chain && !b.fork && !b.split) continue;
+            const area = new Set(areaOf(a));
+            if (areaOf(b).some(i => area.has(i))) continue;
+            return { chain: null, mustplay: [], fork: null, split: [a, b] };
+        }
+        return whole;
+    }
+
+    /** Ways to split a goal in two links, through each red group that is not one of its ends. */
+    private links2(goal: Goal, state: Uint8Array): [Goal, Goal][] {
+        if (goal.length !== 1) return [];
+        const { region } = this.setup;
+        const [[first, ...rest]] = goal;
+        const group = redGroups(region, state);
+        const ends = new Set(goal[0].map(t => group[t === EDGE ? region.edgeNode : t]));
+        const middles = new Map<number, number>();
+        state.forEach((c, i) => c === RED && !ends.has(group[i]) && !middles.has(group[i]) && middles.set(group[i], i));
+        return [...middles.values()].map(x => [[[first, x]], [[x, ...rest]]]);
+    }
+
+    /**
+     * For a defence in two steps: two links and an area for the first, such that Red still wins
+     * the second outside it; null if the solver finds none. The area is every cell Blue cannot
+     * own without breaking the first link, taken one cell at a time.
+     */
+    splitPlan(state: Uint8Array): { links: [Goal, Goal]; area: number[] } | null {
+        const solverOf = (goal: Goal) => new Solver(this.setup.region, goal, patternsOf(CARDS));
+        for (const pair of this.links2(this.setup.goal, state)) {
+            for (const [one, other] of [pair, [pair[1], pair[0]]]) {
+                const solver = solverOf(one);
+                if (solver.tryRedWins(state, BLUE, BUDGET) !== true) continue;
+                const without = state.slice();
+                for (let i = 0; i < without.length; i++) {
+                    if (without[i] !== EMPTY) continue;
+                    without[i] = BLUE;
+                    if (solver.tryRedWins(without, BLUE, BUDGET) !== true) without[i] = EMPTY;
+                }
+                const area = [...without.keys()].filter(i => without[i] === EMPTY);
+                const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
+                if (solverOf(other).tryRedWins(outside, BLUE, BUDGET) === true) return { links: [one, other], area };
+            }
+        }
+        return null;
+    }
+
+    private knownSolver(goal: Goal): Solver {
+        if (goal === this.setup.goal) return this.known;
+        const key = JSON.stringify(goal);
+        if (!this.links.has(key)) this.links.set(key, new Solver(this.setup.region, goal, this.knownPatterns, false));
+        return this.links.get(key)!;
+    }
+
+    private settled(known: Solver, state: Uint8Array): Known {
+        if (known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], fork: null, split: null };
+        const chain = known.chain(state);
+        if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats: { move: number; chain: Chain }[] = [];
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
             const s = state.slice();
             s[m] = RED;
-            const threat = this.known.connected(s) ? { carrier: [], links: [] } : this.known.chain(s);
+            const threat = known.connected(s) ? { carrier: [], links: [] } : known.chain(s);
             if (threat) threats.push({ move: m, chain: threat });
         }
         const areas = threats.map(t => [t.move, ...t.chain.carrier]);
         const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        if (must.length || !this.forks) return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null };
+        if (must.length || !this.forks) return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
         // Two threats that do not overlap, or else all of them.
         const pair = areas.flatMap((a, i) => areas.slice(i + 1).map((b, j) => [i, i + 1 + j]))
             .find(([i, j]) => !areas[i].some(c => areas[j].includes(c)));
-        return { chain: null, mustplay: [], fork: pair ? pair.map(i => threats[i]) : threats };
+        return { chain: null, mustplay: [], fork: pair ? pair.map(i => threats[i]) : threats, split: null };
     }
 
     /**

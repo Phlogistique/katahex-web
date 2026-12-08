@@ -9,10 +9,10 @@ import HexBoard, { type CellLook } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
-import { drawingMatches, type Setup, setupOf } from './engine.js';
+import { drawingMatches, type Known, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
-import { BLUE, type Chain, EMPTY, RED } from './solver.js';
+import { BLUE, type Chain, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
 
@@ -42,6 +42,13 @@ const inOrder = ref(localStorage.getItem(ORDER) === 'yes');
 const toggleOrder = () => {
     inOrder.value = !inOrder.value;
     localStorage.setItem(ORDER, inOrder.value ? 'yes' : 'no');
+};
+/** Experimental: split a defence in two links whose areas do not overlap, played one after the other. */
+const SPLIT_LINKS = 'hex-templates-split-links';
+const splitLinks = ref(localStorage.getItem(SPLIT_LINKS) === 'yes');
+const toggleSplitLinks = () => {
+    splitLinks.value = !splitLinks.value;
+    localStorage.setItem(SPLIT_LINKS, splitLinks.value ? 'yes' : 'no');
 };
 const sections = computed(() => inOrder.value
     ? new Map([['In the order they are taught', CARDS]])
@@ -144,6 +151,15 @@ let seconds: number[] = [];
 let branches: { state: Uint8Array; blue: number }[] = [];
 /** A line is over and another of Blue's tries waits for the player. */
 const branchWaiting = ref(false);
+/** "Blue tries another move", or the next link of a split. */
+const nextLabel = ref('');
+/** While one link of a split is played: the empty cells outside it, dimmed. */
+const outside = ref(new Set<number>());
+/**
+ * A defence split in two links: the second, to play once the first is done, and Blue's other
+ * tries from before the split, to play once both are.
+ */
+let parts: { second: { link: Goal; outside: number[]; state: Uint8Array } | null; branches: typeof branches } | null = null;
 /** Other intrusions the same answer settles, graded with this one. */
 let alsoSettled: string[] = [];
 /** A defence that branches a lot stops after this many answers. */
@@ -188,6 +204,8 @@ const start = async (t: Task) => {
     wasteful = 0;
     seconds = [];
     branches = [];
+    parts = null;
+    outside.value = new Set();
     alsoSettled = [];
     branchWaiting.value = false;
     if (t.kind === 'intro') {
@@ -305,6 +323,10 @@ const tap = async (h: Hex) => {
         return;
     }
     if (state.value[i] !== EMPTY) return;
+    if (outside.value.has(i)) {
+        message.value = 'This part is played inside the bright cells.';
+        return;
+    }
     if (t.kind === 'sequence') return tapSequence(i);
     if (t.kind === 'kill') return tapKill(i);
     await redMove(i);
@@ -365,22 +387,13 @@ const redMove = async (i: number) => {
     if (gaveUp) wasteful++;
     if (beaten) remark += 'This answer also beats Blue\'s other tries marked ✓. ';
     const known = await call('knownStatus', after);
-    const { chain, fork } = known;
-    if (chain || fork) {
+    const { chain, fork, split } = known;
+    if (chain || fork || split) {
         busy.value = false;
-        const names = (c: Chain) => c.links.map(link => patternName(link.pattern)).join(', ');
-        const parts = chain
-            ? chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
-            : fork!.map(t => ({ cells: [t.move, ...t.chain.carrier], name: `Red plays +${t.chain.links.length ? `, then ${names(t.chain)}` : ''}` }));
-        tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
-        legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
-        fork?.forEach(t => played.value.set(t.move, '+'));
-        const settles = lastBlue.value !== undefined && !gaveUp && settleOthers(after, parts.flatMap(part => part.cells));
-        message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '')
-            + (fork ? 'A fork: Red has threats that do not overlap, so Blue cannot stop them all:'
-                : parts.length ? 'Connected by templates you know:' : 'Connected.');
-        if (branches.length && seconds.length < MAX_ANSWERS) branchWaiting.value = true;
-        else finish(defenceGrade());
+        const { cells, text } = showConnection(known);
+        const settles = lastBlue.value !== undefined && !gaveUp && settleOthers(after, cells);
+        message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '') + text;
+        await lineOver();
         return;
     }
     const made = await call('completed', before, i);
@@ -389,7 +402,42 @@ const redMove = async (i: number) => {
         legend.value = made.map((m, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(m.pattern) }));
         remark += `Completed: ${made.map(m => patternName(m.pattern)).join(', ')}. `;
     }
-    const [b, ...others] = await call('blueMoves', after, known.mustplay);
+    if (splitLinks.value && !parts) {
+        message.value = 'Looking for a split...';
+        const plan = await call('splitPlan', after);
+        if (plan) {
+            const area = new Set(plan.area);
+            parts = { second: { link: plan.links[1], outside: plan.area, state: after }, branches };
+            branches = [];
+            remark += 'Red\'s connection splits in two parts that need no common cell. First the part inside the bright cells. ';
+            if (!await playLink(after, plan.links[0], [...after.keys()].filter(c => after[c] === EMPTY && !area.has(c)), remark)) await lineOver();
+            return;
+        }
+    }
+    await blueIntrudes(after, known.mustplay, `${remark}Blue intrudes again.`);
+};
+
+/** Colours the templates and threats that connect Red; returns their cells and what to say. */
+const showConnection = (known: Known): { cells: number[]; text: string } => {
+    const names = (c: Chain) => c.links.map(link => patternName(link.pattern)).join(', ');
+    const partsOf = (k: Known): { cells: number[]; name: string }[] => k.chain
+        ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
+        : k.fork?.map(t => ({ cells: [t.move, ...t.chain.carrier], name: `Red plays +${t.chain.links.length ? `, then ${names(t.chain)}` : ''}` }))
+        ?? k.split!.flatMap(partsOf);
+    const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
+    const parts = partsOf(known);
+    tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
+    legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
+    forksOf(known).forEach(t => played.value.set(t.move, '+'));
+    const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part:'
+        : known.fork ? 'A fork: Red has threats that do not overlap, so Blue cannot stop them all:'
+        : parts.length ? 'Connected by templates you know:' : 'Connected.';
+    return { cells: parts.flatMap(part => part.cells), text };
+};
+
+/** Blue's move in a line, its other tries kept for later. */
+const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string) => {
+    const [b, ...others] = await call('blueMoves', after, mustplay);
     for (const other of others) {
         const branch = after.slice();
         branch[other] = BLUE;
@@ -400,8 +448,52 @@ const redMove = async (i: number) => {
     state.value = next;
     lastBlue.value = b;
     busy.value = false;
-    message.value = remark + 'Blue intrudes again.';
+    message.value = text;
     shownAt = performance.now();
+};
+
+/** Starts one link of a split, unless what the player knows already settles it: then shows that, and returns false. */
+const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: string): Promise<boolean> => {
+    await call('focus', link, cells);
+    outside.value = new Set(cells);
+    tints.value = new Map();
+    legend.value = [];
+    const known = await call('knownStatus', start);
+    if (known.chain || known.fork || known.split) {
+        message.value = `${text}It needs no answer. ${showConnection(known).text}`;
+        return false;
+    }
+    await blueIntrudes(start, known.mustplay, `${text}Blue intrudes.`);
+    return true;
+};
+
+/** A line is over: next comes another of Blue's tries, the next link of a split, or the end. */
+const lineOver = async () => {
+    busy.value = false;
+    if (seconds.length >= MAX_ANSWERS) return finish(defenceGrade());
+    if (!branches.length && parts && !parts.second) {
+        await call('focus', null, []);
+        outside.value = new Set();
+        branches = parts.branches;
+        parts = null;
+    }
+    if (!branches.length && !parts) return finish(defenceGrade());
+    nextLabel.value = branches.length ? 'Blue tries another move' : 'Next part';
+    branchWaiting.value = true;
+};
+
+/** The second link of a split, played outside the first one's area. */
+const nextLink = async () => {
+    const { link, outside: cells, state: start } = parts!.second!;
+    parts!.second = null;
+    branchWaiting.value = false;
+    busy.value = true;
+    state.value = start;
+    lastBlue.value = undefined;
+    tints.value = new Map();
+    legend.value = [];
+    played.value = new Map();
+    if (!await playLink(start, link, cells, 'Now the other part, inside the bright cells. ')) await lineOver();
 };
 
 /**
@@ -412,7 +504,7 @@ const redMove = async (i: number) => {
 const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
     const t = task.value!;
     const used = new Set(carrier);
-    const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
+    const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i) && !outside.value.has(i));
     if (!free.length) return false;
     free.forEach(i => played.value.set(i, '✓'));
     if (seconds.length === 1) {
@@ -443,6 +535,10 @@ const settleTries = async (before: Uint8Array, i: number): Promise<number> => {
 
 /** Back to where Blue had a choice: Blue tries the latest move not yet defended. */
 const nextBranch = () => {
+    if (!branches.length) {
+        void nextLink();
+        return;
+    }
     const { state: branch, blue } = branches.pop()!;
     state.value = branch;
     lastBlue.value = blue;
@@ -612,6 +708,7 @@ const lookPlay = (h: Hex): CellLook => {
         label: played.value.get(i) ?? shownLabel,
         ring: rings.value.get(i),
         tint: tints.value.get(i),
+        dim: outside.value.has(i),
     };
     if (t.kind === 'cells' && marked.value.has(i) && !finished.value) look.ring = '#333';
     if (t.kind === 'defend' || t.kind === 'solve' || t.kind === 'kill') {
@@ -658,6 +755,7 @@ const lookDiagram = (h: Hex): CellLook => {
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
                 <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
                 <button class="link" @click="toggleOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
+                <label><input type="checkbox" :checked="splitLinks" @change="toggleSplitLinks"> Split defences into parts (experimental)</label>
             </p>
             <section v-for="[category, cards] in sections" :key="category">
                 <h2>{{ category }}</h2>
@@ -708,7 +806,7 @@ const lookDiagram = (h: Hex): CellLook => {
                     </li>
                 </ul>
                 <p v-if="task.kind === 'cells' && !finished"><button @click="checkCells">Check</button></p>
-                <p v-if="branchWaiting"><button @click="nextBranch">Blue tries another move</button></p>
+                <p v-if="branchWaiting"><button @click="nextBranch">{{ nextLabel }}</button></p>
             </template>
 
             <p v-if="finished"><button @click="advance">Next</button></p>
