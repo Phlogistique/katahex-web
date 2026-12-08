@@ -421,17 +421,18 @@ drawn below the board, each on its own cells only, the stones it joins ringed, t
 highlighted.
 
 **Measurements.** A script played the solver's winning answers in the browser, every exercise of
-a card in one session, with the same order of first intrusions before and after lemmas, the
-cards placed before the card known, the split setting off.
+a card in one session, with the same order of first intrusions before and after lemmas (three
+orders), the cards placed before the card known. Counts are answers before, then after.
 
-- **IV1b:** 107 answers before, in each of three orders; 37, 89 and 36 after.
-- **IV1a:** 16, 21 and 16 before; 16, 35 and 16 after. In the second order, at the position where
-  they part, Red has two known threats with no common cell, one of them direct, so Blue tries every
-  cell of either. With lemma 1 known, Red has a third threat, listed first, and Blue tries the same
-  8 cells in another order. Its new first try needs a longer line, and the same answer settles
-  fewer of the other tries with a ✓.
-- **Tom's move:** 31 before and 30 after with the setting off; 8 and 9 with "once your answers
-  settle one part". 7 lemmas are recorded, none ends a line (see the open items).
+- **IV1b:** with the split setting off, 107 in each order before; 34, 86 and 35 after. With "once
+  your answers settle one part", 93 in each order before; 28, 64 and 29 after.
+- **IV1a:** 16, 21 and 16 before; 16, 35 and 16 after, in both settings. In the second order, at
+  the position where they part, Red has two known threats with no common cell, one of them direct,
+  so Blue tries every cell of either. With lemma 1 known, Red has a third threat, listed first, and
+  Blue tries the same 8 cells in another order. Its new first try needs a longer line, and the
+  same answer settles fewer of the other tries with a ✓.
+- **Tom's move:** 31 before and after with the setting off; 10 before and after with "once your
+  answers settle one part". Lemmas are recorded, but none ends a line (see the open items).
 
 **Splits.** The line that led to a split ends once both links do, with the cells either link used,
 the settled link's area included. Before, it never ended, so the nodes above it never became
