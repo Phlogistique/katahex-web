@@ -409,6 +409,17 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
 
       npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
 
+- **Test the solver** (about 2 minutes): agreement with a plain minimax search on small positions,
+  and a golden file (`scripts/solver-golden.json`) of results, positions searched and proofs. Rerun
+  after any change to the solver; `--update` rewrites the golden file after a change to what the
+  solver knows.
+
+      npx esbuild scripts/test-solver.ts --bundle --platform=node --outfile=/tmp/test.cjs && node /tmp/test.cjs
+
+- **Time the solver** (about 40 s): the trainer's warm-up on five cards, and seven template proofs.
+
+      npx esbuild scripts/bench-solver.ts --bundle --platform=node --outfile=/tmp/bench.cjs && node /tmp/bench.cjs
+
 - **Kill strategies.** Writes `data/kills.json` (about 27 KB): for each position, Red's correct
   answers to each Blue move, or "no answer needed". A Blue chain counts as dead when all its
   non-red neighbours touch each other, directly or through another Blue group; cells the diagram

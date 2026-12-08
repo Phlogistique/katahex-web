@@ -1,0 +1,144 @@
+/*
+ * Tests the solver. Run from ui/:
+ *   npx esbuild scripts/test-solver.ts --bundle --platform=node --outfile=/tmp/test.cjs && node /tmp/test.cjs
+ *
+ * - Exhaustive: on small positions (catalogue diagrams with random stones added), redWins agrees
+ *   with a plain minimax search that knows no templates.
+ * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
+ *   results, the same number of positions searched and the same proofs as when
+ *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
+ *   them; a change to what it knows does not, and then `node /tmp/test.cjs --update` rewrites the
+ *   file, once the exhaustive test and check-proofs.ts pass.
+ */
+import { readFileSync, writeFileSync } from 'fs';
+import catalogue from '../src/templates/data/catalogue.json';
+import proofs from '../src/templates/data/proofs.json';
+import { type Card, cardById, cardOf, CARDS, type Entry } from '../src/templates/cards.js';
+import { lemmaOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
+import { BLUE, type Colour, EMPTY, type Pattern, RED, Solver } from '../src/templates/solver.js';
+
+const GOLDEN = 'scripts/solver-golden.json';
+/** Positions a golden template's validity proof may take, for the template to be in the file. */
+const GOLDEN_NODES = 1000;
+const MAX_EMPTY = 12;
+
+/** A seeded random number generator (mulberry32), so that every run tests the same positions. */
+const random = (() => {
+    let seed = 1;
+    return () => {
+        seed = seed + 0x6d2b79f5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+})();
+
+const hash = (value: unknown) => {
+    let h = 0x811c9dc5;
+    for (const ch of JSON.stringify(value)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+    return (h >>> 0).toString(16);
+};
+
+/** Whether Red wins, by trying every move until the terminals are connected or cut. */
+const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string, boolean>): boolean => {
+    if (solver.connected(s)) return true;
+    if (solver.cut(s)) return false;
+    const key = s.join('') + toMove;
+    const known = memo.get(key);
+    if (known !== undefined) return known;
+    const other = toMove === RED ? BLUE : RED;
+    let result = toMove !== RED;
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] !== EMPTY) continue;
+        s[i] = toMove;
+        const redWins = minimax(solver, s, other, memo);
+        s[i] = EMPTY;
+        if (redWins === (toMove === RED)) {
+            result = redWins;
+            break;
+        }
+    }
+    memo.set(key, result);
+    return result;
+};
+
+const library: Pattern[] = CARDS.map(lemmaOf).filter(p => p !== null);
+const isProblem = (card: Card | null): card is Card => !!card && ['template', 'pivot', 'puzzle'].includes(card.kind);
+const diagrams = [...CARDS, ...(catalogue as Entry[]).map(entry => cardOf(entry, () => true))].filter(isProblem);
+
+let failures = 0;
+let checked = 0;
+const exhaustiveStart = performance.now();
+for (const card of diagrams) {
+    const { region, start, goal } = setupOf(card);
+    const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+    if (empties.length > 20) continue;
+    const solver = new Solver(region, goal, library);
+    for (let trial = 0; trial < 6; trial++) {
+        const s = start.slice();
+        const order = [...empties].sort(() => random() - 0.5);
+        const filled = Math.max(empties.length - MAX_EMPTY, Math.floor(random() * Math.min(6, empties.length)));
+        for (const i of order.slice(0, filled)) s[i] = random() < 0.5 ? RED : BLUE;
+        for (const toMove of [RED, BLUE] as const) {
+            const expected = minimax(solver, s.slice(), toMove, new Map());
+            const actual = solver.redWins(s, toMove);
+            checked++;
+            if (actual !== expected) {
+                failures++;
+                console.log(`exhaustive: ${card.id} ${s.join('')} ${toMove === RED ? 'Red' : 'Blue'} to move: solver says ${actual}, minimax ${expected}`);
+            }
+        }
+    }
+}
+console.log(`exhaustive: ${checked} positions, ${Math.round((performance.now() - exhaustiveStart) / 1000)} s`);
+
+/** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
+const fingerprint = (id: string, record: TemplateProofs) => {
+    const { region, start, goal } = setupOf(cardById.get(id)!);
+    const patterns = record.library.map(l => lemmaOf(cardById.get(l)!)!);
+    const solver = new Solver(region, goal, patterns);
+    const valid = solver.tryRedWins(start, BLUE, GOLDEN_NODES);
+    if (valid === undefined) return null;
+    const validNodes = solver.nodes;
+    const minimal = Object.keys(record.minimal).map(Number).map(cell => {
+        const without = start.slice();
+        without[cell] = start[cell] === EMPTY ? BLUE : EMPTY;
+        const nodes = solver.nodes;
+        const result = solver.tryRedWins(without, BLUE, GOLDEN_NODES);
+        return [cell, result ?? null, solver.nodes - nodes, result === undefined ? null : hash(solver.proofOf(without, BLUE))];
+    });
+    // The known solver's chains, as the trainer shows them: after each Red move, and each Blue move.
+    const known = new Solver(region, goal, patterns, false);
+    const chains = [...start.keys()].filter(i => start[i] === EMPTY).map(i => {
+        const s = start.slice();
+        s[i] = RED;
+        const red = known.chain(s);
+        s[i] = BLUE;
+        return [i, red, solver.blueChain(s)];
+    });
+    return { valid, nodes: validNodes, proof: hash(solver.proofOf(start, BLUE)), minimal, chains: hash(chains) };
+};
+
+const goldenStart = performance.now();
+const records = proofs as Record<string, TemplateProofs>;
+if (process.argv.includes('--update')) {
+    const golden: Record<string, unknown> = {};
+    for (const id of Object.keys(records).sort()) {
+        const print = fingerprint(id, records[id]);
+        if (print) golden[id] = print;
+    }
+    writeFileSync(GOLDEN, `{\n${Object.entries(golden).map(([id, print]) => `${JSON.stringify(id)}: ${JSON.stringify(print)}`).join(',\n')}\n}\n`);
+    console.log(`golden: wrote ${Object.keys(golden).length} templates`);
+} else {
+    const golden = JSON.parse(readFileSync(GOLDEN, 'utf8')) as Record<string, unknown>;
+    for (const [id, expected] of Object.entries(golden)) {
+        const actual = fingerprint(id, records[id]);
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            failures++;
+            console.log(`golden: ${id} differs:\n  expected ${JSON.stringify(expected)}\n  actual   ${JSON.stringify(actual)}`);
+        }
+    }
+    console.log(`golden: ${Object.keys(golden).length} templates, ${Math.round((performance.now() - goldenStart) / 1000)} s`);
+}
+console.log(failures ? `${failures} FAILURES` : 'all passed');
+process.exit(failures ? 1 : 0);
