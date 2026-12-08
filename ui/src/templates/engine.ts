@@ -138,6 +138,16 @@ export interface LemmaBook {
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
 
+/**
+ * Whether `step` is what is left of `lemma` once Blue plays in its carrier and Red answers: the
+ * same ends, every stone of `lemma`, and no cell outside it. A player who knows `lemma` knows it.
+ */
+const isStep = (step: Omit<Lemma, 'number'>, lemma: Omit<Lemma, 'number'>): boolean => {
+    const cells = new Set([...lemma.stones, ...lemma.carrier]);
+    return step.ends.length === lemma.ends.length && step.ends.every(t => lemma.ends.includes(t))
+        && lemma.stones.every(i => step.stones.includes(i)) && step.carrier.every(i => cells.has(i));
+};
+
 const areaOf = (known: Known): number[] => known.chain?.carrier
     ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
     ?? known.split!.flatMap(areaOf);
@@ -376,7 +386,12 @@ export class CardEngine {
             }
             // Its links usually chain it now, unless they take more links than the chain finder tries.
             if (isKnown()) return;
-            const added = { ...lemma, number: this.book.lemmas.length + 1 };
+            if (this.book.lemmas.some(known => isStep(lemma, known))) return;
+            const added = { ...lemma, number: (this.book.lemmas.at(-1)?.number ?? 0) + 1 };
+            for (const step of this.book.lemmas.filter(known => isStep(known, added))) {
+                this.book.lemmas.splice(this.book.lemmas.indexOf(step), 1);
+                this.book.patterns.splice(this.book.patterns.findIndex(p => p.id === `lemma-${step.number}`), 1);
+            }
             this.book.lemmas.push(added);
             this.book.patterns.push(this.patternOfLemma(added));
             found.push(added);
