@@ -446,7 +446,6 @@ const redMove = async (i: number) => {
     const known = await call('knownStatus', after);
     const { chain, fork, split } = known;
     if (chain || fork || split) {
-        busy.value = false;
         const { cells, text } = showConnection(known);
         const settles = lastBlue.value !== undefined && !gaveUp && settleOthers(after, cells);
         message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '') + text;
@@ -544,9 +543,7 @@ const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: st
 
 /** A line is over: next comes another of Blue's tries, the next link of a split, or the end. */
 const lineOver = async () => {
-    busy.value = false;
-    if (seconds.length >= MAX_ANSWERS) return finish(defenceGrade());
-    if (!branches.length && parts && !parts.second) {
+    if (seconds.length < MAX_ANSWERS && !branches.length && parts && !parts.second) {
         await call('focus', null, []);
         outside.value = new Set();
         goal = setup.value!.goal;
@@ -556,6 +553,9 @@ const lineOver = async () => {
         node = from;
         await closeLine(split, [...cells]);
     }
+    // Only now: until the lemmas are found, a tap would play a Red move with no Blue move before it.
+    busy.value = false;
+    if (seconds.length >= MAX_ANSWERS) return finish(defenceGrade());
     if (!branches.length && !parts) return finish(defenceGrade());
     nextLabel.value = branches.length ? 'Blue tries another move' : 'Next part';
     branchWaiting.value = true;
