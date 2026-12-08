@@ -311,7 +311,7 @@ export class CardEngine {
      *
      * The solver first checks the claim, since Blue's tries settled by a ✓, or never tried
      * because a symmetric one was, may need cells no line used. It then gives Blue every cell
-     * the connection does not need, one at a time, and keeps only the stones it touches. Last, it
+     * and stone the connection does not need, one at a time. Last, it
      * cuts the connection through each red group between its ends: if one link holds in some of
      * the cells and the other link in the rest, each link is a lemma too, cut again in turn.
      * Lemmas that the player's templates and earlier lemmas already chain are left out.
@@ -369,23 +369,21 @@ export class CardEngine {
     }
 
     /**
-     * The lemma joining `ends` with some of `carrier`: none of its cells can be given to Blue,
-     * and its stones are only those that touch them or the ends. Null if Red does not win.
+     * The lemma joining `ends` with some of `stones` and `carrier`: Blue takes each cell, then
+     * each stone but the ends, then each cell again, as long as Red still wins. Null if Red does
+     * not win to begin with.
      */
     private shrink(ends: number[], stones: number[], carrier: number[]): Omit<Lemma, 'number'> | null {
         const solver = this.fullSolver([ends]);
         const holds = (s: number[], c: number[]) => solver.tryRedWins(this.canonical(s, c), BLUE, BUDGET) === true;
         if (!holds(stones, carrier)) return null;
-        let kept = carrier;
-        for (const cell of carrier) {
-            const without = kept.filter(i => i !== cell);
-            if (holds(stones, without)) kept = without;
-        }
-        const { nbrs } = this.setup.region;
-        const needed = new Set([...ends.filter(t => t !== EDGE), ...stones.filter(i => nbrs[i].some(j => kept.includes(j)))]);
-        for (const i of needed) for (const j of nbrs[i]) if (stones.includes(j)) needed.add(j);
-        const fewer = stones.filter(i => needed.has(i));
-        return { ends, stones: holds(fewer, kept) ? fewer : stones, carrier: kept };
+        const drop = (list: number[], still: (rest: number[]) => boolean) =>
+            list.reduce((kept, x) => still(kept.filter(y => y !== x)) ? kept.filter(y => y !== x) : kept, list);
+        const fixed = ends.filter(t => t !== EDGE);
+        let cells = drop(carrier, c => holds(stones, c));
+        const kept = [...fixed, ...drop(stones.filter(i => !fixed.includes(i)), s => holds([...fixed, ...s], cells))];
+        if (kept.length < stones.length) cells = drop(cells, c => holds(kept, c));
+        return { ends, stones: kept, carrier: cells };
     }
 
     /** The stones red, the carrier empty, every other cell Blue's. */
@@ -396,7 +394,10 @@ export class CardEngine {
         return state;
     }
 
-    /** A lemma as a pattern, placed anywhere it fits, turned or mirrored, at the same distance from the edge. */
+    /**
+     * A lemma as a pattern, placed anywhere it fits, turned or mirrored. One with a cell next to
+     * the edge may need the edge to join its groups, so it stays at the same distance from it.
+     */
     private patternOfLemma(lemma: Lemma): Pattern {
         const { hexes, onEdge } = this.setup.region;
         const ends = lemma.ends.filter(t => t !== EDGE);
@@ -406,7 +407,7 @@ export class CardEngine {
             helpers: lemma.stones.filter(i => !ends.includes(i)).map(i => hexes[i]),
             carrier: lemma.carrier.map(i => hexes[i]),
             edge: lemma.ends.includes(EDGE),
-            nearEdge: onEdge.some(Boolean),
+            nearEdge: [...lemma.stones, ...lemma.carrier].some(i => onEdge[i]),
         };
     }
 

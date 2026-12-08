@@ -364,9 +364,8 @@ turns the node's position and cells into lemmas:
   need a cell no line used; the check rejects the position then. The solver only ever checks the
   player's cells, it never adds any: if it found lemmas by itself, the player would have nothing to
   do.
-- **Shrink.** The solver gives Blue each cell in turn and keeps it Blue's if Red still wins. Only the
-  stones that touch the remaining cells, or are in an end's group, stay. A small lemma fits more
-  positions.
+- **Shrink.** The solver gives Blue each cell in turn and keeps it Blue's if Red still wins, then
+  each stone but the ends, then each cell again. A small lemma fits more positions.
 - **Cut.** For each red group between the ends, and the edge, the solver shrinks one link (end to
   group) inside the cells, then checks that the other link holds in the cells left. Both orders are
   tried. If one works, the two links are lemmas instead of the whole, each cut again in turn: a
@@ -377,8 +376,9 @@ turns the node's position and cells into lemmas:
   not recorded. A whole that its links chain is not recorded either.
 
 **Use.** A lemma is a pattern for the chain finder, like a template: the stones it joins, its other
-stones as helpers, its carrier. It is placed wherever it fits, turned or mirrored; in a diagram with
-an edge, at the same distance from the edge (`nearEdge` in `solver.ts`). So a lemma ends a line,
+stones as helpers, its carrier. It is placed wherever it fits, turned or mirrored. A lemma with a
+cell on the row next to the edge may need the edge to join its groups, so it stays at the same
+distance from the edge (`nearEdge` in `solver.ts`). So a lemma ends a line,
 combines with templates and other lemmas by the AND rule, counts in Blue's mustplay, and settles a
 link in the "once your answers settle one part" mode. The legend names it "your lemma N".
 
