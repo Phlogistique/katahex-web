@@ -168,6 +168,70 @@ export interface Chain {
     links: { pattern: string; carrier: number[] }[];
 }
 
+/**
+ * Links between any two groups that share two empty cells, in the order their pairs first share
+ * one. `touching(i, out)` pushes into `out` the groups next to cell i, if i can carry a link.
+ * `count` and `cells`, of `size`² and 2·`size`² entries for group ids below `size`, are scratch
+ * space, left zeroed.
+ */
+export const doubleLinks = (cellCount: number, size: number, count: Int32Array, cells: Int32Array,
+    touching: (i: number, out: number[]) => void): { groups: number[]; carrier: number[] }[] => {
+    const order: number[] = [];
+    const ids: number[] = [];
+    for (let i = 0; i < cellCount; i++) {
+        ids.length = 0;
+        touching(i, ids);
+        ids.sort((a, b) => a - b);
+        for (let a = 0; a < ids.length; a++) {
+            if (ids[a] === ids[a - 1]) continue;
+            for (let b = a + 1; b < ids.length; b++) {
+                if (ids[b] === ids[b - 1]) continue;
+                const pair = ids[a] * size + ids[b];
+                const seen = count[pair]++;
+                if (seen === 0) order.push(pair);
+                if (seen < 2) cells[2 * pair + seen] = i;
+            }
+        }
+    }
+    const result = [];
+    for (const pair of order) {
+        if (count[pair] >= 2) result.push({ groups: [Math.floor(pair / size), pair % size], carrier: [cells[2 * pair], cells[2 * pair + 1]] });
+        count[pair] = 0;
+    }
+    return result;
+};
+
+/**
+ * The fewest links, with carriers that do not overlap, that take the groups reached from
+ * `starts` (ids below `size`) to where `done` holds, at most `maxLinks`; null if none.
+ */
+export const linkPath = <L extends { groups: number[]; carrier: number[] }>(links: L[], size: number,
+    maxLinks: number, starts: number[], done: (reached: Uint8Array) => boolean): L[] | null => {
+    const reached = new Uint8Array(size), used = new Uint8Array(size);
+    const path: L[] = [];
+    const search = (depth: number): boolean => {
+        if (done(reached)) return true;
+        if (depth === 0) return false;
+        for (const link of links) {
+            let some = false, all = true;
+            for (const g of link.groups) if (reached[g]) some = true; else all = false;
+            if (!some || all || link.carrier.some(i => used[i])) continue;
+            const added = link.groups.filter(g => !reached[g]);
+            for (const i of link.carrier) used[i] = 1;
+            for (const g of added) reached[g] = 1;
+            path.push(link);
+            if (search(depth - 1)) return true;
+            path.pop();
+            for (const i of link.carrier) used[i] = 0;
+            for (const g of added) reached[g] = 0;
+        }
+        return false;
+    };
+    for (const g of starts) reached[g] = 1;
+    for (let depth = 0; depth <= maxLinks; depth++) if (search(depth)) return path;
+    return null;
+};
+
 class OutOfBudget extends Error {}
 
 /** The winner's move by position, a position named by the cells changed since the start ("3B 7R"). */
@@ -198,8 +262,14 @@ interface Entry {
 
 export class Solver {
     readonly instances: Instance[];
-    /** The instances by their first stone, so that only those on red cells are looked at. */
-    private readonly byStone: Instance[][];
+    /** The instances' indices by their first stone, so that only those on red cells are looked at. */
+    private readonly byStone: number[][];
+    /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
+    private readonly words: number;
+    private readonly masks: Int32Array;
+    /** For the double links: by pair of groups, how many empty cells they share, and the first two. */
+    private readonly pairCount: Int32Array;
+    private readonly pairCells: Int32Array;
     private table = new Map<string, Entry>();
     private chains = new Map<string, Chain | null>();
     private blueChains = new Map<string, number[] | null>();
@@ -217,7 +287,16 @@ export class Solver {
     ) {
         this.instances = placePatterns(region, patterns);
         this.byStone = region.hexes.map(() => []);
-        for (const instance of this.instances) this.byStone[instance.red[0]].push(instance);
+        this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
+        const words = this.words = (region.size >> 5) + 1;
+        this.masks = new Int32Array(this.instances.length * 2 * words);
+        this.instances.forEach((instance, k) => {
+            for (const i of [...instance.red, ...instance.helpers]) this.masks[2 * words * k + (i >> 5)] |= 1 << (i & 31);
+            for (const i of instance.carrier) this.masks[2 * words * k + words + (i >> 5)] |= 1 << (i & 31);
+        });
+        const pairs = (region.size + 1) ** 2;
+        this.pairCount = new Int32Array(pairs);
+        this.pairCells = new Int32Array(2 * pairs);
         // Blue's templates, for a goal that joins stones to the edge: cutting any one stone off
         // the edge is enough.
         const [alternative] = goal;
@@ -301,41 +380,36 @@ export class Solver {
     private links(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        const candidates = this.byStone.filter((_, cell) => state[cell] === RED).flat();
-        for (const instance of candidates) {
-            if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
-            if (instance.carrier.some(i => state[i] === BLUE)) continue;
-            const groups = new Set(instance.red.map(i => group[i]));
-            if (instance.edge) groups.add(n);
-            if (groups.size < 2) continue;
-            result.push({
-                groups: [...groups],
-                carrier: instance.carrier.filter(i => state[i] === EMPTY),
-                pattern: instance.pattern,
-            });
+        const { words, masks } = this;
+        const red = new Int32Array(words), blue = new Int32Array(words);
+        for (let i = 0; i < n; i++) {
+            if (state[i] === RED) red[i >> 5] |= 1 << (i & 31);
+            if (state[i] === BLUE) blue[i >> 5] |= 1 << (i & 31);
         }
-        if (this.doubleLinks) {
+        for (let cell = 0; cell < n; cell++) {
+            if (state[cell] !== RED) continue;
+            for (const k of this.byStone[cell]) {
+                // Every stone red, and no blue cell in the carrier.
+                let missing = 0;
+                for (let w = 0, o = 2 * words * k; w < words; w++) missing |= masks[o + w] & ~red[w] | masks[o + words + w] & blue[w];
+                if (missing) continue;
+                const instance = this.instances[k];
+                const groups = new Set(instance.red.map(i => group[i]));
+                if (instance.edge) groups.add(n);
+                if (groups.size < 2) continue;
+                result.push({
+                    groups: [...groups],
+                    carrier: instance.carrier.filter(i => state[i] === EMPTY),
+                    pattern: instance.pattern,
+                });
+            }
+        }
+        if (this.doubleLinks) result.push(...doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
-            const shared = new Map<string, number[]>();
-            for (let i = 0; i < n; i++) {
-                if (state[i] !== EMPTY) continue;
-                const touching = new Set<number>();
-                for (const j of this.region.nbrs[i]) if (state[j] === RED) touching.add(group[j]);
-                if (this.region.onEdge[i]) touching.add(n);
-                const ids = [...touching].sort((a, b) => a - b);
-                for (let a = 0; a < ids.length; a++) {
-                    for (let b = a + 1; b < ids.length; b++) {
-                        const pair = `${ids[a]},${ids[b]}`;
-                        shared.set(pair, [...(shared.get(pair) ?? []), i]);
-                    }
-                }
-            }
-            for (const [pair, cells] of shared) {
-                if (cells.length >= 2) {
-                    result.push({ groups: pair.split(',').map(Number), carrier: cells.slice(0, 2), pattern: 'double' });
-                }
-            }
-        }
+            if (state[i] !== EMPTY) return;
+            for (const j of this.region.nbrs[i]) if (state[j] === RED) touching.push(group[j]);
+            if (this.region.onEdge[i]) touching.push(n);
+        }).map(link => ({ ...link, pattern: 'double' })));
         return result;
     }
 
@@ -359,29 +433,12 @@ export class Solver {
         for (const alternative of this.goal) {
             const targets = alternative.map(t => group[terminalNode(this.region, t)]);
             if (targets.some(t => t === -1)) continue;
-            const used = new Set<number>();
-            const path: Link[] = [];
-            const search = (reached: Set<number>, depth: number): boolean => {
-                if (targets.every(t => reached.has(t))) return true;
-                if (depth === 0) return false;
-                for (const link of links) {
-                    if (!link.groups.some(g => reached.has(g)) || link.groups.every(g => reached.has(g))) continue;
-                    if (link.carrier.some(i => used.has(i))) continue;
-                    link.carrier.forEach(i => used.add(i));
-                    path.push(link);
-                    if (search(new Set([...reached, ...link.groups]), depth - 1)) return true;
-                    path.pop();
-                    link.carrier.forEach(i => used.delete(i));
-                }
-                return false;
-            };
-            for (let depth = 0; depth <= maxLinks; depth++) {
-                if (search(new Set([targets[0]]), depth)) {
-                    return {
-                        carrier: path.flatMap(link => link.carrier),
-                        links: path.map(link => ({ pattern: link.pattern, carrier: link.carrier })),
-                    };
-                }
+            const path = linkPath(links, this.region.size + 1, maxLinks, [targets[0]], reached => targets.every(t => reached[t]));
+            if (path) {
+                return {
+                    carrier: path.flatMap(link => link.carrier),
+                    links: path.map(link => ({ pattern: link.pattern, carrier: link.carrier })),
+                };
             }
         }
         return null;
