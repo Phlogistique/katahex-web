@@ -98,7 +98,9 @@ export interface Instance {
 export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] => {
     const seen = new Set<string>();
     const result: Instance[] = [];
+    const hasEdge = region.onEdge.some(Boolean);
     for (const pattern of patterns) {
+        if (pattern.edge && !hasEdge) continue;
         for (const transform of pattern.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
             const red = pattern.red.map(transform);
             const carrier = pattern.carrier.map(transform);
