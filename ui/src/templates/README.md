@@ -286,8 +286,14 @@ solver already does; it missed a threat built on a larger template.
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
 - V2g, V2h and V2j take up to 8 s for the first proof.
-- 19 templates stay unproven within the budget: mostly 5th and 6th row edge templates and pivots,
-  plus IV1c, IV2n and the two weak pivots. A 7x7 whole-board position ("Tom's move: bridge-first
+- 45 catalogue templates and pivots stay unproven: 30 edge templates (IV1c, IV2n and most of rows
+  5 to 7, 24 to 98 empty cells) and 15 pivots (5th and 6th row, the two weak pivots, and three
+  switchback templates). Those with more than 40 empty cells are not tried. Validity alone, with
+  larger budgets, four processes on four cores: 6th row pivot e (22 empty cells) proves in 9 s,
+  switchback 2-to-4 (8) in 7 s, 3-to-5 (1) in 13 s, 5th row pivot b in 29 s, weak pivot a in 32 s
+  and IV2n in 92 s, all within 200,000 positions. Switchback 2-to-4 (6) needs 2,000,000. The 6th
+  row pivots b, f, g and h are not proven within 200,000 positions (about 2 minutes each); pivot b
+  then took 6 minutes and 1.7 GB to prove within 2,000,000. A 7x7 whole-board position ("Tom's move: bridge-first
   position") was still running after 15 minutes.
 
 ## How the trainer judges and shortens a defence
