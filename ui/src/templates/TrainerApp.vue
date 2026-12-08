@@ -104,17 +104,23 @@ const shuffle = <T,>(list: T[]) => {
     return copy;
 };
 
+/** The card a session introduces for the first time: failing one of its exercises sends it back. */
+let learning: Card | null = null;
+
 const learn = async (card: Card) => {
+    learning = card;
     queue.value = [{ card, kind: 'intro' }, ...await tasksOf(card)];
     advance();
 };
 
 const practise = async (card: Card) => {
+    learning = null;
     queue.value = await tasksOf(card);
     advance();
 };
 
 const reviewDue = async () => {
+    learning = null;
     const due = new Set(dueItems.value);
     const tasks: Task[] = [];
     for (const card of CARDS) {
@@ -317,6 +323,16 @@ const finish = (grade: Grade | null) => {
         for (const item of [t.item, ...alsoSettled]) next[item] = review(next[item], grade);
         items.value = next;
         saveItems(items.value);
+    }
+    if (grade !== null && grade < 3 && learning?.id === t.card.id) {
+        const id = learning.id;
+        learning = null;
+        introduced.value = new Set([...introduced.value].filter(other => other !== id));
+        localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
+        items.value = Object.fromEntries(Object.entries(items.value).filter(([item]) => !item.startsWith(`${id}/`)));
+        saveItems(items.value);
+        queue.value = [];
+        message.value += ' This card goes back among the cards to learn.';
     }
 };
 
