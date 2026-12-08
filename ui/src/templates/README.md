@@ -96,10 +96,9 @@ The board only draws the bottom edge. Diagrams with a right, top or left edge ar
 
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
-an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites. It has 394 entries
-today: 114 edge templates, 23 interior, 19 pivoting, 28 ladder creation, 77 ladder escape, 35
-switchbacks, 4 foldbacks, 56 inferior cells, 5 second-order, 7 bolstered, 17 corner and 9 flank
-templates.
+an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites. It has 387 entries
+today: 114 edge templates, 23 interior, 19 pivoting, 27 ladder creation, 77 ladder escape, 34
+switchbacks, 4 foldbacks, 56 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
 
 Decisions about the data:
 
@@ -114,8 +113,14 @@ Decisions about the data:
   left, for Red's threat to drop to the 2nd row. The 2nd-to-4th row template (8) marked its stone
   ↓ (connected to the edge outside the diagram); red stones down to the edge now show that link.
   With a larger budget the solver proves all twelve valid and minimal; within the trainer's
-  budget it proves nine, and the 2nd-to-4th row templates (6) and (8) and the 3rd-to-5th row
-  template (1) stay carrier cards.
+  budget it proves ten, and the 2nd-to-4th row template (6) and the 3rd-to-5th row template (1)
+  stay carrier cards.
+- **Second-order templates were removed** (six, one of them a ladder creation template). Their
+  meaning says Red stays connected "even if Blue moves twice"; the solver only proves one Blue
+  move, so the cards claimed more than was proven.
+- **David King's a5-17 lost cell c5.** King's diagram marks it as needed, but the solver proves
+  Red connects with a Blue stone there, also without the OR rule, in a proof of 133 positions
+  that check-proofs.ts accepts.
 - **Duplicates of hand-written cards were removed** (21 entries) and their prerequisites point at
   the written ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
@@ -299,7 +304,7 @@ solver already does; it missed a threat built on a larger template.
   15 ms.
 - V2g, V2h and V2j take up to 8 s for the first proof.
 - 45 catalogue templates and pivots stay unproven: 30 edge templates (IV1c, IV2n and most of rows
-  5 to 7, 24 to 98 empty cells) and 15 pivots (5th and 6th row, the two weak pivots, and three
+  5 to 7, 24 to 98 empty cells) and 15 pivots (5th and 6th row, the two weak pivots, and two
   switchback templates). Those with more than 40 empty cells are not tried. Validity alone, with
   larger budgets, four processes on four cores: 6th row pivot e (22 empty cells) proves in 9 s,
   switchback 2-to-4 (8) in 7 s, 3-to-5 (1) in 13 s, 5th row pivot b in 29 s, weak pivot a in 32 s
@@ -533,13 +538,17 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
 
 ## Findings from the minimality proofs
 
-- **Second-order templates** are proved with the wrong property. Their meaning says Red stays
-  connected "even if Blue moves twice"; the solver checks one Blue move, so it finds spare cells in
-  all five. The fix would check Red's win after each first Blue stone, and start their defence
-  with two Blue stones. Waiting on the owner.
-- **David King's a5-17:** cell c5 is spare. The transcription may have one cell too many.
-- **Undecided cells** (budget exceeded on the minimality check): IV1d, V1a, V2g, V2j, King a5-8,
-  King a6-7, and the 5th row pivots a and d. Those templates are proven valid, not proven minimal.
+Minimality checks get ten times the trainer's budget (`MINIMALITY_BUDGET` in
+`prove-catalogue.ts`), each with a solver of its own: one solver's caches outgrow a JavaScript
+Map over V2j's cells.
+
+- **Undecided cells** (budget exceeded on the minimality check): V1a (1 cell) and V2j (5 cells).
+  Those two templates are proven valid, not proven minimal. IV1d, King a5-8 and King a6-7 are now
+  proven minimal.
+- **The pivoting ladder creation template** has 4 spare cells: minimality is measured with the
+  trainer's weak pivot goal (see "Ladders and 3-terminal positions").
+- **5th row pivot a** is no longer proven within the trainer's budget (the OR rule changed the
+  search order), so it is a carrier card again.
 
 ## Mobile
 
@@ -559,7 +568,6 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
   positions, which lack the lemma's stones.
 - **Lemmas across sessions:** they could be kept in localStorage, by card.
 - **Hand-written see-also links** for readings like III2e.
-- **Second-order template semantics** (above).
 - **`data/proofs.json` size:** 4 MB, almost all minimality proofs (IV1d alone 1.2 MB). Positions
   could be shared between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
