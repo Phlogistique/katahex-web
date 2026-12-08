@@ -391,6 +391,10 @@ second Blue stone?"
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, the stones each joins ringed, its carrier green, the new ones highlighted.
 
+**Splits.** The line that led to a split ends once both links do, with the cells either link used,
+the settled link's area included. Before, it never ended, so the nodes above it never became
+lemmas.
+
 ### Measurements on Tom's move
 
 Playwright played the solver's winning answers in the browser, with the cards placed before Tom's

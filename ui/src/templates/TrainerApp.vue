@@ -185,9 +185,16 @@ const nextLabel = ref('');
 const outside = ref(new Set<number>());
 /**
  * A defence split in two links: the second, to play once the first is done, and Blue's other
- * tries from before the split, to play once both are.
+ * tries from before the split, to play once both are. The position where it split, and its node,
+ * whose line ends once both links do, with every cell either link used.
  */
-let parts: { second: { link: Goal; outside: number[]; state: Uint8Array } | null; branches: typeof branches } | null = null;
+let parts: {
+    second: { link: Goal; outside: number[]; state: Uint8Array } | null;
+    branches: typeof branches;
+    node: Node | null;
+    state: Uint8Array;
+    cells: Set<number>;
+} | null = null;
 /** Other intrusions the same answer settles, graded with this one. */
 let alsoSettled: string[] = [];
 /** A defence that branches a lot stops after this many answers. */
@@ -455,7 +462,7 @@ const redMove = async (i: number) => {
         const plan = await call('splitPlan', after);
         if (plan) {
             const area = new Set(plan.area);
-            parts = { second: { link: plan.links[1], outside: plan.area, state: after }, branches };
+            parts = { second: { link: plan.links[1], outside: plan.area, state: after }, branches, node, state: after, cells: new Set() };
             branches = [];
             remark += 'Red\'s connection splits in two parts that need no common cell. First the part inside the bright cells. ';
             if (!await playLink(after, plan.links[0], [...after.keys()].filter(c => after[c] === EMPTY && !area.has(c)), remark)) await lineOver();
@@ -465,7 +472,7 @@ const redMove = async (i: number) => {
     if (splitMode.value === 'answers' && !parts) {
         const settled = await call('settledLink', after);
         if (settled) {
-            parts = { second: null, branches };
+            parts = { second: null, branches, node, state: after, cells: new Set(settled.area) };
             branches = [];
             remark += 'Your answers connect a red group one way, with templates or lemmas you know: the dimmed cells. Blue now attacks the other way. ';
             if (!await playLink(after, settled.other, settled.area, remark)) await lineOver();
@@ -523,7 +530,9 @@ const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: st
     legend.value = [];
     const known = await call('knownStatus', start);
     if (known.chain || known.fork || known.split) {
-        message.value = `${text}It needs no answer. ${showConnection(known).text}`;
+        const shown = showConnection(known);
+        shown.cells.forEach(c => parts?.cells.add(c));
+        message.value = `${text}It needs no answer. ${shown.text}`;
         return false;
     }
     await blueIntrudes(start, known.mustplay, `${text}Blue intrudes.`);
@@ -538,8 +547,11 @@ const lineOver = async () => {
         await call('focus', null, []);
         outside.value = new Set();
         goal = setup.value!.goal;
-        branches = parts.branches;
+        const { branches: waiting, node: from, state: split, cells } = parts;
+        branches = waiting;
         parts = null;
+        node = from;
+        await closeLine(split, [...cells]);
     }
     if (!branches.length && !parts) return finish(defenceGrade());
     nextLabel.value = branches.length ? 'Blue tries another move' : 'Next part';
@@ -547,11 +559,15 @@ const lineOver = async () => {
 };
 
 /**
- * A line is over at `end`, connected with `cells`. Every position on the way to it used them.
- * A position whose tries are all over is proven with the
+ * A line is over at `end`, connected with `cells`. Every position on the way to it used them,
+ * and so does the split it is part of. A position whose tries are all over is proven with the
  * cells its lines used: it becomes lemmas (see `learn` in engine.ts).
  */
 const closeLine = async (end: Uint8Array, cells: number[]) => {
+    if (parts) {
+        cells.forEach(c => parts!.cells.add(c));
+        end.forEach((c, i) => c !== parts!.state[i] && parts!.cells.add(i));
+    }
     for (let n = node; n; n = n.parent) {
         cells.forEach(c => n!.cells.add(c));
         end.forEach((c, i) => c !== n!.state[i] && n!.cells.add(i));
