@@ -3672,12 +3672,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x4",
+   "size": "4x5",
    "edges": "bottom",
-   "visible": "-d3 d4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 R d2"
+   "visible": "b1--e1 b2--e2 a3--d3 a4--d4",
+   "contents": "R A:a3 R e2 E B:b1"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3688,12 +3688,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x4",
+   "size": "4x5",
    "edges": "bottom",
-   "visible": "-d3 d4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 R d1"
+   "visible": "b1--e1 b2--e2 a3--d3 a4--d4",
+   "contents": "R A:a3 R e1 E B:b1"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3704,12 +3704,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x5",
+   "size": "5x6",
    "edges": "bottom",
-   "visible": "-a1--c1",
-   "contents": "E +:a2 +:a3 +:a4 +:a5 R e1"
+   "visible": "e1--f1 b2--f2 b3--f3 a4--f4 a5--f5",
+   "contents": "R A:a4 R f1 E B:b2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3720,12 +3720,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x5",
+   "size": "5x6",
    "edges": "bottom",
-   "visible": "-a1--c1",
-   "contents": "E +:a2 +:a3 +:a4 +:a5 R d1"
+   "visible": "e1--f1 b2--f2 b3--f3 a4--f4 a5--f5",
+   "contents": "R A:a4 R e1 E B:b2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3736,12 +3736,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x5",
+   "size": "5x6",
    "edges": "bottom",
-   "visible": "-a1--c1",
-   "contents": "E +:a2 +:a3 +:a4 +:a5 R e1 R d1 S d2"
+   "visible": "e1--f1 b2--f2 b3--f3 a4--f4 a5--f5",
+   "contents": "R A:a4 R e1 f1 E B:b2 S e2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3752,12 +3752,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x7",
+   "size": "5x8",
    "edges": "bottom",
-   "visible": "area(a2,a5,g5,g3,f1,d1)",
-   "contents": "E +:a2--a5 R f2 S d5"
+   "visible": "e1--g1 b2--g2 b3--h3 a4--h4 a5--h5",
+   "contents": "R A:a4 R g2 E B:b2 S e5"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3768,12 +3768,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x6",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "-a1--c1 area(d5,f5,f3)",
-   "contents": "E +:a2 +:a3 +:a4 +:a5 R e1 f1"
+   "visible": "e1--g1 b2--g2 b3--f3 a4--e4 a5--d5",
+   "contents": "R A:a4 R f1 g1 E B:b2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3784,12 +3784,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x7",
+   "size": "4x8",
    "edges": "bottom",
-   "visible": "-g3 g4 f4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 B b4 R ↓:g2"
+   "visible": "b1--h1 b2--h2 a3--h3 a4--f4 h4",
+   "contents": "R A:a3 R h2 h3 h4 B c4 E B:b1"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 4th row ladder going back.",
+  "meaning": "Red's 2nd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 4th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3800,12 +3800,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x5",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "-e1",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 +:a5 *:e1 R e3"
+   "visible": "c1--f1 c2--g2 b3--g3 b4--g4 a5--g5",
+   "contents": "R A:b3 R g3 E B:c1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 5th row ladder going back.",
+  "meaning": "Red's 3rd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 5th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3816,11 +3816,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x4",
+   "size": "5x6",
    "edges": "bottom",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 +:a5 R d2"
+   "visible": "c1--f1 c2--f2 b3--f3 b4--f4 a5--f5",
+   "contents": "R A:b3 R f2 E B:c1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 5th row ladder going back.",
+  "meaning": "Red's 3rd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 5th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3831,11 +3832,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x4",
+   "size": "5x6",
    "edges": "bottom",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 +:a5 R d1"
+   "visible": "c1--f1 c2--f2 b3--f3 b4--f4 a5--f5",
+   "contents": "R A:b3 R f1 E B:c1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 5th row ladder going back.",
+  "meaning": "Red's 3rd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 5th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]
@@ -3846,11 +3848,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x4",
+   "size": "5x6",
    "edges": "bottom",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 +:a5 R d1 R c1 S c2"
+   "visible": "c1--f1 c2--f2 b3--f3 b4--f4 a5--f5",
+   "contents": "R A:b3 R e1 f1 E B:c1 S e2"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + lets Red either connect to the bottom edge or occupy the switchback cell and connect it, giving a 5th row ladder going back.",
+  "meaning": "Red's 3rd row ladder arrives at A from the left. Red connects A to the edge, or plays B and connects B: from B, a 5th row ladder runs back to the left.",
   "prerequisites": [
    "switchback"
   ]

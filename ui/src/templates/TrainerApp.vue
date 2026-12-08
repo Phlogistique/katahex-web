@@ -82,16 +82,16 @@ const knownIds = () => [...introduced.value];
 
 /** The items of a card, the first intrusions coming from the solver. */
 const tasksOf = async (card: Card): Promise<Task[]> => {
+    const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
         await call('open', card.id, knownIds());
         const s = setupOf(card);
         const cells = await call('intrusions');
         const defend = cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, item: `${card.id}/defend/${hexKey(s.region.hexes[i])}` }));
         const draw = card.kind === 'template' ? [{ card, kind: 'draw' as const, item: `${card.id}/draw` }] : [];
-        return [...draw, ...shuffle(defend)];
+        return [...draw, ...space, ...shuffle(defend)];
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
-    const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
     const kill = card.id in KILLS ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
     return [{ card, kind, item: `${card.id}/${kind}` }, ...space, ...kill];
 };
@@ -267,12 +267,14 @@ const start = async (t: Task) => {
         const entry = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
         drawStones.value = entry.length > 0;
         const stones = [...drawStones.value ? [] : position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
+        // A pivot's empty B: shown, and painted like any carrier cell.
+        const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...stones.map(([h, fill]): [string, CellLook] => {
                 const label = position.labels.get(hexKey(h));
-                return [hexKey(h), { fill, label: label && /^[↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
+                return [hexKey(h), { fill, label: label && /^[A-Z↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
             }),
-            ...entry.map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: '+' }]),
+            ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
         ]);
         wanted = new Map([
             ...region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const),
@@ -283,7 +285,7 @@ const start = async (t: Task) => {
         drawing.value = new Map();
         message.value = drawStones.value
             ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
-            : t.card.kind === 'carrier'
+            : t.card.kind === 'carrier' || t.card.kind === 'pivot'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
             : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
     } else if (t.kind === 'defend') {

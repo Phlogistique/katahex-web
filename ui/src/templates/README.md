@@ -107,6 +107,15 @@ Decisions about the data:
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
   4th row ones got back the empty cells below the ladder.
+- **Switchback template diagrams are pivots.** A is the ladder stone arriving from the left, in a
+  column added before the `+` column; B is the `+` column's cell two rows above the ladder. Blue
+  moves first; Red connects A to the edge, or plays B and connects it, and from B a ladder two rows
+  higher runs back to the left. A 3rd row ladder also needs the 1st row cell one column further
+  left, for Red's threat to drop to the 2nd row. The 2nd-to-4th row template (8) marked its stone
+  ↓ (connected to the edge outside the diagram); red stones down to the edge now show that link.
+  With a larger budget the solver proves all twelve valid and minimal; within the trainer's
+  budget it proves nine, and the 2nd-to-4th row templates (6) and (8) and the 3rd-to-5th row
+  template (1) stay carrier cards.
 - **Duplicates of hand-written cards were removed** (21 entries) and their prerequisites point at
   the written ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
@@ -129,7 +138,8 @@ Decisions about the data:
 - inferior cell diagrams with `*` or red shading become cells cards;
 - ladder creation, ladder escape, switchback and foldback diagrams become carrier cards if they
   mark a region (most switchbacks and foldbacks show the whole board without one, and are skipped);
-- pivots with A and B labels become pivot cards if proven, carrier cards otherwise;
+- pivots with A and B labels become pivot cards if proven, carrier cards otherwise; a switchback
+  pivot card also gets a carrier item;
 - other templates become template cards if `proved.json` lists them, carrier cards if their
   diagram marks a region, and nothing otherwise;
 - diagrams with an edge other than the bottom one (whole boards, Red to move) get no card, since
@@ -138,8 +148,8 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 350 cards: 121 templates, 9 pivots, 2 puzzles, 37 sequences, 43 cells cards
-and 138 carrier cards.
+Today the trainer has 353 cards: 121 templates, 18 pivots, 2 puzzles, 37 sequences, 43 cells cards
+and 132 carrier cards.
 
 ## Goals
 

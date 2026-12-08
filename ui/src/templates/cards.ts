@@ -33,7 +33,7 @@ export interface Card {
     source: string;
     prerequisites: string[];
     note?: string;
-    /** A sequence whose diagram marks the space it needs: the player also paints that space. */
+    /** A sequence or pivot whose diagram marks the space it needs: the player also paints that space. */
     space?: boolean;
 }
 
@@ -209,14 +209,15 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     const contents = entry.hexboard.contents ?? '';
     const marked = /\*:/.test(contents);
     const carrier = entry.hexboard.visible ? 'carrier' : null;
+    const pivot = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id);
     const numbers = [...contents.matchAll(/(?:^|\s)(\d+):/g)].map(match => match[1]);
     let kind: CardKind | null;
     // A number on two stones offers either move: no single sequence to play.
     if (new Set(numbers).size < numbers.length) kind = null;
     else if (numbers.length) kind = 'sequence';
     else if (entry.category === 'inferior-cells') kind = marked || /S red/.test(contents) ? 'cells' : null;
-    else if (SPACES.has(entry.category)) kind = carrier;
-    else if (entry.category === 'pivoting-templates') kind = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id) ? 'pivot' : carrier;
+    else if (SPACES.has(entry.category)) kind = pivot ? 'pivot' : carrier;
+    else if (entry.category === 'pivoting-templates') kind = pivot ? 'pivot' : carrier;
     // A whole board, with Red to move: the solver knows no edge but the bottom one.
     else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
     else kind = proven(entry.id) ? 'template' : carrier;
@@ -231,7 +232,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
-        space: kind === 'sequence' && SPACES.has(entry.category) && carrier !== null,
+        space: (kind === 'sequence' || kind === 'pivot') && SPACES.has(entry.category) && carrier !== null,
     };
 };
 
