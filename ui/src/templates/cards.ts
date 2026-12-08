@@ -20,6 +20,7 @@
 
 import catalogue from './data/catalogue.json';
 import provenIds from './data/proved.json';
+import { positionFromHexboard } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
 
@@ -166,7 +167,7 @@ const WRITTEN: Card[] = [
         id: 'foldback-c4', name: 'Foldback, 4th to 2nd row', category: 'Foldbacks', kind: 'sequence',
         hexboard: 'size="5x8" edges="bottom right" contents="R e1 B d1--h1 h2 a3 R f2 R c1 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:d3 R 5:e2 B 6:f3 R 7:e3 B 8:d5 R 9:d4 B 10:c5 R 11:c4"',
         source: `${WIKI}Foldback`, prerequisites: ['edge-ii'],
-        note: 'A 4th row ladder runs right toward the stone at c4. Fold it back into a 2nd row ladder.',
+        note: 'A 4th row ladder runs right toward the red stones ahead. Fold it back into a 2nd row ladder.',
     },
 ];
 
@@ -219,17 +220,28 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
     else kind = proven(entry.id) ? 'template' : carrier;
     if (!kind) return null;
+    const hexboard = Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
     return {
         id: entry.id,
         name: entry.name,
         category,
         kind,
-        hexboard: Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' '),
+        hexboard,
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
         space: kind === 'sequence' && SPACES.has(entry.category) && carrier !== null,
     };
+};
+
+/** Which red stones a template's defence must connect, as the trainer judges it. */
+const goalText = (hexboard: string): string => {
+    const { red, terminals, anyOf, edge } = positionFromHexboard(hexboard);
+    const to = edge ? ' to the edge' : '';
+    if (anyOf && edge) return 'Connect at least one of the stones marked ↑ to the edge.';
+    const marked = terminals.length === 1 ? 'the stone marked ↑' : 'the stones marked with arrows';
+    if (terminals.length < red.length) return `Connect ${marked}${to}; keep the other red stones connected too if you can.`;
+    return red.length === 1 ? `Connect the red stone${to}.` : edge ? 'Connect every red stone to the edge.' : 'Connect all the red stones to each other.';
 };
 
 const fromCatalogue = (): Card[] => {
@@ -262,7 +274,9 @@ const ordered = (cards: Card[]): Card[] => {
     return result;
 };
 
-export const CARDS: Card[] = ordered([...WRITTEN, ...fromCatalogue()]);
+export const CARDS: Card[] = ordered([...WRITTEN, ...fromCatalogue()].map(card => card.kind === 'template'
+    ? { ...card, note: [goalText(card.hexboard), card.note].filter(Boolean).join(' ') }
+    : card));
 
 /** The categories, in the order the trainer teaches them. */
 export const CATEGORY_ORDER = Object.values(CATEGORIES);

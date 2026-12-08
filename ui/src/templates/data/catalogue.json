@@ -10,7 +10,7 @@
    "visible": "-a1",
    "contents": "R b1 a2"
   },
-  "meaning": "With red stones at b1, a2 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark b1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template E-3.",
+  "meaning": "Matthew Seymour's book calls it template E-3.",
   "prerequisites": []
  },
  {
@@ -24,7 +24,7 @@
    "visible": "-a1 b1 a2",
    "contents": "E *:a1 E *:b1 R c1 R d1 E *:a2 S c2"
   },
-  "meaning": "With red stones at c1, d1 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier. Matthew Seymour's diagram marks one stone with ↑; the pattern is symmetric, so either c1 or d1 can be that stone. Matthew Seymour's book calls it template F-3.",
+  "meaning": "Shaded cells are outside the carrier. Matthew Seymour's book calls it template F-3.",
   "prerequisites": []
  },
  {
@@ -38,7 +38,7 @@
    "visible": "area(c1,a3,c3)",
    "contents": "R c1 a3"
   },
-  "meaning": "With red stones at c1, a3 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark c1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template D-3.",
+  "meaning": "Matthew Seymour's book calls it template D-3.",
   "prerequisites": []
  },
  {
@@ -52,7 +52,7 @@
    "visible": "-a1 b1 c1 a2",
    "contents": "E *:a1 E *:b1 E *:c1 R d1 E *:a2 R b2"
   },
-  "meaning": "With red stones at d1, b2 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark d1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template G-3.",
+  "meaning": "Matthew Seymour's book calls it template G-3.",
   "prerequisites": []
  },
  {
@@ -66,7 +66,7 @@
    "visible": "-a1 a2",
    "contents": "E *:a1 *:a2 R b1 R d1"
   },
-  "meaning": "With red stones at b1, d1 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first. David King's diagram marks b1 with ↑ as the stone that must connect; the other stones help.",
+  "meaning": "",
   "prerequisites": [
    "edge-ii",
    "edge-template-iii2b",
@@ -84,7 +84,7 @@
    "visible": "-a1",
    "contents": "R a2 c1"
   },
-  "meaning": "With red stones at c1, a2 (the top one on the 3rd row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -187,7 +187,7 @@
    "visible": "area(e1,c2,a4,g4,g2,f1)",
    "contents": "R e1 f1 S e2"
   },
-  "meaning": "With red stones at e1, f1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier. Matthew Seymour's diagram marks one stone with ↑; the pattern is symmetric, so either e1 or f1 can be that stone. Matthew Seymour's book calls it template F-4.",
+  "meaning": "Shaded cells are outside the carrier. Matthew Seymour's book calls it template F-4.",
   "prerequisites": [
    "ziggurat"
   ]
@@ -203,7 +203,7 @@
    "visible": "area(d1,a4,e4,e2)",
    "contents": "R d1 b3 S c4"
   },
-  "meaning": "With red stones at d1, b3 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier. David King's diagram marks d1 with ↑ as the stone that must connect; the other stones help.",
+  "meaning": "Shaded cells are outside the carrier.",
   "prerequisites": []
  },
  {
@@ -217,7 +217,7 @@
    "visible": "area(d1,a4,e4,e1)",
    "contents": "R a4 e1"
   },
-  "meaning": "With red stones at e1, a4 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. Matthew Seymour's diagram marks e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template K-4.",
+  "meaning": "Matthew Seymour's book calls it template K-4.",
   "prerequisites": [
    "edge-template-iii2d"
   ]
@@ -233,7 +233,7 @@
    "visible": "area(d1,b3,b4,e4,e1)",
    "contents": "R b4 e1"
   },
-  "meaning": "With red stones at e1, b4 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template J-4.",
+  "meaning": "Matthew Seymour's book calls it template J-4.",
   "prerequisites": []
  },
  {
@@ -247,7 +247,7 @@
    "visible": "area(d1,a4,e4,e1)",
    "contents": "R e1 c4"
   },
-  "meaning": "With red stones at e1, c4 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template I-4.",
+  "meaning": "Matthew Seymour's book calls it template I-4.",
   "prerequisites": [
    "edge-template-iii2d"
   ]
@@ -263,7 +263,7 @@
    "visible": "area(d1,a4,d4,e2,e1)",
    "contents": "R c2 e1"
   },
-  "meaning": "With red stones at e1, c2 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template M-4a.",
+  "meaning": "Matthew Seymour's book calls it template M-4a.",
   "prerequisites": [
    "ziggurat",
    "bridge"
@@ -280,7 +280,7 @@
    "visible": "-(a1 a2 a3 b1)",
    "contents": "R b2 arrow(12):d1"
   },
-  "meaning": "The red stone marked ↑ (d1, 4th row) is connected to the bottom edge, with help from the other red stones (b2). Matthew Seymour's book calls it template M-4b.",
+  "meaning": "Matthew Seymour's book calls it template M-4b.",
   "prerequisites": []
  },
  {
@@ -294,7 +294,7 @@
    "visible": "area(c2,a4,f4,f1)",
    "contents": "R d2 arrow(12):f1"
   },
-  "meaning": "The red stone marked ↑ (f1, 4th row) is connected to the bottom edge, with help from the other red stones (d2). Matthew Seymour's book calls it template G-4.",
+  "meaning": "Matthew Seymour's book calls it template G-4.",
   "prerequisites": [
    "ziggurat",
    "edge-template-iii2b"
@@ -311,7 +311,7 @@
    "visible": "area(d1,a4,f4,f1)",
    "contents": "R d1 f1"
   },
-  "meaning": "With red stones at d1, f1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark one stone with ↑; the pattern is symmetric, so either d1 or f1 can be that stone. Matthew Seymour's book calls it template L-4.",
+  "meaning": "Matthew Seymour's book calls it template L-4.",
   "prerequisites": [
    "iv-2d",
    "edge-template-iii2e"
@@ -328,7 +328,7 @@
    "visible": "area(d1,a4,f4,g2,g1)",
    "contents": "R g1 arrow(12):d1"
   },
-  "meaning": "The red stone marked ↑ (d1, 4th row) is connected to the bottom edge, with help from the other red stones (g1).",
+  "meaning": "",
   "prerequisites": [
    "switchback"
   ]
@@ -344,7 +344,7 @@
    "visible": "area(d1,a4,h4,h1)",
    "contents": "R d1 h1"
   },
-  "meaning": "With red stones at d1, h1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -358,7 +358,7 @@
    "visible": "area(a4,f4,f2,e1,d1)",
    "contents": "R d1 a4"
   },
-  "meaning": "With red stones at d1, a4 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -372,7 +372,7 @@
    "visible": "area(a4,f4,f2,e1,d1)",
    "contents": "R d1 b3 S d4"
   },
-  "meaning": "With red stones at d1, b3 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier.",
+  "meaning": "Shaded cells are outside the carrier.",
   "prerequisites": []
  },
  {
@@ -386,7 +386,7 @@
    "visible": "area(c1,b2,a4,g4,g2,f1)",
    "contents": "R c1 e1"
   },
-  "meaning": "With red stones at c1, e1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -400,7 +400,7 @@
    "visible": "area(c1,b2,a4,a5,g5,g3,e1)",
    "contents": "R arrow(12):b2,a4 B b3"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (b2, a4) to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone at b3 is part of the pattern.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone is part of the pattern.",
   "prerequisites": []
  },
  {
@@ -414,7 +414,7 @@
    "visible": "area(c1,b2,a4,c4,e2,e1)",
    "contents": "R c1 d1 e1"
   },
-  "meaning": "With red stones at c1, d1, e1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -428,7 +428,7 @@
    "visible": "-(a1 a2 a3 b1)",
    "contents": "R c1 d1 e1 S d2"
   },
-  "meaning": "With red stones at c1, d1, e1 (the top one on the 4th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier.",
+  "meaning": "Shaded cells are outside the carrier.",
   "prerequisites": [
    "edge-template-iii2e"
   ]
@@ -444,7 +444,7 @@
    "visible": "area(f1,b3,a4,f4)",
    "contents": "R b3 d2 arrow(12):f1"
   },
-  "meaning": "The red stone marked ↑ (f1, 4th row) is connected to the bottom edge, with help from the other red stones (d2, b3).",
+  "meaning": "",
   "prerequisites": [
    "edge-template-iii2e"
   ]
@@ -629,7 +629,7 @@
    "visible": "area(e1,a5,f5,f1)",
    "contents": "R d2 e1"
   },
-  "meaning": "With red stones at e1, d2 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first. David King's diagram marks e1 with ↑ as the stone that must connect; the other stones help.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -643,7 +643,7 @@
    "visible": "area(e1,a5,g5,g3,f1)",
    "contents": "R e1 f1"
   },
-  "meaning": "With red stones at e1, f1 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template C-5.",
+  "meaning": "Matthew Seymour's book calls it template C-5.",
   "prerequisites": []
  },
  {
@@ -657,7 +657,7 @@
    "visible": "area(d1,b3,a5,e5,e1)",
    "contents": "R b4 e1"
   },
-  "meaning": "With red stones at e1, b4 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template J-5.",
+  "meaning": "Matthew Seymour's book calls it template J-5.",
   "prerequisites": []
  },
  {
@@ -671,7 +671,7 @@
    "visible": "area(e1,a5,g5,g3,f1)",
    "contents": "R d2 e1 S e5"
   },
-  "meaning": "With red stones at e1, d2 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier.",
+  "meaning": "Shaded cells are outside the carrier.",
   "prerequisites": []
  },
  {
@@ -685,7 +685,7 @@
    "visible": "area(c3,a5,f5,f1)",
    "contents": "R d3 arrow(12):f1"
   },
-  "meaning": "The red stone marked ↑ (f1, 5th row) is connected to the bottom edge, with help from the other red stones (d3). Matthew Seymour's book calls it template D-5a.",
+  "meaning": "Matthew Seymour's book calls it template D-5a.",
   "prerequisites": []
  },
  {
@@ -699,7 +699,7 @@
    "visible": "area(e1,a5,g5,g3,f1)",
    "contents": "R c3 arrow(12):e1"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (c3). Matthew Seymour's book calls it template D-5b.",
+  "meaning": "Matthew Seymour's book calls it template D-5b.",
   "prerequisites": []
  },
  {
@@ -713,7 +713,7 @@
    "visible": "area(e1,a5,h5,h1)",
    "contents": "R arrow(12):e1 g1"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (g1). Matthew Seymour's book calls it template L-5a.",
+  "meaning": "Matthew Seymour's book calls it template L-5a.",
   "prerequisites": []
  },
  {
@@ -727,7 +727,7 @@
    "visible": "area(e1,a5,g5,h3,h1)",
    "contents": "R e1 arrow(12):g1"
   },
-  "meaning": "The red stone marked ↑ (g1, 5th row) is connected to the bottom edge, with help from the other red stones (e1). Matthew Seymour's book calls it template L-5b.",
+  "meaning": "Matthew Seymour's book calls it template L-5b.",
   "prerequisites": []
  },
  {
@@ -741,7 +741,7 @@
    "visible": "area(a5,h5,h3,f1,e1)",
    "contents": "R arrow(12):e1 g2"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (g2).",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -755,7 +755,7 @@
    "visible": "area(a5,k5,k3,i1,g1,c3)",
    "contents": "R h1 i1 S h2"
   },
-  "meaning": "With red stones at h1, i1 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first. Shaded cells are outside the carrier.",
+  "meaning": "Shaded cells are outside the carrier.",
   "prerequisites": []
  },
  {
@@ -769,7 +769,7 @@
    "visible": "-a1--a4 b1",
    "contents": "R b2 b4 c1"
   },
-  "meaning": "With red stones at c1, b2, b4 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -783,7 +783,7 @@
    "visible": "area(d1,b3,a5,g5,g3,e1)",
    "contents": "R d1 c2"
   },
-  "meaning": "With red stones at d1, c2 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first. David King's and Matthew Seymour's diagrams mark d1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template E-5.",
+  "meaning": "Matthew Seymour's book calls it template E-5.",
   "prerequisites": []
  },
  {
@@ -797,7 +797,7 @@
    "visible": "area(d1,c2,a5,j5,j3,h1)",
    "contents": "R d1 c2"
   },
-  "meaning": "With red stones at d1, c2 (the top one on the 5th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -811,7 +811,7 @@
    "visible": "area(c1,a4,a5,i5,i3,g1)",
    "contents": "R arrow(12):c1,a4 B c2"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (c1, a4) to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone at c2 is part of the pattern.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone is part of the pattern.",
   "prerequisites": []
  },
  {
@@ -825,7 +825,7 @@
    "visible": "area(c2,a6,l6,l4,j2,f1,d1)",
    "contents": "R arrow(12):c2,b4 B c3"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (c2, b4) to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone at c3 is part of the pattern.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone is part of the pattern.",
   "prerequisites": []
  },
  {
@@ -855,7 +855,7 @@
    "visible": "-area(a1,a4,d1)",
    "contents": "R e1 f2"
   },
-  "meaning": "Both red stones, joined by a bridge, are guaranteed a connection to the bottom edge. David King's and Matthew Seymour's diagrams mark e1 with ↑ as the stone that must connect; the other stones help. Matthew Seymour's book calls it template M-5.",
+  "meaning": "Both red stones, joined by a bridge, are guaranteed a connection to the bottom edge. Matthew Seymour's book calls it template M-5.",
   "prerequisites": [
    "bridge"
   ]
@@ -935,7 +935,7 @@
    "visible": "area(a6,f1,i1,i6)",
    "contents": "R g1 h1"
   },
-  "meaning": "With red stones at g1, h1 (the top one on the 6th row), Red is connected to the bottom edge, even if Blue moves first.",
+  "meaning": "",
   "prerequisites": [
    "ziggurat",
    "iv-1b"
@@ -952,7 +952,7 @@
    "visible": "area(d1,a5,a6,l6,l4,j2,f1)-c3",
    "contents": "R arrow(12):d1,a5 B d2"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (d1, a5) to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone at d2 is part of the pattern.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone is part of the pattern.",
   "prerequisites": []
  },
  {
@@ -966,7 +966,7 @@
    "visible": "area(d1,b4,a6,n6,n4,l2,h1)",
    "contents": "R arrow(12):d1,b4 B d2"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (d1, b4) to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone at d2 is part of the pattern.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone is part of the pattern.",
   "prerequisites": []
  },
  {
@@ -1038,7 +1038,7 @@
    "visible": "-a1--a3 b1 d4",
    "contents": "R c1 d1 d3"
   },
-  "meaning": "Edge template IV2a with an extra red stone at d3 no longer needs the corner cell d4: the three stones connect to the bottom edge on the smaller carrier.",
+  "meaning": "Edge template IV2a with an extra red stone no longer needs one corner cell: the three stones connect to the bottom edge on the smaller carrier.",
   "prerequisites": [
    "iv-2a"
   ]
@@ -1054,7 +1054,7 @@
    "visible": "area(e1,c2,a4,g4,g2,f1)-a4",
    "contents": "R arrow(12):e1 c2"
   },
-  "meaning": "Edge template IV1a with an extra red stone at c2: the corner cell a4 can be removed and the stone marked ↑ still connects to the bottom edge.",
+  "meaning": "Edge template IV1a with an extra red stone: one corner cell can be removed and the stone marked ↑ still connects to the bottom edge.",
   "prerequisites": [
    "iv-1a"
   ]
@@ -1070,14 +1070,14 @@
    "visible": "area(e1,c2,a4,g4,g2,f1)-g4",
    "contents": "R arrow(12):e1 g2"
   },
-  "meaning": "Edge template IV1a with an extra red stone at g2: the corner cell g4 can be removed and the stone marked ↑ still connects to the bottom edge.",
+  "meaning": "Edge template IV1a with an extra red stone: one corner cell can be removed and the stone marked ↑ still connects to the bottom edge.",
   "prerequisites": [
    "iv-1a"
   ]
  },
  {
   "id": "ziggurat-bent-right",
-  "name": "Corner-bent ziggurat (c1 and e3)",
+  "name": "Corner-bent ziggurat (right)",
   "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
   "hexboard": {
@@ -1086,14 +1086,14 @@
    "visible": "-a1 a2 b1 d3 e1 d4",
    "contents": "R c1 e3"
   },
-  "meaning": "Obtained from the ziggurat by corner bending: the red stones at c1 and e3 connect to the bottom edge on this bent carrier.",
+  "meaning": "Obtained from the ziggurat by corner bending: both red stones connect to the bottom edge on this bent carrier.",
   "prerequisites": [
    "ziggurat"
   ]
  },
  {
   "id": "ziggurat-bent-left",
-  "name": "Corner-bent ziggurat (d1 and a3)",
+  "name": "Corner-bent ziggurat (left)",
   "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
   "hexboard": {
@@ -1102,7 +1102,7 @@
    "visible": "-a1 a2 b1 c1 b3",
    "contents": "R d1 a3"
   },
-  "meaning": "Obtained from the ziggurat by corner bending: the red stones at d1 and a3 connect to the bottom edge on this bent carrier.",
+  "meaning": "Obtained from the ziggurat by corner bending: both red stones connect to the bottom edge on this bent carrier.",
   "prerequisites": [
    "ziggurat"
   ]
@@ -1118,7 +1118,7 @@
    "visible": "-a1 a2 b1 c1 b3 f1 e3",
    "contents": "R d1 a3 f3"
   },
-  "meaning": "The ziggurat bent at both corners: the red stones at d1, a3 and f3 connect to the bottom edge.",
+  "meaning": "The ziggurat bent at both corners: all three red stones connect to the bottom edge.",
   "prerequisites": [
    "ziggurat"
   ]
@@ -1134,7 +1134,7 @@
    "visible": "area(d1,b3,a5,d5,d3,e2,e1)",
    "contents": "R c2 d1 e1"
   },
-  "meaning": "Crescenting edge template IV2a lifts it one row: the red stones at c2, d1 and e1 connect to the bottom edge.",
+  "meaning": "Crescenting edge template IV2a lifts it one row: the three red stones connect to the bottom edge.",
   "prerequisites": [
    "iv-2a",
    "crescent"
@@ -1151,7 +1151,7 @@
    "visible": "area(e1,b4,a6,d6,d4,f2,f1)",
    "contents": "R c3 d2 e1 f1"
   },
-  "meaning": "Crescenting edge template IV2a twice lifts it two rows: the red stones at c3, d2, e1 and f1 connect to the bottom edge.",
+  "meaning": "Crescenting edge template IV2a twice lifts it two rows: the four red stones connect to the bottom edge.",
   "prerequisites": [
    "edge-template-iv2a-crescented",
    "crescent"
@@ -1168,7 +1168,7 @@
    "visible": "area(d1,a4,f4,f1) - e1",
    "contents": "R d1 d3 f1"
   },
-  "meaning": "Two edge templates whose overlap is exactly edge template II remain valid together (Theorem 7): here the red stones at d1, d3 and f1 all connect to the bottom edge.",
+  "meaning": "Two edge templates whose overlap is exactly edge template II remain valid together (Theorem 7): here all three red stones connect to the bottom edge.",
   "prerequisites": [
    "edge-ii",
    "edge-template-iv2l"
@@ -1409,7 +1409,7 @@
    "visible": "-a1 d3 e2 e3",
    "contents": "R a3 b1 c1 c3 e1"
   },
-  "meaning": "A 5-stone extension of the trapezoid: the extra stone at e1 threatens to connect to the trapezoid in two ways, so all five red stones are connected.",
+  "meaning": "A 5-stone extension of the trapezoid: the rightmost stone threatens to connect to the trapezoid in two ways, so all five red stones are connected.",
   "prerequisites": [
    "trapezoid"
   ],
@@ -1426,7 +1426,7 @@
    "visible": "-a1--c1 a2 e4 f3 f4",
    "contents": "R a4 b2 c2 c4 f2"
   },
-  "meaning": "A 5-stone extension of the trapezoid: the extra stone at f2 threatens to connect to the trapezoid in two ways, so all five red stones are connected.",
+  "meaning": "A 5-stone extension of the trapezoid: the rightmost stone threatens to connect to the trapezoid in two ways, so all five red stones are connected.",
   "prerequisites": [
    "trapezoid"
   ],
@@ -1443,7 +1443,7 @@
    "visible": "area(c1,a3,a4,c4,d3,d1)",
    "contents": "R c1 a4 b4 c4"
   },
-  "meaning": "An interior ziggurat: a solid row of red stones acts like an edge, so c1 connects to the row a4, b4, c4.",
+  "meaning": "An interior ziggurat: a solid row of red stones acts like an edge, so the top stone connects to the row.",
   "prerequisites": [
    "ziggurat"
   ],
@@ -1460,7 +1460,7 @@
    "visible": "area(c1,a3,a5,b5,d3,d1)",
    "contents": "R c1 a4 b5 c4"
   },
-  "meaning": "Another interior ziggurat: a4 and b5 are linked by the bridge through a5 and b4, and b5 touches c4, so this row of stones acts like an edge; each cell of the ziggurat's bottom row touches one of them, so c1 connects to a4, b5 and c4.",
+  "meaning": "Another interior ziggurat: the bottom stones are linked by a bridge or touch, so they act like an edge; each cell of the ziggurat's bottom row touches one of them, so the top stone connects to them.",
   "prerequisites": [
    "ziggurat"
   ],
@@ -1769,7 +1769,7 @@
    "edges": "bottom",
    "contents": "R a1 S red:(b1 b2) E →:(b1 b2)"
   },
-  "meaning": "Red connects the 2nd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells b1 and b2.",
+  "meaning": "Red connects the 2nd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1783,7 +1783,7 @@
    "visible": "-a1",
    "contents": "R b1 S grey:b2 S red:(c1 c2) E →:(c1 c2)"
   },
-  "meaning": "Red connects the 2nd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells c1 and c2; the gray cell b2 may be Blue.",
+  "meaning": "Red connects the 2nd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells; the gray cell may be Blue.",
   "prerequisites": []
  },
  {
@@ -1797,7 +1797,7 @@
    "visible": "-a1 a2",
    "contents": "R b1 S red:(c1 c2 c3) E →:(c1 c2 c3)"
   },
-  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells c1 to c3.",
+  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1811,7 +1811,7 @@
    "visible": "-a1 a2 b1",
    "contents": "R c1 S red:(c2 c3) red:(b2 a3) E →:(c2 c3) ←:(b2 a3)"
   },
-  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets both a ladder going right (c2, c3) and a ladder going left (b2, a3).",
+  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1825,7 +1825,7 @@
    "visible": "-a1 a2 b1",
    "contents": "R c1 S grey:c3 S red:(d2 d3) E →:(d2 d3)"
   },
-  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a 2nd row ladder going right in d2 and d3; the gray cell c3 may be Blue.",
+  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells; the gray cell may be Blue.",
   "prerequisites": [
    "ziggurat"
   ]
@@ -1841,7 +1841,7 @@
    "visible": "-a1 a2 b1 e1",
    "contents": "R c1 S grey:d3 S red:(e2 e3) E →:(e2 e3)"
   },
-  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a 2nd row ladder going right in e2 and e3; the gray cell d3 may be Blue.",
+  "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells; the gray cell may be Blue.",
   "prerequisites": [
    "ziggurat"
   ]
@@ -1857,7 +1857,7 @@
    "visible": "-area(a1,a3,b2,b1)",
    "contents": "R c1 S red:(d1 d2 d3 d4) E →:(d1 d2 d3 d4)"
   },
-  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells d1 to d4.",
+  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1871,7 +1871,7 @@
    "visible": "-area(a1,a3,c1)",
    "contents": "R d1 S red:(d2 d3 d4) red:(c2 b3 a4) E →:(d2 d3 d4) ←:(c2 b3 a4)"
   },
-  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets both a ladder going right (d2 to d4) and a ladder going left (c2 to a4).",
+  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets both a ladder going right and a ladder going left.",
   "prerequisites": []
  },
  {
@@ -1885,7 +1885,7 @@
    "visible": "-area(a1,a3,c1)",
    "contents": "R d1 S red:(e3 e4) E →:(e3 e4)"
   },
-  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a 2nd row ladder going right in e3 and e4.",
+  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1899,7 +1899,7 @@
    "visible": "-area(a1,a3,c1) d1",
    "contents": "R f1 S red:(f3 f4) red:(b3 a4) E →:(f3 f4) ←:(b3 a4)"
   },
-  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets both a ladder going right (f3, f4) and a ladder going left (b3, a4).",
+  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1913,7 +1913,7 @@
    "visible": "-a1",
    "contents": "R b1 S red:(d1 d2 d3 d4) E →:(d1 d2 d3 d4)"
   },
-  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells d1 to d4.",
+  "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1927,7 +1927,7 @@
    "visible": "-area(a1,a4,d1) d2",
    "contents": "R e1 S red:(f1--f5) E →:(f1--f5)"
   },
-  "meaning": "Red connects the 5th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells f1 to f5.",
+  "meaning": "Red connects the 5th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1941,7 +1941,7 @@
    "visible": "-area(a1,a4,d1)",
    "contents": "R e1 S red:(f3--f5) E →:(f3--f5)"
   },
-  "meaning": "Red connects the 5th row stone to the bottom edge, or else gets a 3rd row ladder going right in f3 to f5.",
+  "meaning": "Red connects the 5th row stone to the bottom edge, or else gets a 3rd row ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1955,7 +1955,7 @@
    "visible": "-area(a1,a4,d1) d2 e1 f1",
    "contents": "R h1 S red:(h3--h5) red:(c3--a5) E →:(h3--h5) E ←:(c3--a5)"
   },
-  "meaning": "Red connects the 5th row stone to the bottom edge, or else gets both a ladder going right (h3 to h5) and a ladder going left (c3 to a5).",
+  "meaning": "Red connects the 5th row stone to the bottom edge, or else gets both a ladder going right and a ladder going left.",
   "prerequisites": []
  },
  {
@@ -1969,7 +1969,7 @@
    "visible": "-area(a1,a4,d1)",
    "contents": "R ↑:e1 e3 S red:(e4--e5) red:(c3--a5) E →:(e4--e5) ←:(c3--a5)"
   },
-  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets both a ladder going right (e4, e5) and a ladder going left (c3 to a5).",
+  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1983,7 +1983,7 @@
    "visible": "-area(a1,a4,d1)",
    "contents": "R e1 f1 S red:(f4--f5) red:(c3--a5) E →:(f4--f5) ←:(c3--a5)"
   },
-  "meaning": "Red connects the two 5th row stones to the bottom edge, or else gets both a ladder going right (f4, f5) and a ladder going left (c3 to a5).",
+  "meaning": "Red connects the two 5th row stones to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -1997,7 +1997,7 @@
    "visible": "area(c1,b2,a5,d5,e2,e1)-d1",
    "contents": "R arrow(12):(c1,e1) S red:(d4--d5) E arrow(3):(d4--d5)"
   },
-  "meaning": "Red connects one of the stones marked ↑ to the bottom edge, or else gets a 2nd row ladder going right in d4 and d5.",
+  "meaning": "Red connects one of the stones marked ↑ to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -2011,7 +2011,7 @@
    "visible": "-area(a1,a5,e1)",
    "contents": "R f1 e2 S red:(g5--g6) blue:(b5--a6) E →:(g5--g6) ←:(b5--a6) +:d4"
   },
-  "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a choice between a ladder going right (g5, g6) and a ladder going left (b5, a6), not both. Blue can only stop the outright connection at the cell marked +.",
+  "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a choice between a ladder going right and a ladder going left, in the arrowed cells, not both. Blue can only stop the outright connection at the cell marked +.",
   "prerequisites": []
  },
  {
@@ -2025,7 +2025,7 @@
    "visible": "-area(a1,a5,e1)",
    "contents": "R f1 g1 S red:(g4--g6) blue:(c4--a6) E →:(g4--g6) ←:(c4--a6)"
   },
-  "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a choice between a ladder going right (g4 to g6) and a ladder going left (c4 to a6), not both.",
+  "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a choice between a ladder going right and a ladder going left, not both.",
   "prerequisites": []
  },
  {
@@ -2039,7 +2039,7 @@
    "visible": "-area(a1,a5,e1)",
    "contents": "R f1 g1 S red:(h5--h6) E →:(h5--h6)"
   },
-  "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a 2nd row ladder going right in h5 and h6.",
+  "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -2053,7 +2053,7 @@
    "visible": "-area(a1,a5,e1)",
    "contents": "R ↑:f1 f3 S red:(f4--f6) blue:(d3--a6) E →:(f4--f6) ←:(d3--a6)"
   },
-  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets a choice between a ladder going right (f4 to f6) and a ladder going left (d3 to a6), not both.",
+  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets a choice between a ladder going right and a ladder going left, not both.",
   "prerequisites": []
  },
  {
@@ -2067,7 +2067,7 @@
    "visible": "area(b6,h6,h3,g3,g1)",
    "contents": "R ↑:g1 g3 S red:(h5--h6) E →:(h5--h6)"
   },
-  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets a 2nd row ladder going right in h5 and h6.",
+  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
  },
  {
@@ -2081,12 +2081,12 @@
    "visible": "area(a6,i6,i4,g2,g1,e3,d3)",
    "contents": "R ↑:g1 g3 S red:(i5--i6) red:(b5--a6) E →:(i5--i6) ←:(b5--a6) +:(g2 e4 g4)"
   },
-  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets both a ladder going right (i5, i6) and a ladder going left (b5, a6). Blue can only stop the outright connection at the cells marked +.",
+  "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells. Blue can only stop the outright connection at the cells marked +.",
   "prerequisites": []
  },
  {
   "id": "ziggurat-ladder-right",
-  "name": "Ladder creation from the ziggurat (Blue at c3)",
+  "name": "Ladder creation from the ziggurat (going right)",
   "category": "ladder-creation-templates",
   "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
   "hexboard": {
@@ -2095,14 +2095,14 @@
    "visible": "area(c1,a3,d3,d1)",
    "contents": "R c1 B c3 E arrow(3):d2,d3"
   },
-  "meaning": "With a blue stone on the ziggurat's carrier at c3, Red still connects to the bottom edge or gets a 2nd row ladder going right in d2 and d3.",
+  "meaning": "With a blue stone on the ziggurat's carrier, Red still connects to the bottom edge or gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": [
    "ziggurat"
   ]
  },
  {
   "id": "ziggurat-ladder-right-2",
-  "name": "Ladder creation from the ziggurat (Blue at d3)",
+  "name": "Ladder creation from the ziggurat (going right, Blue further out)",
   "category": "ladder-creation-templates",
   "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
   "hexboard": {
@@ -2111,14 +2111,14 @@
    "visible": "area(c1,a3,e3,e2,d1)",
    "contents": "R c1 B d3 E arrow(3):e2,e3"
   },
-  "meaning": "With a blue stone at d3, Red still connects the 3rd row stone to the bottom edge or gets a 2nd row ladder going right in e2 and e3.",
+  "meaning": "With the blue stone shown, Red still connects the 3rd row stone to the bottom edge or gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": [
    "ziggurat"
   ]
  },
  {
   "id": "ziggurat-ladder-left",
-  "name": "Ladder creation from the ziggurat (Blue at b3)",
+  "name": "Ladder creation from the ziggurat (going left)",
   "category": "ladder-creation-templates",
   "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
   "hexboard": {
@@ -2127,14 +2127,14 @@
    "visible": "area(c1,a3,d3,d1)",
    "contents": "R c1 B b3 E arrow(9):b2,a3"
   },
-  "meaning": "With a blue stone on the ziggurat's carrier at b3, Red still connects to the bottom edge or gets a 2nd row ladder going left in b2 and a3.",
+  "meaning": "With a blue stone on the ziggurat's carrier, Red still connects to the bottom edge or gets a 2nd row ladder going left in the arrowed cells.",
   "prerequisites": [
    "ziggurat"
   ]
  },
  {
   "id": "iii1b-ladder-left",
-  "name": "Ladder creation from edge template III1b (Blue at b3)",
+  "name": "Ladder creation from edge template III1b (going left)",
   "category": "ladder-creation-templates",
   "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
   "hexboard": {
@@ -2143,7 +2143,7 @@
    "visible": "area(d1,b2,a3,e3,e1)",
    "contents": "R d1 B b3 E arrow(9):b2,a3"
   },
-  "meaning": "With a blue stone at b3, Red still connects the 3rd row stone to the bottom edge or gets a 2nd row ladder going left in b2 and a3.",
+  "meaning": "With the blue stone shown, Red still connects the 3rd row stone to the bottom edge or gets a 2nd row ladder going left in the arrowed cells.",
   "prerequisites": [
    "iii-1b"
   ]
@@ -2159,7 +2159,7 @@
    "visible": "-area(a1,a3,c1)-f1",
    "contents": "R d1 c2 S red:(b3 a4) E arrow(9):(b3 a4)"
   },
-  "meaning": "Even if Blue moves twice, Red connects the stones to the bottom edge or gets a 2nd row ladder going left in b3 and a4.",
+  "meaning": "Even if Blue moves twice, Red connects the stones to the bottom edge or gets a 2nd row ladder going left in the arrowed cells.",
   "prerequisites": [
    "ladder-creation-template-4th-row-c"
   ]
@@ -2999,7 +2999,7 @@
  },
  {
   "id": "parallel-ladder-escape-2-4-a",
-  "name": "2-4 parallel ladder escape (d1 e1, blue d2)",
+  "name": "2-4 parallel ladder escape (a)",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
@@ -3013,7 +3013,7 @@
  },
  {
   "id": "parallel-ladder-escape-2-4-b",
-  "name": "2-4 parallel ladder escape (b2, distance 2 or more)",
+  "name": "2-4 parallel ladder escape (b)",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
@@ -3027,7 +3027,7 @@
  },
  {
   "id": "parallel-ladder-escape-2-4-c",
-  "name": "2-4 parallel ladder escape (b1, distance 2 or more)",
+  "name": "2-4 parallel ladder escape (c)",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
@@ -3057,7 +3057,7 @@
  },
  {
   "id": "parallel-ladder-escape-3-5-a",
-  "name": "3-5 parallel ladder escape (f6)",
+  "name": "3-5 parallel ladder escape (a)",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
@@ -3071,7 +3071,7 @@
  },
  {
   "id": "parallel-ladder-escape-3-5-b",
-  "name": "3-5 parallel ladder escape (h4)",
+  "name": "3-5 parallel ladder escape (b)",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
@@ -3094,7 +3094,7 @@
    "contents": "R a2 b2 c2 ↑:d2 h2 B a3 b3 c3 E →:e2 →:f2 →:g2 →:d3 →:e3 →:f3",
    "visible": "a2--h2 a3--h3"
   },
-  "meaning": "Red has laddered along the 2nd row (Red a2 to d2, Blue a3 to c3) toward the red stone at h2, which edge template II connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches h2. The cells marked → are the empty cells of the ladder.",
+  "meaning": "Red has laddered along the 2nd row toward the lone red stone ahead, which edge template II connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches that stone. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "edge-ii"
   ],
@@ -3111,7 +3111,7 @@
    "contents": "R a3 b3 ↑:c3 i1 B a4 b4 E →:d3 →:e3 →:c4 →:d4",
    "visible": "i1 j1 g2--k2 a3--k3 a4--k4"
   },
-  "meaning": "Red has laddered along the 2nd row (Red a3 to c3, Blue a4 and b4) toward the red stone at i1, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches i1. The cells marked → are the empty cells of the ladder.",
+  "meaning": "Red has laddered along the 2nd row toward the lone red stone ahead, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches that stone. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "iv-1a"
   ],
@@ -3128,7 +3128,7 @@
    "contents": "R a2 b2 ↑:c2 f3 B a3 b3 E →:d2 →:e2 →:f2 →:c3 →:d3 →:e3",
    "visible": "a2--f2 a3--g3 a4--d4 e4--g4 a5--c5 d5--g5"
   },
-  "meaning": "Red has laddered along the 4th row (Red a2 to c2, Blue a3 and b3) toward the red stone at f3, which the ziggurat connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches f3. The cells marked → are the empty cells of the ladder.",
+  "meaning": "Red has laddered along the 4th row toward the lone red stone ahead, which the ziggurat connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches that stone. The cells marked → are the empty cells of the ladder.",
   "prerequisites": [
    "ziggurat"
   ],
@@ -3145,7 +3145,7 @@
    "contents": "R a3 b3 c3 ↑:d3 g3 B a4 b4 c4 E *:f2 →:e2 →:g2 →:e3 →:f3 →:d4",
    "visible": "e2--g2 a3--h3 a4--i4 a5--c5 d5--i5 a6 b6 c6--i6"
   },
-  "meaning": "Red has laddered along the 4th row (Red a3 to d3, Blue a4 to c4) toward the red stone at g3, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and Red can double bridge to g3 or jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
+  "meaning": "Red has laddered along the 4th row toward the lone red stone ahead, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and Red can double bridge to that stone or jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
   "prerequisites": [
    "iv-1a",
    "bridge"
@@ -3161,7 +3161,7 @@
    "size": "9x9",
    "contents": "R c2 B d2 B e2 R c3 B i3 R d4 R e4 R c5 B d5 B h5 B e6 R h6 R i6 R b7 R 2:c7 B a8 B 1:b8 B 3:c8"
   },
-  "meaning": "The two red stones at h6 and i6 escape Red's third row ladder: however Blue plays the ladder, Red connects to the bottom edge.",
+  "meaning": "The two red stones side by side ahead of the ladder escape Red's third row ladder: however Blue plays the ladder, Red connects to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -3199,7 +3199,7 @@
    "visible": "area(a6,k6,k1,f1)",
    "contents": "R i3 1:e2 B d3 f1 g1 B 2:e3 R 3:f2 B 4:h4"
   },
-  "meaning": "A single stone at c4 does not escape a 5th row ladder, but Blue must block exactly with 2 then 4; any other defence lets Red connect.",
+  "meaning": "The single red stone ahead does not escape a 5th row ladder, but Blue must block exactly with 2 then 4; any other defence lets Red connect.",
   "prerequisites": [
    "foldback"
   ]
@@ -3232,7 +3232,7 @@
    "visible": "area(c3,b5,h5,h3,i2,i1,g1)",
    "contents": "R h3 i2 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:f2 B 6:e3 R 7:e2 B 8:f4 R 9:f3 B 10:e4 R 11:g5"
   },
-  "meaning": "Red's stones at h3 and i2 (the position left by 4th row joseki C) escape a 3rd row ladder that comes from far enough away: after the moves 1 to 11, Red is connected to the bottom edge by a span within this area. The key move is 5; if Red just keeps pushing on the 3rd row, Red does not connect.",
+  "meaning": "Red's two stones ahead of the ladder (the position left by 4th row joseki C) escape a 3rd row ladder that comes from far enough away: after the moves 1 to 11, Red is connected to the bottom edge by a span within this area. The key move is 5; if Red just keeps pushing on the 3rd row, Red does not connect.",
   "prerequisites": [
    "span"
   ],
@@ -3374,7 +3374,7 @@
    "edges": "bottom right",
    "contents": "R f2 B f4 B f3 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:e3 B 6:d3 R 7:e1"
   },
-  "meaning": "Even with part of the corner taken by Blue, a stone at a3 still gives a 2nd-to-4th row switchback, although it no longer escapes 2nd row ladders.",
+  "meaning": "Even with part of the corner taken by Blue, the red stone ahead still gives a 2nd-to-4th row switchback, although it no longer escapes 2nd row ladders.",
   "prerequisites": [
    "switchback-a3"
   ]
@@ -3539,7 +3539,7 @@
    "edges": "bottom right",
    "contents": "R f1 b3 a4 a5 1:d4 3:e4 5:d2 B b4 a6 2:c5 4:c4"
   },
-  "meaning": "A stone at a6 helps a parallel ladder on the 2nd and 4th rows connect where there is not enough room for Tom's move.",
+  "meaning": "The red stones shown help a parallel ladder on the 2nd and 4th rows connect where there is not enough room for Tom's move.",
   "prerequisites": [
    "switchback"
   ]
@@ -3599,7 +3599,7 @@
    "edges": "bottom right",
    "contents": "R h3 B g5 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
   },
-  "meaning": "A single stone at b3 escapes 2nd row ladders and also turns a 3rd row ladder into a 5th row ladder going back, much like the A3 switchback.",
+  "meaning": "The red stone ahead escapes 2nd row ladders and also turns a 3rd row ladder into a 5th row ladder going back, much like the A3 switchback.",
   "prerequisites": [
    "switchback"
   ]
@@ -3878,7 +3878,7 @@
    "edges": "bottom right",
    "contents": "R h1 B b3 c3 R d1 B e1 R d2 B d3 R e2 B d5 R e3 B f4 R g3 B g4 R 9:d4 B 10:c5 R 11:c4"
   },
-  "meaning": "A stone at d5 does not escape a 4th row ladder, but when Blue blocks it Red gets a foldback: a 2nd row ladder going back the other way.",
+  "meaning": "The red stone ahead does not escape a 4th row ladder, but when Blue blocks it Red gets a foldback: a 2nd row ladder going back the other way.",
   "prerequisites": [
    "switchback"
   ]
@@ -3893,7 +3893,7 @@
    "edges": "bottom right",
    "contents": "R g1 g3 R a2 B a3 R b2 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:e4 R 5:d3 B 6:c5 R 7:c4"
   },
-  "meaning": "Red stones at a3 and a5 give a foldback from a 4th row ladder to a 2nd row ladder going the other way; if Blue does not play 4 and 6, Red connects outright.",
+  "meaning": "The two red stones ahead give a foldback from a 4th row ladder to a 2nd row ladder going the other way; if Blue does not play 4 and 6, Red connects outright.",
   "prerequisites": [
    "foldback"
   ]
@@ -4162,7 +4162,7 @@
  },
  {
   "id": "captured-b2-four-cells",
-  "name": "A red stone at b2 captures four cells",
+  "name": "A red stone captures four cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Captured_cell",
   "hexboard": {
@@ -4171,7 +4171,7 @@
    "visible": "area(a1,a5,c5,e1)",
    "contents": "R b2 E +:a1 +:a2 *:b1 *:c1 S red:(a1,a2,b1,c1)"
   },
-  "meaning": "Red b2 captures the two cells marked *, which then make the cells marked + dead and therefore also captured.",
+  "meaning": "The red stone captures the two cells marked *, which then make the cells marked + dead and therefore also captured.",
   "prerequisites": [
    "captured-ii",
    "dead-interior-1"
@@ -4179,7 +4179,7 @@
  },
  {
   "id": "captured-b2-five-cells",
-  "name": "A red stone at b2 captures five cells",
+  "name": "A red stone captures five cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Captured_cell",
   "hexboard": {
@@ -4188,7 +4188,7 @@
    "visible": "area(a1,a5,c5,e1)",
    "contents": "R b2 B a4 E +:a1 +:a2 *:b1 *:c1 +:a3 S red:(a1,a2,b1,c1,a3)"
   },
-  "meaning": "With an extra blue stone at a4, Red b2 captures five cells: as before, plus a3, which a2 now kills.",
+  "meaning": "With an extra blue stone, the red stone captures five cells: the four as before, and one more next to the blue stone.",
   "prerequisites": [
    "captured-b2-four-cells"
   ]
@@ -4202,7 +4202,7 @@
    "size": "4x4",
    "contents": "R c1 b3 d3 E *:b2 *:c2 B a4 b4"
   },
-  "meaning": "The cells marked * form part of a bridge, but they are not captured: Blue intrudes at c2 and Red cannot both keep the bridge and block Blue.",
+  "meaning": "The cells marked * form part of a bridge, but they are not captured: Blue intrudes at the right-hand one and Red cannot both keep the bridge and block Blue.",
   "prerequisites": [
    "bridge"
   ]
@@ -4718,7 +4718,7 @@
    "size": "7x7",
    "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 E *:b6 *:c6 *:e6 *:f6"
   },
-  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here the red stone at c5 with b6 and c6, and the blue stone at e7 with e6 and f6. The cells marked * are the empty cells of the two triangles.",
+  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here one red stone and one blue stone each lie in one. The cells marked * are the empty cells of the two triangles.",
   "prerequisites": [
    "dead-interior-1"
   ],
@@ -4774,7 +4774,7 @@
  },
  {
   "id": "second-order-template-3rd-row-a",
-  "name": "Second order template (3rd row, d1 e1)",
+  "name": "Second order template (3rd row, a)",
   "category": "second-order-templates",
   "source": "https://www.hexwiki.net/index.php/Second_order_template",
   "hexboard": {
@@ -4790,7 +4790,7 @@
  },
  {
   "id": "second-order-template-3rd-row-b",
-  "name": "Second order template (3rd row, c1 b2)",
+  "name": "Second order template (3rd row, b)",
   "category": "second-order-templates",
   "source": "https://www.hexwiki.net/index.php/Second_order_template",
   "hexboard": {
@@ -5370,7 +5370,7 @@
    "visible": "-(a1 b1 a2 a3 e3 d4 e4)",
    "contents": "R arrow(12):c1 arrow(12):e1 S d1"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (c1, e1) to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5385,7 +5385,7 @@
    "visible": "-(a1 b1 c1 a2 b2 a3 f3 f4)",
    "contents": "R arrow(12):d1 arrow(12):f1 S e1 d2"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (d1, f1) to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5400,7 +5400,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):f1 d4"
   },
-  "meaning": "The red stone marked ↑ (f1, 5th row) is connected to the bottom edge, with help from the other red stones (d4). Matthew Seymour's book calls it template I-5.",
+  "meaning": "Matthew Seymour's book calls it template I-5.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5415,7 +5415,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 a3 a4)",
    "contents": "R arrow(12):e1 c2 b4"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (c2, b4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5430,7 +5430,7 @@
    "visible": "-(a1 b1 c1 g1 h1 a2 b2 h2 a3 b3 a4)",
    "contents": "R arrow(12):d1 f2"
   },
-  "meaning": "The red stone marked ↑ (d1, 5th row) is connected to the bottom edge, with help from the other red stones (f2).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5445,7 +5445,7 @@
    "visible": "f1 d2 e2 f2 c3 d3 e3 b4 c4 d4 a5 b5 c5 d5",
    "contents": "R arrow(12):f1 arrow(12):d2"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (f1, d2) to the bottom edge; these stones are assumed to be connected to each other from above.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5460,7 +5460,7 @@
    "visible": "-(a1 b1 c1 a2 b2 a3 a4)",
    "contents": "R arrow(12):e1 e2 e3 S d3"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (e2, e3). Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5475,7 +5475,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):e1 g2"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (g2).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5490,7 +5490,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):f1 b4"
   },
-  "meaning": "The red stone marked ↑ (f1, 5th row) is connected to the bottom edge, with help from the other red stones (b4). Matthew Seymour's book calls it template K-5.",
+  "meaning": "Matthew Seymour's book calls it template K-5.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5505,7 +5505,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):e1 c3 e4"
   },
-  "meaning": "The red stone marked ↑ (e1, 5th row) is connected to the bottom edge, with help from the other red stones (c3, e4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5520,7 +5520,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 a3)",
    "contents": "R arrow(12):f1 d2 b3"
   },
-  "meaning": "The red stone marked ↑ (f1, 5th row) is connected to the bottom edge, with help from the other red stones (d2, b3).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5535,7 +5535,7 @@
    "visible": "-(a1 b1 c1 d1 e1 f1 a2 b2 c2 d2 a3 b3 a4)",
    "contents": "R arrow(12):g1 d3"
   },
-  "meaning": "The red stone marked ↑ (g1, 5th row) is connected to the bottom edge, with help from the other red stones (d3).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5550,7 +5550,7 @@
    "visible": "-(a1 b1 c1 d1 e1 h1 i1 a2 b2 c2 d2 i2 a3 b3 a4)",
    "contents": "R arrow(12):f1 b4"
   },
-  "meaning": "The red stone marked ↑ (f1, 5th row) is connected to the bottom edge, with help from the other red stones (b4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5565,7 +5565,7 @@
    "visible": "-(a1 b1 c1 d1 e1 f1 g1 a2 b2 c2 d2 e2 a3 b3 c3 a4)",
    "contents": "R arrow(12):h1 f2 d3 b4"
   },
-  "meaning": "The red stone marked ↑ (h1, 5th row) is connected to the bottom edge, with help from the other red stones (f2, d3, b4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5580,7 +5580,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):g1 c3"
   },
-  "meaning": "The red stone marked ↑ (g1, 5th row) is connected to the bottom edge, with help from the other red stones (c3).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5595,7 +5595,7 @@
    "visible": "-(a1 b1 c1 d1 e1 f1 h1 a2 b2 c2 d2 h2 a3 b3 a4)",
    "contents": "R arrow(12):g1 g3 S c5"
   },
-  "meaning": "The red stone marked ↑ (g1, 5th row) is connected to the bottom edge, with help from the other red stones (g3). Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5610,7 +5610,7 @@
    "visible": "-(a1 b1 c1 d1 e1 h1 a2 b2 c2 h2 a3 b3 a4)",
    "contents": "R arrow(12):f1 c3"
   },
-  "meaning": "The red stone marked ↑ (f1, 5th row) is connected to the bottom edge, with help from the other red stones (c3).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5625,7 +5625,7 @@
    "visible": "-(a1 b1 c1 a2 b2 a3 b3 f3 a4 f4 f5)",
    "contents": "R arrow(12):d1 arrow(12):f1 S e1"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (d1, f1) to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5640,7 +5640,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):e1 arrow(12):g1 S f1 e3"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ (e1, g1) to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5655,7 +5655,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
    "contents": "R arrow(12):f1 d3 b5"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (d3, b5).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5670,7 +5670,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
    "contents": "R arrow(12):f1 e4"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (e4). Matthew Seymour's book calls it template I-6.",
+  "meaning": "Matthew Seymour's book calls it template I-6.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5685,7 +5685,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
    "contents": "R arrow(12):f1 f4"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (f4). Matthew Seymour's book calls it template J-6.",
+  "meaning": "Matthew Seymour's book calls it template J-6.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5700,7 +5700,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4 a5)",
    "contents": "R arrow(12):e1 c3 b5"
   },
-  "meaning": "The red stone marked ↑ (e1, 6th row) is connected to the bottom edge, with help from the other red stones (c3, b5).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5715,7 +5715,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 a3 b3 a4 a5)",
    "contents": "R arrow(12):f1 c3 b5"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (c3, b5).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5730,7 +5730,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
    "contents": "R arrow(12):f1 d3 e4"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (d3, e4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5745,7 +5745,7 @@
    "visible": "-(a1 b1 c1 f1 g1 a2 b2 g2 a3 g3 a4 a5)",
    "contents": "R arrow(12):d1 b3 c4"
   },
-  "meaning": "The red stone marked ↑ (d1, 6th row) is connected to the bottom edge, with help from the other red stones (b3, c4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5760,7 +5760,7 @@
    "visible": "-(a1 b1 c1 d1 e1 g1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5 g5 g6)",
    "contents": "R arrow(12):f1 d3 f5"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (d3, f5).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5775,7 +5775,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
    "contents": "R arrow(12):f1 e2 d3 S e3"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (e2, d3). Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Cells marked X in the original are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5858,7 +5858,7 @@
    "visible": "b1 c1 a2 c2",
    "contents": "R arrow(12):b1 c1"
   },
-  "meaning": "The red stone marked ↑ (b1, 2nd row) is connected to the bottom edge, with help from the other red stones (c1).",
+  "meaning": "",
   "prerequisites": [
    "edge-ii"
   ],
@@ -5875,7 +5875,7 @@
    "visible": "f1 g1 e2 f2 g2 d3 e3 f3 g3 c4 d4 e4 f4 g4 h4 b5 c5 d5 e5 f5 g5 h5 a6 b6 c6 d6 e6 f6 g6 h6",
    "contents": "R arrow(12):f1 g4"
   },
-  "meaning": "The red stone marked ↑ (f1, 6th row) is connected to the bottom edge, with help from the other red stones (g4).",
+  "meaning": "",
   "prerequisites": [],
   "transcribed": true
  }
