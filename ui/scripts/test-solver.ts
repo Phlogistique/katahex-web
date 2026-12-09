@@ -16,12 +16,12 @@
  */
 import { readFileSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
-import proofs from '../src/templates/data/proofs.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
 import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
+import { readProofs } from './proofs.js';
 
 const GOLDEN = 'scripts/solver-golden.json';
 /** Positions a golden template's validity proof may take, for the template to be in the file. */
@@ -197,7 +197,7 @@ const fingerprint = (id: string, record: TemplateProofs) => {
 };
 
 const goldenStart = performance.now();
-const records = proofs as Record<string, TemplateProofs>;
+const records = readProofs();
 if (process.argv.includes('--update')) {
     const golden: Record<string, unknown> = {};
     for (const id of Object.keys(records).sort()) {

@@ -1,6 +1,6 @@
 /*
  * Finds, for each proven template, the smaller templates its proof ends on, and stores them as
- * the card's "See also" in src/templates/data/see-also.json. The proof (proofs.json, from
+ * the card's "See also" in src/templates/data/see-also.json. The proof (data/proofs/, from
  * scripts/prove-catalogue.ts) gives Red's answer in every position; Blue tries every move the
  * mustplay leaves, and each line ends where templates whose carriers do not overlap connect Red,
  * or where Red has two such threats that do not overlap. Templates of at most two empty cells,
@@ -9,9 +9,9 @@
  */
 import { writeFileSync } from 'fs';
 import { CARDS, cardById, problemById } from '../src/templates/cards.js';
-import proofs from '../src/templates/data/proofs.json';
-import { lemmaOf, setupOf, type TemplateProofs } from '../src/templates/engine.js';
+import { lemmaOf, setupOf } from '../src/templates/engine.js';
 import { BLUE, type Chain, type Colour, EMPTY, RED, Solver } from '../src/templates/solver.js';
+import { readProofs } from './proofs.js';
 
 /** Two common empty neighbours, and templates of at most two empty cells. */
 const common = (id: string) => {
@@ -19,7 +19,7 @@ const common = (id: string) => {
     return !card || card.kind === 'template' && setupOf(card).start.filter(c => c === EMPTY).length <= 2;
 };
 const seeAlso: Record<string, string[]> = {};
-for (const [id, { library, valid }] of Object.entries(proofs as Record<string, TemplateProofs>)) {
+for (const [id, { library, valid }] of Object.entries(readProofs())) {
     const card = cardById.get(id);
     if (!card || card.kind !== 'template') continue;
     const { region, start, goal } = setupOf(card);

@@ -1,15 +1,16 @@
 /*
- * Checks src/templates/data/proofs.json (see prove-catalogue.ts) without searching: each template
+ * Checks the proofs in src/templates/data/proofs/ (see prove-catalogue.ts) without searching: each template
  * with the templates its proofs name. Run from ui/:
  *   npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
  */
-import proofs from '../src/templates/data/proofs.json';
 import { problemById } from '../src/templates/cards.js';
-import { lemmaOf, proofSetupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
+import { lemmaOf, proofSetupOf, withoutCell } from '../src/templates/engine.js';
 import { BLUE, RED, Solver } from '../src/templates/solver.js';
+import { readProofs } from './proofs.js';
 
+const proofs = readProofs();
 let failures = 0;
-for (const [id, record] of Object.entries(proofs as Record<string, TemplateProofs>)) {
+for (const [id, record] of Object.entries(proofs)) {
     const { region, arrivals, paths } = proofSetupOf(problemById.get(id)!);
     const library = record.library.map(l => lemmaOf(problemById.get(l)!)!);
     const solverOf = (k: number) => new Solver(region, arrivals[k].goal, library);

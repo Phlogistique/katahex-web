@@ -1,0 +1,16 @@
+/**
+ * The stored proofs (see prove-catalogue.ts): one file per template, since all of them in one file
+ * would pass GitHub's 100 MB limit. Paths are relative to ui/.
+ */
+import { existsSync, readdirSync, readFileSync } from 'fs';
+import { problemById } from '../src/templates/cards.js';
+import type { TemplateProofs } from '../src/templates/engine.js';
+
+export const PROOFS = 'src/templates/data/proofs';
+
+/** Every stored record, in catalogue order. */
+export const readProofs = (): Record<string, TemplateProofs> => {
+    const stored = new Set(existsSync(PROOFS) ? readdirSync(PROOFS).map(file => file.replace(/\.json$/, '')) : []);
+    return Object.fromEntries([...problemById.keys()].filter(id => stored.has(id))
+        .map(id => [id, JSON.parse(readFileSync(`${PROOFS}/${id}.json`, 'utf8')) as TemplateProofs]));
+};

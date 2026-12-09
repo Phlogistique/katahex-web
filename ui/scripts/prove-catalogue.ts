@@ -13,7 +13,7 @@
  *     OFFLINE_BUDGET also get it for the minimality proofs that MINIMALITY_BUDGET leaves undecided.
  *     --after=id goes on with the templates after that one, keeping the stored results: the
  *     results are saved after each template, so a run that stops can resume.
- *   - src/templates/data/proofs.json: for each proven template, Red's moves that win (validity),
+ *   - src/templates/data/proofs/<id>.json: for each proven template, Red's moves that win (validity),
  *     and for each empty cell, Blue's moves that win once Blue owns it (minimality); a red stone
  *     that is not a terminal is removed instead. scripts/check-proofs.ts checks them.
  * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json: every
@@ -23,13 +23,13 @@
  * Templates are proved from the smallest up, each with the proven templates of fewer cells: a
  * template that fits inside another is smaller, so no proof relies on itself.
  */
-import { writeFileSync } from 'fs';
+import { mkdirSync, rmSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
-import stored from '../src/templates/data/proofs.json';
 import { type Card, cardOf, CARDS, type Entry, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from '../src/templates/cards.js';
 import { BUDGET, lemmaOf, proofSetupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import { escapeOf } from '../src/templates/ladders.js';
 import { BLUE, EMPTY, type Goal, type Pattern, RED, Solver } from '../src/templates/solver.js';
+import { PROOFS, readProofs } from './proofs.js';
 
 const MAX_EMPTY = 40;
 /** Offline, so a minimality proof may search longer than the trainer would. Ladder escapes use it for their validity too. */
@@ -50,16 +50,18 @@ const candidates = [
 
 const proved = new Set<string>(resumed ? [...PROVEN, ...PROVEN_OFFLINE] : []);
 const offline = new Set<string>(resumed ? PROVEN_OFFLINE : []);
-const proofs: Record<string, TemplateProofs> = resumed ? stored as Record<string, TemplateProofs> : {};
+const proofs: Record<string, TemplateProofs> = resumed ? readProofs() : {};
+if (!resumed) rmSync(PROOFS, { recursive: true, force: true });
+mkdirSync(PROOFS, { recursive: true });
 const lemmas: { size: number; id: string; pattern: Pattern }[] = resumed
     ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaOf(card)! })).filter(l => l.pattern)
     : [];
 // Saved after each proof, so that an interrupted run can go on with --after.
-const save = () => {
+const save = (id: string) => {
+    writeFileSync(`${PROOFS}/${id}.json`, `${JSON.stringify(proofs[id])}\n`);
     const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
     writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
     writeFileSync('src/templates/data/proved-offline.json', list(offline));
-    writeFileSync('src/templates/data/proofs.json', `${JSON.stringify(proofs)}\n`);
 };
 const start = after ? candidates.findIndex(({ card }) => card.id === after) + 1 : 0;
 for (const { card, size } of candidates.slice(start).filter(({ card }) => !added || added.includes(card.id))) {
@@ -116,7 +118,7 @@ for (const { card, size } of candidates.slice(start).filter(({ card }) => !added
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);
     proofs[card.id] = record;
-    save();
+    save(card.id);
     const pattern = lemmaOf(card);
     if (pattern) lemmas.push({ size, id: card.id, pattern });
 }
