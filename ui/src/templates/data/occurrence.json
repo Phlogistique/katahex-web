@@ -1,0 +1,1506 @@
+{
+ "source": "games.json.gz",
+ "games": 566016,
+ "patterns": {
+  "fork": {
+   "present": 495701,
+   "needed": 495701,
+   "attacked": 389271
+  },
+  "ziggurat": {
+   "present": 495701,
+   "needed": 495701,
+   "attacked": 389271
+  },
+  "bridge": {
+   "present": 499544,
+   "needed": 499544,
+   "attacked": 383104
+  },
+  "edge-ii": {
+   "present": 520878,
+   "needed": 520878,
+   "attacked": 355203
+  },
+  "domination-example-2c": {
+   "present": 507373,
+   "needed": 507373,
+   "attacked": 346465
+  },
+  "ladder-creation-template-5th-row-a": {
+   "present": 477326,
+   "needed": 461377,
+   "attacked": 343633
+  },
+  "domination-example-2d": {
+   "present": 489321,
+   "needed": 489321,
+   "attacked": 328055
+  },
+  "ladder-creation-template-4th-row-b": {
+   "present": 511946,
+   "needed": 400621,
+   "attacked": 289703
+  },
+  "iv-1a": {
+   "present": 369302,
+   "needed": 366737,
+   "attacked": 260995
+  },
+  "ladder-creation-template-4th-row-a": {
+   "present": 524611,
+   "needed": 408468,
+   "attacked": 235636
+  },
+  "ladder-creation-template-3rd-row-a": {
+   "present": 523031,
+   "needed": 404673,
+   "attacked": 214495
+  },
+  "ladder-creation-template-3rd-row-b": {
+   "present": 512955,
+   "needed": 247738,
+   "attacked": 170333
+  },
+  "ladder-creation-template-2nd-row-a": {
+   "present": 522751,
+   "needed": 396994,
+   "attacked": 155848
+  },
+  "ladder-creation-template-2nd-row-b": {
+   "present": 517936,
+   "needed": 379009,
+   "attacked": 137111
+  },
+  "captured-ii": {
+   "present": 206791,
+   "needed": 206791,
+   "attacked": 101186
+  },
+  "edge-template-iv1d": {
+   "present": 248637,
+   "needed": 133760,
+   "attacked": 91996
+  },
+  "pivoting-template-6th-row-a": {
+   "present": 124510,
+   "needed": 123455,
+   "attacked": 86266
+  },
+  "king-a5-9": {
+   "present": 140490,
+   "needed": 140490,
+   "attacked": 79955
+  },
+  "pivoting-template-5th-row-a": {
+   "present": 380441,
+   "needed": 83796,
+   "attacked": 68307
+  },
+  "pivoting-template-3rd-row-b": {
+   "present": 514477,
+   "needed": 150690,
+   "attacked": 61163
+  },
+  "pivot-ii": {
+   "present": 524546,
+   "needed": 122946,
+   "attacked": 57182
+  },
+  "pivoting-template-4th-row-b": {
+   "present": 480644,
+   "needed": 78262,
+   "attacked": 55682
+  },
+  "edge-template-v1a": {
+   "present": 102428,
+   "needed": 98213,
+   "attacked": 54959
+  },
+  "ladder-creation-template-6th-row-d": {
+   "present": 81697,
+   "needed": 81697,
+   "attacked": 51886
+  },
+  "ladder-creation-template-4th-row-e": {
+   "present": 501732,
+   "needed": 107030,
+   "attacked": 49217
+  },
+  "king-a4-8": {
+   "present": 80683,
+   "needed": 80683,
+   "attacked": 45387
+  },
+  "edge-template-iii2b": {
+   "present": 178212,
+   "needed": 178212,
+   "attacked": 45282
+  },
+  "edge-template-iii2e": {
+   "present": 106485,
+   "needed": 106485,
+   "attacked": 44187
+  },
+  "generous-capture-bridge": {
+   "present": 114820,
+   "needed": 114820,
+   "attacked": 42240
+  },
+  "edge-template-v2a": {
+   "present": 94509,
+   "needed": 94509,
+   "attacked": 42116
+  },
+  "iv-2d": {
+   "present": 76273,
+   "needed": 76273,
+   "attacked": 39501
+  },
+  "fillin-edge-template-iv2d": {
+   "present": 76273,
+   "needed": 76273,
+   "attacked": 39501
+  },
+  "ladder-creation-template-6th-row-a": {
+   "present": 80375,
+   "needed": 80375,
+   "attacked": 39149
+  },
+  "pivoting-template-5th-row-b": {
+   "present": 390696,
+   "needed": 58411,
+   "attacked": 38961
+  },
+  "iv-2b": {
+   "present": 114197,
+   "needed": 114197,
+   "attacked": 37998
+  },
+  "capture-domination-4": {
+   "present": 48030,
+   "needed": 48030,
+   "attacked": 37181
+  },
+  "king-a5-24": {
+   "present": 55443,
+   "needed": 55443,
+   "attacked": 33879
+  },
+  "pivoting-template-4th-row-c": {
+   "present": 62429,
+   "needed": 47443,
+   "attacked": 30348
+  },
+  "ziggurat-ladder-left": {
+   "present": 169017,
+   "needed": 161944,
+   "attacked": 30213
+  },
+  "edge-template-iv2i": {
+   "present": 56164,
+   "needed": 56164,
+   "attacked": 24402
+  },
+  "iv-2a": {
+   "present": 57955,
+   "needed": 57955,
+   "attacked": 24183
+  },
+  "wheel": {
+   "present": 57516,
+   "needed": 57516,
+   "attacked": 24113
+  },
+  "edge-template-iv2j": {
+   "present": 56068,
+   "needed": 56068,
+   "attacked": 23637
+  },
+  "edge-template-iii2g": {
+   "present": 61016,
+   "needed": 61016,
+   "attacked": 22590
+  },
+  "crescent": {
+   "present": 54216,
+   "needed": 54216,
+   "attacked": 22314
+  },
+  "fillin-crescent": {
+   "present": 54216,
+   "needed": 54216,
+   "attacked": 22314
+  },
+  "pivoting-template-6th-row-b": {
+   "present": 33317,
+   "needed": 33317,
+   "attacked": 21117
+  },
+  "iii-1b": {
+   "present": 258954,
+   "needed": 56786,
+   "attacked": 20553
+  },
+  "edge-template-iii2d": {
+   "present": 60841,
+   "needed": 60841,
+   "attacked": 20274
+  },
+  "edge-template-iii2c": {
+   "present": 47590,
+   "needed": 47590,
+   "attacked": 19437
+  },
+  "seymour-f-2": {
+   "present": 54852,
+   "needed": 54852,
+   "attacked": 19038
+  },
+  "edge-template-v2b": {
+   "present": 38025,
+   "needed": 38025,
+   "attacked": 17332
+  },
+  "ladder-creation-template-5th-row-d": {
+   "present": 68590,
+   "needed": 28163,
+   "attacked": 17325
+  },
+  "iii-2a": {
+   "present": 48719,
+   "needed": 48719,
+   "attacked": 16899
+  },
+  "king-a5-10": {
+   "present": 39645,
+   "needed": 39645,
+   "attacked": 15998
+  },
+  "weak-pivoting-template-a": {
+   "present": 25805,
+   "needed": 25805,
+   "attacked": 15082
+  },
+  "ladder-creation-template-6th-row-b": {
+   "present": 30826,
+   "needed": 29914,
+   "attacked": 14235
+  },
+  "edge-template-v2e": {
+   "present": 29337,
+   "needed": 29337,
+   "attacked": 13739
+  },
+  "ladder-creation-template-3rd-row-c": {
+   "present": 500875,
+   "needed": 38895,
+   "attacked": 13728
+  },
+  "parallel-ladder-escape-2-4-toms-space": {
+   "present": 14899,
+   "needed": 14899,
+   "attacked": 13631
+  },
+  "edge-template-iv1a-large-clipped-left": {
+   "present": 58717,
+   "needed": 27764,
+   "attacked": 13200
+  },
+  "edge-template-iv2r": {
+   "present": 21499,
+   "needed": 21499,
+   "attacked": 12889
+  },
+  "king-a6-10": {
+   "present": 25014,
+   "needed": 25014,
+   "attacked": 12414
+  },
+  "interior-ziggurat": {
+   "present": 24154,
+   "needed": 24154,
+   "attacked": 11178
+  },
+  "edge-template-iv2k": {
+   "present": 39966,
+   "needed": 19664,
+   "attacked": 11051
+  },
+  "trapezoid": {
+   "present": 22579,
+   "needed": 22579,
+   "attacked": 11025
+  },
+  "fillin-trapezoid": {
+   "present": 22579,
+   "needed": 22579,
+   "attacked": 11025
+  },
+  "iv-1b": {
+   "present": 156952,
+   "needed": 25797,
+   "attacked": 10925
+  },
+  "edge-template-v2f": {
+   "present": 28030,
+   "needed": 17568,
+   "attacked": 10638
+  },
+  "edge-template-iii2f": {
+   "present": 22963,
+   "needed": 22963,
+   "attacked": 10469
+  },
+  "king-a4-11": {
+   "present": 72291,
+   "needed": 26269,
+   "attacked": 10248
+  },
+  "ziggurat-ladder-right": {
+   "present": 59821,
+   "needed": 29697,
+   "attacked": 10085
+  },
+  "capture-domination-2": {
+   "present": 21552,
+   "needed": 21552,
+   "attacked": 9304
+  },
+  "ladder-creation-template-5th-row-f": {
+   "present": 68069,
+   "needed": 20948,
+   "attacked": 9284
+  },
+  "pivoting-template-6th-row-e": {
+   "present": 12514,
+   "needed": 12514,
+   "attacked": 8203
+  },
+  "dead-cell-5": {
+   "present": 38567,
+   "needed": 38567,
+   "attacked": 8024
+  },
+  "edge-template-iv1a-large-clipped-right": {
+   "present": 15937,
+   "needed": 15937,
+   "attacked": 7776
+  },
+  "dead-cell-8": {
+   "present": 16745,
+   "needed": 16745,
+   "attacked": 7733
+  },
+  "pivoting-template-5th-row-d": {
+   "present": 67073,
+   "needed": 22493,
+   "attacked": 7274
+  },
+  "edge-template-iv2m": {
+   "present": 14066,
+   "needed": 13762,
+   "attacked": 7064
+  },
+  "weak-pivoting-template-b": {
+   "present": 252475,
+   "needed": 19260,
+   "attacked": 6851
+  },
+  "edge-template-v2c": {
+   "present": 13960,
+   "needed": 13960,
+   "attacked": 6521
+  },
+  "ziggurat-bent-left": {
+   "present": 18052,
+   "needed": 18052,
+   "attacked": 6423
+  },
+  "switchback-template-2-to-4-2": {
+   "present": 11787,
+   "needed": 11787,
+   "attacked": 6414
+  },
+  "edge-template-iv2c": {
+   "present": 26100,
+   "needed": 8975,
+   "attacked": 6354
+  },
+  "pivoting-template-6th-row-g": {
+   "present": 10911,
+   "needed": 10911,
+   "attacked": 6294
+  },
+  "scooter": {
+   "present": 9973,
+   "needed": 9973,
+   "attacked": 5930
+  },
+  "edge-template-v2l": {
+   "present": 62646,
+   "needed": 13778,
+   "attacked": 5747
+  },
+  "king-a5-17": {
+   "present": 11432,
+   "needed": 8584,
+   "attacked": 5588
+  },
+  "edge-template-v2h": {
+   "present": 10562,
+   "needed": 10464,
+   "attacked": 5580
+  },
+  "dead-cell-2": {
+   "present": 181584,
+   "needed": 181584,
+   "attacked": 5368
+  },
+  "king-a5-13": {
+   "present": 10579,
+   "needed": 10579,
+   "attacked": 5330
+  },
+  "king-a5-16": {
+   "present": 10972,
+   "needed": 10911,
+   "attacked": 5285
+  },
+  "ladder-escape-2nd-row-15": {
+   "present": 5472,
+   "needed": 5472,
+   "attacked": 5251
+  },
+  "switchback-template-2-to-4-4": {
+   "present": 8839,
+   "needed": 8839,
+   "attacked": 5075
+  },
+  "king-a5-12": {
+   "present": 9675,
+   "needed": 9548,
+   "attacked": 5069
+  },
+  "edge-template-iv2g": {
+   "present": 13681,
+   "needed": 13681,
+   "attacked": 4847
+  },
+  "king-a6-3": {
+   "present": 9468,
+   "needed": 9468,
+   "attacked": 4519
+  },
+  "ladder-escape-2nd-row-2": {
+   "present": 4999,
+   "needed": 4999,
+   "attacked": 4509
+  },
+  "king-a5-7": {
+   "present": 10924,
+   "needed": 10924,
+   "attacked": 4422
+  },
+  "dead-cell-3": {
+   "present": 133452,
+   "needed": 133452,
+   "attacked": 4351
+  },
+  "edge-template-iv2o": {
+   "present": 17673,
+   "needed": 11981,
+   "attacked": 4323
+  },
+  "ladder-escape-2nd-row-13": {
+   "present": 4576,
+   "needed": 4576,
+   "attacked": 4123
+  },
+  "ziggurat-bent-right": {
+   "present": 12809,
+   "needed": 12809,
+   "attacked": 4055
+  },
+  "shopping-cart": {
+   "present": 9700,
+   "needed": 9700,
+   "attacked": 3985
+  },
+  "span": {
+   "present": 16787,
+   "needed": 16787,
+   "attacked": 3980
+  },
+  "ladder-escape-4th-row-10": {
+   "present": 4983,
+   "needed": 4983,
+   "attacked": 3965
+  },
+  "capture-domination-7": {
+   "present": 6415,
+   "needed": 6415,
+   "attacked": 3934
+  },
+  "edge-template-iv2f": {
+   "present": 11252,
+   "needed": 11252,
+   "attacked": 3932
+  },
+  "king-a5-19": {
+   "present": 8185,
+   "needed": 8081,
+   "attacked": 3931
+  },
+  "edge-template-v2i": {
+   "present": 11470,
+   "needed": 6123,
+   "attacked": 3928
+  },
+  "ladder-escape-2nd-row-3": {
+   "present": 4128,
+   "needed": 4128,
+   "attacked": 3819
+  },
+  "king-a5-22": {
+   "present": 10387,
+   "needed": 6303,
+   "attacked": 3783
+  },
+  "king-a6-4": {
+   "present": 7600,
+   "needed": 7600,
+   "attacked": 3670
+  },
+  "edge-template-iv2h": {
+   "present": 10741,
+   "needed": 10741,
+   "attacked": 3634
+  },
+  "generous-capture-trapezoid": {
+   "present": 8067,
+   "needed": 8067,
+   "attacked": 3614
+  },
+  "dead-interior-1": {
+   "present": 142809,
+   "needed": 142809,
+   "attacked": 3613
+  },
+  "hammock": {
+   "present": 7237,
+   "needed": 7237,
+   "attacked": 3529
+  },
+  "edge-template-iv2e": {
+   "present": 60971,
+   "needed": 4993,
+   "attacked": 3477
+  },
+  "edge-template-v2m": {
+   "present": 21873,
+   "needed": 10202,
+   "attacked": 3434
+  },
+  "edge-template-v2k": {
+   "present": 6811,
+   "needed": 6811,
+   "attacked": 3397
+  },
+  "edge-template-iv2a-crescented": {
+   "present": 14056,
+   "needed": 14056,
+   "attacked": 3395
+  },
+  "bicycle": {
+   "present": 6376,
+   "needed": 6376,
+   "attacked": 3379
+  },
+  "ladder-escape-2nd-row-4": {
+   "present": 3493,
+   "needed": 3493,
+   "attacked": 3344
+  },
+  "switchback-template-3-to-5-3": {
+   "present": 6034,
+   "needed": 6034,
+   "attacked": 3332
+  },
+  "diamond": {
+   "present": 8192,
+   "needed": 8192,
+   "attacked": 3215
+  },
+  "switchback-template-2-to-4-3": {
+   "present": 6038,
+   "needed": 6038,
+   "attacked": 3146
+  },
+  "edge-template-v2g": {
+   "present": 9554,
+   "needed": 6282,
+   "attacked": 3126
+  },
+  "king-a6-2": {
+   "present": 6346,
+   "needed": 6346,
+   "attacked": 3060
+  },
+  "switchback-template-2-to-4-1": {
+   "present": 6277,
+   "needed": 6277,
+   "attacked": 3032
+  },
+  "king-a5-2": {
+   "present": 7500,
+   "needed": 7500,
+   "attacked": 2982
+  },
+  "edge-template-iv2n": {
+   "present": 5364,
+   "needed": 5364,
+   "attacked": 2673
+  },
+  "ladder-escape-3rd-row-15": {
+   "present": 2698,
+   "needed": 2698,
+   "attacked": 2568
+  },
+  "dead-cell-7": {
+   "present": 4591,
+   "needed": 4591,
+   "attacked": 2557
+  },
+  "edge-template-iv3c": {
+   "present": 14477,
+   "needed": 7826,
+   "attacked": 2542
+  },
+  "parallel-ladder-escape-2-4-c": {
+   "present": 2807,
+   "needed": 2807,
+   "attacked": 2537
+  },
+  "ladder-escape-3rd-row-3": {
+   "present": 2691,
+   "needed": 2691,
+   "attacked": 2419
+  },
+  "ladder-escape-3rd-row-4": {
+   "present": 2300,
+   "needed": 2300,
+   "attacked": 2155
+  },
+  "king-a6-1": {
+   "present": 4376,
+   "needed": 4376,
+   "attacked": 2134
+  },
+  "pivoting-template-6th-row-h": {
+   "present": 12950,
+   "needed": 3104,
+   "attacked": 2062
+  },
+  "ladder-escape-2nd-row-7": {
+   "present": 2114,
+   "needed": 2114,
+   "attacked": 2049
+  },
+  "edge-template-v1d": {
+   "present": 7567,
+   "needed": 2799,
+   "attacked": 2003
+  },
+  "box": {
+   "present": 3584,
+   "needed": 3584,
+   "attacked": 1937
+  },
+  "switchback-template-3-to-5-2": {
+   "present": 3474,
+   "needed": 3474,
+   "attacked": 1880
+  },
+  "edge-template-iv3a": {
+   "present": 8836,
+   "needed": 8836,
+   "attacked": 1836
+  },
+  "ladder-escape-3rd-row-14": {
+   "present": 1849,
+   "needed": 1849,
+   "attacked": 1761
+  },
+  "king-a5-15": {
+   "present": 5996,
+   "needed": 5982,
+   "attacked": 1717
+  },
+  "parallelogram": {
+   "present": 5477,
+   "needed": 5477,
+   "attacked": 1698
+  },
+  "seymour-k-6": {
+   "present": 3577,
+   "needed": 3577,
+   "attacked": 1691
+  },
+  "edge-template-iv2a-corner-clipped": {
+   "present": 4588,
+   "needed": 4588,
+   "attacked": 1643
+  },
+  "ladder-escape-2nd-row-8": {
+   "present": 1652,
+   "needed": 1652,
+   "attacked": 1628
+  },
+  "ziggurat-corner-clipped": {
+   "present": 4309,
+   "needed": 4309,
+   "attacked": 1557
+  },
+  "capture-domination-3": {
+   "present": 3631,
+   "needed": 3631,
+   "attacked": 1475
+  },
+  "two-stones-on-the-fifth-row": {
+   "present": 2681,
+   "needed": 2681,
+   "attacked": 1439
+  },
+  "edge-template-v2j": {
+   "present": 6735,
+   "needed": 1826,
+   "attacked": 1423
+  },
+  "edge-template-v2n": {
+   "present": 4685,
+   "needed": 4685,
+   "attacked": 1364
+  },
+  "edge-template-iv3b": {
+   "present": 8152,
+   "needed": 2535,
+   "attacked": 1328
+  },
+  "king-a6-5": {
+   "present": 2607,
+   "needed": 2607,
+   "attacked": 1299
+  },
+  "ladder-escape-2nd-row-14": {
+   "present": 1244,
+   "needed": 1244,
+   "attacked": 1174
+  },
+  "edge-template-vi1a": {
+   "present": 1742,
+   "needed": 1742,
+   "attacked": 1159
+  },
+  "ladder-escape-3rd-row-1": {
+   "present": 1183,
+   "needed": 1183,
+   "attacked": 1078
+  },
+  "king-a5-8": {
+   "present": 4612,
+   "needed": 1808,
+   "attacked": 1053
+  },
+  "king-a6-7": {
+   "present": 1473,
+   "needed": 1291,
+   "attacked": 1027
+  },
+  "ladder-escape-3rd-row-12": {
+   "present": 1004,
+   "needed": 1004,
+   "attacked": 968
+  },
+  "long-crescent": {
+   "present": 1818,
+   "needed": 1818,
+   "attacked": 939
+  },
+  "parallel-ladder-escape-2-4-b": {
+   "present": 1029,
+   "needed": 1029,
+   "attacked": 928
+  },
+  "pivoting-template-6th-row-f": {
+   "present": 5228,
+   "needed": 1464,
+   "attacked": 925
+  },
+  "ladder-escape-3rd-row-2": {
+   "present": 1041,
+   "needed": 1041,
+   "attacked": 916
+  },
+  "edge-template-iv2a-crescented-twice": {
+   "present": 3738,
+   "needed": 3738,
+   "attacked": 881
+  },
+  "capture-domination-5": {
+   "present": 1393,
+   "needed": 1393,
+   "attacked": 874
+  },
+  "ladder-escape-3rd-row-11": {
+   "present": 960,
+   "needed": 960,
+   "attacked": 864
+  },
+  "ladder-creation-template-5th-row-e": {
+   "present": 39134,
+   "needed": 2204,
+   "attacked": 813
+  },
+  "edge-template-vi2a": {
+   "present": 2023,
+   "needed": 2023,
+   "attacked": 786
+  },
+  "switchback-template-2-to-4-6": {
+   "present": 1516,
+   "needed": 1516,
+   "attacked": 753
+  },
+  "toms-move": {
+   "present": 9682,
+   "needed": 9682,
+   "attacked": 751
+  },
+  "interior-ziggurat-2": {
+   "present": 1637,
+   "needed": 1637,
+   "attacked": 750
+  },
+  "edge-template-v1b": {
+   "present": 1788,
+   "needed": 1024,
+   "attacked": 718
+  },
+  "edge-template-v2d": {
+   "present": 70817,
+   "needed": 1138,
+   "attacked": 682
+  },
+  "switchback-template-3-to-5-1": {
+   "present": 1295,
+   "needed": 1295,
+   "attacked": 670
+  },
+  "ladder-escape-3rd-row-16": {
+   "present": 682,
+   "needed": 682,
+   "attacked": 655
+  },
+  "ladder-escape-2nd-row-1": {
+   "present": 739,
+   "needed": 739,
+   "attacked": 637
+  },
+  "dead-edge-1": {
+   "present": 2731,
+   "needed": 2731,
+   "attacked": 616
+  },
+  "edge-template-iv1c": {
+   "present": 62444,
+   "needed": 1140,
+   "attacked": 595
+  },
+  "long-span-edge": {
+   "present": 986,
+   "needed": 986,
+   "attacked": 592
+  },
+  "toms-move-alternative-connection-up": {
+   "present": 588,
+   "needed": 588,
+   "attacked": 563
+  },
+  "king-br6": {
+   "present": 1156,
+   "needed": 1156,
+   "attacked": 558
+  },
+  "pivoting-template-6th-row-c": {
+   "present": 1192,
+   "needed": 1192,
+   "attacked": 547
+  },
+  "king-a5-18": {
+   "present": 3199,
+   "needed": 1474,
+   "attacked": 544
+  },
+  "king-a5-27": {
+   "present": 41232,
+   "needed": 1540,
+   "attacked": 515
+  },
+  "king-br3": {
+   "present": 976,
+   "needed": 976,
+   "attacked": 485
+  },
+  "wide-parallelogram": {
+   "present": 1132,
+   "needed": 1132,
+   "attacked": 454
+  },
+  "ladder-escape-4th-row-2": {
+   "present": 503,
+   "needed": 503,
+   "attacked": 447
+  },
+  "trapezoid-extension": {
+   "present": 909,
+   "needed": 909,
+   "attacked": 446
+  },
+  "king-br7": {
+   "present": 909,
+   "needed": 909,
+   "attacked": 446
+  },
+  "king-a6-6": {
+   "present": 949,
+   "needed": 949,
+   "attacked": 408
+  },
+  "switchback": {
+   "present": 879,
+   "needed": 879,
+   "attacked": 378
+  },
+  "switchback-template-2-to-4-5": {
+   "present": 743,
+   "needed": 743,
+   "attacked": 369
+  },
+  "overlap-edge-template-ii": {
+   "present": 724,
+   "needed": 724,
+   "attacked": 357
+  },
+  "edge-template-iv2p": {
+   "present": 38100,
+   "needed": 711,
+   "attacked": 339
+  },
+  "switchback-template-3-to-5-4": {
+   "present": 554,
+   "needed": 554,
+   "attacked": 301
+  },
+  "king-a5-14": {
+   "present": 759,
+   "needed": 759,
+   "attacked": 296
+  },
+  "ladder-escape-2nd-row-6": {
+   "present": 302,
+   "needed": 302,
+   "attacked": 285
+  },
+  "dead-cell-4": {
+   "present": 4523,
+   "needed": 4523,
+   "attacked": 270
+  },
+  "edge-template-vii1a": {
+   "present": 522,
+   "needed": 522,
+   "attacked": 266
+  },
+  "ladder-escape-3rd-row-21": {
+   "present": 277,
+   "needed": 277,
+   "attacked": 262
+  },
+  "capture-domination-6": {
+   "present": 1290,
+   "needed": 1290,
+   "attacked": 262
+  },
+  "king-br5": {
+   "present": 609,
+   "needed": 609,
+   "attacked": 236
+  },
+  "pivoting-template-5th-row-c": {
+   "present": 33678,
+   "needed": 515,
+   "attacked": 223
+  },
+  "long-span": {
+   "present": 1018,
+   "needed": 1018,
+   "attacked": 215
+  },
+  "ladder-escape-2nd-row-5": {
+   "present": 213,
+   "needed": 213,
+   "attacked": 199
+  },
+  "ladder-escape-3rd-row-9": {
+   "present": 229,
+   "needed": 229,
+   "attacked": 195
+  },
+  "ladder-escape-3rd-row-10": {
+   "present": 229,
+   "needed": 229,
+   "attacked": 187
+  },
+  "ladder-escape-3rd-row-19": {
+   "present": 164,
+   "needed": 164,
+   "attacked": 155
+  },
+  "ladder-escape-2nd-row-9": {
+   "present": 148,
+   "needed": 148,
+   "attacked": 142
+  },
+  "edge-template-vi1c": {
+   "present": 1072,
+   "needed": 310,
+   "attacked": 136
+  },
+  "edge-template-v2o": {
+   "present": 209,
+   "needed": 209,
+   "attacked": 135
+  },
+  "ladder-escape-4th-row-5": {
+   "present": 141,
+   "needed": 141,
+   "attacked": 135
+  },
+  "switchback-template-2-to-4-7": {
+   "present": 351,
+   "needed": 351,
+   "attacked": 135
+  },
+  "ladder-escape-5th-row-8": {
+   "present": 134,
+   "needed": 134,
+   "attacked": 132
+  },
+  "long-trapezoid": {
+   "present": 221,
+   "needed": 221,
+   "attacked": 125
+  },
+  "ladder-escape-3rd-row-17": {
+   "present": 109,
+   "needed": 109,
+   "attacked": 105
+  },
+  "king-a5-21": {
+   "present": 13971,
+   "needed": 204,
+   "attacked": 105
+  },
+  "king-a6-9": {
+   "present": 234,
+   "needed": 234,
+   "attacked": 105
+  },
+  "edge-template-vi1b": {
+   "present": 430,
+   "needed": 153,
+   "attacked": 101
+  },
+  "ladder-escape-4th-row-9": {
+   "present": 106,
+   "needed": 106,
+   "attacked": 99
+  },
+  "generous-capture-box": {
+   "present": 200,
+   "needed": 200,
+   "attacked": 99
+  },
+  "ladder-escape-4th-row-8": {
+   "present": 97,
+   "needed": 97,
+   "attacked": 88
+  },
+  "ladder-escape-4th-row-3": {
+   "present": 102,
+   "needed": 102,
+   "attacked": 87
+  },
+  "ziggurat-bent-both": {
+   "present": 380,
+   "needed": 380,
+   "attacked": 83
+  },
+  "ladder-escape-3rd-row-13": {
+   "present": 76,
+   "needed": 76,
+   "attacked": 70
+  },
+  "generous-capture-shopping-cart": {
+   "present": 166,
+   "needed": 166,
+   "attacked": 70
+  },
+  "ladder-escape-4th-row-1": {
+   "present": 75,
+   "needed": 75,
+   "attacked": 67
+  },
+  "ladder-escape-4th-row-6": {
+   "present": 75,
+   "needed": 75,
+   "attacked": 62
+  },
+  "ladder-escape-4th-row-12": {
+   "present": 73,
+   "needed": 73,
+   "attacked": 60
+  },
+  "ladder-escape-3rd-row-8": {
+   "present": 65,
+   "needed": 65,
+   "attacked": 59
+  },
+  "ladder-escape-2nd-row-11": {
+   "present": 70,
+   "needed": 70,
+   "attacked": 53
+  },
+  "edge-template-v1c": {
+   "present": 1041,
+   "needed": 98,
+   "attacked": 52
+  },
+  "ladder-escape-3rd-row-20": {
+   "present": 51,
+   "needed": 51,
+   "attacked": 48
+  },
+  "ladder-escape-4th-row-7": {
+   "present": 55,
+   "needed": 55,
+   "attacked": 44
+  },
+  "ladder-escape-4th-row-14": {
+   "present": 46,
+   "needed": 46,
+   "attacked": 42
+  },
+  "ladder-escape-3rd-row-18": {
+   "present": 44,
+   "needed": 44,
+   "attacked": 39
+  },
+  "ladder-escape-2nd-row-10": {
+   "present": 36,
+   "needed": 36,
+   "attacked": 36
+  },
+  "mutual-domination": {
+   "present": 88,
+   "needed": 88,
+   "attacked": 35
+  },
+  "edge-template-vi2b": {
+   "present": 98,
+   "needed": 98,
+   "attacked": 34
+  },
+  "ladder-escape-5th-row-7": {
+   "present": 35,
+   "needed": 35,
+   "attacked": 29
+  },
+  "trapezoid-extension-long": {
+   "present": 67,
+   "needed": 67,
+   "attacked": 26
+  },
+  "long-trapezoid-2": {
+   "present": 50,
+   "needed": 50,
+   "attacked": 24
+  },
+  "ladder-escape-4th-row-11": {
+   "present": 23,
+   "needed": 23,
+   "attacked": 21
+  },
+  "ladder-escape-5th-row-3": {
+   "present": 23,
+   "needed": 23,
+   "attacked": 19
+  },
+  "edge-template-vii1b": {
+   "present": 242,
+   "needed": 33,
+   "attacked": 18
+  },
+  "toms-move-tall-variant": {
+   "present": 16,
+   "needed": 16,
+   "attacked": 16
+  },
+  "ladder-escape-5th-row-6": {
+   "present": 15,
+   "needed": 15,
+   "attacked": 14
+  },
+  "ladder-escape-5th-row-2": {
+   "present": 20,
+   "needed": 20,
+   "attacked": 13
+  },
+  "edge-template-iv1e": {
+   "present": 1042,
+   "needed": 28,
+   "attacked": 12
+  },
+  "edge-template-v1e": {
+   "present": 391,
+   "needed": 57,
+   "attacked": 12
+  },
+  "parallel-ladder-escape-3-5-a": {
+   "present": 14,
+   "needed": 14,
+   "attacked": 12
+  },
+  "ladder-escape-3rd-row-5": {
+   "present": 11,
+   "needed": 11,
+   "attacked": 11
+  },
+  "ladder-escape-5th-row-1": {
+   "present": 18,
+   "needed": 18,
+   "attacked": 11
+  },
+  "edge-template-vi1d": {
+   "present": 195,
+   "needed": 40,
+   "attacked": 10
+  },
+  "ladder-escape-4th-row-13": {
+   "present": 10,
+   "needed": 10,
+   "attacked": 10
+  },
+  "direct-fork": {
+   "present": 34,
+   "needed": 34,
+   "attacked": 9
+  },
+  "edge-template-v1i": {
+   "present": 489,
+   "needed": 20,
+   "attacked": 8
+  },
+  "ladder-escape-4th-row-4": {
+   "present": 12,
+   "needed": 12,
+   "attacked": 8
+  },
+  "edge-template-v1g": {
+   "present": 985,
+   "needed": 17,
+   "attacked": 7
+  },
+  "edge-template-vi2c": {
+   "present": 9,
+   "needed": 9,
+   "attacked": 7
+  },
+  "edge-template-vii1c": {
+   "present": 136,
+   "needed": 11,
+   "attacked": 6
+  },
+  "parallel-ladder-escape-2-4-a": {
+   "present": 7,
+   "needed": 7,
+   "attacked": 6
+  },
+  "ladder-escape-2nd-row-12": {
+   "present": 5,
+   "needed": 5,
+   "attacked": 5
+  },
+  "ladder-escape-3rd-row-7": {
+   "present": 5,
+   "needed": 5,
+   "attacked": 5
+  },
+  "ladder-escape-4th-row-15": {
+   "present": 6,
+   "needed": 6,
+   "attacked": 5
+  },
+  "edge-template-v1j": {
+   "present": 776,
+   "needed": 14,
+   "attacked": 4
+  },
+  "edge-template-iv1g": {
+   "present": 317,
+   "needed": 16,
+   "attacked": 3
+  },
+  "edge-template-iv1f": {
+   "present": 660,
+   "needed": 5,
+   "attacked": 2
+  },
+  "edge-template-iv1h": {
+   "present": 316,
+   "needed": 15,
+   "attacked": 2
+  },
+  "interior-iv2a-trapezoid": {
+   "present": 6,
+   "needed": 6,
+   "attacked": 2
+  },
+  "ladder-escape-5th-row-4": {
+   "present": 3,
+   "needed": 3,
+   "attacked": 2
+  },
+  "ladder-escape-5th-row-5": {
+   "present": 2,
+   "needed": 2,
+   "attacked": 2
+  },
+  "edge-template-v1f": {
+   "present": 385,
+   "needed": 10,
+   "attacked": 1
+  },
+  "edge-template-v1h": {
+   "present": 772,
+   "needed": 5,
+   "attacked": 1
+  },
+  "ladder-escape-3rd-row-6": {
+   "present": 1,
+   "needed": 1,
+   "attacked": 1
+  },
+  "pivot-iii-a": {
+   "present": 502769,
+   "needed": 0,
+   "attacked": 0
+  },
+  "edge-template-iv2l": {
+   "present": 17196,
+   "needed": 0,
+   "attacked": 0
+  },
+  "edge-template-iv2q": {
+   "present": 14067,
+   "needed": 0,
+   "attacked": 0
+  },
+  "edge-template-v1k": {
+   "present": 178,
+   "needed": 5,
+   "attacked": 0
+  },
+  "edge-template-v-bridge": {
+   "present": 36729,
+   "needed": 0,
+   "attacked": 0
+  },
+  "pivoting-template-4th-row-a": {
+   "present": 494868,
+   "needed": 0,
+   "attacked": 0
+  },
+  "pivoting-template-6th-row-d": {
+   "present": 147,
+   "needed": 0,
+   "attacked": 0
+  },
+  "pivoting-ladder-creation-template": {
+   "present": 13659,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-3rd-row-d": {
+   "present": 476303,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-4th-row-c": {
+   "present": 489721,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-4th-row-d": {
+   "present": 468382,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-5th-row-b": {
+   "present": 457832,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-5th-row-c": {
+   "present": 404841,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-6th-row-c": {
+   "present": 21087,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-6th-row-e": {
+   "present": 30904,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-creation-template-6th-row-f": {
+   "present": 13324,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ziggurat-ladder-right-2": {
+   "present": 22524,
+   "needed": 0,
+   "attacked": 0
+  },
+  "iii1b-ladder-left": {
+   "present": 43094,
+   "needed": 0,
+   "attacked": 0
+  },
+  "parallel-ladder-escape-3-5-b": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "switchback-template-2-to-4-8": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  }
+ }
+}

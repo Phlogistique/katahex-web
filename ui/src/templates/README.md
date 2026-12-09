@@ -662,6 +662,35 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
 
       npx esbuild scripts/explain-proofs.ts --bundle --platform=node --outfile=/tmp/explain.cjs && node /tmp/explain.cjs --write
 
+- **Templates in real games** (about 20 minutes). Writes `data/occurrence.json` from a PlayHex
+  export (https://playhex.org/export-data/), see "Templates in real games".
+
+      npx esbuild scripts/occurrence.ts --bundle --platform=node --outfile=/tmp/occurrence.cjs && node /tmp/occurrence.cjs playhex-games-2026-11-15.json.gz
+
+## Templates in real games
+
+`data/occurrence.json` gives, for 300 cards and catalogue entries, how many of PlayHex's 566,016
+games (export of 2026-11-15, 94% of them against a bot) show each pattern, for either player:
+
+- **present:** at some moment the player has the pattern's stones and its other cells are empty.
+  A ladder escape also needs a ladder arriving (its ladder stone, two earlier ones and Blue's
+  blocks). On an empty board almost every sparse pattern is present, so this count says little.
+- **needed:** present at a moment when no simpler template connects the same stones (a smaller
+  carrier, or a stronger goal: connecting beats a pivot or a ladder). IV1b is needed only when
+  Blue has broken IV1a.
+- **attacked:** the opponent played in the carrier while the pattern was needed. This is the
+  trainer's defence exercise, happening in a real game. The file is sorted by it.
+
+The script does not replay the games. Stones are never removed, so a placement is present from
+the move that completes its stones until the first move in its carrier: it reads which move
+filled each cell, and checks each placement once.
+
+Most attacked templates: ziggurat (69% of games), bridge (68%), edge template II (63%), IV1a
+(46%), V1a (10%), III2b and III2e (8%), V2a, IV2d and IV2b (7%). Ladder creation
+templates and pivots on rows 2 to 5 are needed in most games: a stone there often cannot connect
+by template but can still get a ladder. Two catalogue entries never occur:
+`parallel-ladder-escape-3-5-b` and `switchback-template-2-to-4-8`.
+
 ## Findings from the minimality proofs
 
 Minimality checks get ten times the trainer's budget (`MINIMALITY_BUDGET` in
