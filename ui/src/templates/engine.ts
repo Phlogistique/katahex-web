@@ -7,7 +7,7 @@ import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
-import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, regionOf, sidesOf } from './template.js';
+import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -614,24 +614,56 @@ export class CardEngine {
 }
 
 /**
- * Whether a drawing is the template, anywhere on the board and either way round: the same stones
- * and the same carrier.
+ * The stones a player marks with an arrow when placing a template's stones: those the goal names,
+ * if it does not name every stone.
  */
-export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[]): boolean => {
+export const marksOf = (position: Position): Hex[] =>
+    position.anyOf || position.terminals.length < position.red.length ? position.terminals : [];
+
+/**
+ * Whether a drawing is the template, anywhere on the board and either way round: the same stones
+ * and the same carrier, or with `exact` false, a carrier that holds the template's. With `marks`,
+ * the stones marked with an arrow must be the template's too.
+ */
+export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact = true, marks?: Hex[]): boolean => {
     const position = positionFromHexboard(card.hexboard);
-    const stoneKeys = new Set(position.red.map(hexKey));
+    const stoneKeys = new Set([...position.red, ...position.blue].map(hexKey));
     const wantedStones = position.red;
     const wantedCarrier = position.region.filter(h => !stoneKeys.has(hexKey(h)));
-    if (stones.length !== wantedStones.length || carrier.length !== wantedCarrier.length || stones.length === 0) return false;
-    const drawn = new Set([...stones.map(h => `R${hexKey(h)}`), ...carrier.map(h => `C${hexKey(h)}`)]);
+    if (stones.length !== wantedStones.length || (exact ? carrier.length !== wantedCarrier.length : carrier.length < wantedCarrier.length) || stones.length === 0) return false;
+    const wantedMarks = marksOf(position);
+    if (marks && marks.length !== wantedMarks.length) return false;
+    const drawn = new Set([...stones.map(h => `R${hexKey(h)}`), ...carrier.map(h => `C${hexKey(h)}`), ...(marks ?? []).map(h => `M${hexKey(h)}`)]);
     for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
-        const s = wantedStones.map(transform), c = wantedCarrier.map(transform);
+        const s = wantedStones.map(transform), c = wantedCarrier.map(transform), m = marks ? wantedMarks.map(transform) : [];
         for (const target of stones) {
             const dc = target.c - s[0].c, dr = position.edge ? 0 : target.r - s[0].r;
             if (position.edge && target.r !== s[0].r) continue;
             const moved = (h: Hex) => hexKey({ c: h.c + dc, r: h.r + dr });
-            if (s.every(h => drawn.has(`R${moved(h)}`)) && c.every(h => drawn.has(`C${moved(h)}`))) return true;
+            if (s.every(h => drawn.has(`R${moved(h)}`)) && c.every(h => drawn.has(`C${moved(h)}`)) && m.every(h => drawn.has(`M${moved(h)}`))) return true;
         }
     }
     return false;
+};
+
+/**
+ * Whether Red, Blue to move, connects a drawing's stones in its cells, with the card's Blue
+ * stones and arrowed cells: the stones marked with an arrow (any one of them, if several), or
+ * else every stone.
+ */
+export const drawingWins = (card: Card, stones: Hex[], carrier: Hex[], marks: Hex[]): boolean | undefined => {
+    const diagram = positionFromHexboard(card.hexboard);
+    const red = new Set(diagram.red.map(hexKey));
+    const labels = new Map([...diagram.labels].filter(([k]) => !red.has(k)));
+    marks.forEach(h => labels.set(hexKey(h), '↑'));
+    const position: Position = {
+        ...diagram,
+        region: [...stones, ...carrier, ...diagram.blue],
+        red: stones,
+        labels,
+        terminals: marks.length ? marks : stones,
+        anyOf: marks.length > 1,
+    };
+    const problem = problemOf(position);
+    return new Solver(problem.region, problem.goal, allPatterns()).tryRedWins(problem.state, BLUE, BUDGET);
 };

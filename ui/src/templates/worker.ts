@@ -4,7 +4,8 @@
  */
 
 import { cardById } from './cards.js';
-import { CardEngine, type LemmaBook } from './engine.js';
+import { CardEngine, drawingWins, type LemmaBook } from './engine.js';
+import type { Hex } from './geometry.js';
 import { BLUE, EMPTY, type Goal, RED } from './solver.js';
 
 const engines = new Map<string, CardEngine>();
@@ -108,6 +109,7 @@ const methods = {
     threatCover: (state: Uint8Array) => current!.threatCover(masked(state)),
     blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(masked(state), mustplay),
     intrusions: () => current!.intrusions(),
+    drawingWins: (cardId: string, stones: Hex[], carrier: Hex[], marks: Hex[]) => drawingWins(cardById.get(cardId)!, stones, carrier, marks),
     holdsSome: (after: Uint8Array) => current!.holdsSome(masked(after)),
     inferior: (before: Uint8Array, move: number) => current!.inferior(masked(before), move),
     completed: (before: Uint8Array, move: number) => current!.completed(masked(before), move),
