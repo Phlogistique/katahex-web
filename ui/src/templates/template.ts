@@ -5,7 +5,7 @@
 
 import { EDGE_SYMMETRIES, fromDiagram, type Hex, hexKey, mirror } from './geometry.js';
 import { parseHexboard } from './hexboard.js';
-import { BLUE, clear, EDGE, type Goal, type Pattern, RED, Region } from './solver.js';
+import { BLUE, clear, EDGE, type Goal, type Outcome, type Pattern, RED, Region } from './solver.js';
 
 export interface Position {
     /** Every visible cell: the region, plus shaded cells, which Blue may own. */
@@ -90,30 +90,28 @@ const threatsOf = (row: number): Hex[][] => {
 };
 
 /**
- * Red's goal alternatives that end in a ladder on one side: `stones` joined to a red stone A on
- * an arrowed cell of row k, with Blue to move, and A either
+ * The ladders a creation template can leave Red on one side: a red stone A on an arrowed cell of
+ * row k, with Blue to move, and A either
  *   - a ladder stone: the cells of L_k under A are not Blue's; or the same for a stone just before
  *     an arrowed cell of its row, with that cell and the arrowed cells below it not Blue's either
  *     (the diagrams marked (a) are L_k, followed by an empty column);
  *   - or one push away from it, just outside the diagram: Red threatens to connect by the cell
  *     below A on the far side from the ladder (II, ziggurat or IV1a there), and once Blue answers,
- *     pushes to the next cell, where L_k lies on the diagram's cells and on cells beyond its arrowed
- *     column. This lets Red get the ladder when Blue blocks under A first.
+ *     pushes to the next cell (`next`), where L_k lies on the diagram's cells and on cells beyond
+ *     its arrowed column. This lets Red get the ladder when Blue blocks under A first.
  */
-const ladderGoals = (position: Position, region: Region, cells: Hex[], arrow: string, stones: number[]): Goal => {
+const ladderOutcomes = (position: Position, region: Region, cells: Hex[], arrow: string): Outcome[] => {
     const turn = arrow === '→' ? (h: Hex) => h : mirror;
     const at = (h: Hex, d: Hex) => ({ c: h.c + turn(d).c, r: h.r + turn(d).r });
     const visible = new Set(position.hexes.map(hexKey));
     const inside = (hexes: Hex[]) => hexes.every(h => region.at(h) !== undefined);
-    const clearOf = (hexes: Hex[]) => hexes.map(h => clear(region.at(h)!));
-    const goal: Goal = [];
+    const outcomes: Outcome[] = [];
     for (const a of cells.filter(h => h.r >= 2 && h.r <= 5)) {
         const pattern = ladderPattern(a.r);
-        const red = [...stones, region.at(a)!];
         const column = Array.from({ length: a.r }, (_, d) => at(a, { c: d, r: -d }));
         for (const [stone, ahead] of [[a, []], [at(a, { c: -1, r: 0 }), column]] as [Hex, Hex[]][]) {
             const under = [...pattern.map(d => at(stone, d)), ...ahead];
-            if (inside([stone, ...under])) goal.push([...stones, region.at(stone)!, ...clearOf(under)]);
+            if (inside([stone, ...under])) outcomes.push({ stone, clear: under });
         }
         const next = at(a, { c: 1, r: 0 });
         if (visible.has(hexKey(next))) continue;
@@ -123,10 +121,20 @@ const ladderGoals = (position: Position, region: Region, cells: Hex[], arrow: st
         const back = at(a, { c: 0, r: -1 });
         for (const threat of threatsOf(a.r - 1)) {
             const carrier = [back, ...threat.map(d => ({ c: back.c + d.c, r: back.r + d.r }))];
-            if (inside(carrier) && !carrier.some(h => beyond.some(b => hexKey(b) === hexKey(h)))) goal.push([...red, ...clearOf([...carrier, ...beyond])]);
+            if (inside(carrier) && !carrier.some(h => beyond.some(b => hexKey(b) === hexKey(h)))) outcomes.push({ stone: a, clear: [...carrier, ...beyond], next });
         }
     }
-    return goal;
+    return outcomes;
+};
+
+/** Red's goal alternatives that end in a ladder on one side: `stones` joined to the stone of a `ladderOutcomes` ladder. */
+const ladderGoals = (position: Position, region: Region, cells: Hex[], arrow: string, stones: number[]): Goal =>
+    ladderOutcomes(position, region, cells, arrow).map(({ stone, clear: under }) => [...stones, region.at(stone)!, ...under.map(h => clear(region.at(h)!))]);
+
+/** The ladders a one-sided creation template can leave Red, in the diagram's coordinates. */
+export const outcomesOf = (position: Position): Outcome[] => {
+    const [{ cells, arrow }] = laddersOf(position);
+    return ladderOutcomes(position, regionOf(position), cells, arrow);
 };
 
 /**

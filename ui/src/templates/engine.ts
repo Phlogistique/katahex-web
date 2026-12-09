@@ -7,7 +7,7 @@ import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
-import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
+import { goalOf, laddersOf, outcomesOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -97,7 +97,10 @@ export const lemmaOf = (card: Card): Pattern | null => {
     }
     const choice = choiceOf(card, position);
     if (card.kind === 'template' && choice) return { ...patternOf(card.id, position), red: [choice[0]], helpers: [choice[1]] };
-    return card.kind === 'template' && !position.anyOf && !laddersOf(position).length ? patternOf(card.id, position) : null;
+    if (card.kind !== 'template' || position.anyOf) return null;
+    const ladders = laddersOf(position).length;
+    if (!ladders) return patternOf(card.id, position);
+    return ladders === 1 ? { ...patternOf(card.id, position), creation: outcomesOf(position) } : null;
 };
 
 /**

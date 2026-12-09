@@ -286,6 +286,15 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   length (`ladders.ts` explains why); on rows 4 and 5 it must start at most 2 columns before the
   escape's ladder stone. The known solver uses the escapes the player learned.
   Instances are indexed by their first stone.
+- **Ladder creation templates as links:** a one-sided creation template joins its stones to the
+  edge if every ladder it can end in goes on, through a pivot or a ladder escape, using only that
+  ladder's clear cells of the template and cells outside it. Blue moves first: inside the template
+  Red follows the creation strategy; outside it Red connects inside the template, because Red
+  connects whenever Blue plays elsewhere before Red has a ladder (`scripts/test-solver.ts` checks
+  this on every creation lemma, with an extra cell only Blue may take). The known solver uses
+  the creation templates the player learned. Two stones on the 5th row is still not decided in
+  the budget: no known pattern carries on the 2nd row ladders of creation (b), and one Blue
+  intrusion between the stones leaves Red no 3rd row ladder inside creation (b).
 - **Blue's mustplay:** after each Red move that would connect outright, Blue must answer inside
   that threat's area (the move plus its carrier). The intersection of all those areas is Blue's
   mustplay; if it is empty, Red wins.

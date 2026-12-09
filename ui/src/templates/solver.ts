@@ -33,6 +33,12 @@ export const clear = (i: number) => -2 - i;
 
 export type Goal = number[][];
 
+/**
+ * A ladder a creation template can leave Red: its stone, with Blue to move, the cells that must
+ * not be Blue's, and for a ladder one push away, the cell Red pushes to (see `ladderOutcomes`).
+ */
+export interface Outcome { stone: Hex; clear: Hex[]; next?: Hex }
+
 /** A virtual connection, as a library entry: these stones connect to each other (and the edge). */
 export interface Pattern {
     id: string;
@@ -59,6 +65,8 @@ export interface Pattern {
     ladder?: { row: number; step: Hex; down: Hex; reach: number };
     /** Red stones that must already touch the edge, through red stones. */
     grounded?: Hex[];
+    /** For a ladder creation template: the ladders Blue can leave Red instead of a connection. */
+    creation?: Outcome[];
 }
 
 export class Region {
@@ -119,6 +127,7 @@ export interface Instance {
     pivot?: number;
     ladder?: { row: number; step: Hex; down: Hex; reach: number };
     grounded?: number[];
+    creation?: { stone: number; clear: number[]; next?: number }[];
 }
 
 export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] => {
@@ -149,6 +158,12 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                     edge: pattern.edge,
                 };
                 if (pattern.pivot) instance.pivot = place(transform(pattern.pivot));
+                if (pattern.creation) {
+                    const at = (h: Hex) => place(transform(h));
+                    // A ladder one push away needs the cell it pushes to.
+                    if (pattern.creation.some(o => o.next && at(o.next) === undefined)) continue;
+                    instance.creation = pattern.creation.map(o => ({ stone: at(o.stone)!, clear: o.clear.map(h => at(h)!), next: o.next && at(o.next) }));
+                }
                 if (pattern.ladder) {
                     const origin = transform({ c: 0, r: 0 });
                     const vector = (v: Hex) => ({ c: transform(v).c - origin.c, r: transform(v).r - origin.r });
@@ -312,6 +327,8 @@ export class Solver {
     readonly instances: Instance[];
     private readonly pivots: Instance[];
     private readonly ladders: Instance[];
+    /** Creation templates by their first stone, with the pivots and escapes each of their ladders could go on into. */
+    private readonly creationsByStone: { creation: Instance; outcomes: { pivots: Instance[]; ladders: Instance[] }[] }[][];
     /** The instances' indices by their first stone, so that only those on red cells are looked at. */
     private readonly byStone: number[][];
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
@@ -339,9 +356,26 @@ export class Solver {
         readonly orRule = true,
     ) {
         this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
-        this.instances = placePatterns(region, patterns.filter(p => !p.pivot && !p.ladder));
+        this.instances = placePatterns(region, patterns.filter(p => !p.pivot && !p.ladder && !p.creation));
         this.pivots = placePatterns(region, patterns.filter(p => p.pivot));
         this.ladders = placePatterns(region, patterns.filter(p => p.ladder));
+        // A creation template can be a link only if each of its ladders has a pivot or an escape ahead.
+        const ahead = (escape: Instance, i: number) => {
+            const { step, reach } = escape.ladder!;
+            for (let m = 0, h = region.hexes[escape.red[0]]; m <= reach && region.at(h) !== undefined; m++, h = { c: h.c + step.c, r: h.r + step.r }) {
+                if (region.at(h) === i) return true;
+            }
+            return false;
+        };
+        const near = (o: { stone: number; next?: number }) => [o.stone, ...o.next === undefined ? [] : [o.next]];
+        this.creationsByStone = region.hexes.map(() => []);
+        for (const creation of placePatterns(region, patterns.filter(p => p.creation))) {
+            const outcomes = creation.creation!.map(o => ({
+                pivots: this.pivots.filter(p => near(o).includes(p.red[0])),
+                ladders: this.ladders.filter(e => near(o).some(i => ahead(e, i))),
+            }));
+            if (outcomes.every(o => o.pivots.length || o.ladders.length)) this.creationsByStone[creation.red[0]].push({ creation, outcomes });
+        }
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
         this.byCell = region.hexes.map(() => []);
@@ -359,7 +393,7 @@ export class Solver {
         // the edge is enough.
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean)) {
-            const blue = patterns.filter(p => !p.helpers?.length && !p.pivot && !p.ladder);
+            const blue = patterns.filter(p => !p.helpers?.length && !p.pivot && !p.ladder && !p.creation);
             this.walls = alternative.filter(t => t !== EDGE).map(t => new Walls(region, region.hexes[t], blue));
         }
     }
@@ -470,15 +504,21 @@ export class Solver {
         }
     }
 
+    /** Bitsets of the red and the blue cells. */
+    private colours(state: Uint8Array) {
+        const red = new Int32Array(this.words), blue = new Int32Array(this.words);
+        for (let i = 0; i < this.region.size; i++) {
+            if (state[i] === RED) red[i >> 5] |= 1 << (i & 31);
+            if (state[i] === BLUE) blue[i >> 5] |= 1 << (i & 31);
+        }
+        return { red, blue };
+    }
+
     private links(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
         const { words, masks } = this;
-        const red = new Int32Array(words), blue = new Int32Array(words);
-        for (let i = 0; i < n; i++) {
-            if (state[i] === RED) red[i >> 5] |= 1 << (i & 31);
-            if (state[i] === BLUE) blue[i >> 5] |= 1 << (i & 31);
-        }
+        const { red, blue } = this.colours(state);
         const add = (instance: Instance) => {
             const groups = new Set(instance.red.map(i => group[i]));
             if (instance.edge) groups.add(n);
@@ -497,7 +537,7 @@ export class Solver {
             if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
             if (!instance.carrier.some(i => state[i] === BLUE)) add(instance);
         }
-        result.push(...this.pivotLinks(state, group, red, blue), ...this.ladderLinks(state, group));
+        result.push(...this.pivotLinks(state, group, red, blue), ...this.ladderLinks(state, group), ...this.creationLinks(state, group));
         if (!this.orRule) return result;
         const doubles = doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
@@ -596,10 +636,10 @@ export class Solver {
      * through cells outside the pivot's. Wherever Blue plays, Red either connects A, or plays B,
      * connects it to the edge, and B joins A's group.
      */
-    private pivotLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
+    private pivotLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array, pivots = this.pivots): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        for (const pivot of this.pivots) {
+        for (const pivot of pivots) {
             const b = pivot.pivot!;
             const a = group[pivot.red[0]];
             if (state[pivot.red[0]] !== RED || a === n || pivot.helpers.some(i => state[i] !== RED)) continue;
@@ -623,11 +663,11 @@ export class Solver {
      * ladder's row and below; a ladder on row j also needs the cells below row j-1 in the j-2
      * columns behind its stone (fewer on row 4, see ladders.ts).
      */
-    private ladderLinks(state: Uint8Array, group: Int32Array): Link[] {
+    private ladderLinks(state: Uint8Array, group: Int32Array, ladders = this.ladders): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
         const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
-        for (const escape of this.ladders) {
+        for (const escape of ladders) {
             const { row, step, down, reach } = escape.ladder!;
             if (escape.helpers.some(i => state[i] !== RED) || escape.grounded!.some(i => group[i] !== n)) continue;
             // The cells of the column of cell i, on the ladder's row, from `from` cells down.
@@ -651,6 +691,47 @@ export class Solver {
                     result.push({ groups: [group[stone], n], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
                 break;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * A ladder creation template joins its stones' group to the edge if every ladder it can leave
+     * Red goes on, by a pivot or a ladder link, to the edge without the template's other cells.
+     * Wherever Blue plays inside the template, Red answers there until Red is connected or has one
+     * of those ladders; if Blue plays outside it first, Red connects inside it (test-solver.ts
+     * checks this of every creation template). So Blue's stones never touch the continuation of
+     * the ladder Red gets.
+     */
+    private creationLinks(state: Uint8Array, group: Int32Array): Link[] {
+        const n = this.region.size;
+        const result: Link[] = [];
+        for (let stone = 0; stone < n; stone++) {
+            if (state[stone] !== RED || group[stone] === n) continue;
+            for (const { creation, outcomes } of this.creationsByStone[stone]) {
+                if ([...creation.red, ...creation.helpers].some(i => state[i] !== RED)) continue;
+                if (creation.carrier.some(i => state[i] === BLUE)) continue;
+                const carrier = new Set(creation.carrier.filter(i => state[i] === EMPTY));
+                const goesOn = creation.creation!.every(({ stone: a, clear, next }, k) => {
+                    if (next !== undefined && state[next] !== EMPTY) return false;
+                    const s = state.slice();
+                    for (const i of creation.carrier) if (s[i] === EMPTY && !clear.includes(i)) s[i] = BLUE;
+                    s[a] = RED;
+                    if (next !== undefined) s[next] = RED;
+                    // Red's stones inside the template join the ladder stone to the template's stones.
+                    const g = redGroups(this.region, s);
+                    const [home, ladder] = [g[stone], g[a]];
+                    if (home === n || ladder === n) return true;
+                    for (let i = 0; i < g.length; i++) if (g[i] === ladder) g[i] = home;
+                    const { red, blue } = this.colours(s);
+                    const link = [...this.pivotLinks(s, g, red, blue, outcomes[k].pivots), ...this.ladderLinks(s, g, outcomes[k].ladders)]
+                        .find(l => l.groups.includes(home) && l.groups.includes(n));
+                    link?.carrier.forEach(i => carrier.add(i));
+                    if (next !== undefined) carrier.add(next);
+                    return !!link;
+                });
+                if (goesOn) result.push({ groups: [group[stone], n], carrier: [...carrier], pattern: creation.pattern });
             }
         }
         return result;

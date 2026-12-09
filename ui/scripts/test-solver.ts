@@ -20,7 +20,8 @@ import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templa
 import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
-import { BLUE, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
+import { BLUE, clear, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
+import { goalOf, positionFromHexboard } from '../src/templates/template.js';
 import { readProofs } from './proofs.js';
 
 const GOLDEN = 'scripts/solver-golden.json';
@@ -73,6 +74,7 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
 };
 
 const library: Pattern[] = allPatterns();
+const records = readProofs();
 const isProblem = (card: Card | null): card is Card => !!card && ['template', 'pivot', 'puzzle'].includes(card.kind);
 const diagrams = [...CARDS, ...(catalogue as Entry[]).map(entry => cardOf(entry, () => true))].filter(isProblem);
 
@@ -102,7 +104,7 @@ for (const card of diagrams) {
 }
 console.log(`exhaustive: ${checked} positions, ${Math.round((performance.now() - exhaustiveStart) / 1000)} s`);
 
-const pivots = new Set(library.filter(p => p.pivot).map(p => p.id));
+const pivots = new Set(library.filter(p => p.pivot || p.creation).map(p => p.id));
 let linked = 0;
 for (const card of diagrams) {
     const { region, start, goal } = setupOf(card);
@@ -118,11 +120,37 @@ for (const card of diagrams) {
         linked++;
         if (!minimax(solver, s, BLUE, new Map())) {
             failures++;
-            console.log(`links: ${card.id} ${s.join('')}: a pivot link joins a position Blue wins`);
+            console.log(`links: ${card.id} ${s.join('')}: a pivot or creation link joins a position Blue wins`);
         }
     }
 }
-console.log(`links: ${linked} positions joined by a pivot`);
+console.log(`links: ${linked} positions joined by a pivot or a creation template`);
+
+// What makes a creation template a link (Solver.creationLinks): if Blue plays outside it before
+// Red has a ladder, Red connects inside it. Blue playing outside is the cell `pass`, which Red
+// may not take; once it is Blue's, a ladder no longer counts.
+const expand = (Solver.prototype as unknown as { expand: (s: Uint8Array, toMove: Colour) => boolean | number[] }).expand;
+let pass = -1;
+(Solver.prototype as unknown as { expand: typeof expand }).expand = function (this: Solver, s, toMove) {
+    const moves = expand.call(this, s, toMove);
+    if (toMove !== RED || typeof moves === 'boolean') return moves;
+    const kept = moves.filter(m => m !== pass);
+    return kept.length ? kept : false;
+};
+for (const pattern of library.filter(p => p.creation)) {
+    const position = positionFromHexboard(problemById.get(pattern.id)!.hexboard);
+    const region = new Region([...position.region, { c: 100, r: 3 }], true);
+    pass = region.size - 1;
+    const goal = goalOf(position, region).map(alternative => alternative.includes(EDGE) ? alternative : [...alternative, clear(pass)]);
+    const start = new Uint8Array(region.size);
+    for (const h of position.red) start[region.at(h)!] = RED;
+    const record = records[pattern.id];
+    if (new Solver(region, goal, record.library.map(l => lemmaOf(problemById.get(l)!)!)).tryRedWins(start, BLUE, 100 * GOLDEN_NODES) !== true) {
+        failures++;
+        console.log(`creation: ${pattern.id}: Blue playing outside it first is not shown to let Red connect`);
+    }
+}
+(Solver.prototype as unknown as { expand: typeof expand }).expand = expand;
 
 // A 3rd row ladder stone, the cells below it, the 1st row cell behind and the next column: after
 // any Blue move but the block and the cell under it, Red to move connects within these cells.
@@ -201,7 +229,6 @@ const fingerprint = (id: string, record: TemplateProofs) => {
 };
 
 const goldenStart = performance.now();
-const records = readProofs();
 if (process.argv.includes('--update')) {
     const golden: Record<string, unknown> = {};
     for (const id of Object.keys(records).sort()) {
