@@ -66,26 +66,28 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
     const covers = (s: Uint8Array, extra: number): boolean => {
         if (s[extra] !== EMPTY) return false;
         const memo = new Map<string, boolean>();
-        const holds = (t: Uint8Array, mover: Colour): boolean => {
-            const k = key(t) + mover;
+        // `shadow`: the same moves played without `extra`, where the stored proof looks Red's move up.
+        // It differs from t with `extra` emptied once the solver fills cells that `extra` made dead.
+        const holds = (t: Uint8Array, shadow: Uint8Array | null, mover: Colour): boolean => {
+            const k = key(t) + (shadow ? key(shadow) : '-') + mover;
             if (memo.has(k)) return memo.get(k)!;
             const moves = expand(t, mover);
             let result: boolean;
             if (typeof moves === 'boolean') result = moves;
-            else if (mover === BLUE) result = moves.every(m => holds(child(t, m, BLUE), RED));
-            else {
-                // The stored move, looked up as if `extra` were still empty.
+            else if (mover === BLUE) {
+                result = moves.every(m => holds(child(t, m, BLUE), shadow && (shadow[m] === EMPTY ? child(shadow, m, BLUE) : shadow[m] === BLUE ? shadow : null), RED));
+            } else {
                 const u = t.slice();
                 u[extra] = EMPTY;
-                const m = answer(u);
-                result = m !== undefined && t[m] === EMPTY && holds(child(t, m, RED), BLUE);
+                const m = (shadow && proof[diff(shadow)]) ?? answer(u);
+                result = m !== undefined && t[m] === EMPTY && holds(child(t, m, RED), shadow && shadow[m] === EMPTY ? child(shadow, m, RED) : null, BLUE);
             }
             memo.set(k, result);
             return result;
         };
         const t = s.slice();
         t[extra] = BLUE;
-        return holds(steps.filled.call(solver, t), RED);
+        return holds(steps.filled.call(solver, t), s, RED);
     };
 
     const nodes = new Map<string, Node>();
