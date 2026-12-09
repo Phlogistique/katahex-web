@@ -101,12 +101,15 @@ The board only draws the bottom edge. Diagrams with a right, top or left edge ar
 
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
-an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites. It has 387 entries
+an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites, and `suspect`
+when we think the entry is wrong, saying why. It has 387 entries
 today: 114 edge templates, 23 interior, 19 pivoting, 27 ladder creation, 77 ladder escape, 34
 switchbacks, 4 foldbacks, 56 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
 
 Decisions about the data:
 
+- **Ladder creation template 4th row (e) is suspect**: against one Blue intrusion the solver finds
+  no answer for Red under any ladder definition we tried (its `suspect` field gives the line).
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the

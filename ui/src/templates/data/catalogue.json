@@ -1914,7 +1914,8 @@
    "contents": "R b1 S red:(d1 d2 d3 d4) E →:(d1 d2 d3 d4)"
   },
   "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
-  "prerequisites": []
+  "prerequisites": [],
+  "suspect": "If Blue plays the 1st row cell two columns left of the arrowed column (b4), the solver finds no answer for Red, even with up to 4 empty columns added ahead, the ladder allowed to start a column earlier, or III1b and IV1d as threats. Red's best try is the 3rd row cell next to the stone (c2); Blue then takes the arrowed cell on the 2nd row (d3)."
  },
  {
   "id": "ladder-creation-template-5th-row-a",

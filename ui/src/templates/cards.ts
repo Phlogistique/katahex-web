@@ -182,6 +182,8 @@ export interface Entry {
     hexboard: Record<string, string>;
     meaning: string;
     prerequisites: string[];
+    /** Why we think the entry is wrong, if we do. */
+    suspect?: string;
 }
 
 /** The catalogue's categories the trainer has exercises for, in the order it teaches them. */
