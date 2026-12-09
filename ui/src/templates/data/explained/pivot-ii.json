@@ -1,0 +1,1 @@
+{"root":"10000","nodes":{"10000":{"must":[],"threats":[{"move":2,"area":[2],"patterns":[]},{"move":1,"area":[1,3,4],"patterns":["edge-ii"]}],"groups":[]}}}

@@ -1,0 +1,20 @@
+/// <reference types="vite/client" />
+/** The proofs the proof page shows (ProofApp.vue), written by scripts/explain-proofs.ts. */
+
+export interface ExplainedNode {
+    must: number[];
+    threats: { move: number; area: number[]; patterns: string[] }[];
+    groups: { blue: number[]; line: number[]; next: string }[];
+    chain?: { pattern: string; cells: number[] }[];
+}
+
+export interface Explained {
+    root: string;
+    nodes: Record<string, ExplainedNode>;
+}
+
+const files = import.meta.glob<Explained>('./data/explained/*.json', { import: 'default' });
+
+/** By template id: loads its proof. */
+export const EXPLAINED: Record<string, () => Promise<Explained>> = Object.fromEntries(
+    Object.entries(files).map(([path, load]) => [path.replace(/^.*\/(.+)\.json$/, '$1'), load]));

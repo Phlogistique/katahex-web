@@ -1,0 +1,1 @@
+{"root":"0010010002222211","nodes":{"0010010002222211":{"must":[6],"threats":[{"move":7,"area":[7,8,6],"patterns":["edge-ii"]},{"move":0,"area":[0,1,3,6,4],"patterns":["or"]}],"groups":[{"blue":[6],"line":[3],"next":"0011012002222211"}]},"0011012002222211":{"must":[],"threats":[],"groups":[],"chain":[{"pattern":"bridge","cells":[7,0]},{"pattern":"double","cells":[1,4]}]}}}

@@ -11,6 +11,7 @@ import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
 import { defenceSetupOf, drawingMatches, type Known, type Lemma, type Setup, setupOf } from './engine.js';
+import { EXPLAINED } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
@@ -938,6 +939,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
                 </template>
                 <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
+                <p v-if="EXPLAINED[task.card.id]"><a :href="`#proof/${task.card.id}`" target="_blank">See its proof</a></p>
                 <button @click="advance">Start</button>
             </template>
 

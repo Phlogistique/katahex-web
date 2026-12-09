@@ -1,0 +1,1 @@
+{"root":"1000110","nodes":{"1000110":{"must":[3],"threats":[{"move":3,"area":[3],"patterns":[]}],"groups":[{"blue":[3],"line":[1],"next":"1102110"}]},"1102110":{"must":[],"threats":[],"groups":[],"chain":[{"pattern":"double","cells":[2,6]}]}}}
