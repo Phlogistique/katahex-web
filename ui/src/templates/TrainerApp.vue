@@ -19,7 +19,7 @@ import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { bothLadders, laddersOf, positionFromHexboard, sidesOf } from './template.js';
 
-type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells' | 'kill';
+type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'stones' | 'cells' | 'kill';
 const KILLS: Record<string, Proof> = kills;
 interface Task {
     card: Card;
@@ -31,8 +31,14 @@ interface Task {
     arrival?: number;
 }
 
+/** Templates whose name says their shape: the player draws them whole. Others are drawn in two exercises, carrier and stones. */
+const DRAWN_WHOLE = new Set(['bridge', 'ziggurat', 'wheel', 'crescent', 'trapezoid']);
 const INTRODUCED = 'hex-templates-introduced';
-const items = ref<Record<string, ItemState>>(loadItems());
+/** A template's draw item, if it is no longer drawn whole, passes its schedule to both its exercises. */
+const items = ref<Record<string, ItemState>>(Object.fromEntries(Object.entries(loadItems()).flatMap(([id, item]) => {
+    const card = id.match(/^(.*)\/draw$/)?.[1];
+    return card && !DRAWN_WHOLE.has(card) ? [[`${card}/carrier`, item], [`${card}/stones`, item]] : [[id, item]];
+})));
 const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
 
 const now = ref(Date.now());
@@ -96,7 +102,8 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
             const side = arrival ? `${arrival}/` : '';
             defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
         }
-        const draw = card.kind === 'template' ? [{ card, kind: 'draw' as const, item: `${card.id}/draw` }] : [];
+        const draw = card.kind !== 'template' ? [] : (DRAWN_WHOLE.has(card.id) ? ['draw' as const] : ['carrier' as const, 'stones' as const])
+            .map(kind => ({ card, kind, item: `${card.id}/${kind}` }));
         return [...draw, ...space, ...shuffle(defend)];
     }
     if (card.kind === 'escape') {
@@ -282,7 +289,7 @@ const start = async (t: Task) => {
         message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone; drag to colour several.`;
     } else if (t.kind === 'carrier') {
         const { position, region, start } = setup.value;
-        const entry = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
+        const entry = t.card.kind === 'template' ? [] : region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
         drawStones.value = entry.length > 0;
         const stones = [...drawStones.value ? [] : position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
         // A pivot's empty B: shown, and painted like any carrier cell.
@@ -305,7 +312,16 @@ const start = async (t: Task) => {
             ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
             : t.card.kind === 'pivot'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
+            : t.card.kind === 'template'
+            ? `Paint the carrier of ${t.card.name} around its stones: tap or drag.`
             : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
+    } else if (t.kind === 'stones') {
+        const { position, region, start } = setup.value;
+        given.value = new Map(position.blue.map(h => [hexKey(h), { fill: 'blue' }]));
+        wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE ? [] : [[hexKey(h), start[i] === RED ? 'stone' : 'carrier'] as const]));
+        drawHexes.value = blankBoard(setup.value);
+        drawing.value = new Map([...wanted.keys()].map(k => [k, 'carrier']));
+        message.value = `Place the stones of ${t.card.name} on its carrier: tap a cell for a red stone.`;
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
@@ -389,7 +405,7 @@ const patternName = (id: string) => id === 'double' ? 'two common empty neighbou
 const tap = async (h: Hex) => {
     const t = task.value;
     if (!t || busy.value || finished.value || branchWaiting.value) return;
-    if (t.kind === 'draw' || t.kind === 'carrier') return tapDrawing(h);
+    if (t.kind === 'draw' || t.kind === 'carrier' || t.kind === 'stones') return tapDrawing(h);
     const i = setup.value!.region.at(h);
     if (i === undefined) return;
     if (t.kind === 'cells') {
@@ -683,8 +699,11 @@ const tapDrawing = (h: Hex) => {
     if (fixed(k)) return;
     const next = new Map(drawing.value);
     const current = next.get(k);
-    if (current === undefined) next.set(k, 'carrier');
-    else if (current === 'carrier' && (task.value!.kind === 'draw' || drawStones.value)) next.set(k, 'stone');
+    const kind = task.value!.kind;
+    // On the stones exercise, only the carrier's cells can change, between carrier and stone.
+    if (current === undefined) { if (kind !== 'stones') next.set(k, 'carrier'); }
+    else if (current === 'carrier' && (kind !== 'carrier' || drawStones.value)) next.set(k, 'stone');
+    else if (kind === 'stones') next.set(k, 'carrier');
     else next.delete(k);
     drawing.value = next;
 };
@@ -694,6 +713,7 @@ const fixed = (k: string) => ['red', 'blue'].includes(given.value.get(k)?.fill ?
 /** A drag gives every cell it passes over what the cell it started on now is. */
 const paintDrawing = (h: Hex, from: Hex) => {
     if (fixed(hexKey(h)) || fixed(hexKey(from))) return;
+    if (task.value!.kind === 'stones' && !drawing.value.has(hexKey(h))) return;
     const next = new Map(drawing.value);
     const value = next.get(hexKey(from));
     if (value) next.set(hexKey(h), value);
@@ -701,22 +721,47 @@ const paintDrawing = (h: Hex, from: Hex) => {
     drawing.value = next;
 };
 
-const checkDrawing = () => {
+const checkDrawing = async () => {
     const t = task.value!;
+    if (busy.value) return;
     const took = elapsed();
     const cells = [...drawing.value];
     const parse = (k: string): Hex => { const [c, r] = k.split(',').map(Number); return { c, r }; };
-    const stones = cells.filter(([, v]) => v === 'stone').map(([k]) => parse(k));
+    const stones = t.kind === 'carrier' ? setup.value!.position.red : cells.filter(([, v]) => v === 'stone').map(([k]) => parse(k));
     const carrier = cells.filter(([, v]) => v === 'carrier').map(([k]) => parse(k));
-    if (t.kind === 'carrier') return checkCarrier(took);
+    if (t.kind === 'carrier' && t.card.kind !== 'template') return checkCarrier(took);
     if (drawingMatches(t.card, stones, carrier)) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, setup.value!.position.region.length));
-    } else {
+        return;
+    }
+    const other = await otherTemplate(t.card, stones, carrier);
+    if (other) message.value = `${other} Try again.`;
+    else if (t.kind !== 'draw') checkCarrier(took);
+    else {
         reveal.value = true;
         message.value = 'Not quite. Here it is:';
         finish(1);
     }
+};
+
+/** What a drawing that is not the card's template gets right: it is another template, or a valid one. */
+const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[]): Promise<string | null> => {
+    if (!stones.length) return null;
+    const connectsAll = (other: Card) => {
+        const position = positionFromHexboard(other.hexboard);
+        return other.kind === 'template' && position.terminals.length === position.red.length && !laddersOf(position).length;
+    };
+    const templates = CARDS.filter(connectsAll);
+    const same = templates.find(other => drawingMatches(other, stones, carrier));
+    if (same) return `That is ${same.name}, a valid template, but not ${card.name}.`;
+    const inside = [card, ...templates].find(other => drawingMatches(other, stones, carrier, false));
+    if (inside) return `Valid, but not minimal: ${inside.name} needs only some of these cells.`;
+    busy.value = true;
+    const wins = await call('drawingWins', card.id, stones, carrier);
+    busy.value = false;
+    if (wins) return `Valid, but this is not ${card.name}.`;
+    return wins === undefined ? `This is not ${card.name}, and I could not check in time whether it is valid.` : null;
 };
 
 const checkCarrier = (took: number) => {
@@ -735,7 +780,7 @@ const checkCarrier = (took: number) => {
 
 const giveUp = () => {
     reveal.value = true;
-    if (task.value!.kind === 'carrier') drawing.value = new Map(wanted);
+    if (task.value!.kind === 'carrier' || task.value!.kind === 'stones') drawing.value = new Map(wanted);
     message.value = 'Here it is:';
     finish(0);
 };
@@ -945,7 +990,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <button @click="advance">Start</button>
             </template>
 
-            <template v-else-if="task.kind === 'draw' || task.kind === 'carrier'">
+            <template v-else-if="task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones'">
                 <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
                 <p>{{ message }}</p>
                 <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
