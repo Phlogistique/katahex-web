@@ -910,6 +910,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                             @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
                         <span v-if="inOrder" class="status category">{{ card.category }}</span>
                         <span class="status">{{ describe(card) }}</span>
+                        <a v-if="EXPLAINED[card.id]" class="status" :href="`#proof/${card.id}`" target="_blank">proof</a>
                     </li>
                 </ul>
             </section>
