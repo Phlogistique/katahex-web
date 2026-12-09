@@ -138,7 +138,7 @@ const reachedOtherwise = computed(() => {
                 <button class="link" @click="firstLine(current.key)">see the line that first reaches it</button>.
             </p>
             <HexBoard :hexes="setup.region.hexes" :look="look" :edge="edge" @tap="tap" />
-            <p v-if="current.before !== null" class="small">
+            <p v-if="current.before !== null && current.group !== AS" class="small">
                 Numbers: the moves since n°{{ numberOf(current.before) }}, Blue first.
                 = : Blue's other moves that Red answers the same way. × : cells no one needs, filled for Blue.
             </p>
