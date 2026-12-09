@@ -37,8 +37,14 @@ const MAX_STORED = 600;
 const BIG = 400000;
 /** For trying a split: a link that takes longer is not worth showing apart. */
 const SPLIT_BUDGET = 3000;
+/** For trying Red's answers: an answer whose proof takes longer is not worth showing. */
+const CHOICE_BUDGET = 2000;
+/** How many of a Blue move's winning answers, the smallest proofs first, Red's choice weighs. */
+const CHOICES = 4;
 
 interface Threat { move: number; area: number[]; patterns: string[] }
+/** Red's moves by a proof keyed from `base`; `from`: Red's move before it, from that position. */
+interface Strategy { base: Uint8Array; proof: Record<string, number>; from?: { state: Uint8Array; move: number } }
 interface Group { blue: number[]; line: number[]; next: string }
 interface Node {
     must: number[];
@@ -73,8 +79,8 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         expand(s: Uint8Array, mover: Colour): boolean | number[];
         child(s: Uint8Array, m: number, mover: Colour): Uint8Array;
         filled(s: Uint8Array): Uint8Array;
-        /** Red's strategies: a proof and the position its moves are keyed from. */
-        proofs: { base: Uint8Array; proof: Record<string, number> }[];
+        /** Red's strategies, the most recent first. */
+        proofs: Strategy[];
     }
     const parts: Part[] = [];
     const partOf = (g: Goal): number => {
@@ -105,13 +111,31 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const chain = solver.chain(t);
         return chain && { move: m, area: [m, ...chain.carrier], patterns: chain.links.map(l => l.pattern) };
     };
-    /** Red's move in s (Red to move) by a known strategy, if one covers s. */
-    const lookup = (p: number, s: Uint8Array): number | undefined => {
-        for (const { base, proof } of parts[p].proofs) {
-            const m = proof[diff(base, s)];
+    /** Red's move in s (Red to move) by a strategy. */
+    const moveOf = ({ base, proof, from }: Strategy, s: Uint8Array) => from && key(from.state) === key(s) ? from.move : proof[diff(base, s)];
+    /** Red's move in s by `first`, or else by a known strategy, if one covers s. */
+    const lookup = (p: number, s: Uint8Array, first?: Strategy): number | undefined => {
+        for (const strategy of first ? [first, ...parts[p].proofs] : parts[p].proofs) {
+            const m = moveOf(strategy, s);
             if (m !== undefined && s[m] === EMPTY) return m;
         }
         return undefined;
+    };
+    /**
+     * Red's winning answers in s (Red to move) that a short search finds, each with its strategy
+     * and its size: Red's moves in its proof.
+     */
+    const answers = (p: number, s: Uint8Array): { strategy: Strategy; size: number }[] => {
+        const { solver, child } = parts[p];
+        const found = [];
+        for (let m = 0; m < s.length; m++) {
+            if (s[m] !== EMPTY) continue;
+            const t = child(s, m, RED);
+            if (solver.tryRedWins(t, BLUE, CHOICE_BUDGET) !== true) continue;
+            const proof = solver.proofOf(t, BLUE);
+            found.push({ strategy: { base: t, proof, from: { state: s, move: m } }, size: Object.keys(proof).length });
+        }
+        return found.sort((a, b) => a.size - b.size).slice(0, CHOICES);
     };
     /** Red's move in s: a known one, one that connects at once, or else a new search's. */
     const answer = (p: number, s: Uint8Array): number => {
@@ -119,11 +143,11 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         if (known !== undefined) return known;
         const { solver } = parts[p];
         if (solver.tryRedWins(s, RED, BIG) !== true) throw new Error(`${id}: no win found`);
-        parts[p].proofs.push({ base: s, proof: solver.proofOf(s, RED) });
+        parts[p].proofs.unshift({ base: s, proof: solver.proofOf(s, RED) });
         return lookup(p, s)!;
     };
-    /** Whether Red's known strategy from `s` (Red to move) still wins with Blue also on `extra`. */
-    const covers = (p: number, s: Uint8Array, extra: number): boolean => {
+    /** Whether Red's strategy from `s` (Red to move) still wins with Blue also on `extra`. */
+    const covers = (p: number, s: Uint8Array, extra: number, first?: Strategy): boolean => {
         if (s[extra] !== EMPTY) return false;
         const { expand, child, filled } = parts[p];
         const memo = new Map<string, boolean>();
@@ -140,7 +164,7 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
             } else {
                 const u = t.slice();
                 u[extra] = EMPTY;
-                const m = (shadow && lookup(p, shadow)) ?? lookup(p, u);
+                const m = (shadow && lookup(p, shadow, first)) ?? lookup(p, u, first);
                 result = m !== undefined && t[m] === EMPTY && holds(child(t, m, RED), shadow && shadow[m] === EMPTY ? child(shadow, m, RED) : null, BLUE);
             }
             memo.set(k, result);
@@ -243,18 +267,27 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         node.must = moves === true ? [] : moves;
         node.threats = explainMust(p, s, new Set(node.must));
         if (moves === true) return k;
-        if (!parts[p].proofs.some(({ base, proof }) => moves.every(b => proof[diff(base, child(s, b, BLUE))] !== undefined))) {
+        if (!parts[p].proofs.some(strategy => moves.every(b => moveOf(strategy, child(s, b, BLUE)) !== undefined))) {
             // No strategy knows this position (the stored proof stops at a split's link): search one.
             if (solver.tryRedWins(s, BLUE, BIG) !== true) throw new Error(`${id}: no win found`);
             parts[p].proofs.push({ base: s, proof: solver.proofOf(s, BLUE) });
         }
-        // For each Blue move, the Blue moves its strategy also beats.
+        // Red's answer: for a Blue move b, among a few that win, the one whose proof is the
+        // smallest for each Blue move its strategy beats, b's included.
         const afters = new Map(moves.map(b => [b, child(s, b, BLUE)]));
-        const beaten = new Map(moves.map(b => [b, moves.filter(o => o === b || covers(p, afters.get(b)!, o))]));
+        const options = new Map(moves.map(b => [b, answers(p, afters.get(b)!)]));
         const left = new Set(moves);
         while (left.size) {
-            const count = (b: number) => beaten.get(b)!.filter(o => left.has(o)).length;
-            const best = [...left].sort((a, b) => count(b) - count(a))[0];
+            let pick: { best: number; strategy?: Strategy; beaten: number[]; score: number } | null = null;
+            for (const b of left) {
+                for (const { strategy, size } of [...options.get(b)!, { strategy: undefined, size: Infinity }]) {
+                    const beaten = [...left].filter(o => o === b || covers(p, afters.get(b)!, o, strategy));
+                    const score = (size + 1) / beaten.length;
+                    if (!pick || score < pick.score) pick = { best: b, strategy, beaten, score };
+                }
+            }
+            const { best, strategy, beaten } = pick!;
+            if (strategy) parts[p].proofs.unshift(strategy);
             let t = afters.get(best)!;
             const line: number[] = [];
             for (;;) {
@@ -269,7 +302,7 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
             const next = visit(p, t, off);
             const used = new Set([...line, ...support(next)]);
             const group = { blue: [best], line, next };
-            const blue = [best, ...beaten.get(best)!.filter(o => o !== best && left.has(o) && !used.has(o) && beats(p, group, s, o))];
+            const blue = [best, ...beaten.filter(o => o !== best && !used.has(o) && beats(p, group, s, o))];
             blue.forEach(o => left.delete(o));
             node.groups.push({ ...group, blue });
         }
