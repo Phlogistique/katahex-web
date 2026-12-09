@@ -11,6 +11,8 @@
  *     --add=id,id proves only those, with OFFLINE_BUDGET if needed, and adds them to the stored
  *     results, with every stored template smaller than each as its library. Templates tried with
  *     OFFLINE_BUDGET also get it for the minimality proofs that MINIMALITY_BUDGET leaves undecided.
+ *     --after=id goes on with the templates after that one, keeping the stored results: the
+ *     results are saved after each template, so a run that stops can resume.
  *   - src/templates/data/proofs.json: for each proven template, Red's moves that win (validity),
  *     and for each empty cell, Blue's moves that win once Blue owns it (minimality); a red stone
  *     that is not a terminal is removed instead. scripts/check-proofs.ts checks them.
@@ -34,6 +36,8 @@ const MAX_EMPTY = 40;
 const MINIMALITY_BUDGET = 10 * BUDGET;
 const OFFLINE_BUDGET = 100 * BUDGET;
 const added = process.argv.find(arg => arg.startsWith('--add='))?.slice('--add='.length).split(',');
+const after = process.argv.find(arg => arg.startsWith('--after='))?.slice('--after='.length);
+const resumed = !!(added || after);
 const retried = (id: string) => process.argv.includes('--offline') || PROVEN_OFFLINE.has(id) || !!added?.includes(id);
 const entries = catalogue as Entry[];
 const fromCatalogue = new Set(entries.map(entry => entry.id));
@@ -44,20 +48,21 @@ const candidates = [
     ...[...CARDS, ...SILENT_ESCAPES].filter(card => escapeOf(card)),
 ].map(card => ({ card, size: proofSetupOf(card).region.size })).sort((a, b) => a.size - b.size);
 
-const proved = new Set<string>(added ? [...PROVEN, ...PROVEN_OFFLINE] : []);
-const offline = new Set<string>(added ? PROVEN_OFFLINE : []);
-const proofs: Record<string, TemplateProofs> = added ? stored as Record<string, TemplateProofs> : {};
-const lemmas: { size: number; id: string; pattern: Pattern }[] = added
+const proved = new Set<string>(resumed ? [...PROVEN, ...PROVEN_OFFLINE] : []);
+const offline = new Set<string>(resumed ? PROVEN_OFFLINE : []);
+const proofs: Record<string, TemplateProofs> = resumed ? stored as Record<string, TemplateProofs> : {};
+const lemmas: { size: number; id: string; pattern: Pattern }[] = resumed
     ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaOf(card)! })).filter(l => l.pattern)
     : [];
-// Saved after each proof, so that an interrupted run can go on with --add.
+// Saved after each proof, so that an interrupted run can go on with --after.
 const save = () => {
     const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
     writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
     writeFileSync('src/templates/data/proved-offline.json', list(offline));
     writeFileSync('src/templates/data/proofs.json', `${JSON.stringify(proofs)}\n`);
 };
-for (const { card, size } of candidates.filter(({ card }) => !added || added.includes(card.id))) {
+const start = after ? candidates.findIndex(({ card }) => card.id === after) + 1 : 0;
+for (const { card, size } of candidates.slice(start).filter(({ card }) => !added || added.includes(card.id))) {
     const { region, arrivals, cells, paths } = proofSetupOf(card);
     const empty = arrivals[0].start.filter(colour => colour === EMPTY).length;
     if (empty > MAX_EMPTY && !PROVEN_OFFLINE.has(card.id) && !added?.includes(card.id)) continue;
