@@ -7,7 +7,7 @@ import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
-import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, regionOf, sidesOf } from './template.js';
+import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -615,14 +615,14 @@ export class CardEngine {
 
 /**
  * Whether a drawing is the template, anywhere on the board and either way round: the same stones
- * and the same carrier.
+ * and the same carrier, or with `exact` false, a carrier that holds the template's.
  */
-export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[]): boolean => {
+export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact = true): boolean => {
     const position = positionFromHexboard(card.hexboard);
-    const stoneKeys = new Set(position.red.map(hexKey));
+    const stoneKeys = new Set([...position.red, ...position.blue].map(hexKey));
     const wantedStones = position.red;
     const wantedCarrier = position.region.filter(h => !stoneKeys.has(hexKey(h)));
-    if (stones.length !== wantedStones.length || carrier.length !== wantedCarrier.length || stones.length === 0) return false;
+    if (stones.length !== wantedStones.length || (exact ? carrier.length !== wantedCarrier.length : carrier.length < wantedCarrier.length) || stones.length === 0) return false;
     const drawn = new Set([...stones.map(h => `R${hexKey(h)}`), ...carrier.map(h => `C${hexKey(h)}`)]);
     for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
         const s = wantedStones.map(transform), c = wantedCarrier.map(transform);
@@ -634,4 +634,19 @@ export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[]): boole
         }
     }
     return false;
+};
+
+/**
+ * Whether Red, Blue to move, connects a drawing's stones in its cells, with the card's Blue
+ * stones. With the card's own stones the card's goal applies, otherwise every stone must connect.
+ */
+export const drawingWins = (card: Card, stones: Hex[], carrier: Hex[]): boolean | undefined => {
+    const diagram = positionFromHexboard(card.hexboard);
+    const keys = new Set(stones.map(hexKey));
+    const region = [...stones, ...carrier, ...diagram.blue];
+    const position: Position = diagram.red.length === stones.length && diagram.red.every(h => keys.has(hexKey(h)))
+        ? { ...diagram, region }
+        : { ...diagram, region, red: stones, terminals: stones, anyOf: false, labels: new Map() };
+    const problem = problemOf(position);
+    return new Solver(problem.region, problem.goal, allPatterns()).tryRedWins(problem.state, BLUE, BUDGET);
 };
