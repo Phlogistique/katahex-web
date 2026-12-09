@@ -23,7 +23,7 @@ import catalogue from './data/catalogue.json';
 import offlineIds from './data/proved-offline.json';
 import kills from './data/kills.json';
 import provenIds from './data/proved.json';
-import { laddersOf, positionFromHexboard } from './template.js';
+import { bothLadders, laddersOf, positionFromHexboard } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
 
@@ -251,7 +251,8 @@ const goalText = (hexboard: string): string => {
     if (ladders) {
         const stones = anyOf ? 'one of the stones marked ↑' : red.length === 1 ? 'the red stone' : terminals.length < red.length ? 'the stone marked ↑' : 'every red stone';
         return `Connect ${stones} to the edge, or get a ladder along the arrowed cells: a red stone there, joined to ${anyOf || red.length > 1 ? 'them' : 'it'}, that Blue must answer.`
-            + (ladders > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
+            + (bothLadders(position) ? ' Red gets both ladders: one, and the other too or one move away from it.'
+                : ladders > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
     }
     if (anyOf && edge) return 'Connect at least one of the stones marked ↑ to the edge.';
     const marked = terminals.length === 1 ? 'the stone marked ↑' : 'the stones marked with arrows';

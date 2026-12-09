@@ -17,7 +17,7 @@ import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
-import { laddersOf, positionFromHexboard } from './template.js';
+import { bothLadders, laddersOf, positionFromHexboard, sidesOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells' | 'kill';
 const KILLS: Record<string, Proof> = kills;
@@ -89,7 +89,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
         const defend: Task[] = [];
-        for (let arrival = 0; arrival < Math.max(1, laddersOf(positionFromHexboard(card.hexboard)).length); arrival++) {
+        for (let arrival = 0; arrival < sidesOf(positionFromHexboard(card.hexboard)); arrival++) {
             await call('open', card.id, knownIds(), arrival);
             const s = defenceSetupOf(card, arrival);
             const cells = await call('intrusions');
@@ -309,8 +309,9 @@ const start = async (t: Task) => {
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
-        const ladder = laddersOf(setup.value!.position)[t.arrival ?? 0];
-        message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get the ladder marked ${ladder.arrow}` : ''}.`;
+        const { position } = setup.value!;
+        const ladder = bothLadders(position) ? 'both ladders' : laddersOf(position)[t.arrival ?? 0] && `the ladder marked ${laddersOf(position)[t.arrival ?? 0].arrow}`;
+        message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get ${ladder}` : ''}.`;
     } else if (t.kind === 'solve') {
         message.value = t.card.note ?? 'Red to move: connect.';
     } else if (t.kind === 'sequence') {

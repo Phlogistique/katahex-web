@@ -75,13 +75,15 @@ export class Region {
      */
     readonly gaps: { p: number; q: number; x: number; y: number }[] = [];
 
-    constructor(readonly hexes: Hex[], hasEdge: boolean) {
+    /** `joined`: cells connected outside the region, such as a ladder creation template's ↑ stones. */
+    constructor(readonly hexes: Hex[], hasEdge: boolean, joined: Hex[] = []) {
         hexes.forEach((h, i) => this.index.set(hexKey(h), i));
         this.nbrs = hexes.map(h => neighbours(h).map(n => this.at(n)).filter((i): i is number => i !== undefined));
         this.onEdge = hexes.map(h => hasEdge && h.r === 1);
         this.edgeNode = hexes.length;
+        const others = joined.map(h => this.at(h)!);
         this.graph = [
-            ...this.nbrs.map((list, i) => this.onEdge[i] ? [...list, this.edgeNode] : list),
+            ...this.nbrs.map((list, i) => [...list, ...others.includes(i) ? others.filter(j => j !== i) : [], ...this.onEdge[i] ? [this.edgeNode] : []]),
             hexes.map((_, i) => i).filter(i => this.onEdge[i]),
         ];
         const onBoard = (h: Hex) => !hasEdge || h.r >= 1;

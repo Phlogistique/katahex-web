@@ -167,7 +167,7 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 240 cards: 140 templates (24 of them ladder creation templates), 18 pivots,
+Today the trainer has 241 cards: 141 templates (25 of them ladder creation templates), 18 pivots,
 57 ladder escapes, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
@@ -213,13 +213,20 @@ ladder stone may stand:
   pushes to the next cell. This is how Red still gets the ladder when Blue blocks under the stone
   first (4th row (a), against d3).
 
-The ladder stone may be joined by templates, as long as their carriers avoid the clear cells. With
-a ladder on each side Red picks the side: each side is a separate proof and a separate exercise.
-HexWiki claims more when both sides are shaded alike (Red gets both ladders); that is not proven.
+The ladder stone may be joined by templates, as long as their carriers avoid the clear cells. The
+stones marked ↑ are connected upwards, outside the diagram, so the solver's region joins them into
+one group (`regionOf`).
 
-Not proven: 4th row (e) (see its `suspect` field); 5th row (f), whose two ↑ stones the solver
-takes as separate goals, so a stone joined to one or the other by different cells does not count;
-and 6th row (c), which exceeds the trainer's budget. `ladders-notes.md` has the background.
+With a ladder on each side, HexWiki's shading says who decides (`bothLadders`):
+
+- **Shaded alike: Red gets both.** Red ends with a ladder on one side and, on the other, a ladder
+  too or one red move away from one, the two needing different cells (`bothGoals`). One proof, one
+  exercise.
+- **Shaded differently: Red picks the side.** Each side is a separate proof and a separate
+  exercise.
+
+Not proven: 4th row (e) (see its `suspect` field), and 6th row (c), which exceeds the trainer's
+budget. `ladders-notes.md` has the background.
 
 ## Card order
 
