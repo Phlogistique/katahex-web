@@ -50,10 +50,17 @@ const proofs: Record<string, TemplateProofs> = added ? stored as Record<string, 
 const lemmas: { size: number; id: string; pattern: Pattern }[] = added
     ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaOf(card)! })).filter(l => l.pattern)
     : [];
+// Saved after each proof, so that an interrupted run can go on with --add.
+const save = () => {
+    const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
+    writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
+    writeFileSync('src/templates/data/proved-offline.json', list(offline));
+    writeFileSync('src/templates/data/proofs.json', `${JSON.stringify(proofs)}\n`);
+};
 for (const { card, size } of candidates.filter(({ card }) => !added || added.includes(card.id))) {
     const { region, arrivals, cells, paths } = proofSetupOf(card);
     const empty = arrivals[0].start.filter(colour => colour === EMPTY).length;
-    if (empty > MAX_EMPTY && !PROVEN_OFFLINE.has(card.id)) continue;
+    if (empty > MAX_EMPTY && !PROVEN_OFFLINE.has(card.id) && !added?.includes(card.id)) continue;
     const library = lemmas.filter(l => l.size < size);
     // A solver per check: one solver's caches, never emptied, outgrow a Map over all the cells.
     const solverOf = (goal: Goal) => new Solver(region, goal, library.map(l => l.pattern));
@@ -104,10 +111,7 @@ for (const { card, size } of candidates.filter(({ card }) => !added || added.inc
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);
     proofs[card.id] = record;
+    save();
     const pattern = lemmaOf(card);
     if (pattern) lemmas.push({ size, id: card.id, pattern });
 }
-const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
-writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
-writeFileSync('src/templates/data/proved-offline.json', list(offline));
-writeFileSync('src/templates/data/proofs.json', `${JSON.stringify(proofs)}\n`);
