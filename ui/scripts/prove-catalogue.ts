@@ -32,7 +32,7 @@ import { escapeOf } from '../src/templates/ladders.js';
 import { BLUE, EMPTY, type Goal, type Pattern, RED, Solver } from '../src/templates/solver.js';
 
 const MAX_EMPTY = 40;
-/** Offline, so a minimality proof may search longer than the trainer would. Ladder escapes are not cards: their validity too. */
+/** Offline, so a minimality proof may search longer than the trainer would. Ladder escapes use it for their validity too. */
 const MINIMALITY_BUDGET = 10 * BUDGET;
 const OFFLINE_BUDGET = 100 * BUDGET;
 const added = process.argv.find(arg => arg.startsWith('--add='))?.slice('--add='.length).split(',');

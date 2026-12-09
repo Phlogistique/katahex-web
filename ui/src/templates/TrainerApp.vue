@@ -10,9 +10,10 @@ import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { drawingMatches, type Known, type Lemma, type Setup, setupOf } from './engine.js';
+import { defenceSetupOf, drawingMatches, type Known, type Lemma, type Setup, setupOf } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
+import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { positionFromHexboard } from './template.js';
@@ -25,6 +26,8 @@ interface Task {
     /** The item this task reviews; none for an introduction. */
     item?: string;
     intrusion?: number;
+    /** For a ladder escape's defence: which of its proof positions it starts from. */
+    arrival?: number;
 }
 
 const INTRODUCED = 'hex-templates-introduced';
@@ -90,6 +93,16 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
         const defend = cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, item: `${card.id}/defend/${hexKey(s.region.hexes[i])}` }));
         const draw = card.kind === 'template' ? [{ card, kind: 'draw' as const, item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend)];
+    }
+    if (card.kind === 'escape') {
+        const defend: Task[] = [];
+        for (const arrival of escapeOf(card)!.drills) {
+            await call('open', card.id, knownIds(), arrival);
+            const s = defenceSetupOf(card, arrival);
+            const cells = await call('intrusions');
+            defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${arrival}/${hexKey(s.region.hexes[i])}` })));
+        }
+        return [...space, ...shuffle(defend)];
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const kill = card.id in KILLS ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
@@ -223,7 +236,7 @@ const marked = ref(new Set<number>());
 let killer: ReturnType<typeof killerOf>;
 
 const start = async (t: Task) => {
-    setup.value = setupOf(t.card);
+    setup.value = t.kind === 'defend' ? defenceSetupOf(t.card, t.arrival) : setupOf(t.card);
     state.value = setup.value.start.slice();
     message.value = '';
     busy.value = false;
@@ -255,7 +268,7 @@ const start = async (t: Task) => {
     drawRings.value = new Map();
     given.value = new Map();
     if (t.kind === 'defend' || t.kind === 'solve') {
-        await call('open', t.card.id, knownIds());
+        await call('open', t.card.id, knownIds(), t.arrival);
         lemmas.value = await call('lemmas');
     }
     if (t.kind === 'draw') {

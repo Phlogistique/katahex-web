@@ -18,8 +18,13 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 
 - **Draw (templates and pivots).** The player paints the template's stones and carrier, by tap or
   by drag. On a drag, every cell the finger crosses takes the state of the first cell touched.
-- **Defend (templates and pivots).** Blue intrudes and the player answers, until Red is connected
-  by templates the player already knows. Each first intrusion is its own item.
+- **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
+  Red is connected by templates the player already knows. Each first intrusion is its own item.
+  A ladder escape is defended from its proof positions (see `ladders.ts`) with the longest ladder:
+  on the 2nd row the ladder stone in the column before the + cells, on the 3rd row a ladder stone
+  one column further back and a 2nd row ladder, on the 4th and 5th rows a ladder stone two
+  columns further back. Blue dropping the ladder to a lower row is one of the first intrusions.
+  Red's earlier ladder stones and Blue's blocks are drawn behind the ladder stone.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
@@ -141,8 +146,11 @@ Decisions about the data:
 
 - numbered diagrams become sequences (skipped if a number repeats);
 - inferior cell diagrams with `*` or red shading become cells cards;
-- ladder creation, ladder escape, switchback and foldback diagrams become carrier cards if they
-  mark a region (most switchbacks and foldbacks show the whole board without one, and are skipped);
+- ladder escapes listed in `proved.json` become escape cards, with a carrier item if their diagram
+  marks a region;
+- other ladder creation, ladder escape, switchback and foldback diagrams become carrier cards if
+  they mark a region (most switchbacks and foldbacks show the whole board without one, and are
+  skipped);
 - pivots with A and B labels become pivot cards if proven, carrier cards otherwise; a switchback
   pivot card also gets a carrier item;
 - other templates become template cards if `proved.json` lists them, carrier cards if their
@@ -156,8 +164,8 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 353 cards: 121 templates, 18 pivots, 2 puzzles, 37 sequences, 43 cells cards
-and 132 carrier cards.
+Today the trainer has 356 cards: 116 templates, 18 pivots, 57 ladder escapes, 2 puzzles, 37
+sequences, 43 cells cards and 83 carrier cards.
 
 ## Goals
 

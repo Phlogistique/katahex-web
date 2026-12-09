@@ -10,7 +10,7 @@ import { BLUE, EMPTY, type Goal, RED } from './solver.js';
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved during this session, by card. */
 const books = new Map<string, LemmaBook>();
-let opened: { cardId: string; known: string[] } | undefined;
+let opened: { cardId: string; known: string[]; arrival: number } | undefined;
 let current: CardEngine | undefined;
 /** While one link of a split is played: the empty cells outside it, which count as Blue's. */
 let outside: number[] = [];
@@ -66,10 +66,10 @@ const startAnswers = (state: Uint8Array): Answers => {
     return answers;
 };
 
-const engine = (cardId: string, known: string[], link?: Goal) => {
-    const key = `${cardId}|${[...known].sort()}|${JSON.stringify(link)}`;
+const engine = (cardId: string, known: string[], arrival: number, link?: Goal) => {
+    const key = `${cardId}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
     if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
-    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, link, books.get(cardId)));
+    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, link, books.get(cardId), arrival));
     return engines.get(key)!;
 };
 
@@ -79,14 +79,15 @@ const methods = {
         engines.clear();
         books.clear();
     },
-    open(cardId: string, known: string[]) {
-        opened = { cardId, known };
-        current = engine(cardId, known);
+    /** `arrival`: for a ladder escape, which of its proof positions the defence starts from. */
+    open(cardId: string, known: string[], arrival = 0) {
+        opened = { cardId, known, arrival };
+        current = engine(cardId, known, arrival);
         outside = [];
     },
     /** Judge one link of a split, or with `link` null, the whole card again. */
     focus(link: Goal | null, cells: number[]) {
-        current = engine(opened!.cardId, opened!.known, link ?? undefined);
+        current = engine(opened!.cardId, opened!.known, opened!.arrival, link ?? undefined);
         outside = cells;
     },
     redWins: (state: Uint8Array, toMove: 1 | 2) => current!.redWins(masked(state), toMove),

@@ -45,6 +45,35 @@ export const setupOf = (card: Card): Setup => {
 };
 
 /**
+ * The position a defence starts from: the card's own, or for a ladder escape, one of its proof
+ * positions (`arrival`, an index into its arrivals), with the ladder's earlier stones. In the proof
+ * a cell of the region that the arrival does not use is Blue's, even on the ladder's row: here Red
+ * owns it, as in a game.
+ */
+export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
+    const escape = card.kind === 'escape' ? escapeOf(card) : null;
+    if (!escape) return setupOf(card);
+    const diagram = positionFromHexboard(card.hexboard);
+    const { region } = escape;
+    const { goal, ladder } = escape.arrivals[arrival];
+    const start = escape.arrivals[arrival].start.slice();
+    for (const i of ladder.red.map(h => region.at(h)).filter(i => i !== undefined)) if (start[i] === BLUE) start[i] = RED;
+    const outside = (h: Hex) => region.at(h) === undefined;
+    const stone = region.hexes[goal[0][0]];
+    const hexes = new Map([...diagram.hexes, ...region.hexes, ...ladder.red, ...ladder.blue].map(h => [hexKey(h), h]));
+    const position: Position = {
+        ...diagram,
+        hexes: [...hexes.values()],
+        red: [...diagram.red, ...ladder.red.filter(outside)],
+        blue: [...diagram.blue, ...ladder.blue.filter(outside)],
+        labels: new Map([...diagram.labels, [hexKey(stone), '↑']]),
+        terminals: [stone],
+        anyOf: false,
+    };
+    return { position, region, start, goal };
+};
+
+/**
  * Every template, pivot and proven ladder escape card, as patterns for the chain finder. A
  * template that connects any one of several stones is no link between them, so it is left out.
  */
@@ -177,8 +206,8 @@ export class CardEngine {
     private anyStone?: Solver;
 
     /** `link`: a goal in place of the card's, for one link of a split. */
-    constructor(readonly card: Card, knownIds: string[], link?: Goal, readonly book: LemmaBook = { lemmas: [], patterns: [] }) {
-        const setup = setupOf(card);
+    constructor(readonly card: Card, knownIds: string[], link?: Goal, readonly book: LemmaBook = { lemmas: [], patterns: [] }, arrival = 0) {
+        const setup = defenceSetupOf(card, arrival);
         this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
