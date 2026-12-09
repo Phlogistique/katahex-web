@@ -5,12 +5,12 @@
  *   npx esbuild scripts/prove-kills.ts --bundle --platform=node --outfile=/tmp/kills.cjs && node /tmp/kills.cjs
  */
 import { writeFileSync } from 'fs';
-import { CARDS } from '../src/templates/cards.js';
+import { problemById } from '../src/templates/cards.js';
 import { setupOf } from '../src/templates/engine.js';
 import { killerOf, type Proof } from '../src/templates/kill.js';
 
 const kills: Record<string, Proof> = {};
-for (const card of CARDS.filter(card => card.kind === 'cells')) {
+for (const card of [...problemById.values()].filter(card => card.kind === 'cells')) {
     const killer = killerOf(card.hexboard, setupOf(card));
     const proof = killer.proof();
     // Cells already dead need no answer: nothing to teach.

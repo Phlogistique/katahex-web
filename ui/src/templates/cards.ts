@@ -21,6 +21,7 @@
 
 import catalogue from './data/catalogue.json';
 import offlineIds from './data/proved-offline.json';
+import kills from './data/kills.json';
 import provenIds from './data/proved.json';
 import { positionFromHexboard } from './template.js';
 
@@ -213,13 +214,11 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     const marked = /\*:/.test(contents);
     const region = entry.hexboard.visible !== undefined;
     const pivot = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id);
-    const numbers = [...contents.matchAll(/(?:^|\s)(\d+):/g)].map(match => match[1]);
     let kind: CardKind | null;
-    // A number on two stones offers either move: no single sequence to play.
-    if (new Set(numbers).size < numbers.length) kind = null;
-    else if (numbers.length) kind = 'sequence';
+    // Nothing checks a numbered line.
+    if (/(?:^|\s)\d+:/.test(contents)) kind = null;
     else if (entry.category === 'ladder-escape-templates' && proven(entry.id)) kind = 'escape';
-    else if (entry.category === 'inferior-cells') kind = marked || /S red/.test(contents) ? 'cells' : null;
+    else if (entry.category === 'inferior-cells') kind = (marked || /S red/.test(contents)) && proven(entry.id) ? 'cells' : null;
     else if (SPACES.has(entry.category) || entry.category === 'pivoting-templates') kind = pivot ? 'pivot' : null;
     // A whole board, with Red to move: the solver knows no edge but the bottom one.
     else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
@@ -259,7 +258,7 @@ export const PROVEN_OFFLINE = new Set<string>(offlineIds);
 
 const fromCatalogue = (): Card[] => {
     const cards = (catalogue as Entry[])
-        .map(entry => cardOf(entry, id => PROVEN.has(id)))
+        .map(entry => cardOf(entry, id => PROVEN.has(id) || id in kills))
         .filter((card): card is Card => card !== null);
     const order = Object.values(CATEGORIES);
     cards.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
