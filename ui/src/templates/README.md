@@ -18,10 +18,12 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 
 - **Draw (templates).** The player paints the template's stones and carrier, by tap or by drag. On
   a drag, every cell the finger crosses takes the state of the first cell touched. Only the bridge,
-  the ziggurat, the wheel, the crescent and the trapezoid are drawn whole, because their names say
-  their shape and a name like IV2c does not. Every other template has two items, both given the
-  edge and the name: given the stones, the player paints the carrier; given the carrier, the player
-  places the stones.
+  edge template II, the ziggurat, the wheel, the crescent and the trapezoid are drawn whole, because
+  their names say their shape and a name like IV2c does not. Every other template has two items,
+  both given the edge, the name, the goal sentence (see "Goals") and a ladder creation template's
+  arrowed cells: given the stones, the player paints the carrier; given the carrier, the player
+  places the stones, and if the goal does not name every stone, marks the ones it names with an
+  arrow by tapping a stone again.
   A drawing that is not the card's template but connects is not a mistake: the trainer says which
   template it is, or "not minimal" if it holds the card's template or another one with spare cells,
   or else asks the solver whether Red connects in it, and the player tries again.

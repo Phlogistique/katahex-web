@@ -243,7 +243,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
 /** Which red stones a template's defence must connect, as the trainer judges it. */
-const goalText = (hexboard: string): string => {
+export const goalText = (hexboard: string): string => {
     const position = positionFromHexboard(hexboard);
     const { red, terminals, anyOf, edge } = position;
     const to = edge ? ' to the edge' : '';
