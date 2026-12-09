@@ -2,6 +2,7 @@
  * Writes src/templates/data/occurrence.json: in how many real games each pattern occurs, from a
  * PlayHex export (https://playhex.org/export-data/, a .json.gz file). Run from ui/ (about half an hour):
  *   npx esbuild scripts/occurrence.ts --bundle --platform=node --outfile=/tmp/occurrence.cjs && node /tmp/occurrence.cjs <export.json.gz>
+ * With --humans, only games between two humans, written to data/occurrence-humans.json (about two minutes).
  *
  * For each pattern, the number of games where, for either player, with the pattern's edge on one
  * of that player's edges:
@@ -89,6 +90,8 @@ for (const card of problemById.values()) {
 interface Game {
     boardsize: number;
     moves: string;
+    playerRedType: string;
+    playerBlueType: string;
 }
 
 const column = (letters: string) => [...letters].reduce((value, letter) => value * 26 + letter.charCodeAt(0) - 96, 0);
@@ -225,7 +228,9 @@ const occurrences = (game: Game): Uint8Array => {
 };
 
 const source = process.argv[2];
-const games = JSON.parse(gunzipSync(readFileSync(source)).toString()) as Game[];
+const humans = process.argv.includes('--humans');
+const games = (JSON.parse(gunzipSync(readFileSync(source)).toString()) as Game[])
+    .filter(game => !humans || (game.playerRedType === 'player' && game.playerBlueType === 'player'));
 const counts = patterns.map(() => ({ present: 0, needed: 0, attacked: 0 }));
 games.forEach((game, g) => {
     if (g % 50000 === 0) console.log(`${g} / ${games.length}`);
@@ -237,4 +242,4 @@ games.forEach((game, g) => {
 });
 
 const byId = Object.fromEntries(patterns.map((pattern, p) => [pattern.id, counts[p]]).sort((a, b) => b[1].attacked - a[1].attacked));
-writeFileSync('src/templates/data/occurrence.json', `${JSON.stringify({ source: source.split('/').pop(), games: games.length, patterns: byId }, null, 1)}\n`);
+writeFileSync(`src/templates/data/occurrence${humans ? '-humans' : ''}.json`, `${JSON.stringify({ source: source.split('/').pop(), games: games.length, patterns: byId }, null, 1)}\n`);
