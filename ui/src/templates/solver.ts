@@ -270,6 +270,8 @@ const diffKey = (start: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => 
     .map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
 
 const INFINITY = 1e9;
+/** Entries a chain cache keeps before it starts over: a Map holds at most 2^24. */
+const CACHE_SIZE = 1 << 22;
 
 /** A short string naming a position: two bits per cell, seven cells per character. */
 function keyOf(s: Uint8Array): string {
@@ -373,6 +375,7 @@ export class Solver {
                 result = wall.chain(s);
                 if (result) break;
             }
+            if (this.blueChains.size >= CACHE_SIZE) this.blueChains.clear();
             this.blueChains.set(key, result);
         }
         return result;
@@ -628,6 +631,7 @@ export class Solver {
         let result = this.chains.get(key);
         if (result === undefined) {
             result = this.findChain(state, maxLinks);
+            if (this.chains.size >= CACHE_SIZE) this.chains.clear();
             this.chains.set(key, result);
         }
         return result;

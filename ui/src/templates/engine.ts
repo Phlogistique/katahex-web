@@ -19,6 +19,12 @@ export interface Setup {
     goal: Goal;
 }
 
+/** Stones A and B of an edge template that connects either one to the edge, at Red's choice. */
+const choiceOf = (card: Card, position: Position): Hex[] | null => {
+    const stones = ['A', 'B'].map(label => position.red.find(h => position.labels.get(hexKey(h)) === label));
+    return card.category === 'Edge templates' && stones.every(Boolean) ? stones as Hex[] : null;
+};
+
 export const setupOf = (card: Card): Setup => {
     const position = positionFromHexboard(card.hexboard);
     // A sequence plays out on the whole diagram, its numbered stones not yet placed.
@@ -32,7 +38,9 @@ export const setupOf = (card: Card): Setup => {
     for (const h of position.red) start[region.at(h)!] = RED;
     for (const h of position.blue) start[region.at(h)!] = BLUE;
     const labelled = (label: string) => region.hexes.findIndex(h => position.labels.get(hexKey(h)) === label);
-    const goal: Goal = card.kind === 'pivot' ? [[labelled('A'), EDGE], [labelled('B'), EDGE]] : goalOf(position, region);
+    const choice = choiceOf(card, position);
+    const goal: Goal = card.kind === 'pivot' ? [[labelled('A'), EDGE], [labelled('B'), EDGE]]
+        : choice ? [[region.at(choice[0])!, EDGE]] : goalOf(position, region);
     return { position, region, start, goal };
 };
 
@@ -57,6 +65,8 @@ export const lemmaOf = (card: Card): Pattern | null => {
         const a = labelled('A');
         return { ...patternOf(card.id, position), red: [a], helpers: position.red.filter(h => hexKey(h) !== hexKey(a)), pivot: labelled('B') };
     }
+    const choice = choiceOf(card, position);
+    if (card.kind === 'template' && choice) return { ...patternOf(card.id, position), red: [choice[0]], helpers: [choice[1]] };
     return card.kind === 'template' && !position.anyOf ? patternOf(card.id, position) : null;
 };
 
@@ -67,8 +77,9 @@ export const lemmaOf = (card: Card): Pattern | null => {
 export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: Uint8Array; goal: Goal }[]; cells: number[]; paths?: Map<number, number[]> } => {
     const escape = escapeOf(card);
     if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own, paths: escape.paths };
-    const { region, start, goal } = setupOf(card);
-    return { region, arrivals: [{ start, goal }], cells: [...start.keys()] };
+    const { position, region, start, goal } = setupOf(card);
+    const goals = choiceOf(card, position)?.map(h => [[region.at(h)!, EDGE]] as Goal) ?? [goal];
+    return { region, arrivals: goals.map(goal => ({ start, goal })), cells: [...start.keys()] };
 };
 
 /**
