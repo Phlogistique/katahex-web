@@ -659,8 +659,8 @@ Minimality checks get ten times the trainer's budget (`MINIMALITY_BUDGET` in
 `prove-catalogue.ts`), each with a solver of its own: one solver's caches outgrow a JavaScript
 Map over V2j's cells.
 
-- **Undecided cells** (budget exceeded on the minimality check): V2j (4 cells). It is proven
-  valid, not proven minimal. V1a, IV1d, King a5-8 and King a6-7 are proven minimal.
+- **Undecided cells** (budget exceeded on the minimality check): V2j (cell 0; its 3 other
+  undecided cells were settled with 2,000,000 positions). It is proven valid, not proven minimal. V1a, IV1d, King a5-8 and King a6-7 are proven minimal.
 - **Spare cells in ladder escapes**, once the proof positions hold the cells the ladder itself
   needs: 3rd row escape 6 (1 cell), 3rd row escape 18 (the 5th row cell left of its two stones)
   and 4th row escape 10 (its four `+` cells: its grounded stone touches the ladder stone, so the
