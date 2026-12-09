@@ -11,12 +11,13 @@ import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
 import { defenceSetupOf, drawingMatches, type Known, type Lemma, type Setup, setupOf } from './engine.js';
+import { EXPLAINED } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
-import { laddersOf, positionFromHexboard } from './template.js';
+import { bothLadders, laddersOf, positionFromHexboard, sidesOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells' | 'kill';
 const KILLS: Record<string, Proof> = kills;
@@ -88,7 +89,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
         const defend: Task[] = [];
-        for (let arrival = 0; arrival < Math.max(1, laddersOf(positionFromHexboard(card.hexboard)).length); arrival++) {
+        for (let arrival = 0; arrival < sidesOf(positionFromHexboard(card.hexboard)); arrival++) {
             await call('open', card.id, knownIds(), arrival);
             const s = defenceSetupOf(card, arrival);
             const cells = await call('intrusions');
@@ -308,8 +309,9 @@ const start = async (t: Task) => {
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
-        const ladder = laddersOf(setup.value!.position)[t.arrival ?? 0];
-        message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get the ladder marked ${ladder.arrow}` : ''}.`;
+        const { position } = setup.value!;
+        const ladder = bothLadders(position) ? 'both ladders' : laddersOf(position)[t.arrival ?? 0] && `the ladder marked ${laddersOf(position)[t.arrival ?? 0].arrow}`;
+        message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get ${ladder}` : ''}.`;
     } else if (t.kind === 'solve') {
         message.value = t.card.note ?? 'Red to move: connect.';
     } else if (t.kind === 'sequence') {
@@ -909,6 +911,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                             @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
                         <span v-if="inOrder" class="status category">{{ card.category }}</span>
                         <span class="status">{{ describe(card) }}</span>
+                        <a v-if="EXPLAINED[card.id]" class="status" :href="`#proof/${card.id}`" target="_blank">proof</a>
                     </li>
                 </ul>
             </section>
@@ -938,6 +941,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
                 </template>
                 <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
+                <p v-if="EXPLAINED[task.card.id]"><a :href="`#proof/${task.card.id}`" target="_blank">See its proof</a></p>
                 <button @click="advance">Start</button>
             </template>
 

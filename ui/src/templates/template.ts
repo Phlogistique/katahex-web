@@ -111,7 +111,7 @@ const ladderGoals = (position: Position, region: Region, cells: Hex[], arrow: st
         const pattern = ladderPattern(a.r);
         const red = [...stones, region.at(a)!];
         const column = Array.from({ length: a.r }, (_, d) => at(a, { c: d, r: -d }));
-        for (const [stone, ahead] of [[a, []], [at(a, { c: -1, r: 0 }), column]]) {
+        for (const [stone, ahead] of [[a, []], [at(a, { c: -1, r: 0 }), column]] as [Hex, Hex[]][]) {
             const under = [...pattern.map(d => at(stone, d)), ...ahead];
             if (inside([stone, ...under])) goal.push([...stones, region.at(stone)!, ...clearOf(under)]);
         }
@@ -130,22 +130,54 @@ const ladderGoals = (position: Position, region: Region, cells: Hex[], arrow: st
 };
 
 /**
+ * Red gets both ladders: a ladder on one side, and on the other a ladder too or one red move away
+ * from one (its ladder stone's cell clear, next to a red stone), the two needing different cells.
+ * Each alternative of `sides` is the stones, the ladder stone, then the clear cells.
+ */
+const bothGoals = (region: Region, stones: number[], sides: Goal[]): Goal => {
+    const n = stones.length;
+    const inHand = (side: Goal) => [...side, ...side.flatMap(alternative => {
+        const stone = alternative[n];
+        return region.nbrs[stone].filter(q => !alternative.includes(clear(q)))
+            .map(q => [...stones, q, clear(stone), ...alternative.slice(n + 1)]);
+    })];
+    return sides.flatMap((live, k) => inHand(sides[1 - k]).flatMap(other => live
+        .filter(alternative => !alternative.slice(n + 1).some(t => other.slice(n + 1).includes(t)))
+        .map(alternative => [...alternative, ...other.slice(n)])));
+};
+
+/** Whether Red gets both ladders of a two-sided template: HexWiki shades them alike. Otherwise Red picks one. */
+export const bothLadders = (position: Position) =>
+    laddersOf(position).length > 1 && new Set(laddersOf(position).flatMap(ladder => ladder.cells.map(h => position.shades.get(hexKey(h))))).size === 1;
+
+/** How many separate proofs, and exercises, a template has: one per ladder when Red picks the side. */
+export const sidesOf = (position: Position) => bothLadders(position) ? 1 : Math.max(1, laddersOf(position).length);
+
+/**
  * What Red has to connect, as the solver's goal over a region of the position. In a ladder
- * creation template a ladder will do instead (see `ladderGoals`); `side` picks which of its
- * ladders, since Red may choose.
+ * creation template a ladder will do instead (see `ladderGoals`), or both ladders (see
+ * `bothGoals`); when Red picks the side, `side` says which.
  */
 export const goalOf = (position: Position, region: Region, side = 0): Goal => {
     const terminals = position.terminals.map(h => region.at(h)!);
     if (!position.edge) return [terminals];
-    const ladder = laddersOf(position)[side];
-    const sets = position.anyOf ? terminals.map(t => [t]) : [terminals];
-    const goal = sets.flatMap(stones => [[...stones, EDGE], ...ladder ? ladderGoals(position, region, ladder.cells, ladder.arrow, stones) : []]);
-    return [...new Map(goal.map(alternative => [alternative.join(), alternative])).values()];
+    const ladders = laddersOf(position);
+    if (!ladders.length) return position.anyOf ? terminals.map(t => [t, EDGE]) : [[...terminals, EDGE]];
+    const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(position, region, cells, arrow, terminals);
+    const goal = [[...terminals, EDGE], ...bothLadders(position) ? bothGoals(region, terminals, ladders.map(ladderGoal)) : ladderGoal(ladders[side])];
+    return [...new Map(goal.map(alternative => [[...alternative].sort((a, b) => a - b).join(), alternative])).values()];
 };
+
+/**
+ * The region the solver plays in. In a ladder creation template the stones marked ↑ are connected
+ * upwards, outside the diagram: one group, which any of them can join.
+ */
+export const regionOf = (position: Position) =>
+    new Region(position.region, position.edge, laddersOf(position).length && position.anyOf ? position.terminals : []);
 
 /** The region, its starting state, and the goal: the terminals joined, with the edge if any. */
 export const problemOf = (position: Position) => {
-    const region = new Region(position.region, position.edge);
+    const region = regionOf(position);
     const state = new Uint8Array(region.size);
     for (const h of position.red) if (region.at(h) !== undefined) state[region.at(h)!] = RED;
     for (const h of position.blue) if (region.at(h) !== undefined) state[region.at(h)!] = BLUE;

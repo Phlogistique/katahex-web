@@ -1,9 +1,12 @@
 /*
  * Turns stored validity proofs (data/proofs/, from prove-catalogue.ts) into a graph a person can
  * read, and prints how much smaller it is than the stored proof unfolded as a tree. Run from ui/:
- *   npx esbuild scripts/explain-proofs.ts --bundle --platform=node --outfile=/tmp/explain.cjs && node /tmp/explain.cjs [id...]
+ *   npx esbuild scripts/explain-proofs.ts --bundle --platform=node --outfile=/tmp/explain.cjs && node /tmp/explain.cjs [--write] [id...]
+ * With --write, it writes src/templates/data/explained/<id>.json, which the proof page
+ * (ProofApp.vue) shows. Without ids, it takes every template but those in proved-offline.json and
+ * those whose stored proof has more than MAX_STORED positions, which take minutes each.
  *
- * A node is a position with Blue to move. It lists:
+ * A node is a position with Blue to move, keyed by its cells (0 empty, 1 Red, 2 Blue). It lists:
  *   - `threats`: a few of Red's threats (a move, and the templates it would complete) whose areas
  *     leave Blue only the cells of `must`. They are why Blue's other moves need no answer.
  *   - `groups`: Blue's moves in `must`, grouped by Red's answer. A group's Blue moves are all beaten
@@ -11,18 +14,22 @@
  *     the other move's stone added still wins (`covers`). Since an extra empty cell never hurts Red,
  *     it then also wins against the other move alone.
  *   - In a group, `line` is Red's answer, then the moves while Blue has a single sensible move.
- *   - A node with no group is a leaf: `chain`, the templates that connect Red, or `threats` that
- *     leave Blue no cell.
+ *   - A node with no group is a leaf: `chain`, the templates that connect Red and their cells, or
+ *     `threats` that leave Blue no cell.
  * Positions reached in several ways are one node.
  */
+import { mkdirSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
+import offline from '../src/templates/data/proved-offline.json';
 import { lemmaOf, proofSetupOf } from '../src/templates/engine.js';
 import { BLUE, type Colour, EMPTY, RED, Solver } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
+const MAX_STORED = 600;
+
 interface Threat { move: number; area: number[]; patterns: string[] }
 interface Group { blue: number[]; line: number[]; next: string }
-interface Node { must: number[]; threats: Threat[]; groups: Group[]; chain?: string[] }
+interface Node { must: number[]; threats: Threat[]; groups: Group[]; chain?: { pattern: string; cells: number[] }[] }
 
 /** The search's own steps, as checkProof walks them. */
 interface Steps {
@@ -89,7 +96,7 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
         if (moves === false) throw new Error(`${id}: the proof loses`);
         const chain = solver.connected(s) ? { links: [] } : solver.chain(s);
         if (chain) {
-            node.chain = chain.links.map(l => l.pattern);
+            node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
             return k;
         }
         node.must = moves === true ? [] : moves;
@@ -145,11 +152,14 @@ const treeSize = (nodes: Map<string, Node>, k: string, memo = new Map<string, nu
 };
 
 const proofs = readProofs();
-const ids = process.argv.slice(2);
+const write = process.argv.includes('--write');
+const ids = process.argv.slice(2).filter(a => a !== '--write');
+if (write) mkdirSync('src/templates/data/explained', { recursive: true });
 for (const [id, record] of Object.entries(proofs)) {
-    if (ids.length ? !ids.includes(id) : Object.keys(record.valid).length < 5) continue;
+    if (ids.length ? !ids.includes(id) : offline.includes(id) || Object.keys(record.valid).length > MAX_STORED) continue;
     const t0 = Date.now();
     const { root, nodes } = explain(id, record.library, record.valid);
+    if (write) writeFileSync(`src/templates/data/explained/${id}.json`, JSON.stringify({ root, nodes: Object.fromEntries(nodes) }));
     const groups = [...nodes.values()].reduce((t, n) => t + n.groups.length, 0);
     const threats = [...nodes.values()].filter(n => n.groups.length).map(n => n.threats.length);
     console.log(JSON.stringify({

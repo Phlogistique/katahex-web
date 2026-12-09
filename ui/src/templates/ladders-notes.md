@@ -51,13 +51,13 @@ The only rigorous definition found. It is a wiki page, not a reviewed paper, wri
 
 ## The trainer's definition
 
-The trainer uses a static version: Red forces a connection or an instance of L_k along the arrowed cells. The section "Ladder creation templates" of the README gives the details. It proves 24 of the 27 creation templates within the trainer's budget:
+The trainer uses a static version: Red forces a connection or an instance of L_k along the arrowed cells. The section "Ladder creation templates" of the README gives the details. It proves 25 of the 27 creation templates within the trainer's budget:
 
 - **4th row (e) fails** against d3 and b4 (see the entry's `suspect` field). Against b4 the solver first found a win, but only because the ladder stone could sit just before an arrowed cell that Blue already owned; once those arrowed cells had to be clear, it failed again.
-- **5th row (f) fails** against d3 and b5. Its two ↑ stones are separate goals for the solver, so a stone joined to "c1 or e1" by different cells does not count as joined. With the two stones merged (a red stone on d1), the earlier trials passed. Fix: treat the ↑ stones as one group.
+- **5th row (f)** failed against d3 and b5 while its two ↑ stones were separate goals for the solver: a stone joined to "c1 or e1" by different cells did not count as joined. Since the solver joins the ↑ stones into one group, it is proven.
 - **6th row (c)** exceeds the trainer's budget (31 empty cells).
 - **The (a) diagrams are L_k themselves**, followed by the empty arrowed column, so Red already has the ladder and they have no defence exercise.
-- **"Red gets both ladders"** is proven only as "Red chooses the side".
+- **"Red gets both ladders"** is proven as: with Blue to move, a ladder on one side, and on the other a ladder too or one red move away from one, the two needing different cells. All 7 templates shaded alike pass.
 - **The ladder stone may be joined by templates**, as long as their carriers avoid the ladder's cells. The solver's reference minimax in `scripts/test-solver.ts` counts such a join too.
 
 ## Earlier trials (definition 22)
