@@ -7,7 +7,7 @@ import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
-import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard } from './template.js';
+import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, regionOf, sidesOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -25,7 +25,7 @@ const choiceOf = (card: Card, position: Position): Hex[] | null => {
     return card.category === 'Edge templates' && stones.every(Boolean) ? stones as Hex[] : null;
 };
 
-/** `side`: which ladder of a ladder creation template Red gets, as `laddersOf` lists them. */
+/** `side`: which ladder of a ladder creation template Red gets, when Red picks the side (`sidesOf`). */
 export const setupOf = (card: Card, side = 0): Setup => {
     const position = positionFromHexboard(card.hexboard);
     // A sequence plays out on the whole diagram, its numbered stones not yet placed.
@@ -34,7 +34,7 @@ export const setupOf = (card: Card, side = 0): Setup => {
         position.red = position.red.filter(h => !numbered.has(hexKey(h)));
         position.blue = position.blue.filter(h => !numbered.has(hexKey(h)));
     }
-    const region = new Region(position.region, position.edge);
+    const region = regionOf(position);
     const start = new Uint8Array(region.size);
     for (const h of position.red) start[region.at(h)!] = RED;
     for (const h of position.blue) start[region.at(h)!] = BLUE;
@@ -108,8 +108,8 @@ export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: U
     const escape = escapeOf(card);
     if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own, paths: escape.paths };
     const { position, region, start, goal } = setupOf(card);
-    const sides = laddersOf(position).map((_, side) => setupOf(card, side).goal);
-    const goals = choiceOf(card, position)?.map(h => [[region.at(h)!, EDGE]] as Goal) ?? (sides.length ? sides : [goal]);
+    const sides = Array.from({ length: sidesOf(position) }, (_, side) => side ? setupOf(card, side).goal : goal);
+    const goals = choiceOf(card, position)?.map(h => [[region.at(h)!, EDGE]] as Goal) ?? sides;
     return { region, arrivals: goals.map(goal => ({ start, goal })), cells: [...start.keys()] };
 };
 
