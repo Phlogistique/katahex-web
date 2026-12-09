@@ -18,20 +18,40 @@
  *   - In a group, `line` is Red's answer, then the moves while Blue has a single sensible move.
  *   - A node with no group is a leaf: `chain`, the templates that connect Red and their cells, or
  *     `threats` that leave Blue no cell.
- * Positions reached in several ways are one node.
+ *   - `split`: Red's connection goes through a red group in two links, one that wins in `area` and
+ *     one that wins in the other cells. Blue's move is in at most one of them, so each link is
+ *     explained on its own, as a `part` (an index in `goals`) whose nodes give Blue the other
+ *     link's cells (`off`). Red's moves in a link come from a new search.
+ *   - `as`: a node whose fight another node of the same part shows: Red answers as there.
+ * Positions reached in several ways are one node. The script ends by replaying the graph.
  */
 import { mkdirSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
 import offline from '../src/templates/data/proved-offline.json';
 import { lemmaOf, proofSetupOf } from '../src/templates/engine.js';
-import { BLUE, type Colour, EMPTY, RED, Solver } from '../src/templates/solver.js';
+import { BLUE, type Colour, EDGE, EMPTY, type Goal, RED, redGroups, Solver } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
 const MAX_STORED = 600;
+/** For the searches a split's links and positions no strategy knows need. */
+const BIG = 400000;
+/** For trying a split: a link that takes longer is not worth showing apart. */
+const SPLIT_BUDGET = 3000;
 
 interface Threat { move: number; area: number[]; patterns: string[] }
 interface Group { blue: number[]; line: number[]; next: string }
-interface Node { must: number[]; threats: Threat[]; groups: Group[]; chain?: { pattern: string; cells: number[] }[]; as?: string }
+interface Node {
+    must: number[];
+    threats: Threat[];
+    groups: Group[];
+    chain?: { pattern: string; cells: number[] }[];
+    as?: string;
+    /** The goal this node proves, an index in `goals`; absent for the template's own goal. */
+    part?: number;
+    /** Cells given to Blue because they belong to the other link of a split above. */
+    off?: number[];
+    split?: { area: number[]; parts: string[] };
+}
 
 /** The search's own steps, as checkProof walks them. */
 interface Steps {
@@ -40,33 +60,74 @@ interface Steps {
     filled(s: Uint8Array): Uint8Array;
 }
 
-const explain = (id: string, library: string[], proof: Record<string, number>) => {
+const explain = (id: string, library: string[], stored: Record<string, number>) => {
     const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
-    const solver = new Solver(region, goal, library.map(l => lemmaOf(problemById.get(l)!)!));
-    const steps = solver as unknown as Steps;
-    const expand = (s: Uint8Array, mover: Colour) => steps.expand.call(solver, s, mover);
-    const child = (s: Uint8Array, m: number, mover: Colour) => steps.child.call(solver, s, m, mover);
-    const diff = (s: Uint8Array) => [...s.keys()].filter(i => s[i] !== start[i]).map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
+    const patterns = library.map(l => lemmaOf(problemById.get(l)!)!);
     const key = (s: Uint8Array) => s.join('');
+    const diff = (base: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => s[i] !== base[i]).map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
 
-    const threatOf = (s: Uint8Array, m: number): Threat | null => {
+    /** A goal the graph proves: the template's own (0), or a link of a split. */
+    interface Part {
+        goal: Goal;
+        solver: Solver;
+        expand(s: Uint8Array, mover: Colour): boolean | number[];
+        child(s: Uint8Array, m: number, mover: Colour): Uint8Array;
+        filled(s: Uint8Array): Uint8Array;
+        /** Red's strategies: a proof and the position its moves are keyed from. */
+        proofs: { base: Uint8Array; proof: Record<string, number> }[];
+    }
+    const parts: Part[] = [];
+    const partOf = (g: Goal): number => {
+        const found = parts.findIndex(p => JSON.stringify(p.goal) === JSON.stringify(g));
+        if (found >= 0) return found;
+        const solver = new Solver(region, g, patterns);
+        const steps = solver as unknown as Steps;
+        parts.push({
+            goal: g,
+            solver,
+            expand: (s, mover) => steps.expand.call(solver, s, mover),
+            child: (s, m, mover) => steps.child.call(solver, s, m, mover),
+            filled: s => steps.filled.call(solver, s),
+            proofs: [],
+        });
+        return parts.length - 1;
+    };
+    partOf(goal);
+    parts[0].proofs.push({ base: start, proof: stored });
+    const nodeKey = (p: number, s: Uint8Array) => p ? `${p}:${key(s)}` : key(s);
+    const cellsOf = (k: string) => Uint8Array.from(k.slice(k.indexOf(':') + 1), Number);
+
+    const threatOf = (p: number, s: Uint8Array, m: number): Threat | null => {
+        const { solver } = parts[p];
         const t = s.slice();
         t[m] = RED;
         if (solver.connected(t)) return { move: m, area: [m], patterns: [] };
         const chain = solver.chain(t);
         return chain && { move: m, area: [m, ...chain.carrier], patterns: chain.links.map(l => l.pattern) };
     };
-    /** Red's move in a position with Red to move: the stored one, or one that connects at once. */
-    const answer = (s: Uint8Array): number => {
-        const stored = proof[diff(s)];
-        if (stored !== undefined) return stored;
-        return [...s.keys()].find(m => s[m] === EMPTY && threatOf(s, m))!;
+    /** Red's move in s (Red to move) by a known strategy, if one covers s. */
+    const lookup = (p: number, s: Uint8Array): number | undefined => {
+        for (const { base, proof } of parts[p].proofs) {
+            const m = proof[diff(base, s)];
+            if (m !== undefined && s[m] === EMPTY) return m;
+        }
+        return undefined;
     };
-    /** Whether Red's stored strategy from `s` (Red to move) still wins with Blue also on `extra`. */
-    const covers = (s: Uint8Array, extra: number): boolean => {
+    /** Red's move in s: a known one, one that connects at once, or else a new search's. */
+    const answer = (p: number, s: Uint8Array): number => {
+        const known = lookup(p, s) ?? [...s.keys()].find(m => s[m] === EMPTY && threatOf(p, s, m));
+        if (known !== undefined) return known;
+        const { solver } = parts[p];
+        if (solver.tryRedWins(s, RED, BIG) !== true) throw new Error(`${id}: no win found`);
+        parts[p].proofs.push({ base: s, proof: solver.proofOf(s, RED) });
+        return lookup(p, s)!;
+    };
+    /** Whether Red's known strategy from `s` (Red to move) still wins with Blue also on `extra`. */
+    const covers = (p: number, s: Uint8Array, extra: number): boolean => {
         if (s[extra] !== EMPTY) return false;
+        const { expand, child, filled } = parts[p];
         const memo = new Map<string, boolean>();
-        // `shadow`: the same moves played without `extra`, where the stored proof looks Red's move up.
+        // `shadow`: the same moves played without `extra`, where the strategy looks Red's move up.
         // It differs from t with `extra` emptied once the solver fills cells that `extra` made dead.
         const holds = (t: Uint8Array, shadow: Uint8Array | null, mover: Colour): boolean => {
             const k = key(t) + (shadow ? key(shadow) : '-') + mover;
@@ -79,7 +140,7 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
             } else {
                 const u = t.slice();
                 u[extra] = EMPTY;
-                const m = (shadow && proof[diff(shadow)]) ?? answer(u);
+                const m = (shadow && lookup(p, shadow)) ?? lookup(p, u);
                 result = m !== undefined && t[m] === EMPTY && holds(child(t, m, RED), shadow && shadow[m] === EMPTY ? child(shadow, m, RED) : null, BLUE);
             }
             memo.set(k, result);
@@ -87,14 +148,75 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
         };
         const t = s.slice();
         t[extra] = BLUE;
-        return holds(steps.filled.call(solver, t), s, RED);
+        return holds(filled(t), s, RED);
+    };
+
+    /** Ways to cut part p's goal at a red group x that is not one of its ends: [link, rest]. */
+    const cuts = (p: number, s: Uint8Array): [Goal, Goal][] => {
+        const g = parts[p].goal;
+        const group = redGroups(region, s);
+        const node = (t: number) => t === EDGE ? region.edgeNode : t;
+        const ends = new Set(g.flat().filter(t => t >= EDGE).map(t => group[node(t)]));
+        const middles = new Map<number, number>();
+        s.forEach((c, i) => c === RED && !ends.has(group[i]) && !middles.has(group[i]) && middles.set(group[i], i));
+        const result: [Goal, Goal][] = [];
+        for (const x of middles.values()) {
+            if (g.length > 1 && g.every(alt => alt.includes(EDGE))) result.push([[[x, EDGE]], g.map(alt => alt.map(t => t === EDGE ? x : t))]);
+            g.forEach(([first, ...rest], j) => {
+                if (first === EDGE) return;
+                const others = g.filter((_, k) => k !== j);
+                result.push([[[first, x]], [[x, ...rest], ...others]]);
+                result.push([[[x, ...rest]], [[first, x], ...others]]);
+            });
+        }
+        return result;
+    };
+    const wins = (p: number, s: Uint8Array) => parts[p].solver.tryRedWins(s, BLUE, SPLIT_BUDGET) === true;
+    /** The cells a search's proof of part p from s plays or leans on. */
+    const carrierOf = (p: number, s: Uint8Array): Set<number> => {
+        const { solver, expand, child } = parts[p];
+        const proof = solver.proofOf(s, BLUE);
+        const cells = new Set<number>();
+        const seen = new Set<string>();
+        const walk = (t: Uint8Array, mover: Colour) => {
+            if (seen.has(key(t) + mover)) return;
+            seen.add(key(t) + mover);
+            if (solver.connected(t)) return solver.exposed(t).forEach(i => cells.add(i));
+            const chain = solver.chain(t);
+            if (chain) return chain.carrier.forEach(i => cells.add(i));
+            const moves = expand(t, mover);
+            const m = mover === RED ? proof[diff(s, t)] : undefined;
+            if (mover === BLUE || m === undefined) {
+                // Red's threats, which keep Blue's moves to the mustplay.
+                t.forEach((c, i) => { if (c === EMPTY) threatOf(p, t, i)?.area.forEach(j => cells.add(j)); });
+            }
+            if (mover === BLUE && Array.isArray(moves)) moves.forEach(b => { cells.add(b); walk(child(t, b, BLUE), RED); });
+            if (m !== undefined) { cells.add(m); walk(child(t, m, RED), BLUE); }
+        };
+        walk(s, BLUE);
+        return cells;
+    };
+    /** A cut of part p at s whose link wins in a small area and whose rest wins outside it. */
+    const splitOf = (p: number, s: Uint8Array) => {
+        let best: { one: number; other: number; area: number[] } | null = null;
+        for (const [one, other] of cuts(p, s)) {
+            const [a, b] = [partOf(one), partOf(other)];
+            if (!wins(a, s)) continue;
+            const carrier = carrierOf(a, s);
+            const area = [...s.keys()].filter(i => s[i] === EMPTY && carrier.has(i));
+            const inside = s.map((c, i) => c === EMPTY && !carrier.has(i) ? BLUE : c);
+            const outside = s.map((c, i) => c === EMPTY && carrier.has(i) ? BLUE : c);
+            if (wins(a, inside) && wins(b, outside) && (!best || area.length < best.area.length)) best = { one: a, other: b, area };
+        }
+        return best;
     };
 
     const nodes = new Map<string, Node>();
-    const visit = (s: Uint8Array): string => {
-        const k = key(s);
+    const visit = (p: number, s: Uint8Array, off: number[]): string => {
+        const k = nodeKey(p, s);
         if (nodes.has(k)) return k;
-        const node: Node = { must: [], threats: [], groups: [] };
+        const { solver, expand, child, filled } = parts[p];
+        const node: Node = { must: [], threats: [], groups: [], ...p ? { part: p } : {}, ...off.length ? { off } : {} };
         nodes.set(k, node);
         const moves = expand(s, BLUE);
         if (moves === false) throw new Error(`${id}: the proof loses`);
@@ -103,12 +225,32 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
             node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
             return k;
         }
+        const split = moves === true ? null : splitOf(p, s);
+        if (split) {
+            const area = new Set(split.area);
+            const halves = [
+                { q: split.one, t: s.map((c, i) => c === EMPTY && !area.has(i) ? BLUE : c) },
+                { q: split.other, t: s.map((c, i) => c === EMPTY && area.has(i) ? BLUE : c) },
+            ];
+            node.split = { area: split.area, parts: halves.map(({ q, t }) => {
+                const u = parts[q].filled(t);
+                if (parts[q].solver.tryRedWins(u, BLUE, BIG) !== true) throw new Error(`${id}: a link does not win`);
+                parts[q].proofs.push({ base: u, proof: parts[q].solver.proofOf(u, BLUE) });
+                return visit(q, u, [...new Set([...off, ...[...u.keys()].filter(i => u[i] === BLUE && s[i] === EMPTY)])]);
+            }) };
+            return k;
+        }
         node.must = moves === true ? [] : moves;
-        node.threats = explainMust(s, new Set(node.must));
+        node.threats = explainMust(p, s, new Set(node.must));
         if (moves === true) return k;
+        if (!parts[p].proofs.some(({ base, proof }) => moves.every(b => proof[diff(base, child(s, b, BLUE))] !== undefined))) {
+            // No strategy knows this position (the stored proof stops at a split's link): search one.
+            if (solver.tryRedWins(s, BLUE, BIG) !== true) throw new Error(`${id}: no win found`);
+            parts[p].proofs.push({ base: s, proof: solver.proofOf(s, BLUE) });
+        }
         // For each Blue move, the Blue moves its strategy also beats.
         const afters = new Map(moves.map(b => [b, child(s, b, BLUE)]));
-        const beaten = new Map(moves.map(b => [b, moves.filter(o => o === b || covers(afters.get(b)!, o))]));
+        const beaten = new Map(moves.map(b => [b, moves.filter(o => o === b || covers(p, afters.get(b)!, o))]));
         const left = new Set(moves);
         while (left.size) {
             const count = (b: number) => beaten.get(b)!.filter(o => left.has(o)).length;
@@ -116,7 +258,7 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
             let t = afters.get(best)!;
             const line: number[] = [];
             for (;;) {
-                const r = answer(t);
+                const r = answer(p, t);
                 line.push(r);
                 t = child(t, r, RED);
                 const next = expand(t, BLUE);
@@ -124,10 +266,10 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
                 line.push(next[0]);
                 t = child(t, next[0], BLUE);
             }
-            const next = visit(t);
+            const next = visit(p, t, off);
             const used = new Set([...line, ...support(next)]);
             const group = { blue: [best], line, next };
-            const blue = [best, ...beaten.get(best)!.filter(o => o !== best && left.has(o) && !used.has(o) && beats(group, s, o))];
+            const blue = [best, ...beaten.get(best)!.filter(o => o !== best && left.has(o) && !used.has(o) && beats(p, group, s, o))];
             blue.forEach(o => left.delete(o));
             node.groups.push({ ...group, blue });
         }
@@ -143,13 +285,14 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
                 ...n.threats.flatMap(t => t.area),
                 ...(n.chain ?? []).flatMap(c => c.cells),
                 ...n.groups.flatMap(g => [...g.line, ...support(g.next)]),
+                ...n.split ? [...n.split.area, ...n.split.parts.flatMap(q => [...support(q)])] : [],
             ]));
         }
         return supports.get(k)!;
     };
     /** Few threats whose areas leave Blue only `must`: greedily, the one that rules out most cells. */
-    const explainMust = (s: Uint8Array, must: Set<number>): Threat[] => {
-        const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => threatOf(s, m)).filter((t): t is Threat => t !== null);
+    const explainMust = (p: number, s: Uint8Array, must: Set<number>): Threat[] => {
+        const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => threatOf(p, s, m)).filter((t): t is Threat => t !== null);
         let open = new Set([...s.keys()].filter(m => s[m] === EMPTY));
         const chosen: Threat[] = [];
         while ([...open].some(m => !must.has(m))) {
@@ -162,22 +305,38 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
         return chosen;
     };
 
-    /** Whether Red wins in s (Blue to move) by the answers the graph shows from node k. */
+    /**
+     * Whether Red wins in s (Blue to move) by the answers the graph shows from node k. At a split,
+     * Blue's move is in at most one link's cells, so each link is replayed with the other's cells Blue's.
+     */
     const replayed = new Map<string, boolean>();
     const replays = (k: string, s: Uint8Array): boolean => {
         const memo = `${k} ${key(s)}`;
         if (!replayed.has(memo)) {
             const n = nodes.get(k)!;
-            const moves = expand(s, BLUE);
-            replayed.set(memo, n.as ? replays(n.as, s) : typeof moves === 'boolean' ? moves : moves.every(b => {
-                const group = n.groups.find(g => g.blue.includes(b));
-                return !!group && beats(group, s, b);
-            }));
+            const { expand } = parts[n.part ?? 0];
+            let result: boolean;
+            if (n.as) result = replays(n.as, s);
+            else if (n.split) {
+                const area = new Set(n.split.area);
+                result = n.split.parts.every((q, j) => {
+                    const t = s.map((c, i) => c === EMPTY && area.has(i) === !!j ? BLUE : c);
+                    return replays(q, parts[nodes.get(q)!.part ?? 0].filled(t));
+                });
+            } else {
+                const moves = expand(s, BLUE);
+                result = typeof moves === 'boolean' ? moves : moves.every(b => {
+                    const group = n.groups.find(g => g.blue.includes(b));
+                    return !!group && beats(n.part ?? 0, group, s, b);
+                });
+            }
+            replayed.set(memo, result);
         }
         return replayed.get(memo)!;
     };
     /** Whether the graph's line and next node for a group win against Blue's move b in s. */
-    const beats = (group: Group, s: Uint8Array, b: number) => {
+    const beats = (p: number, group: Group, s: Uint8Array, b: number) => {
+        const { expand, child } = parts[p];
         const line = (t: Uint8Array) => {
             for (const [i, m] of group.line.entries()) {
                 const forced = i % 2 && expand(t, BLUE);
@@ -193,50 +352,54 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
         return line(t) || (b !== first && t[first] === EMPTY && line(child(t, first, BLUE)));
     };
     /** The node keys from the root, each after the nodes it leads to. */
+    const nextsOf = (n: Node) => n.as ? [n.as] : n.split ? n.split.parts : n.groups.map(g => g.next);
     const below = (k: string, seen = new Set<string>(), order: string[] = []): string[] => {
         if (seen.has(k)) return order;
         seen.add(k);
-        const n = nodes.get(k)!;
-        for (const next of n.as ? [n.as] : n.groups.map(g => g.next)) below(next, seen, order);
+        for (const next of nextsOf(nodes.get(k)!)) below(next, seen, order);
         order.push(k);
         return order;
     };
-    const cellsOf = (k: string) => Uint8Array.from(k, Number);
-    const root = visit(steps.filled.call(solver, start));
+    const root = visit(0, parts[0].filled(start), []);
     // Blue's moves the graph answers like another move of their group: they stay on the board below.
     const extras = new Map<string, Set<number>>();
     for (const k of below(root).reverse()) {
-        for (const g of nodes.get(k)!.groups) {
+        const n = nodes.get(k)!;
+        const inherited = [...extras.get(k) ?? []];
+        for (const g of n.groups) {
             const set = extras.get(g.next) ?? new Set();
-            [...g.blue.slice(1), ...(extras.get(k) ?? [])].forEach(o => set.add(o));
+            [...g.blue.slice(1), ...inherited].forEach(o => set.add(o));
             extras.set(g.next, set);
         }
+        for (const q of n.split?.parts ?? []) extras.set(q, new Set([...extras.get(q) ?? [], ...inherited]));
     }
-    // A node whose fight the graph already shows from another node points there instead. The nodes
-    // below a kept node are settled before it, so a replay never sees a node change afterwards.
+    // A node whose fight the graph already shows from another node of the same part points there
+    // instead. The nodes below a kept node are settled before it, so a replay never sees a node
+    // change afterwards.
     const kept: string[] = [];
     replayed.clear();
     for (const k of below(root)) {
         const n = nodes.get(k)!;
-        if (!n.groups.length) continue;
+        if (!n.groups.length && !n.split) continue;
         const s = cellsOf(k);
         const extra = s.slice();
         extras.get(k)?.forEach(o => { if (extra[o] === EMPTY) extra[o] = BLUE; });
-        const same = kept.find(other => replays(other, s) && replays(other, extra));
-        if (same) nodes.set(k, { must: n.must, threats: [], groups: [], as: same });
+        const same = kept.find(other => nodes.get(other)!.part === n.part && replays(other, s) && replays(other, extra));
+        if (same) nodes.set(k, { must: n.must, threats: [], groups: [], as: same, ...n.part ? { part: n.part } : {}, ...n.off ? { off: n.off } : {} });
         else kept.push(k);
     }
     replayed.clear();
     if (!replays(root, cellsOf(root))) throw new Error(`${id}: the graph shown does not win`);
     const shown = new Set(below(root));
     for (const k of nodes.keys()) if (!shown.has(k)) nodes.delete(k);
-    return { root, nodes };
+    return { root, nodes, goals: parts.map(p => p.goal) };
 };
 
 /** Red's moves shown when every node is unfolded as a tree, as a lazy tree view would. */
 const treeSize = (nodes: Map<string, Node>, k: string, memo = new Map<string, number>()): number => {
-    const as = nodes.get(k)!.as;
+    const { as, split } = nodes.get(k)!;
     if (as) return treeSize(nodes, as, memo);
+    if (split) return split.parts.reduce((t, q) => t + treeSize(nodes, q, memo), 0);
     if (!memo.has(k)) memo.set(k, nodes.get(k)!.groups.reduce((t, g) => t + Math.ceil(g.line.length / 2) + treeSize(nodes, g.next, memo), 0));
     return memo.get(k)!;
 };
@@ -248,8 +411,8 @@ if (write) mkdirSync('src/templates/data/explained', { recursive: true });
 for (const [id, record] of Object.entries(proofs)) {
     if (ids.length ? !ids.includes(id) : offline.includes(id) || Object.keys(record.valid).length > MAX_STORED) continue;
     const t0 = Date.now();
-    const { root, nodes } = explain(id, record.library, record.valid);
-    if (write) writeFileSync(`src/templates/data/explained/${id}.json`, JSON.stringify({ root, nodes: Object.fromEntries(nodes) }));
+    const { root, nodes, goals } = explain(id, record.library, record.valid);
+    if (write) writeFileSync(`src/templates/data/explained/${id}.json`, JSON.stringify({ root, goals, nodes: Object.fromEntries(nodes) }));
     const groups = [...nodes.values()].reduce((t, n) => t + n.groups.length, 0);
     const threats = [...nodes.values()].filter(n => n.groups.length).map(n => n.threats.length);
     console.log(JSON.stringify({
@@ -257,6 +420,7 @@ for (const [id, record] of Object.entries(proofs)) {
         stored: Object.keys(record.valid).length,
         nodes: nodes.size,
         fights: [...nodes.values()].filter(n => n.groups.length).length,
+        splits: [...nodes.values()].filter(n => n.split).length,
         groups,
         tree: treeSize(nodes, root),
         // Nodes where a single diagram, intrusions labelled by Red's first answer, would do.
