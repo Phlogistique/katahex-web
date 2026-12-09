@@ -552,6 +552,23 @@ patterns for the solver, so III2e has no see-also. Such links would have to be w
   - A pivot can be used as a link when both A and B already have full connections to one Red group
     (this would also cover parallel escapes). A sente pivot (their Proposition 6.5) lets B need only
     a one-move connection, and adding one cell between A and B makes any pivot sente (6.6).
+  - `pivots.ts` checks their pivoting (Definition 6.1) and sente pivoting (6.4) directly, with a
+    search of its own; `scripts/check-pivots.ts` runs it on every stored pivot (150 s each).
+    Every pivot it decides is pivoting in their sense, so the weak goal hides no wrong card:
+    pivot II, pivot III (a), 3rd row (b), 4th row (a), (b) and (c), the pivoting ladder creation
+    template, and switchbacks 2-to-4 (1), (2), (3), (4), (5) and (7) and 3-to-5 (3) and (4).
+    The 5th and 6th row pivots, the weak pivots and switchbacks 2-to-4 (6) and (8) and 3-to-5 (1)
+    and (2) are undecided within 150 s.
+  - None of the pivots is sente: every sente check that ended says no. That fits their
+    Proposition 6.6: a sente version of a pivot can take one more cell, so a minimal pivot is
+    likely gote. Adding
+    the cell next to both A and B outside the template makes pivot II, pivot III (a), 3rd row (b)
+    and 4th row (a) sente in the checker, as 6.6 says. So a "sente pivot as a link, with a one-move
+    connection from B" rule would find no pivot to use, and the solver does not have it. The
+    pivot-plus-cell form gives nothing new either: the extra cell and the one-move connection are
+    two disjoint one-move connections between A and B, that is a full connection. The existing
+    pivot link would accept it if it joined B by the OR rule; today it joins B only by touching or
+    by one template.
   - The paper says nothing about ladders.
 
 ## Scripts and generated data
