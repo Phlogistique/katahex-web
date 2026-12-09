@@ -165,8 +165,8 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 216 cards: 116 templates, 18 pivots, 57 ladder escapes, 2 puzzles, 1
-sequence and 22 cells cards.
+Today the trainer has 240 cards: 140 templates (24 of them ladder creation templates), 18 pivots,
+57 ladder escapes, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
 
@@ -215,8 +215,9 @@ The ladder stone may be joined by templates, as long as their carriers avoid the
 a ladder on each side Red picks the side: each side is a separate proof and a separate exercise.
 HexWiki claims more when both sides are shaded alike (Red gets both ladders); that is not proven.
 
-Not proven: 4th row (e) (see its `suspect` field), and 5th row (f), whose two ↑ stones the solver
-takes as separate goals, so a stone joined to one or the other by different cells does not count.
+Not proven: 4th row (e) (see its `suspect` field); 5th row (f), whose two ↑ stones the solver
+takes as separate goals, so a stone joined to one or the other by different cells does not count;
+and 6th row (c), which exceeds the trainer's budget. `ladders-notes.md` has the background.
 
 ## Card order
 

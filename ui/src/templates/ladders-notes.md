@@ -1,78 +1,84 @@
-# Notes sur les échelles et leurs définitions
+# Notes on ladders and their definitions
 
-Notes de travail pour les exercices « connecter ou obtenir une échelle » des templates de création d'échelle. Rouge attaque vers le bord du bas, l'échelle va vers la droite sauf mention contraire. Les coordonnées de cases (d2, c3…) sont celles des diagrammes HexWiki de chaque template : la lettre est la colonne, le chiffre compte les lignes depuis le haut du diagramme.
+Working notes for the "connect or get a ladder" exercises of the ladder creation templates. Red attacks the bottom edge, and the ladder goes right unless stated otherwise. Cell names (d2, c3...) are those of each template's HexWiki diagram: the letter is the column, the number counts rows from the top of the diagram.
 
-## Vocabulaire
+## Vocabulary
 
-- **Ligne k :** la ligne à distance k du bord de Rouge ; la ligne 1 touche le bord.
-- **P (pierre de poussée) :** la dernière pierre de Rouge dans l'échelle, sur la ligne k.
-- **B (case de blocage) :** la case juste sous P, en direction de l'échelle, où Bleu bloque normalement.
-- **Pousser :** pour Rouge, jouer la case suivante de la même ligne ; pour Bleu, bloquer sur B.
-- **Céder (yield) :** Bleu bloque ailleurs et laisse Rouge descendre d'une ligne ; l'échelle continue sur une ligne plus basse.
-- **Échelle « en main » (Rouge au trait) :** Rouge peut pousser et sa poussée force Bleu à répondre.
-- **Échelle « vivante » (Bleu au trait) :** Rouge vient de pousser et Bleu doit répondre. Deux échelles vivantes en même temps sont impossibles : ce seraient deux menaces de connexion, donc une connexion.
+- **Row k:** the row at distance k from Red's edge; row 1 touches the edge.
+- **P (push stone):** Red's last stone in the ladder, on row k.
+- **B (block cell):** the cell just under P, in the direction of the ladder, where Blue normally blocks.
+- **Push:** for Red, play the next cell of the same row; for Blue, block on B.
+- **Yield:** Blue blocks elsewhere and lets Red go down one row; the ladder goes on, on a lower row.
+- **Ladder "in hand" (Red to move):** Red can push, and the push forces Blue to answer.
+- **"Live" ladder (Blue to move):** Red has just pushed and Blue must answer. Two live ladders at once are impossible: they would be two threats to connect, so a connection.
 
-## La définition de Selinger (HexWiki, « Theory of ladder escapes »)
+## Selinger's definition (HexWiki, "Theory of ladder escapes")
 
-Seule définition rigoureuse trouvée. C'est une page wiki, pas un article relu, écrite surtout par Peter Selinger à partir d'une analyse de Wccanard (2016). J'ai vérifié les théorèmes cités ici dans le texte de la page.
+The only rigorous definition found. It is a wiki page, not a reviewed paper, written mostly by Peter Selinger from an analysis by Wccanard (2016). I checked the theorems cited here against the text of the page.
 
-- **Une échelle est un pattern, pas une suite de coups.** L_k est une « pierre d'échelle » rouge sur la ligne k, Bleu au trait, plus des cases qui doivent être vides sous elle et devant elle. La connexion de la pierre au groupe de Rouge est supposée. Les cases derrière ne sont pas exigées : des pierres bleues sur la ligne 1 à gauche sont permises.
-- **Cases vides exigées :**
-  - ligne 2 : 1 case, sous P à droite ;
-  - ligne 3 : le triangle de 3 cases sous P (B et son template II) ;
-  - ligne 4 : le triangle de 6 cases sous P ;
-  - ligne 5 : le triangle de 10 cases plus 3 cases à sa gauche, soit 13.
-  La page montre que remplir une seule de ces cases peut suffire à arrêter l'échelle.
-- **Ligne 6 et plus :** il n'existe pas d'échelle au sens habituel. Le « switchback de la ligne 2 à la ligne 6 » empêche Rouge de continuer à pousser, même avec une place vide illimitée.
-- **Échappée (ladder escape) :** un pattern P est une échappée de ligne k si, pour tout n ≥ 0, « L_k, puis n colonnes vides de hauteur k, puis P » est une connexion virtuelle (une connexion que Rouge garantit même si Bleu joue en premier) entre la pierre d'échelle et le bord, Bleu au trait. Bleu qui joue devant l'échelle est couvert automatiquement.
-- **Tests finis (théorèmes de la page) :**
-  - ligne 2 : la distance n = 0 suffit (théorème 1) ;
-  - ligne 3 : n = 0 et n = 1, nécessaire et suffisant (théorème 5) ;
-  - ligne 4 : n = 0 à 6, nécessaire et suffisant (théorème 8) ; un test plus court, avec les patterns réduits pour les cessions vers les lignes 3 et 2, est suffisant (théorème 6) ;
-  - ligne 5 : seulement des tests suffisants (théorèmes 9 et 11). Le lemme 10 montre que la technique de preuve habituelle ne marche pas.
-- **« Une échelle plus basse est meilleure » n'est pas toujours vrai :** le lemme 3 montre qu'une échappée de ligne 3 n'échappe aux échelles de ligne 2 qu'à partir de 2 colonnes de distance ; la page donne un contre-exemple à distance 0.
+- **A ladder is a pattern, not a sequence of moves.** L_k is a red "ladder stone" on row k, Blue to move, plus cells that must be empty under it and in front of it. The stone's connection to Red's group is assumed. Cells behind are not required: blue stones on row 1 to the left are allowed.
+- **Required empty cells:**
+  - row 2: 1 cell, under P to the right;
+  - row 3: the triangle of 3 cells under P (B and its template II);
+  - row 4: the triangle of 6 cells under P;
+  - row 5: the triangle of 10 cells plus 3 cells to its left, 13 in all.
+  The page shows that filling a single one of these cells can be enough to stop the ladder.
+- **Row 6 and up:** there is no ladder in the usual sense. The "switchback from row 2 to row 6" stops Red from pushing on, even with unlimited empty space.
+- **Ladder escape:** a pattern P is a row k escape if, for every n ≥ 0, "L_k, then n empty columns of height k, then P" is a virtual connection (one that Red keeps even if Blue moves first) between the ladder stone and the edge, Blue to move. Blue playing in front of the ladder is covered automatically.
+- **Finite tests (theorems of the page):**
+  - row 2: distance n = 0 is enough (theorem 1);
+  - row 3: n = 0 and n = 1, necessary and sufficient (theorem 5);
+  - row 4: n = 0 to 6, necessary and sufficient (theorem 8); a shorter test, with reduced patterns for the yields to rows 3 and 2, is sufficient (theorem 6);
+  - row 5: only sufficient tests (theorems 9 and 11). Lemma 10 shows that the usual proof technique fails.
+- **"A lower ladder is better" is not always true:** lemma 3 shows that a row 3 escape escapes row 2 ladders only from a distance of 2 columns; the page gives a counterexample at distance 0.
 
-## Templates de création d'échelle
+## Ladder creation templates
 
-- **Définition HexWiki (informelle) :** « une sorte de template de bord qui garantit que le propriétaire peut soit connecter au bord, soit, à défaut, obtenir une ou plusieurs échelles indiquées ». Les templates garantissent « au moins l'échelle indiquée (ou une meilleure) ».
-- **Conventions des diagrammes :**
-  - les cases marquées « → » et « ← » doivent être vides ;
-  - les cases grises ne font pas partie du template, Bleu peut les occuper ;
-  - les pierres marquées « ↑ » sont supposées connectées vers le haut ;
-  - deux échelles de la même couleur : Rouge obtient les deux ; de couleurs différentes : Rouge choisit l'une des deux.
-- **Indice d'une définition formelle :** dans « Theorems about templates », la preuve du théorème 6 utilise « B crée une échelle de ligne 2 si et seulement si B', avec une pierre rouge sur la case d'échelle, est connecté ». Créer une échelle veut donc dire, implicitement : le template suivi de n'importe quelle échappée est une connexion.
-- **Définition proposée (la mienne, pas dans la littérature) :** T est un template de création pour la ligne k si, pour toute échappée P de ligne k et tout n ≥ 0, T + n + P est une connexion virtuelle, Bleu au trait. Elle traite le choix de la ligne, les cessions, le blocage anticipé et Bleu qui joue devant, sans taille de plateau. Il lui manque un test fini, comme ceux de Selinger pour les échappées.
+- **HexWiki's definition (informal):** "a kind of edge template that guarantees that the owner can either connect to the edge, or failing that, get one or more of the indicated ladders". The templates guarantee "at least the indicated ladder (or a better one)".
+- **Diagram conventions:**
+  - cells marked "→" and "←" must be empty;
+  - grey cells are not part of the template, and Blue may own them;
+  - stones marked "↑" are assumed connected upwards;
+  - two ladders shaded the same colour: Red gets both; different colours: Red chooses one of them.
+- **Hint of a formal definition:** in "Theorems about templates", the proof of theorem 6 uses "B creates a row 2 ladder if and only if B', with a red stone on the ladder cell, is connected". So creating a ladder implicitly means: the template followed by any escape is a connection.
+- **Proposed definition (mine, not in the literature):** T is a creation template for row k if, for every row k escape P and every n ≥ 0, T + n + P is a virtual connection, Blue to move. It handles the choice of row, yields, early blocks and Blue playing in front, with no board size. It lacks a finite test, like Selinger's tests for escapes.
 
-### Templates à deux côtés : trois cas
+### Two-sided templates: three cases
 
-- **Rouge obtient les deux échelles :** Bleu au trait ; pour tout coup bleu, Rouge connecte, ou se retrouve au trait avec une échelle en main de chaque côté. En pratique, Bleu doit répondre à une échelle vivante d'un côté ; après sa réponse, Rouge peut continuer ce côté ou commencer l'autre. Un seul exercice.
-- **Rouge choisit le côté :** pour chaque côté séparément, Rouge force une connexion ou une échelle vivante de ce côté. Deux preuves, deux exercices.
-- **Bleu choisit le côté :** Rouge force une connexion ou une échelle vivante d'un côté, sans choisir lequel. Une preuve. HexWiki n'a pas de convention de dessin pour ce cas.
+- **Red gets both ladders:** Blue to move; after any Blue move, Red connects, or is to move with a ladder in hand on each side. In practice Blue must answer a live ladder on one side; after that answer, Red can go on with that side or start the other. One exercise.
+- **Red chooses the side:** for each side separately, Red forces a connection or a live ladder on that side. Two proofs, two exercises.
+- **Blue chooses the side:** Red forces a connection or a live ladder on one side, without choosing which. One proof. HexWiki has no drawing convention for this case.
 
-## Ce que les essais sur le catalogue ont montré
+## The trainer's definition
 
-Essais faits dans une copie de travail, rien n'est dans le dépôt. Le catalogue a 27 templates de création.
+The trainer uses a static version: Red forces a connection or an instance of L_k along the arrowed cells. The section "Ladder creation templates" of the README gives the details. It proves 24 of the 27 creation templates within the trainer's budget:
 
-- **« Définition 22 » (la nôtre, statique) :** Bleu au trait ; P rouge dans la colonne fléchée, sur la ligne j, joint aux terminaux ; B vide ; Rouge jouant B connecterait par le template de la ligne j − 1 posé sur B (template II, ziggurat, IV1a, V1a), droit ou miroir, sans pierre bleue dans son porteur ; la même condition pour chaque poussée suivante, sur un plateau vide au-delà de la colonne fléchée.
-- **Correction nécessaire :** P doit pouvoir être joint virtuellement aux terminaux, par des templates dont le porteur évite les cases de l'échelle. Sinon Bleu joue B avant que Rouge ait fermé son pont.
-- **Résultat :** 22 templates prouvés, 4 échouent (4th-row-a, 4th-row-e, 5th-row-a, 5th-row-f), 6th-row-c indécis (31 cases vides, budget dépassé). Pour les templates à deux côtés, les preuves faites sont plus faibles que ce que HexWiki affirme : chaque côté séparément quand HexWiki dit « les deux », l'union quand HexWiki dit « Rouge choisit » (6th-row a, b, d).
-- **5th-row-f, limite du solveur :** les deux pierres ↑ sont des buts séparés, et une pierre jointe à « c1 ou e1 » par deux cases différentes n'est pas vue comme jointe. Avec les deux pierres réunies (une pierre rouge en d1), tout passe. Correctif : traiter les pierres ↑ comme un seul groupe.
-- **Blocage anticipé (4th-row-a contre d3, et cas semblables dans 4th-row-e et 5th-row-a) :** Bleu joue B avant que Rouge pousse. Rouge pousse quand même (d2), sa poussée force Bleu par l'autre case sous elle (c3 vers le bord), et l'échelle de ligne 3 continue une colonne plus loin, hors du diagramme (e2, f2…). Au sens de Selinger, d2 n'est pas une échelle (d3 est dans le triangle) ; Rouge obtient L3 en e2. Le solveur ne le voit pas car il ne laisse pas Rouge jouer hors du diagramme. L'extension « menace arrière à la première poussée » fait passer 4th-row-a.
-- **Poussée pas encore jointe (4th-row-e contre d3, 5th-row-a contre f4, d5, e5, f5) :** Rouge gagne par une double menace, la menace d'échelle plus la reconnexion de P. Une vérification position par position ne le voit pas. Pour 5th-row-a, cause supposée, non vérifiée.
-- **4th-row-e contre b4, erreur probable du catalogue :** aucune réponse rouge dans toutes les variantes essayées (plateau élargi de 1 à 4 colonnes, flèches déplacées, menace arrière, III1b et IV1d comme menaces).
-- **Bleu qui bloque ailleurs que sur B est une cession :** exemple 4th-row-a, Bleu c2, Rouge d1, Bleu e3 ; Rouge joue e2 et obtient une échelle de ligne 3 (avec 2 ou 3 colonnes de plus, le solveur trouve que e2 gagne). J'avais d'abord cru à un trou de la définition ; c'était un plateau élargi trop étroit.
-- **Plateau élargi :** élargir le diagramme de quelques colonnes vides et y déplacer les flèches répare certains cas et en casse d'autres, selon la largeur choisie. La largeur fait partie de la question posée, ce qui rend ce test peu fiable.
+- **4th row (e) fails** against d3 and b4 (see the entry's `suspect` field). Against b4 the solver first found a win, but only because the ladder stone could sit just before an arrowed cell that Blue already owned; once those arrowed cells had to be clear, it failed again.
+- **5th row (f) fails** against d3 and b5. Its two ↑ stones are separate goals for the solver, so a stone joined to "c1 or e1" by different cells does not count as joined. With the two stones merged (a red stone on d1), the earlier trials passed. Fix: treat the ↑ stones as one group.
+- **6th row (c)** exceeds the trainer's budget (31 empty cells).
+- **The (a) diagrams are L_k themselves**, followed by the empty arrowed column, so Red already has the ladder and they have no defence exercise.
+- **"Red gets both ladders"** is proven only as "Red chooses the side".
+- **The ladder stone may be joined by templates**, as long as their carriers avoid the ladder's cells. The solver's reference minimax in `scripts/test-solver.ts` counts such a join too.
 
-## Autres sources
+## Earlier trials (definition 22)
 
-- **Go (Crâşmaru et Tromp, « Ladders are PSPACE-complete », 2000) :** une échelle est un jeu restreint où l'attaquant ne joue que des coups qui menacent de capturer immédiatement. Transposé au Hex : Rouge ne joue que des coups qui menacent de connecter immédiatement. C'est plus étroit que Selinger, qui permet aussi les sauts et les pivots.
-- **Benzene (programme de l'université de l'Alberta) :** précalcule les échelles comme « début, colonnes vides, fin », pour chaque taille de plateau. Version finie de L_k + n + P.
-- **Informelles seulement :** Anshelevich (connexions virtuelles hiérarchiques), Henderson (thèse 2010), van Rijswijck (mémoire 2000), Seymour (« Hex: A Strategy Guide »), pages HexWiki « Ladder », « Ladder handling », « Ladder escape ».
-- **Non lues :** Browne, « Hex Strategy » (chapitre 7 sur les échelles) ; Hayward et Toft, « Hex: The Full Story ».
+Before the trainer's definition, a working copy tried "definition 22": Blue to move; red P in the arrowed column, on row j, joined to the terminals; B empty; Red playing B would connect by the row j − 1 template placed on B (template II, ziggurat, IV1a, V1a), straight or mirrored, with no blue stone in its carrier; the same for each later push, on an empty board beyond the arrowed column.
 
-## Questions ouvertes
+- **Necessary fix:** P must be allowed a virtual join to the terminals, by templates whose carriers avoid the ladder's cells. Otherwise Blue plays B before Red has closed its bridge.
+- **Result:** 22 proven, 4 failed (4th row a and e, 5th row a and f), 6th row c undecided.
+- **Early block (4th row (a) against d3):** Blue plays B before Red pushes. Red pushes anyway (d2), the push forces Blue through the other cell under it (c3 towards the edge), and the row 3 ladder goes on one column further, outside the diagram (e2, f2...). In Selinger's sense d2 is not a ladder (d3 is in its triangle); Red gets L3 on e2. The trainer's definition covers this with the "one push away, just outside the diagram" case.
+- **Blue blocking somewhere other than B is a yield:** for example in 4th row (a), Blue c2, Red d1, Blue e3; Red plays e2 and gets a row 3 ladder.
+- **Widened board:** widening the diagram by a few empty columns and moving the arrows there fixes some cases and breaks others, depending on the width. The width becomes part of the question, which makes this test unreliable.
 
-- Choisir entre la définition proposée ci-dessus (connexion avec toute échappée) et une version statique : forcer une connexion ou une instance de L_j pour une ligne fléchée j, avec le triangle vide et le droit pour Rouge de pousser juste hors du diagramme.
-- Trouver un test fini pour la définition proposée.
-- Comparer nos preuves d'échappées (`escapeOf` dans `ladders.ts`) aux tests finis de Selinger.
-- Switchbacks et foldbacks : marquer à la main les cases « échelle récupérée » ou ignorer ces exercices (question 12, sans réponse).
+## Other sources
+
+- **Go (Crâşmaru and Tromp, "Ladders are PSPACE-complete", 2000):** a ladder is a restricted game where the attacker only plays moves that threaten an immediate capture. Carried over to Hex: Red only plays moves that threaten to connect at once. This is narrower than Selinger, who also allows jumps and pivots.
+- **Benzene (University of Alberta's Hex program):** precomputes ladders as "start, empty columns, end", for each board size. A finite version of L_k + n + P.
+- **Informal only:** Anshelevich (hierarchical virtual connections), Henderson (2010 thesis), van Rijswijck (2000 master's thesis), Seymour ("Hex: A Strategy Guide"), HexWiki pages "Ladder", "Ladder handling", "Ladder escape".
+- **Not read:** Browne, "Hex Strategy" (chapter 7, on ladders); Hayward and Toft, "Hex: The Full Story".
+
+## Open questions
+
+- Find a finite test for the proposed definition.
+- Compare our escape proofs (`escapeOf` in `ladders.ts`) with Selinger's finite tests.
+- Switchbacks and foldbacks: mark the "ladder back" cells by hand, or skip these exercises.
