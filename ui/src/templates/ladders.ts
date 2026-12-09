@@ -25,9 +25,12 @@
  *     the escape's ladder stone, with the cells of his L_4 empty: those are the proof positions.
  *     L_4 is the columns between, the cells below the stone, rows 1-2 of the column behind it
  *     and row 1 of the one behind that.
- *   - On the 5th row, Blue can drop the ladder in more ways and there is no such theorem. These
- *     escapes are links only for ladders that start at most REACH columns before the escape's
- *     ladder stone: each such start is a proof position, so the proof covers every drop.
+ *   - On the 5th row, Selinger's theorem 9: an escape works at every distance if it works for
+ *     5th row ladders starting 0 to 2 columns before the escape's ladder stone, and for ladders
+ *     dropped to a lower row just before the escape, with Blue on the cells above the ladder's
+ *     row in the column in front of it: row 4 at 0 and 1 columns, rows 3 and 2 at 0 columns.
+ *     Those are the proof positions. The theorem is sufficient only: an escape that fails it
+ *     gets no proof.
  */
 
 import type { Card } from './cards.js';
@@ -36,8 +39,6 @@ import { BLUE, EDGE, EMPTY, type Goal, type Pattern, RED, Region } from './solve
 import { positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
-/** How many columns before the escape's ladder stone a ladder on row 5 may start. */
-const REACH = 2;
 
 export interface Escape {
     region: Region;
@@ -67,17 +68,20 @@ export const escapeOf = (card: Card): Escape | null => {
     const cell = (m: number, r: number) => add(add(stone, m, step), row - r, down);
     const rows = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
     const column = (m: number) => rows(row).map(r => cell(m, r));
-    // What a ladder stone m columns before needs empty (Solver.ladderLinks): the columns between,
-    // the cells below it, and the cells below row k-1 in the k-2 columns behind it.
-    const behind = (b: number) => row === 4 ? row - 1 - b : row - 2;
-    const needs = (m: number) => [
-        ...rows(m).flatMap(i => column(i - 1)),
-        ...rows(row - 1).map(r => cell(m, r)),
-        ...rows(row - 2).flatMap(b => rows(behind(b)).map(r => cell(m + b, r))),
+    // What a ladder stone on row k, m columns before, needs empty (Solver.ladderLinks): the
+    // columns between, up to row k, the cells below it, and the cells below row k-1 in the k-2
+    // columns behind it.
+    const needs = (m: number, k = row) => [
+        ...rows(m).flatMap(i => rows(k).map(r => cell(i - 1, r))),
+        ...rows(k - 1).map(r => cell(m, r)),
+        ...rows(k - 2).flatMap(b => rows(k === 4 ? k - 1 - b : k - 2).map(r => cell(m + b, r))),
     ];
-    const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows((row === 4 ? 6 : REACH) + 1).map(m => m - 1);
-    const positions = ladders.map(m => ({ red: [cell(m, row)], empty: needs(m) }));
+    const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows((row === 4 ? 6 : 2) + 1).map(m => m - 1);
+    const positions: { red: Hex[]; empty: Hex[]; blue?: Hex[] }[] = ladders.map(m => ({ red: [cell(m, row)], empty: needs(m) }));
     if (row === 3) positions.push({ red: [cell(1, 2), cell(2, 2)], empty: [...column(0), ...column(1), cell(2, 3)] });
+    // Selinger's theorem 9: a ladder dropped to row k, m columns before, with the cells above
+    // row k of the column in front of it taken by Blue.
+    if (row === 5) positions.push(...[[4, 0], [4, 1], [3, 0], [2, 0]].map(([k, m]) => ({ red: [cell(m, k)], empty: needs(m, k), blue: column(m - 1).filter(h => h.r > k) })));
     const window = [...new Map(positions.flatMap(p => [...p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
     // A stone marked ↓ touches the edge outside the diagram: through red cells, for the proof.
     const outside = new Set([...position.hexes, ...window].map(hexKey));
@@ -90,10 +94,11 @@ export const escapeOf = (card: Card): Escape | null => {
     const base = new Uint8Array(region.size);
     for (const h of [...position.red, ...ground]) base[at(h)] = RED;
     for (const h of [...position.blue, ...window]) if (region.at(h) !== undefined) base[at(h)] = BLUE;
-    const arrivals = positions.map(({ red, empty }) => {
+    const arrivals = positions.map(({ red, empty, blue = [] }) => {
         const start = base.slice();
         for (const h of empty) start[at(h)] = EMPTY;
         for (const h of red) start[at(h)] = RED;
+        for (const h of blue) start[at(h)] = BLUE;
         // Red pushed along the ladder's row, Blue blocking one row below.
         const last = red.at(-1)!;
         const behind = [1, 2].map(k => add(last, k, step));
@@ -104,7 +109,7 @@ export const escapeOf = (card: Card): Escape | null => {
     return {
         region,
         arrivals,
-        drills: [ladders.length - 1, ...positions.length > ladders.length ? [ladders.length] : []],
+        drills: [ladders.length - 1, ...row === 3 ? [ladders.length] : []],
         own: position.region.map(at),
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),
         pattern: {
@@ -113,7 +118,7 @@ export const escapeOf = (card: Card): Escape | null => {
             helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
-            ladder: { row, step, down, reach: row === 5 ? REACH : Infinity },
+            ladder: { row, step, down, reach: Infinity },
             grounded,
         },
     };
