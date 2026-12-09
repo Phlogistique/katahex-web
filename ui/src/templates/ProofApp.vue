@@ -4,7 +4,8 @@
  * position at a time, with Blue to move. The page shows Red's threats that leave Blue only some
  * cells, and Blue's moves there, lettered by Red's answer. Choosing a letter shows the next
  * position, its moves numbered; the breadcrumb goes back. A position reached by several lines is
- * numbered once, in the order a breadth-first walk from the start finds it.
+ * numbered once, in the order a breadth-first walk from the start finds it. A position whose fight
+ * another one shows points there.
  */
 import { computed, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook } from './HexBoard.vue';
@@ -17,7 +18,9 @@ import { BLUE, EMPTY, RED } from './solver.js';
 const props = defineProps<{ id: string }>();
 
 const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
-const letter = (k: number) => String.fromCharCode(97 + k);
+/** In a path, the step from a position to the one whose fight it shares. */
+const AS = -1;
+const letter = (k: number) => k === AS ? '≈' : String.fromCharCode(97 + k);
 const nameOf = (pattern: string) => pattern === 'double' ? 'two common empty neighbours'
     : pattern === 'or' ? 'two Red moves that each connect, through cells that do not overlap'
     : pattern === 'ladder' ? 'a ladder' : problemById.get(pattern)?.name ?? pattern;
@@ -35,8 +38,9 @@ const first = computed(() => {
     if (!g) return found;
     found.set(g.root, { number: 1 });
     for (const key of found.keys()) {
-        g.nodes[key].groups.forEach((group, k) => {
-            if (!found.has(group.next)) found.set(group.next, { number: found.size + 1, from: { key, group: k } });
+        const nexts = g.nodes[key].as ? [g.nodes[key].as!] : g.nodes[key].groups.map(group => group.next);
+        nexts.forEach((next, k) => {
+            if (!found.has(next)) found.set(next, { number: found.size + 1, from: { key, group: g.nodes[key].as ? AS : k } });
         });
     }
     return found;
@@ -54,7 +58,7 @@ const current = computed(() => {
 
 const open = (group: number) => {
     const c = current.value!;
-    path.value = [...c.steps, { key: c.node.groups[group].next, group }];
+    path.value = [...c.steps, { key: group === AS ? c.node.as! : c.node.groups[group].next, group }];
 };
 const back = (k: number) => path.value = current.value!.steps.slice(0, k + 1);
 /** The line that first reached this position. */
@@ -76,7 +80,7 @@ const look = (h: Hex): CellLook => {
     const i = setup!.region.at(h)!;
     const state = cells(c.key);
     const fill = state[i] === RED ? 'red' : state[i] === BLUE ? 'blue' : 'carrier';
-    if (c.before !== null && c.group !== undefined) {
+    if (c.before !== null && c.group !== undefined && c.group !== AS) {
         const group = graph.value!.nodes[c.before].groups[c.group];
         const moves = [group.blue[0], ...group.line];
         if (moves.includes(i)) return { fill, label: `${moves.indexOf(i) + 1}` };
@@ -146,6 +150,10 @@ const reachedOtherwise = computed(() => {
                     </li>
                 </ul>
             </template>
+            <p v-else-if="current.node.as">
+                Blue to move. Red answers as in <button class="link" @click="open(AS)">n°{{ numberOf(current.node.as) }}</button>:
+                the stones that differ from there change none of Red's answers.
+            </p>
             <template v-else>
                 <p v-if="current.node.groups.length">
                     Blue to move. Blue's moves that need an answer are lettered; choose one to see Red's answer.
