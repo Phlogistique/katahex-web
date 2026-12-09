@@ -310,15 +310,15 @@ solver already does; it missed a threat built on a larger template.
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
 - V2g, V2h and V2j take up to 8 s for the first proof.
-- 45 catalogue templates and pivots stay unproven: 30 edge templates (IV1c, IV2n and most of rows
-  5 to 7, 24 to 98 empty cells) and 15 pivots (5th and 6th row, the two weak pivots, and two
-  switchback templates). Those with more than 40 empty cells are not tried. Validity alone, with
-  larger budgets, four processes on four cores: 6th row pivot e (22 empty cells) proves in 9 s,
-  switchback 2-to-4 (8) in 7 s, 3-to-5 (1) in 13 s, 5th row pivot b in 29 s, weak pivot a in 32 s
-  and IV2n in 92 s, all within 200,000 positions. Switchback 2-to-4 (6) needs 2,000,000. The 6th
-  row pivots b, f, g and h are not proven within 200,000 positions (about 2 minutes each); pivot b
-  then took 6 minutes and 1.7 GB to prove within 2,000,000. A 7x7 whole-board position ("Tom's move: bridge-first
-  position") was still running after 15 minutes.
+- 45 catalogue templates and pivots are not proven within the trainer's budget: 30 edge templates
+  (IV1c, IV2n, two stones on the fifth row and most of rows 5 to 7, 24 to 98 empty cells) and 15
+  pivots (5th and 6th row, the two weak pivots, and two switchback templates). A full run skips
+  those with more than 40 empty cells. With 2,000,000 positions, 17 of them prove valid, from 3 s
+  (V1d) to 20 minutes (6th row pivot b): IV1c, IV2n, V1d, V2m, V2n, VI2a, two stones on the fifth
+  row, 5th row pivots a and b, 6th row pivots b, e, g and h, the two weak pivots, and switchbacks
+  2-to-4 (6) and 3-to-5 (1). 5th row pivot c and 6th row pivots c, d and f are not proven within
+  2,000,000 positions (an hour to an hour and a half each). A 7x7 whole-board position ("Tom's
+  move: bridge-first position") was still running after 15 minutes.
 
 ## How the trainer judges and shortens a defence
 
@@ -503,7 +503,8 @@ patterns for the solver, so III2e has no see-also. Such links would have to be w
   and after a drop on the 1st row one of Red's winning moves keeps pushing on the 4th row, leaving
   Blue's stone where the ladder's cells must be empty. No argument for any length was found, so
   each escape is proven with the ladder starting 0, 1 and 2 columns before its ladder stone, and
-  is a link for those lengths only.
+  is a link for those lengths only. All 15 4th row escapes hold, and 5th row escapes 1 to 7; 5th
+  row escape 8 is not proven within 200,000 positions.
 - **Parallel ladder escapes** need two ladder stones advancing together and an "either one"
   goal; the catalogue texts also say some only work at distance 2 or more.
 - **Demer and Selinger, "On 3-terminal positions in Hex" (arXiv:2507.08247).**
@@ -566,9 +567,14 @@ Minimality checks get ten times the trainer's budget (`MINIMALITY_BUDGET` in
 `prove-catalogue.ts`), each with a solver of its own: one solver's caches outgrow a JavaScript
 Map over V2j's cells.
 
-- **Undecided cells** (budget exceeded on the minimality check): V1a (1 cell) and V2j (5 cells).
-  Those two templates are proven valid, not proven minimal. IV1d, King a5-8 and King a6-7 are now
-  proven minimal.
+- **Undecided cells** (budget exceeded on the minimality check): V2j (4 cells). It is proven
+  valid, not proven minimal. V1a, IV1d, King a5-8 and King a6-7 are proven minimal.
+- **Spare cells in ladder escapes**, once the proof positions hold the cells the ladder itself
+  needs: 3rd row escape 6 (1 cell), 3rd row escape 18 (the 5th row cell left of its two stones)
+  and 4th row escape 10 (its four `+` cells: its grounded stone touches the ladder stone, so the
+  escape needs no empty cell). These escapes are valid; their carriers hold cells they do not need.
+- **Two stones on the fifth row** promises to connect the stone Red chooses, not both. Its proof
+  positions are one per stone, and the solver uses it as "A connects, helped by B".
 - **The pivoting ladder creation template** has 4 spare cells: minimality is measured with the
   trainer's weak pivot goal (see "Ladders and 3-terminal positions").
 - **5th row pivot a** is no longer proven within the trainer's budget (the OR rule changed the
