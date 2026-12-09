@@ -3,8 +3,8 @@
  * puzzle's visible cells. Every cell outside the region counts as Blue's.
  *
  * Red wins when some goal alternative has all its terminals (stones, or the edge) in one red
- * group. The search is a proof-number search (see `prove`), made fast enough by things a Hex
- * player also uses:
+ * group, and none of its clear cells Blue's. The search is a proof-number search (see `prove`),
+ * made fast enough by things a Hex player also uses:
  *   - dead cells (whose non-blue neighbours all touch each other) are filled with Blue;
  *   - known templates prove a connection without reading it out: Red has won if the terminals
  *     are chained by template instances whose carriers do not overlap (the AND rule);
@@ -25,6 +25,11 @@ export type Colour = typeof EMPTY | typeof RED | typeof BLUE;
 
 /** A goal terminal: a cell index, or Red's edge. */
 export const EDGE = -1;
+/**
+ * A goal's clear cell: Blue must not own it, but Red need not. A ladder goal uses them: Red's stone
+ * in the arrowed cells is a ladder only while the arrowed cells below it are not Blue's.
+ */
+export const clear = (i: number) => -2 - i;
 
 export type Goal = number[][];
 
@@ -185,6 +190,13 @@ export const redGroups = (region: Region, state: Uint8Array): Int32Array => {
 
 const terminalNode = (region: Region, terminal: number) => terminal === EDGE ? region.edgeNode : terminal;
 
+/** A goal alternative: the nodes to join in one red group, and the cells that must not be Blue's. */
+interface Alternative { nodes: number[]; clear: number[] }
+const alternativeOf = (region: Region, terminals: number[]): Alternative => ({
+    nodes: terminals.filter(t => t >= EDGE).map(t => terminalNode(region, t)),
+    clear: terminals.filter(t => t < EDGE).map(t => -2 - t),
+});
+
 /** A link between Red's groups: the empty cells it needs, and the groups it joins. */
 interface Link {
     groups: number[];
@@ -196,6 +208,9 @@ export interface Chain {
     carrier: number[];
     links: { pattern: string; carrier: number[] }[];
 }
+
+/** The link `ladder`: the empty cells Red's ladder still needs. */
+const ladderLinks = (open: number[]) => open.length ? [{ pattern: 'ladder', carrier: open }] : [];
 
 /**
  * Links between any two groups that share two empty cells, in the order their pairs first share
@@ -321,6 +336,7 @@ export class Solver {
          */
         readonly orRule = true,
     ) {
+        this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
         this.instances = placePatterns(region, patterns.filter(p => !p.pivot && !p.ladder));
         this.pivots = placePatterns(region, patterns.filter(p => p.pivot));
         this.ladders = placePatterns(region, patterns.filter(p => p.ladder));
@@ -347,6 +363,7 @@ export class Solver {
     }
 
     private walls: Walls[] = [];
+    private readonly alternatives: Alternative[];
     /** The instances' indices by each of their stones and helpers. */
     private readonly byCell: number[][];
 
@@ -382,18 +399,34 @@ export class Solver {
     }
 
     connected(state: Uint8Array): boolean {
+        return this.reached(state).length > 0;
+    }
+
+    /** The alternatives Red has reached. */
+    private reached(state: Uint8Array): Alternative[] {
         const group = redGroups(this.region, state);
-        return this.goal.some(alternative => {
-            const ids = alternative.map(t => group[terminalNode(this.region, t)]);
-            return ids[0] !== -1 && ids.every(id => id === ids[0]);
+        return this.alternatives.filter(({ nodes, clear }) => {
+            const ids = nodes.map(node => group[node]);
+            return ids[0] !== -1 && ids.every(id => id === ids[0]) && clear.every(i => state[i] !== BLUE);
         });
+    }
+
+    /** Once Red is connected: the empty clear cells of what it reached, where Blue still undoes it. */
+    exposed(state: Uint8Array): number[] {
+        return [...new Set(this.reached(state).flatMap(({ clear }) => clear.filter(i => state[i] === EMPTY)))];
+    }
+
+    /** Once Red is connected: how, as a chain whose only link is the ladder's empty clear cells, if any. */
+    reachedChain(state: Uint8Array): Chain {
+        const open = this.exposed(state);
+        return { carrier: open, links: ladderLinks(open) };
     }
 
     /** Whether Blue has separated every alternative's terminals. */
     cut(state: Uint8Array): boolean {
         const n = this.region.size;
-        return this.goal.every(alternative => {
-            const nodes = alternative.map(t => terminalNode(this.region, t));
+        return this.alternatives.every(({ nodes, clear }) => {
+            if (clear.some(i => state[i] === BLUE)) return true;
             if (nodes.some(node => node !== n && state[node] === BLUE)) return true;
             const seen = new Uint8Array(n + 1);
             const stack = [nodes[0]];
@@ -414,7 +447,7 @@ export class Solver {
     /** Fills with Blue every empty cell whose non-blue neighbours are all adjacent to each other. */
     fillDead(state: Uint8Array) {
         const n = this.region.size;
-        const terminals = new Set(this.goal.flat());
+        const terminals = new Set(this.alternatives.flatMap(({ nodes, clear }) => [...nodes, ...clear]));
         const adjacent = (a: number, b: number) =>
             a === n ? this.region.onEdge[b] : b === n ? this.region.onEdge[a] : this.region.nbrs[a].includes(b);
         for (let changed = true; changed;) {
@@ -640,14 +673,18 @@ export class Solver {
     private findChain(state: Uint8Array, maxLinks: number): Chain | null {
         const group = redGroups(this.region, state);
         const links = this.links(state, group);
-        for (const alternative of this.goal) {
-            const targets = alternative.map(t => group[terminalNode(this.region, t)]);
+        for (const { nodes, clear } of this.alternatives) {
+            if (clear.some(i => state[i] === BLUE)) continue;
+            // Blue may take an empty clear cell: it is part of the carrier, and no link may use it.
+            const open = clear.filter(i => state[i] === EMPTY);
+            const targets = nodes.map(node => group[node]);
             if (targets.some(t => t === -1)) continue;
-            const path = linkPath(links, this.region.size + 1, maxLinks, [targets[0]], reached => targets.every(t => reached[t]));
+            const usable = open.length ? links.filter(link => !link.carrier.some(i => open.includes(i))) : links;
+            const path = linkPath(usable, this.region.size + 1, maxLinks, [targets[0]], reached => targets.every(t => reached[t]));
             if (path) {
                 return {
-                    carrier: path.flatMap(link => link.carrier),
-                    links: path.map(link => ({ pattern: link.pattern, carrier: link.carrier })),
+                    carrier: [...path.flatMap(link => link.carrier), ...open],
+                    links: [...path.map(link => ({ pattern: link.pattern, carrier: link.carrier })), ...ladderLinks(open)],
                 };
             }
         }
@@ -780,7 +817,7 @@ export class Solver {
         const hits = new Map<number, number>();
         for (const m of empties) {
             s[m] = RED;
-            const threat = this.connected(s) ? [] : this.chain(s)?.carrier;
+            const threat = this.connected(s) ? this.exposed(s) : this.chain(s)?.carrier;
             s[m] = EMPTY;
             if (threat === undefined) continue;
             const area = new Set([m, ...threat]);
@@ -848,8 +885,7 @@ export class Solver {
     private bottlenecks(s: Uint8Array): number[] {
         const n = this.region.size;
         let result: number[] | null = null;
-        for (const alternative of this.goal) {
-            const nodes = alternative.map(t => terminalNode(this.region, t));
+        for (const { nodes, clear } of this.alternatives) {
             const root = nodes[0];
             const isTerminal = new Uint8Array(n + 1);
             for (const node of nodes) isTerminal[node] = 1;
@@ -876,10 +912,10 @@ export class Solver {
                 }
             };
             visit(root);
-            const alreadyCut = nodes.some(node => disc[node] === -1);
+            const alreadyCut = nodes.some(node => disc[node] === -1) || clear.some(i => s[i] === BLUE);
             const cells = alreadyCut
                 ? [...s.keys()].filter(i => s[i] === EMPTY)
-                : [...separators];
+                : [...separators, ...clear.filter(i => s[i] === EMPTY)];
             result = result === null ? cells : result.filter(i => cells.includes(i));
         }
         return result ?? [];
@@ -906,8 +942,8 @@ export class Solver {
             blocked.add(g.x * (n + 1) + g.y);
             blocked.add(g.y * (n + 1) + g.x);
         }
-        const cut = this.goal.every(alternative => {
-            const nodes = alternative.map(t => terminalNode(this.region, t));
+        const cut = this.alternatives.every(({ nodes, clear }) => {
+            if (clear.some(i => s[i] === BLUE)) return true;
             if (nodes.some(node => node !== n && s[node] === BLUE)) return true;
             const seen = new Uint8Array(n + 1);
             const stack = [nodes[0]];
@@ -931,8 +967,7 @@ export class Solver {
      */
     private distance(s: Uint8Array): number {
         const n = this.region.size;
-        const [alternative] = this.goal;
-        const nodes = alternative.map(t => terminalNode(this.region, t));
+        const [{ nodes }] = this.alternatives;
         const dist = new Int32Array(n + 1).fill(1 << 20);
         const deque: number[] = [nodes[0]];
         dist[nodes[0]] = 0;

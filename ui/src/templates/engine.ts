@@ -7,7 +7,7 @@ import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
-import { goalOf, patternOf, type Position, positionFromHexboard } from './template.js';
+import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -25,7 +25,8 @@ const choiceOf = (card: Card, position: Position): Hex[] | null => {
     return card.category === 'Edge templates' && stones.every(Boolean) ? stones as Hex[] : null;
 };
 
-export const setupOf = (card: Card): Setup => {
+/** `side`: which ladder of a ladder creation template Red gets, as `laddersOf` lists them. */
+export const setupOf = (card: Card, side = 0): Setup => {
     const position = positionFromHexboard(card.hexboard);
     // A sequence plays out on the whole diagram, its numbered stones not yet placed.
     if (card.kind === 'sequence') {
@@ -40,19 +41,20 @@ export const setupOf = (card: Card): Setup => {
     const labelled = (label: string) => region.hexes.findIndex(h => position.labels.get(hexKey(h)) === label);
     const choice = choiceOf(card, position);
     const goal: Goal = card.kind === 'pivot' ? [[labelled('A'), EDGE], [labelled('B'), EDGE]]
-        : choice ? [[region.at(choice[0])!, EDGE]] : goalOf(position, region);
+        : choice ? [[region.at(choice[0])!, EDGE]] : goalOf(position, region, side);
     return { position, region, start, goal };
 };
 
 /**
- * The position a defence starts from: the card's own, or for a ladder escape, one of its proof
- * positions (`arrival`, an index into its arrivals), with the ladder's earlier stones. In the proof
- * a cell of the region that the arrival does not use is Blue's, even on the ladder's row: here Red
- * owns it, as in a game.
+ * The position a defence starts from: one of the card's proof positions (`arrival`, an index into
+ * its arrivals). For a ladder creation template, that picks the ladder Red gets. For a ladder
+ * escape, it is where the ladder arrives, with the ladder's earlier stones. In the proof a cell of
+ * the region that the arrival does not use is Blue's, even on the ladder's row: here Red owns it,
+ * as in a game.
  */
 export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     const escape = card.kind === 'escape' ? escapeOf(card) : null;
-    if (!escape) return setupOf(card);
+    if (!escape) return setupOf(card, arrival);
     const diagram = positionFromHexboard(card.hexboard);
     const { region } = escape;
     const { goal, ladder } = escape.arrivals[arrival];
@@ -95,7 +97,7 @@ export const lemmaOf = (card: Card): Pattern | null => {
     }
     const choice = choiceOf(card, position);
     if (card.kind === 'template' && choice) return { ...patternOf(card.id, position), red: [choice[0]], helpers: [choice[1]] };
-    return card.kind === 'template' && !position.anyOf ? patternOf(card.id, position) : null;
+    return card.kind === 'template' && !position.anyOf && !laddersOf(position).length ? patternOf(card.id, position) : null;
 };
 
 /**
@@ -106,7 +108,8 @@ export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: U
     const escape = escapeOf(card);
     if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own, paths: escape.paths };
     const { position, region, start, goal } = setupOf(card);
-    const goals = choiceOf(card, position)?.map(h => [[region.at(h)!, EDGE]] as Goal) ?? [goal];
+    const sides = laddersOf(position).map((_, side) => setupOf(card, side).goal);
+    const goals = choiceOf(card, position)?.map(h => [[region.at(h)!, EDGE]] as Goal) ?? (sides.length ? sides : [goal]);
     return { region, arrivals: goals.map(goal => ({ start, goal })), cells: [...start.keys()] };
 };
 
@@ -215,7 +218,7 @@ export class CardEngine {
         if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
         }
-        if (!link && card.kind === 'template' && position.red.length > position.terminals.length) {
+        if (!link && card.kind === 'template' && goal.length === 1 && position.red.length > position.terminals.length) {
             const stones = position.red.map(h => region.at(h)!);
             this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], allPatterns());
         }
@@ -538,7 +541,7 @@ export class CardEngine {
     }
 
     private settled(known: Solver, state: Uint8Array): Known {
-        if (known.connected(state)) return { chain: { carrier: [], links: [] }, mustplay: [], fork: null, split: null };
+        if (known.connected(state)) return { chain: known.reachedChain(state), mustplay: [], fork: null, split: null };
         const chain = known.chain(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats = this.threatsOf(known, state);
@@ -555,7 +558,7 @@ export class CardEngine {
             if (state[m] !== EMPTY) continue;
             const s = state.slice();
             s[m] = RED;
-            const threat = known.connected(s) ? { carrier: [], links: [] } : known.chain(s);
+            const threat = known.connected(s) ? known.reachedChain(s) : known.chain(s);
             if (threat) threats.push({ move: m, chain: threat });
         }
         return threats;
@@ -593,7 +596,7 @@ export class CardEngine {
     /** The maps of cells to cells that leave a position and the goal as they are. */
     private symmetries(state: Uint8Array): number[][] {
         const { position, region, goal } = this.setup;
-        const terminals = new Set(goal.flat());
+        const terminals = new Set(goal.flat().map(t => t < EDGE ? -2 - t : t));
         const result: number[][] = [];
         for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
             const moved = region.hexes.map(transform);

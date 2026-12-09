@@ -23,7 +23,7 @@ import catalogue from './data/catalogue.json';
 import offlineIds from './data/proved-offline.json';
 import kills from './data/kills.json';
 import provenIds from './data/proved.json';
-import { positionFromHexboard } from './template.js';
+import { laddersOf, positionFromHexboard } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
 
@@ -219,6 +219,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     if (/(?:^|\s)\d+:/.test(contents)) kind = null;
     else if (entry.category === 'ladder-escape-templates' && proven(entry.id)) kind = 'escape';
     else if (entry.category === 'inferior-cells') kind = (marked || /S red/.test(contents)) && proven(entry.id) ? 'cells' : null;
+    else if (entry.category === 'ladder-creation-templates') kind = proven(entry.id) ? 'template' : null;
     else if (SPACES.has(entry.category) || entry.category === 'pivoting-templates') kind = pivot ? 'pivot' : null;
     // A whole board, with Red to move: the solver knows no edge but the bottom one.
     else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
@@ -234,7 +235,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
-        space: SPACES.has(entry.category) && region,
+        space: kind !== 'template' && SPACES.has(entry.category) && region,
     };
 };
 
@@ -243,8 +244,15 @@ export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map((
 
 /** Which red stones a template's defence must connect, as the trainer judges it. */
 const goalText = (hexboard: string): string => {
-    const { red, terminals, anyOf, edge } = positionFromHexboard(hexboard);
+    const position = positionFromHexboard(hexboard);
+    const { red, terminals, anyOf, edge } = position;
     const to = edge ? ' to the edge' : '';
+    const ladders = laddersOf(position).length;
+    if (ladders) {
+        const stones = anyOf ? 'one of the stones marked ↑' : red.length === 1 ? 'the red stone' : terminals.length < red.length ? 'the stone marked ↑' : 'every red stone';
+        return `Connect ${stones} to the edge, or get a ladder along the arrowed cells: a red stone there, joined to ${anyOf || red.length > 1 ? 'them' : 'it'}, that Blue must answer.`
+            + (ladders > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
+    }
     if (anyOf && edge) return 'Connect at least one of the stones marked ↑ to the edge.';
     const marked = terminals.length === 1 ? 'the stone marked ↑' : 'the stones marked with arrows';
     if (terminals.length < red.length) return `Connect ${marked}${to}; keep the other red stones connected too if you can.`;

@@ -45,9 +45,13 @@ const hash = (value: unknown) => {
     return (h >>> 0).toString(16);
 };
 
-/** Whether Red wins, by trying every move until the terminals are connected or cut. */
+/**
+ * Whether Red wins, by trying every move until the terminals are connected or cut. A ladder stone
+ * joined by templates counts as a ladder (see "Ladder creation templates" in the README), so a
+ * chain that ends in a ladder link wins too.
+ */
 const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string, boolean>): boolean => {
-    if (solver.connected(s)) return true;
+    if (solver.connected(s) || solver.chain(s)?.links.some(link => link.pattern === 'ladder')) return true;
     if (solver.cut(s)) return false;
     const key = s.join('') + toMove;
     const known = memo.get(key);

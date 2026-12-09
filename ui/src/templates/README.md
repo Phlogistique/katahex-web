@@ -20,6 +20,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   by drag. On a drag, every cell the finger crosses takes the state of the first cell touched.
 - **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
   Red is connected by templates the player already knows. Each first intrusion is its own item.
+  In a ladder creation template, a ladder along the arrowed cells also ends the line.
   A ladder escape is defended from its proof positions (see `ladders.ts`) with the longest ladder:
   on the 2nd row the ladder stone in the column before the + cells, on the 3rd row a ladder stone
   one column further back and a 2nd row ladder, on the 4th and 5th rows a ladder stone two
@@ -179,6 +180,8 @@ The goal is what the solver checks, and what the template's note says first (`go
   the stones marked ↑ to the edge."
 - **No edge:** "Connect all the red stones to each other."
 - **Pivot:** A reaches the edge, or B does after Red plays there: `[[A, EDGE], [B, EDGE]]`.
+- **Ladder creation:** the stones reach the edge, or Red gets a ladder along the arrowed cells
+  (next section).
 
 If an answer loses but keeps one stone connected, the trainer says it is a failure because only
 one of the stones is connected.
@@ -189,6 +192,31 @@ whatever Blue does. "One stone connected, Blue's play decides which" is differen
 templates, the 19 pivots and the parallel ladder escapes have it. They are trained. Such templates
 are left out of the chain finder's library, because "A or B reaches the edge" does not join one
 fixed group to the edge; pivots are links only when B joins A's group (see the solver).
+
+## Ladder creation templates
+
+A ladder creation template is proven if Red, with Blue to move, ends connected or with a ladder
+along the arrowed cells. "A ladder" is Selinger's ladder pattern L_k from HexWiki's "Theory of
+ladder escapes": a red ladder stone on row k (2 to 5), joined to the template's stones, Blue to
+move, and these cells under it not Blue's: 1 on row 2, a triangle of 3 on row 3, of 6 on row 4,
+and on row 5 a triangle of 10 plus 3 cells to its left. `ladderGoals` in `template.ts` turns that
+into goal alternatives whose extra cells are "clear": Blue must not own them, Red need not. The
+ladder stone may stand:
+
+- on an arrowed cell;
+- just before an arrowed cell of its row, with that cell and the arrowed cells below it clear too.
+  The diagrams marked (a) are such a ladder already, so they have no defence exercise;
+- on an arrowed cell, one push away from a ladder just outside the diagram: Red threatens to
+  connect by the cell under the stone on the far side from the ladder, and once Blue answers,
+  pushes to the next cell. This is how Red still gets the ladder when Blue blocks under the stone
+  first (4th row (a), against d3).
+
+The ladder stone may be joined by templates, as long as their carriers avoid the clear cells. With
+a ladder on each side Red picks the side: each side is a separate proof and a separate exercise.
+HexWiki claims more when both sides are shaded alike (Red gets both ladders); that is not proven.
+
+Not proven: 4th row (e) (see its `suspect` field), and 5th row (f), whose two ↑ stones the solver
+takes as separate goals, so a stone joined to one or the other by different cells does not count.
 
 ## Card order
 

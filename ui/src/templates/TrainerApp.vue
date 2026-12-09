@@ -16,7 +16,7 @@ import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
-import { positionFromHexboard } from './template.js';
+import { laddersOf, positionFromHexboard } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'cells' | 'kill';
 const KILLS: Record<string, Proof> = kills;
@@ -87,10 +87,14 @@ const knownIds = () => [...introduced.value];
 const tasksOf = async (card: Card): Promise<Task[]> => {
     const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
-        await call('open', card.id, knownIds());
-        const s = setupOf(card);
-        const cells = await call('intrusions');
-        const defend = cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, item: `${card.id}/defend/${hexKey(s.region.hexes[i])}` }));
+        const defend: Task[] = [];
+        for (let arrival = 0; arrival < Math.max(1, laddersOf(positionFromHexboard(card.hexboard)).length); arrival++) {
+            await call('open', card.id, knownIds(), arrival);
+            const s = defenceSetupOf(card, arrival);
+            const cells = await call('intrusions');
+            const side = arrival ? `${arrival}/` : '';
+            defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
+        }
         const draw = card.kind === 'template' ? [{ card, kind: 'draw' as const, item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend)];
     }
@@ -304,7 +308,8 @@ const start = async (t: Task) => {
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
-        message.value = 'Blue intrudes. Keep Red connected.';
+        const ladder = laddersOf(setup.value!.position)[t.arrival ?? 0];
+        message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get the ladder marked ${ladder.arrow}` : ''}.`;
     } else if (t.kind === 'solve') {
         message.value = t.card.note ?? 'Red to move: connect.';
     } else if (t.kind === 'sequence') {
@@ -375,6 +380,7 @@ const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0
 
 const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
 const patternName = (id: string) => id === 'double' ? 'two common empty neighbours'
+    : id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
     : id.startsWith('lemma-') ? `your lemma ${id.slice('lemma-'.length)}`
     : cardById.get(id)?.name ?? id;
 
@@ -510,6 +516,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part:'
         : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both:'
+        : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know:'
         : parts.length ? 'Connected by templates and lemmas you know:' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
 };
