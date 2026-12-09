@@ -119,7 +119,7 @@ Decisions about the data:
   ↓ (connected to the edge outside the diagram); red stones down to the edge now show that link.
   With a larger budget the solver proves all twelve valid and minimal; within the trainer's
   budget it proves ten, and the 2nd-to-4th row template (6) and the 3rd-to-5th row template (1)
-  stay carrier cards.
+  get no card.
 - **Second-order templates were removed** (six, one of them a ladder creation template). Their
   meaning says Red stays connected "even if Blue moves twice"; the solver only proves one Blue
   move, so the cards claimed more than was proven.
@@ -148,24 +148,20 @@ Decisions about the data:
 - inferior cell diagrams with `*` or red shading become cells cards;
 - ladder escapes listed in `proved.json` become escape cards, with a carrier item if their diagram
   marks a region;
-- other ladder creation, ladder escape, switchback and foldback diagrams become carrier cards if
-  they mark a region (most switchbacks and foldbacks show the whole board without one, and are
-  skipped);
-- pivots with A and B labels become pivot cards if proven, carrier cards otherwise; a switchback
-  pivot card also gets a carrier item;
-- other templates become template cards if `proved.json` lists them, carrier cards if their
-  diagram marks a region, and nothing otherwise;
-- templates and pivots in `proved-offline.json` are proven only with a budget far above the
-  trainer's: the solver uses them, but they stay carrier cards, since the trainer could not
-  answer a defence in time;
+- pivots with A and B labels become pivot cards if proven; a switchback pivot card also gets a
+  carrier item;
+- other templates become template cards if `proved.json` lists them;
+- every other entry gets no card: the trainer shows nothing the solver has not proven. Templates
+  and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
+  solver uses them, but they get no card, since the trainer could not answer a defence in time;
 - diagrams with an edge other than the bottom one (whole boards, Red to move) get no card, since
   the solver knows only the bottom edge.
 
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 356 cards: 116 templates, 18 pivots, 57 ladder escapes, 2 puzzles, 37
-sequences, 43 cells cards and 83 carrier cards.
+Today the trainer has 273 cards: 116 templates, 18 pivots, 57 ladder escapes, 2 puzzles, 37
+sequences and 43 cells cards.
 
 ## Goals
 
@@ -586,7 +582,7 @@ Map over V2j's cells.
 - **The pivoting ladder creation template** has 4 spare cells: minimality is measured with the
   trainer's weak pivot goal (see "Ladders and 3-terminal positions").
 - **5th row pivot a** is no longer proven within the trainer's budget (the OR rule changed the
-  search order), so it is a carrier card again.
+  search order), so it has no card.
 
 ## Mobile
 

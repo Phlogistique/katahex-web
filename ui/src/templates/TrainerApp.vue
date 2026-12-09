@@ -61,7 +61,7 @@ const setSplitMode = (event: Event) => {
 };
 const sections = computed(() => inOrder.value
     ? new Map([['In the order they are taught', CARDS]])
-    : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)])));
+    : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)] as const).filter(([, cards]) => cards.length)));
 
 const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 
@@ -298,7 +298,7 @@ const start = async (t: Task) => {
         drawing.value = new Map();
         message.value = drawStones.value
             ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
-            : t.card.kind === 'carrier' || t.card.kind === 'pivot'
+            : t.card.kind === 'pivot'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
             : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
     } else if (t.kind === 'defend') {

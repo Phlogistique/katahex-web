@@ -201,15 +201,15 @@ const SPACES = new Set(['ladder-creation-templates', 'ladder-escape-templates', 
 
 /**
  * The card a catalogue entry makes, or null if the trainer has no exercise for it. A template
- * is defended only if the solver proves it within its budget (`proven`); otherwise the player
- * learns its carrier, if the diagram marks one.
+ * is defended only if the solver proves it within its budget (`proven`); unproven entries get no
+ * card.
  */
 export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | null => {
     const category = CATEGORIES[entry.category];
     if (!category) return null;
     const contents = entry.hexboard.contents ?? '';
     const marked = /\*:/.test(contents);
-    const carrier = entry.hexboard.visible ? 'carrier' : null;
+    const region = entry.hexboard.visible !== undefined;
     const pivot = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id);
     const numbers = [...contents.matchAll(/(?:^|\s)(\d+):/g)].map(match => match[1]);
     let kind: CardKind | null;
@@ -218,11 +218,10 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     else if (numbers.length) kind = 'sequence';
     else if (entry.category === 'ladder-escape-templates' && proven(entry.id)) kind = 'escape';
     else if (entry.category === 'inferior-cells') kind = marked || /S red/.test(contents) ? 'cells' : null;
-    else if (SPACES.has(entry.category)) kind = pivot ? 'pivot' : carrier;
-    else if (entry.category === 'pivoting-templates') kind = pivot ? 'pivot' : carrier;
+    else if (SPACES.has(entry.category) || entry.category === 'pivoting-templates') kind = pivot ? 'pivot' : null;
     // A whole board, with Red to move: the solver knows no edge but the bottom one.
     else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
-    else kind = proven(entry.id) ? 'template' : carrier;
+    else kind = proven(entry.id) ? 'template' : null;
     if (!kind) return null;
     const hexboard = hexboardOf(entry);
     return {
@@ -234,7 +233,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
-        space: kind !== 'carrier' && SPACES.has(entry.category) && carrier !== null,
+        space: SPACES.has(entry.category) && region,
     };
 };
 
@@ -294,7 +293,7 @@ export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
 
-/** Unproven ladder escapes whose diagram draws no region: no card, but the prover still tries them. */
+/** Unproven ladder escapes: no card, but the prover still tries them. */
 export const SILENT_ESCAPES: Card[] = (catalogue as Entry[])
     .filter(entry => entry.category === 'ladder-escape-templates' && !cardById.has(entry.id))
     .map(entry => ({ id: entry.id, name: entry.name, category: CATEGORIES[entry.category], kind: 'carrier', hexboard: hexboardOf(entry), source: entry.source, prerequisites: [] }));
