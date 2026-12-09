@@ -6,6 +6,8 @@ export interface ExplainedNode {
     threats: { move: number; area: number[]; patterns: string[] }[];
     groups: { blue: number[]; line: number[]; next: string }[];
     chain?: { pattern: string; cells: number[] }[];
+    /** The position whose answers Red uses here: it shows the same fight. */
+    as?: string;
 }
 
 export interface Explained {
