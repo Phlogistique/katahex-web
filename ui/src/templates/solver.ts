@@ -74,16 +74,20 @@ export class Region {
      * Red can never hold both x and y. A cell outside the region, -1 here, is Blue's already.
      */
     readonly gaps: { p: number; q: number; x: number; y: number }[] = [];
+    /** By cell: connected outside the region to another cell. */
+    readonly joined: boolean[];
 
-    /** `joined`: cells connected outside the region, such as a ladder creation template's ↑ stones. */
-    constructor(readonly hexes: Hex[], hasEdge: boolean, joined: Hex[] = []) {
+    /** `joined`: groups of cells connected outside the region, such as the stones marked ↑. */
+    constructor(readonly hexes: Hex[], hasEdge: boolean, joined: Hex[][] = []) {
         hexes.forEach((h, i) => this.index.set(hexKey(h), i));
         this.nbrs = hexes.map(h => neighbours(h).map(n => this.at(n)).filter((i): i is number => i !== undefined));
         this.onEdge = hexes.map(h => hasEdge && h.r === 1);
         this.edgeNode = hexes.length;
-        const others = joined.map(h => this.at(h)!);
+        const groups = joined.map(group => group.map(h => this.at(h)!));
+        const others = (i: number) => groups.filter(group => group.includes(i)).flat().filter(j => j !== i);
+        this.joined = hexes.map((_, i) => others(i).length > 0);
         this.graph = [
-            ...this.nbrs.map((list, i) => [...list, ...others.includes(i) ? others.filter(j => j !== i) : [], ...this.onEdge[i] ? [this.edgeNode] : []]),
+            ...this.nbrs.map((list, i) => [...list, ...others(i), ...this.onEdge[i] ? [this.edgeNode] : []]),
             hexes.map((_, i) => i).filter(i => this.onEdge[i]),
         ];
         const onBoard = (h: Hex) => !hasEdge || h.r >= 1;
@@ -356,11 +360,11 @@ export class Solver {
         this.pairCount = new Int32Array(pairs);
         this.pairCells = new Int32Array(2 * pairs);
         // Blue's templates, for a goal that joins stones to the edge: cutting any one stone off
-        // the edge is enough.
+        // the edge is enough, unless it is joined to another outside the region.
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean)) {
             const blue = patterns.filter(p => !p.helpers?.length && !p.pivot && !p.ladder);
-            this.walls = alternative.filter(t => t !== EDGE).map(t => new Walls(region, region.hexes[t], blue));
+            this.walls = alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
         }
     }
 

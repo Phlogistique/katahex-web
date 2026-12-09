@@ -23,6 +23,7 @@ import catalogue from './data/catalogue.json';
 import offlineIds from './data/proved-offline.json';
 import kills from './data/kills.json';
 import provenIds from './data/proved.json';
+import { type Hex, hexKey } from './geometry.js';
 import { bothLadders, laddersOf, positionFromHexboard } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
@@ -245,19 +246,22 @@ export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map((
 /** Which red stones a template's defence must connect, as the trainer judges it. */
 export const goalText = (hexboard: string): string => {
     const position = positionFromHexboard(hexboard);
-    const { red, terminals, anyOf, edge } = position;
-    const to = edge ? ' to the edge' : '';
+    const { red, up, down, terminals, edge, labels } = position;
+    const named = (stones: Hex[], last = false) => {
+        const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
+        return stones.length > 1 ? `the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
+    };
+    const arrows = red.length > 1 && terminals.length < red.length || up.length > 1 || down.length > 0;
+    const keep = arrows && terminals.length < red.length ? '; keep the other red stones connected too if you can' : '';
+    const stones = arrows ? named(up) : red.length === 1 ? 'the red stone' : 'every red stone';
     const ladders = laddersOf(position).length;
     if (ladders) {
-        const stones = anyOf ? 'one of the stones marked ↑' : red.length === 1 ? 'the red stone' : terminals.length < red.length ? 'the stone marked ↑' : 'every red stone';
-        return `Connect ${stones} to the edge, or get a ladder along the arrowed cells: a red stone there, joined to ${anyOf || red.length > 1 ? 'them' : 'it'}, that Blue must answer.`
+        return `Connect ${stones} to the edge, or get a ladder along the arrowed cells: a red stone there, joined to ${terminals.length > 1 ? 'them' : 'it'}, that Blue must answer.`
             + (bothLadders(position) ? ' Red gets both ladders: one, and the other too or one move away from it.'
                 : ladders > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
     }
-    if (anyOf && edge) return 'Connect at least one of the stones marked ↑ to the edge.';
-    const marked = terminals.length === 1 ? 'the stone marked ↑' : 'the stones marked with arrows';
-    if (terminals.length < red.length) return `Connect ${marked}${to}; keep the other red stones connected too if you can.`;
-    return red.length === 1 ? `Connect the red stone${to}.` : edge ? 'Connect every red stone to the edge.' : 'Connect all the red stones to each other.';
+    if (edge) return `Connect ${stones} to the edge${keep}.`;
+    return up.length && down.length ? `Connect ${named(up)} to ${named(down, true)}${keep}.` : 'Connect all the red stones to each other.';
 };
 
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
