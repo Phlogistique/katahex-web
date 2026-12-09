@@ -13,8 +13,8 @@
  *     by the strategy the stored proof gives against its first move: replaying that strategy with
  *     the other move's stone added still wins (`covers`). Since an extra empty cell never hurts Red,
  *     it then also wins against the other move alone. The other moves must also stay out of the
- *     cells the graph shows from there on (`support`), or the graph would show a line that does not
- *     hold for them.
+ *     cells the graph shows from there on (`support`), and the graph from there on must still win
+ *     with them (`beats`), or the graph would show a line that does not hold for them.
  *   - In a group, `line` is Red's answer, then the moves while Blue has a single sensible move.
  *   - A node with no group is a leaf: `chain`, the templates that connect Red and their cells, or
  *     `threats` that leave Blue no cell.
@@ -126,9 +126,10 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
             }
             const next = visit(t);
             const used = new Set([...line, ...support(next)]);
-            const blue = [best, ...beaten.get(best)!.filter(o => o !== best && left.has(o) && !used.has(o))];
+            const group = { blue: [best], line, next };
+            const blue = [best, ...beaten.get(best)!.filter(o => o !== best && left.has(o) && !used.has(o) && beats(group, s, o))];
             blue.forEach(o => left.delete(o));
-            node.groups.push({ blue, line, next });
+            node.groups.push({ ...group, blue });
         }
         return k;
     };
@@ -170,23 +171,26 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
             const moves = expand(s, BLUE);
             replayed.set(memo, n.as ? replays(n.as, s) : typeof moves === 'boolean' ? moves : moves.every(b => {
                 const group = n.groups.find(g => g.blue.includes(b));
-                if (!group) return false;
-                const line = (t: Uint8Array) => {
-                    for (const [i, m] of group.line.entries()) {
-                        const forced = i % 2 && expand(t, BLUE);
-                        if (forced === true) return true;
-                        if (t[m] !== EMPTY || (forced && (forced.length !== 1 || forced[0] !== m))) return false;
-                        t = child(t, m, i % 2 ? BLUE : RED);
-                    }
-                    return replays(group.next, t);
-                };
-                // Blue's other moves of a group: Red does as if Blue had also played its first move.
-                const first = group.blue[0];
-                const t = child(s, b, BLUE);
-                return line(t) || (b !== first && t[first] === EMPTY && line(child(t, first, BLUE)));
+                return !!group && beats(group, s, b);
             }));
         }
         return replayed.get(memo)!;
+    };
+    /** Whether the graph's line and next node for a group win against Blue's move b in s. */
+    const beats = (group: Group, s: Uint8Array, b: number) => {
+        const line = (t: Uint8Array) => {
+            for (const [i, m] of group.line.entries()) {
+                const forced = i % 2 && expand(t, BLUE);
+                if (forced === true) return true;
+                if (t[m] !== EMPTY || (forced && (forced.length !== 1 || forced[0] !== m))) return false;
+                t = child(t, m, i % 2 ? BLUE : RED);
+            }
+            return replays(group.next, t);
+        };
+        // Blue's other moves of a group: Red does as if Blue had also played its first move.
+        const first = group.blue[0];
+        const t = child(s, b, BLUE);
+        return line(t) || (b !== first && t[first] === EMPTY && line(child(t, first, BLUE)));
     };
     /** The node keys from the root, each after the nodes it leads to. */
     const below = (k: string, seen = new Set<string>(), order: string[] = []): string[] => {
@@ -211,6 +215,7 @@ const explain = (id: string, library: string[], proof: Record<string, number>) =
     // A node whose fight the graph already shows from another node points there instead. The nodes
     // below a kept node are settled before it, so a replay never sees a node change afterwards.
     const kept: string[] = [];
+    replayed.clear();
     for (const k of below(root)) {
         const n = nodes.get(k)!;
         if (!n.groups.length) continue;
