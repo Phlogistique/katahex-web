@@ -697,7 +697,7 @@ by template but can still get a ladder. Two catalogue entries never occur:
 `data/occurrence-humans.json` counts only the 34,984 games between two humans (75% on 11x11
 against 87% overall, more on 14x14 and 19x19, and a bit shorter). The order barely changes at the
 top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked in 17% of human
-games against 10% overall, V1d 2.5 times as often, and dead cell patterns about twice as often.
+games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to 1.9 times as often.
 Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
 
 ## Findings from the minimality proofs
