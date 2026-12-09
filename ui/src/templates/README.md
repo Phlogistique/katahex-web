@@ -147,8 +147,9 @@ Decisions about the data:
 
 `cardOf` in `cards.ts`:
 
-- numbered diagrams become sequences (skipped if a number repeats);
-- inferior cell diagrams with `*` or red shading become cells cards;
+- numbered diagrams get no card, since nothing checks the line they show;
+- inferior cell diagrams with `*` or red shading become cells cards if `kills.json` has a strategy
+  for them (see "Kill strategies" below);
 - ladder escapes listed in `proved.json` become escape cards, with a carrier item if their diagram
   marks a region;
 - pivots with A and B labels become pivot cards if proven; a switchback pivot card also gets a
@@ -163,8 +164,8 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 273 cards: 116 templates, 18 pivots, 57 ladder escapes, 2 puzzles, 37
-sequences and 43 cells cards.
+Today the trainer has 216 cards: 116 templates, 18 pivots, 57 ladder escapes, 2 puzzles, 1
+sequence and 22 cells cards.
 
 ## Goals
 
