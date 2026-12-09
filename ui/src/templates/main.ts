@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
-import ProofApp from './ProofApp.vue';
+import './page.css';
 import TrainerApp from './TrainerApp.vue';
 
-// templates.html#proof/<id> shows that template's validity proof.
-const proof = location.hash.match(/^#proof\/(.+)$/);
-createApp(proof ? ProofApp : TrainerApp, proof ? { id: decodeURIComponent(proof[1]) } : {}).mount('#app');
+// Proofs moved to the template list.
+if (location.hash.startsWith('#proof/')) location.replace(`catalogue.html${location.hash}`);
+else createApp(TrainerApp).mount('#app');

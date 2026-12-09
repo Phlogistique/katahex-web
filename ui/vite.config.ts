@@ -72,7 +72,7 @@ export default defineConfig(({ mode }) => {
             assetsInlineLimit: page ? 4096 : 100000000,
             // Split on the web, so that templates.html does not get the app's styles.
             cssCodeSplit: page,
-            rollupOptions: page ? { input: [here('./web.html'), here('./templates.html')] } : undefined,
+            rollupOptions: page ? { input: [here('./web.html'), here('./templates.html'), here('./catalogue.html')] } : undefined,
         },
     };
 });

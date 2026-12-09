@@ -134,14 +134,26 @@ export interface Instance {
 /** A half turn, which takes an edge pattern to the top edge. */
 const halfTurn = (h: Hex): Hex => ({ c: -h.c, r: -h.r });
 
+/**
+ * An edge template away from the edge: its edge replaced by red stones on row 0, under every
+ * cell of row 1 it uses. Those stones touch each other, so they act as the edge.
+ */
+const inland = (pattern: Pattern): Pattern => {
+    const columns = [...pattern.red, ...pattern.helpers ?? [], ...pattern.carrier].filter(h => h.r === 1).map(h => h.c);
+    const wall = Array.from({ length: Math.max(...columns) - Math.min(...columns) + 2 }, (_, i) => ({ c: Math.min(...columns) + i, r: 0 }));
+    return { ...pattern, edge: false, red: [...pattern.red, ...wall] };
+};
+
 export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] => {
     const seen = new Set<string>();
     const result: Instance[] = [];
     const hasEdge = region.onEdge.some(Boolean);
-    for (const pattern of patterns) {
+    const plain = (p: Pattern) => p.edge && !p.pivot && !p.ladder;
+    for (const pattern of patterns.flatMap(p => plain(p) ? [p, inland(p)] : [p])) {
         if (pattern.edge && !hasEdge) continue;
         const anchored = pattern.edge || pattern.nearEdge;
-        const flips = anchored && region.topRow !== undefined ? [false, true] : [false];
+        // Edge templates reach the top edge inland; pivots and ladders need it as an edge.
+        const flips = anchored && !plain(pattern) && region.topRow !== undefined ? [false, true] : [false];
         for (const top of flips) for (const symmetry of anchored ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
             const transform = top ? (h: Hex) => halfTurn(symmetry(h)) : symmetry;
             const lift = top ? region.topRow! : 0;
@@ -374,11 +386,16 @@ export class Solver {
         this.ladders = placePatterns(region, patterns.filter(p => p.ladder));
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
-        this.byCell = region.hexes.map(() => []);
+        const byCell = region.hexes.map(() => new Map<number, number[]>());
         this.instances.forEach((instance, k) => {
             const stones = [...new Set([...instance.red, ...instance.helpers])];
-            stones.forEach(i => this.byCell[i].push(k, stones.find(j => j !== i) ?? i));
+            for (const i of stones) {
+                const other = stones.find(j => j !== i) ?? i;
+                if (!byCell[i].has(other)) byCell[i].set(other, []);
+                byCell[i].get(other)!.push(k);
+            }
         });
+        this.byCell = byCell.map(map => [...map].map(([other, ks]) => ({ other, ks })));
         const words = this.words = (region.size >> 5) + 1;
         this.masks = new Int32Array(this.instances.length * 2 * words);
         this.instances.forEach((instance, k) => {
@@ -399,11 +416,8 @@ export class Solver {
 
     private walls: Walls[] = [];
     private readonly alternatives: Alternative[];
-    /**
-     * By each stone or helper of an instance: the instance's index, then another of its stones
-     * (or the same), which is checked first.
-     */
-    private readonly byCell: number[][];
+    /** By each stone or helper of an instance: the instances' indices, by another of their stones (or the same). */
+    private readonly byCell: { other: number; ks: number[] }[][];
 
     /**
      * Connections the player has proven, shared by the solvers of one card and only ever added
@@ -617,10 +631,7 @@ export class Solver {
         for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
         if (this.region.onEdge[m]) touching.add(n);
         const result = [{ groups: [...touching], carrier: [] as number[], helper: false }];
-        const list = this.byCell[m];
-        for (let e = 0; e < list.length; e += 2) {
-            const k = list[e];
-            if (list[e + 1] !== m && state[list[e + 1]] !== RED) continue;
+        for (const { other, ks } of this.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
             let lacking = 0;
             for (let w = 0, o = 2 * words * k; w < words; w++) {
                 const missing = masks[o + w] & ~red[w];

@@ -122,7 +122,7 @@ const reachedOtherwise = computed(() => {
 <template>
     <main class="trainer proof">
         <header class="task-head">
-            <a class="small" href="templates.html">← cards</a>
+            <a class="small" href="catalogue.html">← templates</a>
             <span>Proof: {{ card ? (cardById.get(id) ?? card).name : id }}</span>
         </header>
         <p v-if="missing">No proof is shown for this template.</p>

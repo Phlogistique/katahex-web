@@ -29,8 +29,9 @@
  *     5th row ladders starting 0 to 2 columns before the escape's ladder stone, and for ladders
  *     dropped to a lower row just before the escape, with Blue on the cells above the ladder's
  *     row in the column in front of it: row 4 at 0 and 1 columns, rows 3 and 2 at 0 columns.
- *     Those are the proof positions. The theorem is sufficient only: an escape that fails it
- *     gets no proof.
+ *     Those are the proof positions. The theorem is sufficient only: the escapes in SHORT fail
+ *     it, and are links only for ladders that start at most 2 columns before, the positions they
+ *     are proven in.
  */
 
 import type { Card } from './cards.js';
@@ -39,6 +40,8 @@ import { BLUE, EDGE, EMPTY, type Goal, type Pattern, RED, Region } from './solve
 import { positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
+/** 5th row escapes the solver cannot prove in the positions of Selinger's theorem 9: links for ladders starting at most 2 columns before. */
+const SHORT = new Set(['ladder-escape-5th-row-6', 'ladder-escape-5th-row-7', 'ladder-escape-5th-row-8']);
 
 export interface Escape {
     region: Region;
@@ -81,7 +84,8 @@ export const escapeOf = (card: Card): Escape | null => {
     if (row === 3) positions.push({ red: [cell(1, 2), cell(2, 2)], empty: [...column(0), ...column(1), cell(2, 3)] });
     // Selinger's theorem 9: a ladder dropped to row k, m columns before, with the cells above
     // row k of the column in front of it taken by Blue.
-    if (row === 5) positions.push(...[[4, 0], [4, 1], [3, 0], [2, 0]].map(([k, m]) => ({ red: [cell(m, k)], empty: needs(m, k), blue: column(m - 1).filter(h => h.r > k) })));
+    const short = SHORT.has(card.id);
+    if (row === 5 && !short) positions.push(...[[4, 0], [4, 1], [3, 0], [2, 0]].map(([k, m]) => ({ red: [cell(m, k)], empty: needs(m, k), blue: column(m - 1).filter(h => h.r > k) })));
     const window = [...new Map(positions.flatMap(p => [...p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
     // A stone marked ↓ touches the edge outside the diagram: through red cells, for the proof.
     const outside = new Set([...position.hexes, ...window].map(hexKey));
@@ -118,7 +122,7 @@ export const escapeOf = (card: Card): Escape | null => {
             helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
-            ladder: { row, step, down, reach: Infinity },
+            ladder: { row, step, down, reach: short ? 2 : Infinity },
             grounded,
         },
     };
