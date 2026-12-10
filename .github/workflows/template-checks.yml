@@ -1,0 +1,35 @@
+# The template trainer's slow checks, too long to run on every push (pages.yml runs the fast
+# ones): the whole solver test, every stored proof, and the generated data that takes an hour or
+# more to regenerate, which must come out unchanged.
+name: template-checks
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [test-solver, check-proofs, explain-proofs --write, prove-catalogue]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+        working-directory: ui
+      - run: npm run script -- ${{ matrix.script }}
+        working-directory: ui
+      - name: The generated data is unchanged
+        run: git add --intent-to-add src/templates/data && git diff --exit-code src/templates/data
+        working-directory: ui

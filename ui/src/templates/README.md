@@ -665,7 +665,14 @@ templates that connect it, which explains little.
 
 ## Scripts and generated data
 
-Run from `ui/`. Each script is bundled with esbuild and run with node.
+Run from `ui/`. Each script is bundled with esbuild and run with node; `npm run script -- <name> [args]`
+does both.
+
+`npm run check` runs the fast checks: the typecheck, the unit tests (`*.test.ts`, with vitest) and
+the regeneration of `kills.json` and `see-also.json`, which must come out unchanged. CI runs it on
+every push, and `node scripts/smoke.ts` on the built pages. `.github/workflows/template-checks.yml`
+runs the slow ones weekly: test-solver.ts, check-proofs.ts, and regenerating the proof pages and the
+proofs.
 
 - **Prove the templates** (about an hour). Proves written and catalogue templates smallest first,
   each with a library of the proven templates strictly smaller than itself, and writes

@@ -1,4 +1,4 @@
-# Builds the page and publishes it to GitHub Pages.
+# Builds the page and publishes it to GitHub Pages, once the template trainer's fast checks pass.
 #
 # Only the ui is built here: the engine (emscripten) and the net (a 97 MB file
 # that is not in this repository) are built by hand and committed under
@@ -33,12 +33,28 @@ jobs:
         working-directory: ui
       - run: npm run build:web
         working-directory: ui
+      - run: npx playwright install --with-deps --only-shell chromium && node scripts/smoke.ts
+        working-directory: ui
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ui/dist-web
 
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+        working-directory: ui
+      - run: npm run check
+        working-directory: ui
+
   deploy:
-    needs: build
+    needs: [build, check]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
