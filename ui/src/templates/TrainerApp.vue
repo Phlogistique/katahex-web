@@ -297,19 +297,19 @@ const start = async (t: Task) => {
         const { position, region, start } = setup.value;
         const entry = t.card.kind === 'template' ? [] : region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
         const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
-        // A pivot's empty B, and a ladder creation template's arrowed cells: shown, and painted like any carrier cell.
+        // A pivot's empty B, and a ladder creation template's arrowed cells: given, already painted.
         const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...stones.map(([h, fill]): [string, CellLook] => {
                 const label = position.labels.get(hexKey(h));
                 return [hexKey(h), { fill, label: label && /^[A-Z↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
             }),
-            ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
+            ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'carrier', label: position.labels.get(hexKey(h)) }]),
         ]);
         wanted = new Map(region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const));
         const near = new Set(blankBoard(setup.value).map(hexKey));
         drawHexes.value = [...blankBoard(setup.value), ...position.red.filter(h => !near.has(hexKey(h)))];
-        drawing.value = new Map();
+        drawing.value = new Map([...entry, ...lettered].map(h => [hexKey(h), 'carrier']));
         message.value = t.card.kind === 'escape'
             ? `${t.card.note ?? ''} Paint the cells this escape needs, around its stones, for a ladder coming in by the + cells: tap or drag.`
             : t.card.kind === 'pivot'
@@ -324,7 +324,7 @@ const start = async (t: Task) => {
         const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←+]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...position.blue.map((h): [string, CellLook] => [hexKey(h), { fill: 'blue' }]),
-            ...arrowed.map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
+            ...arrowed.map((h): [string, CellLook] => [hexKey(h), { fill: 'carrier', label: position.labels.get(hexKey(h)) }]),
         ]);
         wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE || position.labels.get(hexKey(h)) === '*' ? []
             : [[hexKey(h), start[i] !== RED ? 'carrier' : side(h)] as const]));
@@ -728,7 +728,7 @@ const tapDrawing = (h: Hex) => {
     drawing.value = next;
 };
 
-const fixed = (k: string) => ['red', 'blue'].includes(given.value.get(k)?.fill ?? '');
+const fixed = (k: string) => given.value.has(k);
 
 /** A drag gives every cell it passes over what the cell it started on now is. */
 const paintDrawing = (h: Hex, from: Hex) => {
