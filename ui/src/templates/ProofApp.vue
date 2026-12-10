@@ -203,7 +203,7 @@ const reachedOtherwise = computed(() => {
                     </li>
                 </ul>
                 <details v-if="current.node.threats.length" open>
-                    <summary>Why Blue must play there</summary>
+                    <summary>{{ current.node.groups.length ? 'Why Blue must play there' : 'Red\'s threats' }}</summary>
                     <p class="small">Red threatens to play + and connect by the shaded templates. Blue has to play in the
                         shaded cells of every threat at once.</p>
                     <ul class="threats">
