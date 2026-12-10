@@ -201,6 +201,7 @@ export const patternOf = (id: string, position: Position): Pattern => {
     const terminals = new Set(position.terminals.map(hexKey));
     return {
         id,
+        kind: 'template',
         red: position.terminals,
         helpers: position.red.filter(h => !terminals.has(hexKey(h))),
         carrier: position.region.filter(h => !stones.has(hexKey(h))),

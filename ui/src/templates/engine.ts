@@ -95,7 +95,7 @@ export const lemmaOf = (card: Card): Pattern | null => {
     if (card.kind === 'pivot') {
         const labelled = (label: string) => position.region.find(h => position.labels.get(hexKey(h)) === label)!;
         const a = labelled('A');
-        return { ...patternOf(card.id, position), red: [a], helpers: position.red.filter(h => hexKey(h) !== hexKey(a)), pivot: labelled('B') };
+        return { ...patternOf(card.id, position), kind: 'pivot', red: [a], helpers: position.red.filter(h => hexKey(h) !== hexKey(a)), pivot: labelled('B') };
     }
     const choice = choiceOf(card, position);
     if (card.kind === 'template' && choice) return { ...patternOf(card.id, position), red: [choice[0]], helpers: [choice[1]] };
@@ -503,6 +503,7 @@ export class CardEngine {
         const ends = lemma.ends.filter(t => t !== EDGE);
         return {
             id: `lemma-${lemma.number}`,
+            kind: 'template',
             red: ends.map(i => hexes[i]),
             helpers: lemma.stones.filter(i => !ends.includes(i)).map(i => hexes[i]),
             carrier: lemma.carrier.map(i => hexes[i]),

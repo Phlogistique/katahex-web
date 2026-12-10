@@ -121,7 +121,7 @@ for (const card of diagrams) {
 }
 console.log(`exhaustive: ${checked} positions, ${Math.round((performance.now() - exhaustiveStart) / 1000)} s`);
 
-const pivots = new Set(library.filter(p => p.pivot).map(p => p.id));
+const pivots = new Set(library.filter(p => p.kind === 'pivot').map(p => p.id));
 let linked = 0;
 for (const card of diagrams) {
     const { region, start, goal } = setupOf(card);
@@ -163,7 +163,7 @@ const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null &
 const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 let laddered = 0;
 for (const escape of escapes) {
-    const { row, step, down } = escape.pattern.ladder!;
+    const { row, step, down } = escape.pattern.ladder;
     const anchor = escape.pattern.red[0];
     for (let m = 0; m <= 3; m++) {
         const stone = add(anchor, m, step);
@@ -198,9 +198,9 @@ console.log(`ladders: ${laddered} positions joined by a ladder link`);
 const strip = new Region([{ c: 0, r: 3 }, { c: 1, r: 3 }, { c: 2, r: 3 }, { c: 1, r: 4 }], false);
 const lemmaSolver = new Solver(strip, [[0, 2]], [], false);
 const bridged = new Uint8Array([RED, EMPTY, RED, EMPTY]);
-lemmaSolver.lemmas = [{ id: 'elsewhere', red: [{ c: 9, r: 9 }, { c: 9, r: 10 }], carrier: [], edge: false }];
+lemmaSolver.lemmas = [{ id: 'elsewhere', kind: 'template', red: [{ c: 9, r: 9 }, { c: 9, r: 10 }], carrier: [], edge: false }];
 lemmaSolver.chain(bridged);
-lemmaSolver.lemmas.splice(0, 1, { id: 'bridge', red: [{ c: 0, r: 3 }, { c: 2, r: 3 }], carrier: [{ c: 1, r: 3 }, { c: 1, r: 4 }], edge: false });
+lemmaSolver.lemmas.splice(0, 1, { id: 'bridge', kind: 'template', red: [{ c: 0, r: 3 }, { c: 2, r: 3 }], carrier: [{ c: 1, r: 3 }, { c: 1, r: 4 }], edge: false });
 if (!lemmaSolver.chain(bridged)) {
     failures++;
     console.log('lemmas: a solver does not use a lemma that replaced another');

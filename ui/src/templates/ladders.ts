@@ -55,7 +55,7 @@ export interface Escape {
     own: number[];
     /** For each stone marked ↓, by index: the cells of the path that grounds it in the proof. */
     paths: Map<number, number[]>;
-    pattern: Pattern;
+    pattern: Extract<Pattern, { kind: 'escape' }>;
 }
 
 const add = (h: Hex, k: number, v: Hex): Hex => ({ c: h.c + k * v.c, r: h.r + k * v.r });
@@ -118,6 +118,7 @@ export const escapeOf = (card: Card): Escape | null => {
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),
         pattern: {
             id: card.id,
+            kind: 'escape',
             red: [stone],
             helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),

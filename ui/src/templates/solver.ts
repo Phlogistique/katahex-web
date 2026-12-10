@@ -33,8 +33,24 @@ export const clear = (i: number) => -2 - i;
 
 export type Goal = number[][];
 
-/** A virtual connection, as a library entry: these stones connect to each other (and the edge). */
-export interface Pattern {
+/**
+ * A ladder escape's ladder: its stone arrives on row `row`, Blue to move. `step` goes from the
+ * ladder stone to the one before it, `down` from a cell to the one below it in its column (the
+ * cells where Blue blocks and below). `behind[b]`: how many cells, from the 1st row up, the column
+ * b+1 columns behind the ladder stone needs empty. `reach`: how many columns before that stone the
+ * ladder may start.
+ */
+export interface Ladder { row: number; step: Hex; down: Hex; behind: number[]; reach: number }
+
+/**
+ * A virtual connection, as a library entry: these stones connect to each other (and the edge).
+ *   - A template.
+ *   - A pivot: Blue moves first, and Red connects its stone A (`red`) to the edge, or plays the
+ *     empty cell B (`pivot`) and connects B to the edge.
+ *   - A ladder escape: its stone (`red`) is the ladder stone, and `grounded` are red stones that
+ *     must already touch the edge, through red stones.
+ */
+export type Pattern = {
     id: string;
     /** The stones it connects. */
     red: Hex[];
@@ -45,22 +61,7 @@ export interface Pattern {
     edge: boolean;
     /** Placed like an edge template, at the same distance from the edge, without joining it. */
     nearEdge?: boolean;
-    /**
-     * For a pivot, the empty cell B: Blue moves first, and Red connects its stone A (`red`) to
-     * the edge, or plays B and connects B to the edge.
-     */
-    pivot?: Hex;
-    /**
-     * For a ladder escape: its stone (`red`) is the ladder stone arriving on row `row`, Blue to
-     * move. `step` goes from the ladder stone to the one before it, `down` from a cell to the one
-     * below it in its column (the cells where Blue blocks and below). `behind[b]`: how many cells,
-     * from the 1st row up, the column b+1 columns behind the ladder stone needs empty. `reach`: how
-     * many columns before that stone the ladder may start.
-     */
-    ladder?: { row: number; step: Hex; down: Hex; behind: number[]; reach: number };
-    /** Red stones that must already touch the edge, through red stones. */
-    grounded?: Hex[];
-}
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] });
 
 export class Region {
     readonly index = new Map<string, number>();
@@ -122,7 +123,7 @@ export class Region {
 }
 
 /** A pattern placed on a region. */
-export interface Instance {
+export type Instance = {
     pattern: string;
     red: number[];
     /** Red stones it needs and does not connect, and the empty cells it needs. */
@@ -131,10 +132,7 @@ export interface Instance {
     edge: boolean;
     /** Placed upside down: its edge is the region's top row. */
     top?: boolean;
-    pivot?: number;
-    ladder?: { row: number; step: Hex; down: Hex; behind: number[]; reach: number };
-    grounded?: number[];
-}
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: number } | { kind: 'escape'; ladder: Ladder; grounded: number[] });
 
 /** A half turn, which takes an edge pattern to the top edge. */
 const halfTurn = (h: Hex): Hex => ({ c: -h.c, r: -h.r });
@@ -153,7 +151,7 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
     const seen = new Set<string>();
     const result: Instance[] = [];
     const hasEdge = region.onEdge.some(Boolean);
-    const plain = (p: Pattern) => p.edge && !p.pivot && !p.ladder;
+    const plain = (p: Pattern) => p.edge && p.kind === 'template';
     for (const pattern of patterns.flatMap(p => plain(p) ? [p, inland(p)] : [p])) {
         if (pattern.edge && !hasEdge) continue;
         const anchored = pattern.edge || pattern.nearEdge;
@@ -174,22 +172,24 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                 const carrierCells = carrier.map(place);
                 const helperCells = (pattern.helpers ?? []).map(transform).map(place);
                 if ([...redCells, ...carrierCells, ...helperCells].includes(undefined)) continue;
-                const instance: Instance = {
+                const shape = {
                     pattern: pattern.id,
                     red: redCells as number[],
                     carrier: carrierCells as number[],
                     helpers: helperCells as number[],
                     edge: pattern.edge,
+                    ...top && pattern.edge ? { top } : {},
                 };
-                if (top && pattern.edge) instance.top = true;
-                if (pattern.pivot) instance.pivot = place(transform(pattern.pivot));
-                if (pattern.ladder) {
+                let instance: Instance;
+                if (pattern.kind === 'template') instance = { ...shape, kind: 'template' };
+                else if (pattern.kind === 'pivot') instance = { ...shape, kind: 'pivot', pivot: place(transform(pattern.pivot))! };
+                else {
                     const origin = transform({ c: 0, r: 0 });
                     const vector = (v: Hex) => ({ c: transform(v).c - origin.c, r: transform(v).r - origin.r });
-                    const grounded = (pattern.grounded ?? []).map(transform).map(place);
+                    const grounded = pattern.grounded.map(transform).map(place);
                     if (grounded.includes(undefined)) continue;
-                    instance.ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
-                    instance.grounded = grounded as number[];
+                    const ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
+                    instance = { ...shape, kind: 'escape', ladder, grounded: grounded as number[] };
                 }
                 const id = `${pattern.id}|${top}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
                 if (seen.has(id)) continue;
@@ -359,8 +359,8 @@ interface Entry {
 
 export class Solver {
     readonly instances: Instance[];
-    private readonly pivots: Instance[];
-    private readonly ladders: Instance[];
+    private readonly pivots: Extract<Instance, { kind: 'pivot' }>[];
+    private readonly ladders: Extract<Instance, { kind: 'escape' }>[];
     /** The instances' indices by their first stone, so that only those on red cells are looked at. */
     private readonly byStone: number[][];
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
@@ -388,9 +388,10 @@ export class Solver {
         readonly orRule = true,
     ) {
         this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
-        this.instances = placePatterns(region, patterns.filter(p => !p.pivot && !p.ladder));
-        this.pivots = placePatterns(region, patterns.filter(p => p.pivot));
-        this.ladders = placePatterns(region, patterns.filter(p => p.ladder));
+        const placed = placePatterns(region, patterns);
+        this.instances = placed.filter(i => i.kind === 'template');
+        this.pivots = placed.filter(i => i.kind === 'pivot');
+        this.ladders = placed.filter(i => i.kind === 'escape');
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
         const byCell = region.hexes.map(() => new Map<number, number[]>());
@@ -416,7 +417,7 @@ export class Solver {
         // the edge is enough, unless it is joined to another outside the region.
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean) && region.top === undefined) {
-            const blue = patterns.filter(p => !p.helpers?.length && !p.pivot && !p.ladder);
+            const blue = patterns.filter(p => p.kind === 'template' && !p.helpers?.length);
             this.walls = alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
         }
     }
@@ -662,7 +663,7 @@ export class Solver {
         const n = this.region.size;
         const result: Link[] = [];
         for (const pivot of this.pivots) {
-            const b = pivot.pivot!;
+            const b = pivot.pivot;
             const a = group[pivot.red[0]];
             const side = this.side(pivot, group);
             if (state[pivot.red[0]] !== RED || a === side || pivot.helpers.some(i => state[i] !== RED)) continue;
@@ -691,9 +692,9 @@ export class Solver {
         const result: Link[] = [];
         const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
         for (const escape of this.ladders) {
-            const { row, step, down, behind, reach } = escape.ladder!;
+            const { row, step, down, behind, reach } = escape.ladder;
             const side = this.side(escape, group);
-            if (escape.helpers.some(i => state[i] !== RED) || escape.grounded!.some(i => group[i] !== side)) continue;
+            if (escape.helpers.some(i => state[i] !== RED) || escape.grounded.some(i => group[i] !== side)) continue;
             // The cells of the column of cell i, on the ladder's row, from `from` cells down.
             const column = (i: number, from: number) => {
                 const cells: number[] = [];
