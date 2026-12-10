@@ -98,6 +98,18 @@ point to the judges' scratch scripts, which are not kept.
 
   The refactor was checked by a fingerprint of the solver's and the card engine's answers on 219
   cards, byte-identical before and after, plus the full `test-solver.ts`.
+- **Drill what a player cannot work out, measured by a naive player.** The learnability measure
+  (`learnability.md`) says 86% of first intrusions are answered by a player who only chains the
+  cards taught before, and that depth, not width, makes a card unlearnable. Plan, once the
+  catalogue migration lands:
+  - the trainer drills only the hard intrusions, grouped by answer, and a card with none keeps its
+    drawing and one spot check;
+  - a card whose depth goes past 3 non-obvious answers in a row becomes reference only (catalogue
+    and proof page, no defence items);
+  - the ladder area gets its own card per row, since every hard intrusion of an escape lies there;
+    this belongs to the ladder work.
+  The measure is generous in places (it credits forks through templates) and strict in others (it
+  does not know ladder pushes), so its tiers are a starting point, recomputed when those change.
 - **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
   overriding them.
 
