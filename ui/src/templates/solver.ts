@@ -77,12 +77,20 @@ export class Region {
     /** By cell: connected outside the region to another cell. */
     readonly joined: boolean[];
 
-    /** `joined`: groups of cells connected outside the region, such as the stones marked ↑. */
-    constructor(readonly hexes: Hex[], hasEdge: boolean, joined: Hex[][] = []) {
+    /** A cell of the row `topRow`, if any: Red's other edge, as red stones in `joined`. */
+    readonly top?: number;
+
+    /**
+     * `joined`: groups of cells connected outside the region, such as the stones marked ↑.
+     * `topRow`: on a whole board, the row of red stones above it that stands for Red's top edge.
+     * Edge patterns are also placed upside down against it.
+     */
+    constructor(readonly hexes: Hex[], hasEdge: boolean, joined: Hex[][] = [], readonly topRow?: number) {
         hexes.forEach((h, i) => this.index.set(hexKey(h), i));
         this.nbrs = hexes.map(h => neighbours(h).map(n => this.at(n)).filter((i): i is number => i !== undefined));
         this.onEdge = hexes.map(h => hasEdge && h.r === 1);
         this.edgeNode = hexes.length;
+        if (topRow !== undefined) this.top = hexes.findIndex(h => h.r === topRow);
         const groups = joined.map(group => group.map(h => this.at(h)!));
         const others = (i: number) => groups.filter(group => group.includes(i)).flat().filter(j => j !== i);
         this.joined = hexes.map((_, i) => others(i).length > 0);
@@ -120,26 +128,46 @@ export interface Instance {
     carrier: number[];
     helpers: number[];
     edge: boolean;
+    /** Placed upside down: its edge is the region's top row. */
+    top?: boolean;
     pivot?: number;
     ladder?: { row: number; step: Hex; down: Hex; reach: number };
     grounded?: number[];
 }
 
+/** A half turn, which takes an edge pattern to the top edge. */
+const halfTurn = (h: Hex): Hex => ({ c: -h.c, r: -h.r });
+
+/**
+ * An edge template away from the edge: its edge replaced by red stones on row 0, under every
+ * cell of row 1 it uses. Those stones touch each other, so they act as the edge.
+ */
+const inland = (pattern: Pattern): Pattern => {
+    const columns = [...pattern.red, ...pattern.helpers ?? [], ...pattern.carrier].filter(h => h.r === 1).map(h => h.c);
+    const wall = Array.from({ length: Math.max(...columns) - Math.min(...columns) + 2 }, (_, i) => ({ c: Math.min(...columns) + i, r: 0 }));
+    return { ...pattern, edge: false, red: [...pattern.red, ...wall] };
+};
+
 export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] => {
     const seen = new Set<string>();
     const result: Instance[] = [];
     const hasEdge = region.onEdge.some(Boolean);
-    for (const pattern of patterns) {
+    const plain = (p: Pattern) => p.edge && !p.pivot && !p.ladder;
+    for (const pattern of patterns.flatMap(p => plain(p) ? [p, inland(p)] : [p])) {
         if (pattern.edge && !hasEdge) continue;
         const anchored = pattern.edge || pattern.nearEdge;
-        for (const transform of anchored ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
+        // Edge templates reach the top edge inland; pivots and ladders need it as an edge.
+        const flips = anchored && !plain(pattern) && region.topRow !== undefined ? [false, true] : [false];
+        for (const top of flips) for (const symmetry of anchored ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
+            const transform = top ? (h: Hex) => halfTurn(symmetry(h)) : symmetry;
+            const lift = top ? region.topRow! : 0;
             const red = pattern.red.map(transform);
             const carrier = pattern.carrier.map(transform);
             const anchor = red[0];
             for (const target of region.hexes) {
                 const dc = target.c - anchor.c;
-                const dr = anchored ? 0 : target.r - anchor.r;
-                if (anchored && target.r !== anchor.r) continue;
+                const dr = anchored ? lift : target.r - anchor.r;
+                if (anchored && target.r !== anchor.r + lift) continue;
                 const place = (h: Hex) => region.at({ c: h.c + dc, r: h.r + dr });
                 const redCells = red.map(place);
                 const carrierCells = carrier.map(place);
@@ -152,6 +180,7 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                     helpers: helperCells as number[],
                     edge: pattern.edge,
                 };
+                if (top && pattern.edge) instance.top = true;
                 if (pattern.pivot) instance.pivot = place(transform(pattern.pivot));
                 if (pattern.ladder) {
                     const origin = transform({ c: 0, r: 0 });
@@ -161,7 +190,7 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                     instance.ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
                     instance.grounded = grounded as number[];
                 }
-                const id = `${pattern.id}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
+                const id = `${pattern.id}|${top}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
                 if (seen.has(id)) continue;
                 seen.add(id);
                 result.push(instance);
@@ -259,9 +288,22 @@ export const linkPath = <L extends { groups: number[]; carrier: number[] }>(link
     maxLinks: number, starts: number[], done: (reached: Uint8Array) => boolean): L[] | null => {
     const reached = new Uint8Array(size), used = new Uint8Array(size);
     const path: L[] = [];
+    // Whether the links whose carriers avoid the used cells could still get there, overlapping.
+    const reachable = () => {
+        const more = reached.slice();
+        for (let grew = true; grew && !done(more);) {
+            grew = false;
+            for (const link of links) {
+                if (!link.groups.some(g => more[g]) || link.groups.every(g => more[g]) || link.carrier.some(i => used[i])) continue;
+                for (const g of link.groups) more[g] = 1;
+                grew = true;
+            }
+        }
+        return done(more);
+    };
     const search = (depth: number): boolean => {
         if (done(reached)) return true;
-        if (depth === 0) return false;
+        if (depth === 0 || !reachable()) return false;
         for (const link of links) {
             let some = false, all = true;
             for (const g of link.groups) if (reached[g]) some = true; else all = false;
@@ -348,8 +390,16 @@ export class Solver {
         this.ladders = placePatterns(region, patterns.filter(p => p.ladder));
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
-        this.byCell = region.hexes.map(() => []);
-        this.instances.forEach((instance, k) => new Set([...instance.red, ...instance.helpers]).forEach(i => this.byCell[i].push(k)));
+        const byCell = region.hexes.map(() => new Map<number, number[]>());
+        this.instances.forEach((instance, k) => {
+            const stones = [...new Set([...instance.red, ...instance.helpers])];
+            for (const i of stones) {
+                const other = stones.find(j => j !== i) ?? i;
+                if (!byCell[i].has(other)) byCell[i].set(other, []);
+                byCell[i].get(other)!.push(k);
+            }
+        });
+        this.byCell = byCell.map(map => [...map].map(([other, ks]) => ({ other, ks })));
         const words = this.words = (region.size >> 5) + 1;
         this.masks = new Int32Array(this.instances.length * 2 * words);
         this.instances.forEach((instance, k) => {
@@ -362,7 +412,7 @@ export class Solver {
         // Blue's templates, for a goal that joins stones to the edge: cutting any one stone off
         // the edge is enough, unless it is joined to another outside the region.
         const [alternative] = goal;
-        if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean)) {
+        if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean) && region.top === undefined) {
             const blue = patterns.filter(p => !p.helpers?.length && !p.pivot && !p.ladder);
             this.walls = alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
         }
@@ -370,8 +420,8 @@ export class Solver {
 
     private walls: Walls[] = [];
     private readonly alternatives: Alternative[];
-    /** The instances' indices by each of their stones and helpers. */
-    private readonly byCell: number[][];
+    /** By each stone or helper of an instance: the instances' indices, by another of their stones (or the same). */
+    private readonly byCell: { other: number; ks: number[] }[][];
 
     /**
      * Connections the player has proven, shared by the solvers of one card and only ever added
@@ -474,6 +524,11 @@ export class Solver {
         }
     }
 
+    /** The group an edge instance joins: the edge's node, or the top row's group. */
+    private side(instance: Instance, group: Int32Array): number {
+        return instance.top ? group[this.region.top!] : this.region.size;
+    }
+
     private links(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
@@ -485,7 +540,7 @@ export class Solver {
         }
         const add = (instance: Instance) => {
             const groups = new Set(instance.red.map(i => group[i]));
-            if (instance.edge) groups.add(n);
+            if (instance.edge) groups.add(this.side(instance, group));
             if (groups.size > 1) result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), pattern: instance.pattern });
         };
         for (let cell = 0; cell < n; cell++) {
@@ -580,7 +635,7 @@ export class Solver {
         for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
         if (this.region.onEdge[m]) touching.add(n);
         const result = [{ groups: [...touching], carrier: [] as number[], helper: false }];
-        for (const k of this.byCell[m]) {
+        for (const { other, ks } of this.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
             let lacking = 0;
             for (let w = 0, o = 2 * words * k; w < words; w++) {
                 const missing = masks[o + w] & ~red[w];
@@ -589,7 +644,7 @@ export class Solver {
             if (lacking) continue;
             const instance = this.instances[k];
             const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
-            if (instance.edge) groups.add(n);
+            if (instance.edge) groups.add(this.side(instance, group));
             result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), helper: !instance.red.includes(m) });
         }
         return result;
@@ -606,17 +661,18 @@ export class Solver {
         for (const pivot of this.pivots) {
             const b = pivot.pivot!;
             const a = group[pivot.red[0]];
-            if (state[pivot.red[0]] !== RED || a === n || pivot.helpers.some(i => state[i] !== RED)) continue;
+            const side = this.side(pivot, group);
+            if (state[pivot.red[0]] !== RED || a === side || pivot.helpers.some(i => state[i] !== RED)) continue;
             if (pivot.carrier.some(i => state[i] === BLUE)) continue;
             const carrier = pivot.carrier.filter(i => state[i] === EMPTY);
             if (state[b] === RED) {
-                if (group[b] === a) result.push({ groups: [a, n], carrier, pattern: pivot.pattern });
+                if (group[b] === a) result.push({ groups: [a, side], carrier, pattern: pivot.pattern });
                 continue;
             }
             const inside = new Set(carrier);
             const join = this.attachments(b, state, group, red, blue)
                 .find(one => !one.helper && one.groups.includes(a) && !one.carrier.some(i => inside.has(i)));
-            if (join) result.push({ groups: [a, n], carrier: [...carrier, ...join.carrier], pattern: pivot.pattern });
+            if (join) result.push({ groups: [a, side], carrier: [...carrier, ...join.carrier], pattern: pivot.pattern });
         }
         return result;
     }
@@ -633,7 +689,8 @@ export class Solver {
         const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
         for (const escape of this.ladders) {
             const { row, step, down, reach } = escape.ladder!;
-            if (escape.helpers.some(i => state[i] !== RED) || escape.grounded!.some(i => group[i] !== n)) continue;
+            const side = this.side(escape, group);
+            if (escape.helpers.some(i => state[i] !== RED) || escape.grounded!.some(i => group[i] !== side)) continue;
             // The cells of the column of cell i, on the ladder's row, from `from` cells down.
             const column = (i: number, from: number) => {
                 const cells: number[] = [];
@@ -651,8 +708,8 @@ export class Solver {
                 }
                 cells.push(...column(stone, 1));
                 for (let b = 1; b <= row - 2; b++) cells.push(...column(at(this.region.hexes[stone], b, step), row === 4 ? 1 + b : 2));
-                if (group[stone] !== n && cells.every(i => i !== -1 && state[i] !== BLUE)) {
-                    result.push({ groups: [group[stone], n], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
+                if (group[stone] !== side && cells.every(i => i !== -1 && state[i] !== BLUE)) {
+                    result.push({ groups: [group[stone], side], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
                 break;
             }
