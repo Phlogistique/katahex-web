@@ -1064,8 +1064,6 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
 <style>
 .setting { display: block; margin-top: 0.5em; }
 .busy { color: #777; }
-.legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
-.swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
 /* While the solver works. Hidden for the first 0.3 s, so that quick calls do not flash it. */
 .solver-bar { position: fixed; left: 0; bottom: 0; height: 3px; background: #d0312d; opacity: 0; animation: solver-show 0s 0.3s forwards; }
 .solver-bar.unknown { width: 30%; animation: solver-show 0s 0.3s forwards, solver-slide 1.2s linear infinite; }

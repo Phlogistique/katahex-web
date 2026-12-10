@@ -16,3 +16,5 @@ button:disabled { opacity: 0.4; }
 button.link { background: none; border: none; color: #2259a8; padding: 0; margin: 0; text-align: left; }
 .task-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
 .left, .small { color: #777; font-size: 0.9rem; }
+.legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
+.swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
