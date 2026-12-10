@@ -4,7 +4,7 @@
  */
 
 import type { Card } from './cards.js';
-import { EDGE_SYMMETRIES, fromDiagram, type Hex, hexKey, mirror, type Side } from './geometry.js';
+import { fromDiagram, type Hex, hexKey, mirror, type Side } from './geometry.js';
 import { parseCellName, parseHexboard } from './hexboard.js';
 import { BLUE, clear, EDGE, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
 
@@ -118,54 +118,23 @@ const ladderPattern = (row: number): Hex[] => {
     return cells;
 };
 
-/** For a stone on row 2, 3 or 4, the edge template that connects it (II, ziggurat, IV1a), as its other cells, in both orientations. */
-const THREATS: Record<number, string> = {
-    2: 'size="2x2" edges="bottom" visible="-a1" contents="R b1"',
-    3: 'size="3x4" edges="bottom" visible="area(c1,a3,d3,d1)" contents="R c1"',
-    4: 'size="4x7" edges="bottom" visible="area(e1,c2,a4,g4,g2,f1)" contents="R e1"',
-};
-const threatsOf = (row: number): Hex[][] => {
-    if (row === 1) return [[]];
-    const { region, red: [stone] } = positionFromHexboard(THREATS[row]);
-    return EDGE_SYMMETRIES.map(t => region.filter(h => hexKey(h) !== hexKey(stone))
-        .map(h => ({ c: t(h).c - t(stone).c, r: t(h).r - t(stone).r })));
-};
-
 /**
- * Red's goal alternatives that end in a ladder on one side: `stones` joined to a red stone A on
- * an arrowed cell of row k, with Blue to move, and A either
- *   - a ladder stone: the cells of L_k under A are not Blue's; or the same for a stone just before
- *     an arrowed cell of its row, with that cell and the arrowed cells below it not Blue's either
- *     (the diagrams marked (a) are L_k, followed by an empty column);
- *   - or one push away from it, just outside the diagram: Red threatens to connect by the cell
- *     below A on the far side from the ladder (II, ziggurat or IV1a there), and once Blue answers,
- *     pushes to the next cell, where L_k lies on the diagram's cells and on cells beyond its arrowed
- *     column. This lets Red get the ladder when Blue blocks under A first.
+ * Red's goal alternatives that end in a ladder on one side: `stones` joined to a ladder stone, with
+ * Blue to move and the cells of L_k under it not Blue's. The ladder stone stands on an arrowed cell
+ * of row k, or just before one, with that cell and the arrowed cells below it not Blue's either
+ * (the diagrams marked (a) are L_k, followed by an empty column).
  */
-const ladderGoals = (position: Position, region: Region, cells: Hex[], arrow: string, stones: number[]): Goal => {
+const ladderGoals = (region: Region, cells: Hex[], arrow: string, stones: number[]): Goal => {
     const turn = arrow === '→' ? (h: Hex) => h : mirror;
     const at = (h: Hex, d: Hex) => ({ c: h.c + turn(d).c, r: h.r + turn(d).r });
-    const visible = new Set(position.hexes.map(hexKey));
     const inside = (hexes: Hex[]) => hexes.every(h => region.at(h) !== undefined);
-    const clearOf = (hexes: Hex[]) => hexes.map(h => clear(region.at(h)!));
     const goal: Goal = [];
     for (const a of cells.filter(h => h.r >= 2 && h.r <= 5)) {
         const pattern = ladderPattern(a.r);
-        const red = [...stones, region.at(a)!];
         const column = Array.from({ length: a.r }, (_, d) => at(a, { c: d, r: -d }));
         for (const [stone, ahead] of [[a, []], [at(a, { c: -1, r: 0 }), column]] as [Hex, Hex[]][]) {
             const under = [...pattern.map(d => at(stone, d)), ...ahead];
-            if (inside([stone, ...under])) goal.push([...stones, region.at(stone)!, ...clearOf(under)]);
-        }
-        const next = at(a, { c: 1, r: 0 });
-        if (visible.has(hexKey(next))) continue;
-        // The cells of L_k on the pushed stone's own column lie beyond the arrowed column: outside the diagram, they count as empty.
-        const beyond = pattern.map(d => at(next, d)).filter((h, k) => visible.has(hexKey(h)) || pattern[k].c + pattern[k].r !== 0);
-        if (!inside(beyond)) continue;
-        const back = at(a, { c: 0, r: -1 });
-        for (const threat of threatsOf(a.r - 1)) {
-            const carrier = [back, ...threat.map(d => ({ c: back.c + d.c, r: back.r + d.r }))];
-            if (inside(carrier) && !carrier.some(h => beyond.some(b => hexKey(b) === hexKey(h)))) goal.push([...red, ...clearOf([...carrier, ...beyond])]);
+            if (inside([stone, ...under])) goal.push([...stones, region.at(stone)!, ...under.map(h => clear(region.at(h)!))]);
         }
     }
     return goal;
@@ -199,7 +168,7 @@ export const goalOf = (position: Position, region: Region): Goal => {
     if (position.pivot) return [[...terminals, EDGE], [region.at(position.pivot)!, EDGE]];
     const { ladders } = position;
     if (!ladders.length) return [[...terminals, EDGE]];
-    const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(position, region, cells, arrow, terminals);
+    const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(region, cells, arrow, terminals);
     const goal = [[...terminals, EDGE], ...ladders.length > 1 ? bothGoals(region, terminals, ladders.map(ladderGoal)) : ladderGoal(ladders[0])];
     return [...new Map(goal.map(alternative => [[...alternative].sort((a, b) => a - b).join(), alternative])).values()];
 };

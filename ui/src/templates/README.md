@@ -307,11 +307,10 @@ ladder stone may stand:
 
 - on an arrowed cell;
 - just before an arrowed cell of its row, with that cell and the arrowed cells below it clear too.
-  The diagrams marked (a) are such a ladder already, so they have no defence exercise;
-- on an arrowed cell, one push away from a ladder just outside the diagram: Red threatens to
-  connect by the cell under the stone on the far side from the ladder, and once Blue answers,
-  pushes to the next cell. This is how Red still gets the ladder when Blue blocks under the stone
-  first (4th row (a), against d3).
+  The diagrams marked (a) are such a ladder already, so they have no defence exercise.
+
+The goal is a pattern: Red has won the moment such a ladder is on the board (see
+`ladders-notes.md`).
 
 The ladder stone may be joined by templates, as long as their carriers avoid the clear cells.
 Joined otherwise, it is a ladder all the same, but the solver misses it: Blue takes a clear cell
@@ -322,8 +321,9 @@ shows.
 With a ladder on each side, HexWiki's shading says who decides, and the claims say it too:
 
 - **Shaded alike: Red gets both.** Red ends with a ladder on one side and, on the other, a ladder
-  too or one red move away from one, the two needing different cells (`bothGoals`). One claim
-  with both ladders: one proof, one exercise.
+  in hand: an empty cell next to a red stone joined to the template's stones, where a red stone
+  would be a ladder (or a ladder there already). The two need different cells (`bothGoals`). One
+  claim with both ladders: one proof, one exercise.
 - **Shaded differently: Red picks the side.** One claim per side: each is a separate proof and a
   separate exercise.
 
