@@ -72,6 +72,19 @@ point to the judges' scratch scripts, which are not kept.
   cannot learn a 51-step proof; the trainer should teach only what a player cannot work out at
   the board, and some proven templates are unlearnable. So the fix is to shrink what is drilled,
   not to soften the rule.
+- **`checkProof` checks by plain play, and trusts only big links.** Before, it replayed the
+  search's own rules, so a bug in a rule would have passed both. Now the loser tries every empty
+  cell, and a line may end on a static win only if a plain minimax confirms each link (Red) or
+  Blue's cut on its own cells. Links and walls of more than 12 cells are still taken on trust: 16%
+  of Red's links and 0.2% of Blue's cuts over 156 templates. A planted bug (a bridge that needs
+  one cell) made the search "prove" 28 false positions; the old check accepted all 28, the new one
+  rejects them. The price is about 1.3 times the time.
+- **A ladder's clear cell is never called dominated.** No losing case was found on 1,631 cells,
+  but the neighbour argument behind "dominated" does not hold when Blue may take the clear cell.
+  A precaution; drop it if it ever hides a useful remark.
+- **Risk to watch: the weekly `template-checks.yml` may run out of time.** A full
+  `check-proofs.ts` has never finished in this campaign; it likely takes 2 to 3 CPU hours, and the
+  job's limit is 300 minutes. If the first weekly run times out, split it by template.
 - **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
   overriding them.
 
