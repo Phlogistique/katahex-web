@@ -289,7 +289,7 @@ export class CardEngine {
         const { region } = this.setup;
         const group = redGroups(region, after);
         const edgeGroups = new Set(region.hexes.map((_, i) => i).filter(i => region.onEdge[i] && after[i] === RED).map(i => group[i]));
-        return this.known.instances.filter(instance => {
+        return this.known.library.instances.filter(instance => {
             if (instance.pattern === 'bridge' || instance.pattern === 'edge-ii') return false;
             const stones = [...instance.red, ...instance.helpers];
             if (!stones.includes(move) || stones.some(i => after[i] !== RED)) return false;

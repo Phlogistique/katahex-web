@@ -363,15 +363,44 @@ interface Entry {
     moves?: number[];
 }
 
-export class Solver {
-    readonly instances: Instance[];
-    private readonly pivots: Extract<Instance, { kind: 'pivot' }>[];
-    private readonly escapes: Extract<Instance, { kind: 'escape' }>[];
+/** A library placed on a region, indexed for the chain finder. Solvers on the same region and library share it. */
+const placeLibrary = (region: Region, patterns: Pattern[]) => {
+    const placed = placePatterns(region, patterns);
+    const instances = placed.filter(i => i.kind === 'template');
     /** The instances' indices by their first stone, so that only those on red cells are looked at. */
-    private readonly byStone: number[][];
+    const byStone: number[][] = region.hexes.map(() => []);
+    instances.forEach((instance, k) => byStone[instance.red[0]].push(k));
+    /** By each stone or helper of an instance: the instances' indices, by another of their stones (or the same). */
+    const byCell = region.hexes.map(() => new Map<number, number[]>());
+    instances.forEach((instance, k) => {
+        const stones = [...new Set([...instance.red, ...instance.helpers])];
+        for (const i of stones) {
+            const other = stones.find(j => j !== i) ?? i;
+            if (!byCell[i].has(other)) byCell[i].set(other, []);
+            byCell[i].get(other)!.push(k);
+        }
+    });
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
-    private readonly words: number;
-    private readonly masks: Int32Array;
+    const words = (region.size >> 5) + 1;
+    const masks = new Int32Array(instances.length * 2 * words);
+    instances.forEach((instance, k) => {
+        for (const i of [...instance.red, ...instance.helpers]) masks[2 * words * k + (i >> 5)] |= 1 << (i & 31);
+        for (const i of instance.carrier) masks[2 * words * k + words + (i >> 5)] |= 1 << (i & 31);
+    });
+    return {
+        instances,
+        pivots: placed.filter(i => i.kind === 'pivot'),
+        escapes: placed.filter(i => i.kind === 'escape'),
+        byStone,
+        byCell: byCell.map(map => [...map].map(([other, ks]) => ({ other, ks }))),
+        words,
+        masks,
+    };
+};
+const placedLibraries = new WeakMap<Region, WeakMap<Pattern[], ReturnType<typeof placeLibrary>>>();
+
+export class Solver {
+    readonly library: ReturnType<typeof placeLibrary>;
     /** For the double links: by pair of groups, how many empty cells they share, and the first two. */
     private readonly pairCount: Int32Array;
     private readonly pairCells: Int32Array;
@@ -394,28 +423,10 @@ export class Solver {
         readonly orRule = true,
     ) {
         this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
-        const placed = placePatterns(region, patterns);
-        this.instances = placed.filter(i => i.kind === 'template');
-        this.pivots = placed.filter(i => i.kind === 'pivot');
-        this.escapes = placed.filter(i => i.kind === 'escape');
-        this.byStone = region.hexes.map(() => []);
-        this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
-        const byCell = region.hexes.map(() => new Map<number, number[]>());
-        this.instances.forEach((instance, k) => {
-            const stones = [...new Set([...instance.red, ...instance.helpers])];
-            for (const i of stones) {
-                const other = stones.find(j => j !== i) ?? i;
-                if (!byCell[i].has(other)) byCell[i].set(other, []);
-                byCell[i].get(other)!.push(k);
-            }
-        });
-        this.byCell = byCell.map(map => [...map].map(([other, ks]) => ({ other, ks })));
-        const words = this.words = (region.size >> 5) + 1;
-        this.masks = new Int32Array(this.instances.length * 2 * words);
-        this.instances.forEach((instance, k) => {
-            for (const i of [...instance.red, ...instance.helpers]) this.masks[2 * words * k + (i >> 5)] |= 1 << (i & 31);
-            for (const i of instance.carrier) this.masks[2 * words * k + words + (i >> 5)] |= 1 << (i & 31);
-        });
+        if (!placedLibraries.has(region)) placedLibraries.set(region, new WeakMap());
+        const libraries = placedLibraries.get(region)!;
+        if (!libraries.has(patterns)) libraries.set(patterns, placeLibrary(region, patterns));
+        this.library = libraries.get(patterns)!;
         const pairs = (region.size + 1) ** 2;
         this.pairCount = new Int32Array(pairs);
         this.pairCells = new Int32Array(2 * pairs);
@@ -430,8 +441,6 @@ export class Solver {
 
     private walls: Walls[] = [];
     private readonly alternatives: Alternative[];
-    /** By each stone or helper of an instance: the instances' indices, by another of their stones (or the same). */
-    private readonly byCell: { other: number; ks: number[] }[][];
 
     /**
      * Connections the player has proven, shared by the solvers of one card: placed like templates
@@ -542,7 +551,7 @@ export class Solver {
     private links(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        const { words, masks } = this;
+        const { words, masks } = this.library;
         const red = new Int32Array(words), blue = new Int32Array(words);
         for (let i = 0; i < n; i++) {
             if (state[i] === RED) red[i >> 5] |= 1 << (i & 31);
@@ -555,11 +564,11 @@ export class Solver {
         };
         for (let cell = 0; cell < n; cell++) {
             if (state[cell] !== RED) continue;
-            for (const k of this.byStone[cell]) {
+            for (const k of this.library.byStone[cell]) {
                 // Every stone red, and no blue cell in the carrier.
                 let missing = 0;
                 for (let w = 0, o = 2 * words * k; w < words; w++) missing |= masks[o + w] & ~red[w] | masks[o + words + w] & blue[w];
-                if (!missing) add(this.instances[k]);
+                if (!missing) add(this.library.instances[k]);
             }
         }
         for (const instance of this.lemmaInstances) {
@@ -640,19 +649,19 @@ export class Solver {
      */
     private attachments(m: number, state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array) {
         const n = this.region.size;
-        const { words, masks } = this;
+        const { words, masks } = this.library;
         const touching = new Set<number>();
         for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
         if (this.region.onEdge[m]) touching.add(n);
         const result = [{ groups: [...touching], carrier: [] as number[], helper: false }];
-        for (const { other, ks } of this.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
+        for (const { other, ks } of this.library.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
             let lacking = 0;
             for (let w = 0, o = 2 * words * k; w < words; w++) {
                 const missing = masks[o + w] & ~red[w];
                 lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w];
             }
             if (lacking) continue;
-            const instance = this.instances[k];
+            const instance = this.library.instances[k];
             const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
             if (instance.edge) groups.add(this.side(instance, group));
             result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), helper: !instance.red.includes(m) });
@@ -668,7 +677,7 @@ export class Solver {
     private pivotLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        for (const pivot of this.pivots) {
+        for (const pivot of this.library.pivots) {
             const b = pivot.pivot;
             const a = group[pivot.red[0]];
             const side = this.side(pivot, group);
@@ -696,7 +705,7 @@ export class Solver {
         const n = this.region.size;
         const result: Link[] = [];
         const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
-        for (const escape of this.escapes) {
+        for (const escape of this.library.escapes) {
             const { row, step, down, reach } = escape.ladder;
             const side = this.side(escape, group);
             if (escape.helpers.some(i => state[i] !== RED) || escape.grounded.some(i => group[i] !== side)) continue;
