@@ -1001,7 +1001,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             </header>
 
             <template v-if="task.kind === 'intro'">
-                <HexBoard :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
+                <HexBoard :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" :sides="setup.position.sides" @tap="() => {}" />
                 <p>{{ task.card.note }}</p>
                 <p v-if="task.card.prerequisites.length" class="small">
                     Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
@@ -1013,7 +1013,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     </template>.
                 </p>
                 <template v-if="peek">
-                    <HexBoard :hexes="peek.setup.position.hexes" :look="h => diagramLook(peek!.setup, h)" :edge="peek.setup.position.edge" @tap="() => {}" />
+                    <HexBoard :hexes="peek.setup.position.hexes" :look="h => diagramLook(peek!.setup, h)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" @tap="() => {}" />
                     <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
                 </template>
                 <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
@@ -1031,7 +1031,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             </template>
 
             <template v-else>
-                <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" @tap="tap" />
+                <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" @tap="tap" />
                 <p :class="{ busy }">{{ message }}</p>
                 <ul v-if="legend.length" class="legend">
                     <li v-for="entry in legend" :key="entry.name + entry.colour">

@@ -111,7 +111,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
         <ul>
             <li v-for="row in rows" :key="row.card.id">
                 <div class="diagram">
-                    <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" @tap="() => {}" />
+                    <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" @tap="() => {}" />
                 </div>
                 <div class="about">
                     <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>

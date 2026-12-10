@@ -3,7 +3,7 @@
  * and what Red wants to connect.
  */
 
-import { EDGE_SYMMETRIES, fromDiagram, type Hex, hexKey, mirror } from './geometry.js';
+import { EDGE_SYMMETRIES, fromDiagram, type Hex, hexKey, mirror, type Side } from './geometry.js';
 import { parseHexboard } from './hexboard.js';
 import { BLUE, clear, EDGE, type Goal, type Pattern, RED, Region } from './solver.js';
 
@@ -15,6 +15,8 @@ export interface Position {
     red: Hex[];
     blue: Hex[];
     edge: boolean;
+    /** The diagram's other board edges, with the visible cells along them: only its drawing shows them. */
+    sides: { side: Side; hexes: Hex[] }[];
     /** Labels from the diagram, by `hexKey`. */
     labels: Map<string, string>;
     /** Shading colours from the diagram, by `hexKey`. */
@@ -56,6 +58,12 @@ export const positionFromHexboard = (tag: string): Position => {
         red,
         blue,
         edge: diagram.edges.has('bottom'),
+        sides: (['top', 'left', 'right'] as const).filter(side => diagram.edges.has(side)).map(side => ({
+            side,
+            hexes: [...diagram.cells.values()]
+                .filter(({ x, y }) => side === 'top' ? y === 1 : x === (side === 'left' ? 1 : diagram.cols))
+                .map(({ x, y }) => fromDiagram(x, y, diagram.rows)),
+        })).filter(({ hexes }) => hexes.length),
         labels,
         shades,
         terminals: up.length || down.length ? [...up, ...down] : red,

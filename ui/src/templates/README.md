@@ -112,8 +112,9 @@ few others). Those diagrams were rewritten in the catalogue so that grey means "
 entry. The owner asked for this explicitly: the ambiguity must be resolved in the data, not with a
 side flag that every reader has to apply.
 
-The board only draws the bottom edge. Diagrams with a right, top or left edge are drawn without it
-(open item).
+The board draws the diagram's edges where its visible cells touch them: Red's at the bottom and top
+in red, Blue's at the left and right in blue. Only the bottom one matters to the solver; the others
+are drawn so that corner patterns read right.
 
 ## Catalogue
 
@@ -794,8 +795,6 @@ Map over V2j's cells.
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
 - **Ladders as links in the solver**, and pivots as links (above).
-- **Edges other than the bottom are not drawn** (some foldbacks and escapes, the b2 corner kill
-  card).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.
 - **Precompute the proofs of slow puzzles** (Tom's move, 7 s), and an ordering of Blue's tries.
