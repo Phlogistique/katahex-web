@@ -221,23 +221,43 @@ export const redGroups = (region: Region, state: Uint8Array): Int32Array => {
  * whose edge is that group: the ladder's stones, which Red will have played, and `g`'s. Each
  * cell it reaches must be empty, and so must the cell below it where Red threatens to join
  * the group: Blue blocks there, or Red joins. It ends, joined, on a cell next to a stone of
- * `g`, or with two such threats. Returns its cells, or null if it runs off the board, into
- * Blue, or over no edge.
+ * `g`, or with two such threats. A group that shares two empty cells with `g` counts as `g`,
+ * those cells joining it. Returns its cells, or null if it runs off the board, into Blue, or
+ * over no edge.
  */
 export const wayBack = (region: Region, state: Uint8Array, group: Int32Array, g: number, b: number, step: Hex, down: Hex, ladder: Set<number>): number[] | null => {
     const { hexes, nbrs } = region;
     const at = (i: number, v: Hex) => region.at({ c: hexes[i].c + v.c, r: hexes[i].r + v.r }) ?? -1;
     const below = { c: down.c + step.c, r: down.r + step.r };
     const edge = (i: number) => i !== -1 && (ladder.has(i) || state[i] === RED && group[i] === g);
-    const touches = (i: number) => nbrs[i].some(j => state[j] === RED && group[j] === g);
+    const shared = new Map<number, number[]>();
+    for (let i = 0; i < state.length; i++) {
+        if (state[i] !== EMPTY || !nbrs[i].some(j => state[j] === RED && group[j] === g)) continue;
+        for (const h of new Set(nbrs[i].filter(j => state[j] === RED && group[j] !== g).map(j => group[j]))) shared.set(h, [...shared.get(h) ?? [], i]);
+    }
+    // The cells that join to `g` the group a stone next to cell i is in, if any.
+    const joining = (i: number): number[] | null => {
+        let best: number[] | null = null;
+        for (const j of nbrs[i]) {
+            if (state[j] !== RED) continue;
+            if (group[j] === g) return [];
+            const cells = shared.get(group[j]);
+            if (cells && cells.length >= 2) best = cells.slice(0, 2);
+        }
+        return best;
+    };
+    const land = (cells: number[], ends: number[]) => {
+        const all = [...cells, ...ends.flatMap(i => joining(i)!)];
+        return new Set(all).size === all.length && !all.some(i => ladder.has(i)) ? all : null;
+    };
     const cells: number[] = [];
     for (let u = b; u !== -1 && state[u] !== BLUE; u = at(u, step)) {
         cells.push(u);
-        if (touches(u)) return cells;
+        if (joining(u)) return land(cells, [u]);
         const threat = at(u, below);
         const floored = threat !== -1 && state[threat] === EMPTY && [at(threat, down), at(threat, below)].some(edge);
-        const threats = new Set([...floored ? [threat] : [], ...nbrs[u].filter(i => state[i] === EMPTY && touches(i) && !cells.includes(i))]);
-        if (threats.size >= 2) return [...cells, ...[...threats].slice(0, 2)];
+        const threats = [...new Set([...floored ? [threat] : [], ...nbrs[u].filter(i => state[i] === EMPTY && joining(i) && !cells.includes(i))])];
+        if (threats.length >= 2) return land([...cells, ...threats.slice(0, 2)], threats.slice(0, 2).filter(i => i !== threat || !floored));
         if (!floored) return null;
         cells.push(threat);
     }

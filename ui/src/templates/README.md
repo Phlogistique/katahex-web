@@ -298,7 +298,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   which a ladder runs back over the first one. The way back is a 2nd row ladder whose edge is the
   ladder stone's group, the first ladder's stones included: each cell it reaches threatens to join
   the group through the cell below it. It ends next to a stone of the group, or on a cell with
-  two threats to join it (`wayBack` in `solver.ts`). If Blue drops a 3rd row ladder, it turns one
+  two threats to join it (`wayBack` in `solver.ts`). A group that shares two empty cells with the
+  ladder stone's group counts as part of it: in the two stones on the 5th row, the way back
+  lands on A, which a bridge joins to the ladder. If Blue drops a 3rd row ladder, it turns one
   row lower, at the cell under B, and comes back on the 4th row. Each switchback is proven with
   the ladder arriving in A's column, in the column before, and dropped; Blue's moves on the way
   back are one extra cell that Red never plays and that spoils the way back.

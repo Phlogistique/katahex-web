@@ -215,22 +215,22 @@ for (const turn of turns) {
         }
     });
 }
-// A way back from P, on row 5, to L's group: a red line on row 3 from a random column, with gaps,
-// and random blue stones on rows 4 and 5.
+// A way back from P, on row 5, to Q's group: a red line on row 3 from a random column, with gaps,
+// a stone L on row 5 joined to it or bridged, and random blue stones on rows 4 and 5.
 let ways = 0;
 {
     const width = 7;
     const region = new Region([5, 4, 3, 2, 1].flatMap(r => Array.from({ length: width }, (_, c) => ({ c, r }))), true);
     const at = (c: number, r: number) => region.at({ c, r })!;
-    const [p, l] = [at(width - 1, 5), at(0, 5)];
-    const solver = new Solver(region, [[p, l]], [], false);
-    for (let trial = 0; trial < 1000; trial++) {
+    const [p, q] = [at(width - 1, 5), at(width - 2, 3)];
+    const solver = new Solver(region, [[p, q]], [], false);
+    for (let trial = 0; trial < 2000; trial++) {
         const s = new Uint8Array(region.size);
-        for (const i of [p, l, at(0, 4), at(0, 3)]) s[i] = RED;
         for (let c = Math.floor(random() * 3); c < width; c++) if (random() < 0.85) s[at(c, 3)] = RED;
+        for (const i of [p, q, at(0, 5), ...random() < 0.5 ? [at(0, 4), at(0, 3)] : []]) s[i] = RED;
         for (let c = 1; c < width - 1; c++) for (const r of [4, 5]) if (random() < 0.15) s[at(c, r)] = BLUE;
         const group = redGroups(region, s);
-        const way = group[p] === group[l] ? null : wayBack(region, s, group, group[l], p, { c: -1, r: 0 }, { c: 1, r: -1 }, new Set());
+        const way = group[p] === group[q] ? null : wayBack(region, s, group, group[q], p, { c: -1, r: 0 }, { c: 1, r: -1 }, new Set());
         if (!way) continue;
         ways++;
         for (let i = 0; i < s.length; i++) if (s[i] === EMPTY && !way.includes(i)) s[i] = BLUE;
