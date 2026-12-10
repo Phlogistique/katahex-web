@@ -1,5 +1,379 @@
 [
  {
+  "id": "bridge",
+  "name": "Bridge",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Bridge",
+  "hexboard": {
+   "size": "3x2",
+   "edges": "none",
+   "visible": "area(b1,a2,a3,b2)",
+   "contents": "R a3 R b1"
+  },
+  "meaning": "",
+  "prerequisites": []
+ },
+ {
+  "id": "edge-ii",
+  "name": "Edge template II",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_II",
+  "hexboard": {
+   "size": "2x2",
+   "edges": "bottom",
+   "visible": "-a1",
+   "contents": "R b1"
+  },
+  "meaning": "",
+  "prerequisites": []
+ },
+ {
+  "id": "direct-fork",
+  "name": "Fork of direct connections",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Ziggurat",
+  "hexboard": {
+   "size": "3x4",
+   "edges": "bottom",
+   "contents": "R b1 c1 a3 c3 E *:a2 *:b2 *:c2"
+  },
+  "meaning": "Find every cell where one red stone would connect the top stones to the edge at once. Two of them that do not overlap make a fork: Blue can take only one.",
+  "prerequisites": [
+   "bridge",
+   "edge-ii"
+  ],
+  "exercise": "cells"
+ },
+ {
+  "id": "fork",
+  "name": "Fork",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Ziggurat",
+  "hexboard": {
+   "size": "3x4",
+   "edges": "bottom",
+   "visible": "area(c1,a3,d3,d1)",
+   "contents": "R c1 E *:b2 *:d2"
+  },
+  "meaning": "A fork: two threats that do not overlap. Blue can stop only one, so Red is connected. Find two cells where a red stone would connect with templates you know, using cells that do not overlap.",
+  "prerequisites": [
+   "direct-fork"
+  ],
+  "exercise": "cells"
+ },
+ {
+  "id": "ziggurat",
+  "name": "Ziggurat (III1a)",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Ziggurat",
+  "hexboard": {
+   "size": "3x4",
+   "edges": "bottom",
+   "visible": "area(c1,a3,d3,d1)",
+   "contents": "R c1"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "bridge",
+   "edge-ii",
+   "fork"
+  ]
+ },
+ {
+  "id": "dead-interior-1",
+  "name": "Dead cell: surrounded by a red ring",
+  "category": "inferior-cells",
+  "source": "https://www.hexwiki.net/index.php/Dead_cell",
+  "hexboard": {
+   "size": "2x3",
+   "edges": "none",
+   "visible": "-a1",
+   "contents": "R a2 b1 c1 c2 E *:b2"
+  },
+  "meaning": "A dead cell: its colour cannot change who wins. Find it.",
+  "prerequisites": [],
+  "exercise": "cells"
+ },
+ {
+  "id": "dead-edge-1",
+  "name": "Dead cell on the edge",
+  "category": "inferior-cells",
+  "source": "https://www.hexwiki.net/index.php/Dead_cell",
+  "hexboard": {
+   "size": "2x5",
+   "edges": "bottom",
+   "visible": "-a1",
+   "contents": "R b2 d2 E *:c2"
+  },
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "edge-ii"
+  ],
+  "exercise": "cells"
+ },
+ {
+  "id": "captured-ii",
+  "name": "Captured cells of template II",
+  "category": "inferior-cells",
+  "source": "https://www.hexwiki.net/index.php/Captured_cell",
+  "hexboard": {
+   "size": "5x5",
+   "edges": "bottom",
+   "visible": "area(c3,a5,d5,d3)",
+   "contents": "R c4 S red:(b5 c5)"
+  },
+  "meaning": "Find the cells Red has captured: if Blue plays one, Red plays the other and Blue's stone is dead.",
+  "prerequisites": [
+   "edge-ii"
+  ]
+ },
+ {
+  "id": "iii-1b",
+  "name": "Edge template III1b",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_III1b",
+  "hexboard": {
+   "size": "3x5",
+   "edges": "bottom",
+   "visible": "area(c1,a3,e3,e1)",
+   "contents": "R d1 S c3"
+  },
+  "meaning": "The shaded cell is not part of the template: Blue may own it.",
+  "prerequisites": [
+   "ziggurat"
+  ]
+ },
+ {
+  "id": "iii-2a",
+  "name": "Edge template III2a",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_III2a",
+  "hexboard": {
+   "size": "3x3",
+   "edges": "bottom",
+   "visible": "-a1",
+   "contents": "R b1 c1"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "ziggurat"
+  ]
+ },
+ {
+  "id": "wheel",
+  "name": "Wheel",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Wheel",
+  "hexboard": {
+   "size": "3x3",
+   "edges": "none",
+   "visible": "-a1 c3",
+   "contents": "R a3 R b1 R c2"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "bridge"
+  ]
+ },
+ {
+  "id": "trapezoid",
+  "name": "Trapezoid",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Trapezoid",
+  "hexboard": {
+   "size": "3x3",
+   "edges": "none",
+   "visible": "-c3",
+   "contents": "R a1 a3 b3 c1"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "bridge"
+  ]
+ },
+ {
+  "id": "crescent",
+  "name": "Crescent",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Crescent",
+  "hexboard": {
+   "size": "3x3",
+   "edges": "none",
+   "visible": "-c3",
+   "contents": "R a1 a3 b3 c2"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "bridge"
+  ]
+ },
+ {
+  "id": "pivot-ii",
+  "name": "Pivoting template, 2nd row",
+  "category": "pivoting-templates",
+  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
+  "hexboard": {
+   "size": "2x3",
+   "edges": "bottom",
+   "visible": "-b1",
+   "contents": "R A:a1 E B:c1"
+  },
+  "meaning": "Red connects A to the edge, or plays B and connects B.",
+  "prerequisites": [
+   "edge-ii"
+  ]
+ },
+ {
+  "id": "iv-1a",
+  "name": "Edge template IV1a",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_IV1a",
+  "hexboard": {
+   "size": "4x7",
+   "edges": "bottom",
+   "visible": "area(e1,c2,a4,g4,g2,f1)",
+   "contents": "R e1"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "ziggurat",
+   "iii-1b"
+  ]
+ },
+ {
+  "id": "iv-2a",
+  "name": "Edge template IV2a",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_IV2a",
+  "hexboard": {
+   "size": "4x4",
+   "edges": "bottom",
+   "visible": "area(c1,b2,a4,d4,d1)",
+   "contents": "R c1 d1"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "ziggurat"
+  ]
+ },
+ {
+  "id": "iv-2b",
+  "name": "Edge template IV2b",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_IV2b",
+  "hexboard": {
+   "size": "4x5",
+   "edges": "bottom",
+   "visible": "area(c1,b2,a4,e4,e2,d1)",
+   "contents": "R c1 b2"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "ziggurat"
+  ]
+ },
+ {
+  "id": "iv-2d",
+  "name": "Edge template IV2d",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_IV2d",
+  "hexboard": {
+   "size": "4x4",
+   "edges": "bottom",
+   "visible": "area(d1,a4,d4)",
+   "contents": "R d1 b3"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "ziggurat"
+  ]
+ },
+ {
+  "id": "pivot-iii-a",
+  "name": "Pivoting template, 3rd row",
+  "category": "pivoting-templates",
+  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
+  "hexboard": {
+   "size": "3x5",
+   "edges": "bottom",
+   "visible": "area(c1,a3,d3,e1)-d1",
+   "contents": "R A:c1 E B:e1"
+  },
+  "meaning": "Red connects A to the edge, or plays B and connects B.",
+  "prerequisites": [
+   "ziggurat",
+   "pivot-ii"
+  ]
+ },
+ {
+  "id": "iv-1b",
+  "name": "Edge template IV1b",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Edge_template_IV1b",
+  "hexboard": {
+   "size": "4x8",
+   "edges": "bottom",
+   "visible": "area(e1,c2,a4,h4,h2,g1)",
+   "contents": "R f1 S e3"
+  },
+  "meaning": "The shaded cell is not part of the template: Blue may own it.",
+  "prerequisites": [
+   "iv-1a"
+  ]
+ },
+ {
+  "id": "toms-move",
+  "name": "Tom's move",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom%27s_move",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a2 a1 b1 f1 g1 g2)",
+   "contents": "R arrow(12):b2 a3 a4 B b3 a5"
+  },
+  "meaning": "A 2nd and 4th row parallel ladder: connect the stone marked with an arrow, which is connected upwards.",
+  "prerequisites": [
+   "ziggurat",
+   "iv-2b"
+  ],
+  "exercise": "puzzle"
+ },
+ {
+  "id": "switchback",
+  "name": "Switchback, 2nd to 4th row",
+  "category": "switchbacks",
+  "source": "https://www.hexwiki.net/index.php/Switchback",
+  "hexboard": {
+   "size": "4x8",
+   "edges": "bottom",
+   "visible": "d1--h1 c2--h2 c3--g3 c4--g4",
+   "contents": "R arrow(12):d1 c2 h1 B d2"
+  },
+  "meaning": "Push a 2nd row ladder to the right from the stone marked ↑, toward the stone on the 4th row. Then switch back: connect that stone to the edge, and ladder along the 4th row back to the stone marked ↑.",
+  "prerequisites": [
+   "bridge",
+   "edge-ii"
+  ],
+  "exercise": "puzzle"
+ },
+ {
+  "id": "foldback-c4",
+  "name": "Foldback, 4th to 2nd row",
+  "category": "foldbacks",
+  "source": "https://www.hexwiki.net/index.php/Foldback",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom right",
+   "contents": "R e1 B d1--h1 h2 a3 R f2 R c1 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:d3 R 5:e2 B 6:f3 R 7:e3 B 8:d5 R 9:d4 B 10:c5 R 11:c4"
+  },
+  "meaning": "A 4th row ladder runs right toward the red stones ahead. Fold it back into a 2nd row ladder.",
+  "prerequisites": [
+   "edge-ii"
+  ],
+  "exercise": "sequence"
+ },
+ {
   "id": "edge-template-iii2b",
   "name": "Edge template III2b",
   "category": "edge-templates",

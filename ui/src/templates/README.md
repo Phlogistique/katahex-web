@@ -96,7 +96,7 @@ All under `ui/src/templates/` unless noted.
 - **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
   keeps each card's lemmas for the session.
 - **`kill.ts`** judges the kill exercise from stored strategies.
-- **`cards.ts`** holds the hand-written cards (`WRITTEN`), turns catalogue entries into cards
+- **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and prepends the goal sentence to every template note
   (`goalText`).
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
@@ -136,9 +136,14 @@ are drawn so that corner patterns read right.
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
 an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites, and `suspect`
-when we think the entry is wrong, saying why. It has 387 entries
-today: 114 edge templates, 23 interior, 19 pivoting, 27 ladder creation, 77 ladder escape, 34
-switchbacks, 4 foldbacks, 56 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
+when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
+the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
+foldback a sequence, the two forks and two dead cells cells cards. It has 410 entries today: 126
+edge templates, 27 interior, 21 pivoting, 27 ladder creation, 77 ladder escape, 35 switchbacks, 5
+foldbacks, 59 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
+
+The first 23 entries are the core patterns, from the bridge to the C4 foldback, written by hand
+before the rest of the catalogue was built.
 
 Decisions about the data:
 
@@ -165,8 +170,8 @@ Decisions about the data:
   that check-proofs.ts accepts.
 - **Arrows are written in HexWiki's syntax**, `arrow(12):c1`, in every diagram: 35 diagrams wrote
   them as the symbol, `↑:c1` or `→:(b1 b2)`.
-- **Duplicates of hand-written cards were removed** (21 entries) and their prerequisites point at
-  the written ids. The three `fillin-*` entries stay: they are different exercises on the same
+- **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
+  the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
 - **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
   too.
@@ -183,6 +188,7 @@ Decisions about the data:
 
 `cardOf` in `cards.ts`:
 
+- an entry with an `exercise` gets that card;
 - numbered diagrams get no card, since nothing checks the line they show;
 - inferior cell diagrams with `*` or red shading become cells cards if `kills.json` has a strategy
   for them (see "Kill strategies" below);
@@ -200,7 +206,7 @@ Decisions about the data:
 A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
 outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
 
-Today the trainer has 241 cards: 141 templates (25 of them ladder creation templates), 18 pivots,
+Today the trainer has 242 cards: 142 templates (25 of them ladder creation templates), 18 pivots,
 57 ladder escapes, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
@@ -265,11 +271,11 @@ budget. `ladders-notes.md` has the background.
 
 ## Card order
 
-Each card comes after its prerequisites. Beyond that, `ordered` in `cards.ts` uses stages: the
-hand-written cards and the catalogue first, then ladder creation, ladder escapes, pivoting
-templates, switchbacks and foldbacks, in that order (the owner asked for switchbacks, foldbacks and
-pivots after ladder creation and escapes). Within a stage, cards follow the catalogue's order, which
-groups edge templates, then interior templates, then inferior cells.
+Each card comes after its prerequisites. Beyond that, `ordered` in `cards.ts` uses stages: edge
+templates, interior templates and inferior cells first, then ladder creation, ladder escapes,
+pivoting templates, switchbacks and foldbacks, in that order (the owner asked for switchbacks,
+foldbacks and pivots after ladder creation and escapes). Within a stage, cards follow the
+catalogue's order: the core patterns, then edge templates, interior templates and inferior cells.
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
 localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The
@@ -283,8 +289,9 @@ them templates, so the order does not pile obscure templates in front of the puz
 
 Notable prerequisites:
 
-- **The ziggurat by default.** A catalogue edge, ladder creation, ladder escape or pivoting
-  template with no prerequisites comes after the ziggurat (`AFTER_ZIGGURAT` in `cards.ts`).
+- **The ziggurat by default.** An edge, ladder creation, ladder escape or pivoting template with
+  no prerequisites comes after the ziggurat (`AFTER_ZIGGURAT` in `cards.ts`), unless the ziggurat
+  needs it (edge template II).
   Otherwise 139 cards were open on the first day, while the ziggurat was not, and a defence could
   end on edge template III2b before the player had learned the ziggurat.
 
@@ -695,7 +702,7 @@ every push, and `node scripts/smoke.ts` on the built pages. `.github/workflows/t
 runs the slow ones weekly: test-solver.ts, check-proofs.ts, and regenerating the proof pages and the
 proofs.
 
-- **Prove the templates** (about an hour). Proves written and catalogue templates smallest first,
+- **Prove the templates** (about an hour). Proves the catalogue's templates smallest first,
   each with a library of the proven templates strictly smaller than itself, and writes
   `data/proved.json` (the proven catalogue ids) and `data/proofs/`, one file per template (a validity
   proof, and for each carrier cell or helper stone a proof that Blue wins once
