@@ -267,7 +267,7 @@ templates, switchbacks and foldbacks, in that order (the owner asked for switchb
 pivots after ladder creation and escapes).
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
-localStorage under `hex-templates-in-order`).
+localStorage under `hex-templates-in-order`). A locked card says which cards it comes after.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the

@@ -78,7 +78,8 @@ const sections = computed(() => inOrder.value
 const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 
 const describe = (card: Card) => {
-    if (!introduced.value.has(card.id)) return isUnlocked(card) ? 'new' : 'locked';
+    const missing = card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!.name);
+    if (!introduced.value.has(card.id)) return missing.length ? `after ${missing.join(', ')}` : 'new';
     const states = itemsOf(card).map(id => items.value[id]);
     const due = states.filter(s => s.due <= now.value).length;
     if (due) return `${due} due`;
@@ -1035,7 +1036,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             <section v-for="[category, cards] in sections" :key="category">
                 <h2>{{ category }}</h2>
                 <ul>
-                    <li v-for="card in cards" :key="card.id" :class="describe(card)">
+                    <li v-for="card in cards" :key="card.id" :class="{ locked: !isUnlocked(card) }">
                         <button class="link" :disabled="!isUnlocked(card)"
                             @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
                         <span v-if="inOrder" class="status category">{{ card.category }}</span>
