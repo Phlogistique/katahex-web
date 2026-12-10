@@ -123,7 +123,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
             <tbody>
                 <tr v-for="row in rows" :key="row.card.id">
                     <td class="diagram">
-                        <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" @tap="() => {}" />
+                        <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" :scale="0.8" @tap="() => {}" />
                     </td>
                     <td class="about">
                         <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
@@ -143,7 +143,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
 .catalogue table { width: 100%; border-collapse: collapse; }
 .catalogue th { position: sticky; top: 0; background: #fbfaf6; font-size: 0.8rem; font-weight: normal; color: #555; text-align: right; vertical-align: bottom; padding: 0.3rem 0 0.3rem 0.5rem; }
 .catalogue td { border-bottom: 1px solid #eee; padding: 0.3rem 0 0.3rem 0.5rem; }
-.catalogue .diagram { width: 7rem; padding-left: 0; }
+.catalogue .diagram { width: 9rem; padding-left: 0; }
 .catalogue .about a, .catalogue .about span { display: block; }
 .catalogue .rate { text-align: right; white-space: nowrap; font-size: 0.85rem; color: #555; }
 .catalogue .sorted { color: #222; font-weight: 600; }

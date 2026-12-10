@@ -24,6 +24,8 @@ const props = defineProps<{
     edge: boolean;
     sides?: { side: Side; hexes: Hex[] }[];
     paint?: boolean;
+    /** Pixels per unit of the drawing at most: boards drawn at one scale show their cells at one size. */
+    scale?: number;
 }>();
 
 const emit = defineEmits<{ tap: [h: Hex]; paint: [h: Hex, from: Hex] }>();
@@ -125,7 +127,7 @@ const fills: Record<CellLook['fill'], string> = {
 <template>
     <svg class="hex-board" :class="{ paint }" @pointermove="drag" @pointerup="end" @pointercancel="end"
         :viewBox="`${box.minX} ${box.minY} ${box.width} ${box.height}`"
-        :style="{ maxWidth: `${box.width * 1.7}px` }">
+        :style="{ maxWidth: `${box.width * (scale ?? 1.7)}px` }">
         <line v-for="(b, k) in bands" :key="k" :x1="b.from.x" :y1="b.from.y" :x2="b.to.x" :y2="b.to.y" :stroke="b.colour" class="edge" />
         <g v-for="cell in cells" :key="cell.key" class="cell" :class="{ dim: cell.look.dim }" :data-cell="cell.key"
             @pointerdown="press(cell.h)" @click="paint || emit('tap', cell.h)">
