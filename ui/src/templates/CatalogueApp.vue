@@ -36,7 +36,7 @@ const category = ref('');
 
 /** A share of games, or undefined where it was not measured. */
 const rate = (count: number | undefined, total: number | undefined) => count === undefined || !total ? undefined : count / total;
-const percent = (x: number | undefined) => x === undefined ? '–' : `${(100 * x).toFixed(x < 0.01 ? 2 : 1)}%`;
+const percent = (x: number | undefined) => x === undefined ? '–' : x > 0 && x < 0.0001 ? '<0.01%' : `${(100 * x).toFixed(x < 0.01 ? 2 : 1)}%`;
 
 const rows = computed(() => {
     const { occurrence, wins } = POPULATIONS[population.value];
