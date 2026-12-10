@@ -1767,7 +1767,7 @@
   "hexboard": {
    "size": "2x2",
    "edges": "bottom",
-   "contents": "R a1 S red:(b1 b2) E →:(b1 b2)"
+   "contents": "R a1 S red:(b1 b2) E arrow(3):(b1 b2)"
   },
   "meaning": "Red connects the 2nd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -1781,7 +1781,7 @@
    "size": "2x3",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "R b1 S grey:b2 S red:(c1 c2) E →:(c1 c2)"
+   "contents": "R b1 S grey:b2 S red:(c1 c2) E arrow(3):(c1 c2)"
   },
   "meaning": "Red connects the 2nd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells; the gray cell may be Blue.",
   "prerequisites": []
@@ -1795,7 +1795,7 @@
    "size": "3x3",
    "edges": "bottom",
    "visible": "-a1 a2",
-   "contents": "R b1 S red:(c1 c2 c3) E →:(c1 c2 c3)"
+   "contents": "R b1 S red:(c1 c2 c3) E arrow(3):(c1 c2 c3)"
   },
   "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -1809,7 +1809,7 @@
    "size": "3x3",
    "edges": "bottom",
    "visible": "-a1 a2 b1",
-   "contents": "R c1 S red:(c2 c3) red:(b2 a3) E →:(c2 c3) ←:(b2 a3)"
+   "contents": "R c1 S red:(c2 c3) red:(b2 a3) E arrow(3):(c2 c3) arrow(9):(b2 a3)"
   },
   "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
@@ -1823,7 +1823,7 @@
    "size": "3x4",
    "edges": "bottom",
    "visible": "-a1 a2 b1",
-   "contents": "R c1 S grey:c3 S red:(d2 d3) E →:(d2 d3)"
+   "contents": "R c1 S grey:c3 S red:(d2 d3) E arrow(3):(d2 d3)"
   },
   "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells; the gray cell may be Blue.",
   "prerequisites": [
@@ -1839,7 +1839,7 @@
    "size": "3x5",
    "edges": "bottom",
    "visible": "-a1 a2 b1 e1",
-   "contents": "R c1 S grey:d3 S red:(e2 e3) E →:(e2 e3)"
+   "contents": "R c1 S grey:d3 S red:(e2 e3) E arrow(3):(e2 e3)"
   },
   "meaning": "Red connects the 3rd row stone to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells; the gray cell may be Blue.",
   "prerequisites": [
@@ -1855,7 +1855,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-area(a1,a3,b2,b1)",
-   "contents": "R c1 S red:(d1 d2 d3 d4) E →:(d1 d2 d3 d4)"
+   "contents": "R c1 S red:(d1 d2 d3 d4) E arrow(3):(d1 d2 d3 d4)"
   },
   "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -1869,7 +1869,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-area(a1,a3,c1)",
-   "contents": "R d1 S red:(d2 d3 d4) red:(c2 b3 a4) E →:(d2 d3 d4) ←:(c2 b3 a4)"
+   "contents": "R d1 S red:(d2 d3 d4) red:(c2 b3 a4) E arrow(3):(d2 d3 d4) arrow(9):(c2 b3 a4)"
   },
   "meaning": "Red connects the 4th row stone to the bottom edge, or else gets both a ladder going right and a ladder going left.",
   "prerequisites": []
@@ -1883,7 +1883,7 @@
    "size": "4x5",
    "edges": "bottom",
    "visible": "-area(a1,a3,c1)",
-   "contents": "R d1 S red:(e3 e4) E →:(e3 e4)"
+   "contents": "R d1 S red:(e3 e4) E arrow(3):(e3 e4)"
   },
   "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -1897,7 +1897,7 @@
    "size": "4x6",
    "edges": "bottom",
    "visible": "-area(a1,a3,c1) d1",
-   "contents": "R f1 S red:(f3 f4) red:(b3 a4) E →:(f3 f4) ←:(b3 a4)"
+   "contents": "R f1 S red:(f3 f4) red:(b3 a4) E arrow(3):(f3 f4) arrow(9):(b3 a4)"
   },
   "meaning": "Red connects the 4th row stone to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
@@ -1911,7 +1911,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "R b1 S red:(d1 d2 d3 d4) E →:(d1 d2 d3 d4)"
+   "contents": "R b1 S red:(d1 d2 d3 d4) E arrow(3):(d1 d2 d3 d4)"
   },
   "meaning": "Red connects the 4th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": [],
@@ -1926,7 +1926,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "-area(a1,a4,d1) d2",
-   "contents": "R e1 S red:(f1--f5) E →:(f1--f5)"
+   "contents": "R e1 S red:(f1--f5) E arrow(3):(f1--f5)"
   },
   "meaning": "Red connects the 5th row stone to the bottom edge, or else gets a ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -1940,7 +1940,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "-area(a1,a4,d1)",
-   "contents": "R e1 S red:(f3--f5) E →:(f3--f5)"
+   "contents": "R e1 S red:(f3--f5) E arrow(3):(f3--f5)"
   },
   "meaning": "Red connects the 5th row stone to the bottom edge, or else gets a 3rd row ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -1954,7 +1954,7 @@
    "size": "5x8",
    "edges": "bottom",
    "visible": "-area(a1,a4,d1) d2 e1 f1",
-   "contents": "R h1 S red:(h3--h5) red:(c3--a5) E →:(h3--h5) E ←:(c3--a5)"
+   "contents": "R h1 S red:(h3--h5) red:(c3--a5) E arrow(3):(h3--h5) E arrow(9):(c3--a5)"
   },
   "meaning": "Red connects the 5th row stone to the bottom edge, or else gets both a ladder going right and a ladder going left.",
   "prerequisites": []
@@ -1968,7 +1968,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "-area(a1,a4,d1)",
-   "contents": "R ↑:e1 e3 S red:(e4--e5) red:(c3--a5) E →:(e4--e5) ←:(c3--a5)"
+   "contents": "R arrow(12):e1 e3 S red:(e4--e5) red:(c3--a5) E arrow(3):(e4--e5) arrow(9):(c3--a5)"
   },
   "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
@@ -1982,7 +1982,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "-area(a1,a4,d1)",
-   "contents": "R e1 f1 S red:(f4--f5) red:(c3--a5) E →:(f4--f5) ←:(c3--a5)"
+   "contents": "R e1 f1 S red:(f4--f5) red:(c3--a5) E arrow(3):(f4--f5) arrow(9):(c3--a5)"
   },
   "meaning": "Red connects the two 5th row stones to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells.",
   "prerequisites": []
@@ -2010,7 +2010,7 @@
    "size": "6x7",
    "edges": "bottom",
    "visible": "-area(a1,a5,e1)",
-   "contents": "R f1 e2 S red:(g5--g6) blue:(b5--a6) E →:(g5--g6) ←:(b5--a6) +:d4"
+   "contents": "R f1 e2 S red:(g5--g6) blue:(b5--a6) E arrow(3):(g5--g6) arrow(9):(b5--a6) +:d4"
   },
   "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a choice between a ladder going right and a ladder going left, in the arrowed cells, not both. Blue can only stop the outright connection at the cell marked +.",
   "prerequisites": []
@@ -2024,7 +2024,7 @@
    "size": "6x7",
    "edges": "bottom",
    "visible": "-area(a1,a5,e1)",
-   "contents": "R f1 g1 S red:(g4--g6) blue:(c4--a6) E →:(g4--g6) ←:(c4--a6)"
+   "contents": "R f1 g1 S red:(g4--g6) blue:(c4--a6) E arrow(3):(g4--g6) arrow(9):(c4--a6)"
   },
   "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a choice between a ladder going right and a ladder going left, not both.",
   "prerequisites": []
@@ -2038,7 +2038,7 @@
    "size": "6x8",
    "edges": "bottom",
    "visible": "-area(a1,a5,e1)",
-   "contents": "R f1 g1 S red:(h5--h6) E →:(h5--h6)"
+   "contents": "R f1 g1 S red:(h5--h6) E arrow(3):(h5--h6)"
   },
   "meaning": "Red connects the 6th row stones to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -2052,7 +2052,7 @@
    "size": "6x6",
    "edges": "bottom",
    "visible": "-area(a1,a5,e1)",
-   "contents": "R ↑:f1 f3 S red:(f4--f6) blue:(d3--a6) E →:(f4--f6) ←:(d3--a6)"
+   "contents": "R arrow(12):f1 f3 S red:(f4--f6) blue:(d3--a6) E arrow(3):(f4--f6) arrow(9):(d3--a6)"
   },
   "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets a choice between a ladder going right and a ladder going left, not both.",
   "prerequisites": []
@@ -2066,7 +2066,7 @@
    "size": "6x9",
    "edges": "bottom",
    "visible": "area(b6,h6,h3,g3,g1)",
-   "contents": "R ↑:g1 g3 S red:(h5--h6) E →:(h5--h6)"
+   "contents": "R arrow(12):g1 g3 S red:(h5--h6) E arrow(3):(h5--h6)"
   },
   "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets a 2nd row ladder going right in the arrowed cells.",
   "prerequisites": []
@@ -2080,7 +2080,7 @@
    "size": "6x9",
    "edges": "bottom",
    "visible": "area(a6,i6,i4,g2,g1,e3,d3)",
-   "contents": "R ↑:g1 g3 S red:(i5--i6) red:(b5--a6) E →:(i5--i6) ←:(b5--a6) +:(g2 e4 g4)"
+   "contents": "R arrow(12):g1 g3 S red:(i5--i6) red:(b5--a6) E arrow(3):(i5--i6) arrow(9):(b5--a6) +:(g2 e4 g4)"
   },
   "meaning": "Red connects the stone marked ↑ to the bottom edge, or else gets both a ladder going right and a ladder going left, in the arrowed cells. Blue can only stop the outright connection at the cells marked +.",
   "prerequisites": []
@@ -2324,7 +2324,7 @@
    "size": "2x3",
    "edges": "bottom",
    "visible": "-b2 c2",
-   "contents": "E +:a1 R ↓:c1 E +:a2 E *:b2 E *:c2"
+   "contents": "E +:a1 R arrow(6):c1 E +:a2 E *:b2 E *:c2"
   },
   "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2338,7 +2338,7 @@
    "size": "3x4",
    "edges": "bottom",
    "visible": "-a1 b3 c3 d3",
-   "contents": "E *:a1 E +:a2 R ↓:d2 E +:a3 E *:b3 E *:c3 E *:d3"
+   "contents": "E *:a1 E +:a2 R arrow(6):d2 E +:a3 E *:b3 E *:c3 E *:d3"
   },
   "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2352,7 +2352,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 b1 c1 a2 d2 c3 d3 b4 c4 d4",
-   "contents": "E *:a1 E *:b1 E *:c1 R ↓:d1 E *:a2 E *:d2 E +:a3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
+   "contents": "E *:a1 E *:b1 E *:c1 R arrow(6):d1 E *:a2 E *:d2 E +:a3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
   },
   "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2392,7 +2392,7 @@
    "size": "3x3",
    "edges": "bottom",
    "visible": "-b2 c2 b3 c3",
-   "contents": "E +:a1 R ↓:c1 E +:a2 E *:b2 E *:c2 E +:a3 E *:b3 E *:c3"
+   "contents": "E +:a1 R arrow(6):c1 E +:a2 E *:b2 E *:c2 E +:a3 E *:b3 E *:c3"
   },
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2406,7 +2406,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 b1 d2 b3 c3 d3 b4 c4 d4",
-   "contents": "E *:a1 E *:b1 R ↓:d1 E +:a2 E *:d2 E +:a3 E *:b3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
+   "contents": "E *:a1 E *:b1 R arrow(6):d1 E +:a2 E *:d2 E +:a3 E *:b3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
   },
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2546,7 +2546,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-area(b3,c2,d2,d4,b4)",
-   "contents": "R ↓:d1 E +:a2 +:a3 +:a4"
+   "contents": "R arrow(6):d1 E +:a2 +:a3 +:a4"
   },
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2560,7 +2560,7 @@
    "size": "4x5",
    "edges": "bottom",
    "visible": "-a1 b1 a2 b2 d2 e2 a3 b3 d3 e3 a4 b4 d4 e4",
-   "contents": "R ↓:e1 E *:a2 E *:b2 E +:c2 E *:d2 E *:e2 E *:a3 E *:b3 E +:c3 E *:d3 E *:e3 E *:a4 E *:b4 E +:c4 E *:d4 E *:e4"
+   "contents": "R arrow(6):e1 E *:a2 E *:b2 E +:c2 E *:d2 E *:e2 E *:a3 E *:b3 E +:c3 E *:d3 E *:e3 E *:a4 E *:b4 E +:c4 E *:d4 E *:e4"
   },
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2574,7 +2574,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "-a1 b1 c1 e2 e3 e4 e5",
-   "contents": "E +:a3 +:a4 +:a5 E *:a1 *:b1 *:c1 *:e2 *:e3 *:e4 *:e5 R ↓:e1 S d2"
+   "contents": "E +:a3 +:a4 +:a5 E *:a1 *:b1 *:c1 *:e2 *:e3 *:e4 *:e5 R arrow(6):e1 S d2"
   },
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -2782,7 +2782,7 @@
   "hexboard": {
    "size": "5x1",
    "edges": "bottom",
-   "contents": "R ↓:a1 E +:a2 +:a3 +:a4 +:a5"
+   "contents": "R arrow(6):a1 E +:a2 +:a3 +:a4 +:a5"
   },
   "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
@@ -3076,7 +3076,7 @@
   "hexboard": {
    "size": "3x8",
    "edges": "bottom",
-   "contents": "R a2 b2 c2 ↑:d2 h2 B a3 b3 c3 E →:e2 →:f2 →:g2 →:d3 →:e3 →:f3",
+   "contents": "R a2 b2 c2 arrow(12):d2 h2 B a3 b3 c3 E arrow(3):e2 arrow(3):f2 arrow(3):g2 arrow(3):d3 arrow(3):e3 arrow(3):f3",
    "visible": "a2--h2 a3--h3"
   },
   "meaning": "Red has laddered along the 2nd row toward the lone red stone ahead, which edge template II connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches that stone. The cells marked → are the empty cells of the ladder.",
@@ -3093,7 +3093,7 @@
   "hexboard": {
    "size": "4x11",
    "edges": "bottom",
-   "contents": "R a3 b3 ↑:c3 i1 B a4 b4 E →:d3 →:e3 →:c4 →:d4",
+   "contents": "R a3 b3 arrow(12):c3 i1 B a4 b4 E arrow(3):d3 arrow(3):e3 arrow(3):c4 arrow(3):d4",
    "visible": "i1 j1 g2--k2 a3--k3 a4--k4"
   },
   "meaning": "Red has laddered along the 2nd row toward the lone red stone ahead, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches that stone. The cells marked → are the empty cells of the ladder.",
@@ -3110,7 +3110,7 @@
   "hexboard": {
    "size": "5x7",
    "edges": "bottom",
-   "contents": "R a2 b2 ↑:c2 f3 B a3 b3 E →:d2 →:e2 →:f2 →:c3 →:d3 →:e3",
+   "contents": "R a2 b2 arrow(12):c2 f3 B a3 b3 E arrow(3):d2 arrow(3):e2 arrow(3):f2 arrow(3):c3 arrow(3):d3 arrow(3):e3",
    "visible": "a2--f2 a3--g3 a4--d4 e4--g4 a5--c5 d5--g5"
   },
   "meaning": "Red has laddered along the 4th row toward the lone red stone ahead, which the ziggurat connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and the ladder reaches that stone. The cells marked → are the empty cells of the ladder.",
@@ -3127,7 +3127,7 @@
   "hexboard": {
    "size": "6x9",
    "edges": "bottom",
-   "contents": "R a3 b3 c3 ↑:d3 g3 B a4 b4 c4 E *:f2 →:e2 →:g2 →:e3 →:f3 →:d4",
+   "contents": "R a3 b3 c3 arrow(12):d3 g3 B a4 b4 c4 E *:f2 arrow(3):e2 arrow(3):g2 arrow(3):e3 arrow(3):f3 arrow(3):d4",
    "visible": "e2--g2 a3--h3 a4--i4 a5--c5 d5--i5 a6 b6 c6--i6"
   },
   "meaning": "Red has laddered along the 4th row toward the lone red stone ahead, which edge template IV1a connects to the bottom edge. The ladder stone marked ↑ connects to the bottom edge even if Blue moves first: Blue has to keep blocking the ladder, and Red can double bridge to that stone or jump ahead by playing at the cell marked *. The cells marked → are the other empty cells of the ladder and the double bridge.",
