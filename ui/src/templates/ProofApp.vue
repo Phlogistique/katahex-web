@@ -143,7 +143,7 @@ const reachedOtherwise = computed(() => {
 <template>
     <main class="trainer proof">
         <header class="task-head">
-            <a class="small" href="templates.html">← cards</a>
+            <a class="small" href="catalogue.html">← templates</a>
             <span>Proof: {{ card ? (cardById.get(id) ?? card).name : id }}</span>
         </header>
         <p v-if="missing">No proof is shown for this template.</p>
@@ -203,7 +203,7 @@ const reachedOtherwise = computed(() => {
                     </li>
                 </ul>
                 <details v-if="current.node.threats.length" open>
-                    <summary>Why Blue must play there</summary>
+                    <summary>{{ current.node.groups.length ? 'Why Blue must play there' : 'Red\'s threats' }}</summary>
                     <p class="small">Red threatens to play + and connect by the shaded templates. Blue has to play in the
                         shaded cells of every threat at once.</p>
                     <ul class="threats">

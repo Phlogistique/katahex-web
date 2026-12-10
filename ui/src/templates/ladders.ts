@@ -102,6 +102,7 @@ export const escapeOf = (card: Card): Escape | null => {
         for (const h of empty) start[at(h)] = EMPTY;
         for (const h of blue) start[at(h)] = BLUE;
         for (const h of red) start[at(h)] = RED;
+        for (const h of blue) start[at(h)] = BLUE;
         // Red pushed along the ladder's row, Blue blocking one row below.
         const last = red.at(-1)!;
         const behind = [1, 2].map(k => add(last, k, step));

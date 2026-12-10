@@ -245,10 +245,10 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const moves = expand(s, BLUE);
         if (moves === false) throw new Error(`${id}: the proof loses`);
         const chain = solver.connected(s) ? { links: [] } : solver.chain(s);
-        if (chain) {
-            node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
-            return k;
-        }
+        // An OR link shows as the few threats it stands for: Blue cannot stop them all.
+        if (chain?.links.some(l => l.pattern === 'or')) node.threats = explainMust(p, s, new Set());
+        else if (chain) node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
+        if (chain) return k;
         const split = moves === true ? null : splitOf(p, s);
         if (split) {
             const area = new Set(split.area);

@@ -11,7 +11,6 @@ import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
 import { defenceSetupOf, drawingMatches, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
-import { EXPLAINED } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
@@ -967,6 +966,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 spaced repetition, from your mistakes and how fast you answer. Diagrams come from
                 <a href="https://www.hexwiki.net">HexWiki</a>, <a href="https://www.drking.org.uk/hexagons/hex/templates.html">David King</a>
                 and <a href="https://www.mseymour.ca">Matthew Seymour</a>.
+                <a href="catalogue.html">The list of templates</a> shows how often each occurs in real games, and its proof.
             </p>
             <p class="actions">
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
@@ -988,7 +988,6 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                             @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
                         <span v-if="inOrder" class="status category">{{ card.category }}</span>
                         <span class="status">{{ describe(card) }}</span>
-                        <a v-if="EXPLAINED[card.id]" class="status" :href="`#proof/${card.id}`" target="_blank">proof</a>
                     </li>
                 </ul>
             </section>
@@ -1018,7 +1017,6 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
                 </template>
                 <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
-                <p v-if="EXPLAINED[task.card.id]"><a :href="`#proof/${task.card.id}`" target="_blank">See its proof</a></p>
                 <button @click="advance">Start</button>
             </template>
 
@@ -1065,23 +1063,6 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
 
 <style>
 .setting { display: block; margin-top: 0.5em; }
-/* A swipe down on a phone would reload the page and lose the exercise. */
-html { overscroll-behavior-y: none; }
-body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #fbfaf6; color: #222; }
-.trainer { max-width: 34rem; margin: 0 auto; padding: 0.8rem 1rem 3rem; }
-h1 { font-size: 1.5rem; margin: 0.4rem 0; }
-h2 { font-size: 1.05rem; margin: 1.2rem 0 0.3rem; }
-ul { list-style: none; padding: 0; margin: 0; }
-li { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #eee; }
-li.locked { opacity: 0.45; }
-.status { color: #777; font-size: 0.9rem; }
-.status.category { margin-left: auto; margin-right: 0.8rem; font-size: 0.8rem; }
-button { font: inherit; padding: 0.45rem 0.9rem; margin: 0 0.4rem 0.4rem 0; border-radius: 6px; border: 1px solid #b33; background: #d0312d; color: white; }
-button.secondary { background: white; color: #b33; }
-button:disabled { opacity: 0.4; }
-button.link { background: none; border: none; color: #2259a8; padding: 0; margin: 0; text-align: left; }
-.task-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
-.left, .small { color: #777; font-size: 0.9rem; }
 .busy { color: #777; }
 .legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
 .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
