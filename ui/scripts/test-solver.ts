@@ -47,11 +47,12 @@ const hash = (value: unknown) => {
 
 /**
  * Whether Red wins, by trying every move until the terminals are connected or cut. A ladder stone
- * joined by templates counts as a ladder (see "Ladder creation templates" in the README), so a
- * chain that ends in a ladder link wins too.
+ * joined by templates counts as a ladder (see "Ladder creation templates" in the README). Here that
+ * is: an alternative with clear cells is reached once its stones are red, none of its clear cells
+ * is Blue's, and Red joins its stones with Blue to move even if Blue owns its empty clear cells.
  */
 const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string, boolean>): boolean => {
-    if (solver.connected(s) || solver.chain(s)?.links.some(link => link.pattern === 'ladder')) return true;
+    if (solver.connected(s) || joined(solver, s)) return true;
     if (solver.cut(s)) return false;
     const key = s.join('') + toMove;
     const known = memo.get(key);
@@ -70,6 +71,24 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     }
     memo.set(key, result);
     return result;
+};
+
+/** By solver: its goal's alternatives with clear cells, each with a solver for joining its stones. */
+const ladderJoins = new Map<Solver, { nodes: number[]; clear: number[]; join: Solver; memo: Map<string, boolean> }[]>();
+const joined = (solver: Solver, s: Uint8Array): boolean => {
+    if (!ladderJoins.has(solver)) {
+        ladderJoins.set(solver, solver.goal.filter(terminals => terminals.some(t => t < EDGE)).map(terminals => {
+            const nodes = terminals.filter(t => t >= EDGE);
+            const clear = terminals.filter(t => t < EDGE).map(t => -2 - t);
+            return { nodes, clear, join: new Solver(solver.region, [nodes], [], false), memo: new Map() };
+        }));
+    }
+    return ladderJoins.get(solver)!.some(({ nodes, clear, join, memo }) => {
+        if (nodes.some(i => i !== EDGE && s[i] !== RED) || clear.some(i => s[i] === BLUE)) return false;
+        const t = s.slice();
+        for (const i of clear) if (t[i] === EMPTY) t[i] = BLUE;
+        return minimax(join, t, BLUE, memo);
+    });
 };
 
 const library: Pattern[] = allPatterns();

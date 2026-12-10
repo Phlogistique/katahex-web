@@ -364,10 +364,14 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - The solver agrees with a naive exhaustive search on every small card, on 4,352 positions from
   catalogue diagrams up to 16 empty cells with random added stones.
 - The walls agree with the plain cut test on 12,000 random positions.
-- `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,184 positions up to
+- `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,712 positions up to
   12 empty cells). It found that edge templates were placed on the bottom row of diagrams without
   an edge, so two stones that each reached that row counted as connected; edge templates now apply
   only where there is an edge. The stored proofs still checked after the fix.
+  For a ladder goal, the minimax counts the ladder stone as joined to the stones when Red wins that
+  connection with the empty clear cells Blue's, so it does not use the solver's templates. It
+  agrees with the solver on the start of 4th row (b) and four other ladder creation cards that
+  Blue wins if the stones must touch.
 - A dominated answer always lost nothing: across 222 winning answers, 31 are flagged as dominated
   and every dominating cell also wins.
 
