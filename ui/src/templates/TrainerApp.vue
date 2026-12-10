@@ -189,6 +189,8 @@ const quit = () => {
 
 const state = ref<Uint8Array>(new Uint8Array());
 const message = ref('');
+/** Under the instruction: what the pattern does. */
+const aside = ref('');
 const busy = ref(false);
 const finished = ref(false);
 /** The card being learned failed: it goes back among the cards to learn. */
@@ -265,6 +267,7 @@ const start = async (t: Task) => {
     setup.value = t.kind === 'defend' ? defenceSetupOf(t.card, t.arrival) : setupOf(t.card);
     state.value = setup.value.start.slice();
     message.value = '';
+    aside.value = '';
     busy.value = false;
     finished.value = false;
     sentBack.value = false;
@@ -295,7 +298,7 @@ const start = async (t: Task) => {
     if (t.kind === 'draw') {
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map();
-        message.value = `Draw ${t.card.name}: tap a cell once for the carrier, twice for a red stone; drag to colour several.`;
+        message.value = `Draw ${t.card.name}: tap a cell once for the carrier (the empty cells the template needs), twice for a red stone; drag to colour several.`;
     } else if (t.kind === 'carrier') {
         const { position, region, start } = setup.value;
         const entry = t.card.kind === 'template' ? [] : region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
@@ -314,11 +317,11 @@ const start = async (t: Task) => {
         drawHexes.value = [...blankBoard(setup.value), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map([...entry, ...lettered].map(h => [hexKey(h), 'carrier']));
         message.value = t.card.kind === 'escape'
-            ? `${t.card.note ?? ''} Paint the cells this escape needs, around its stones, for a ladder coming in by the + cells: tap or drag.`
+            ? 'Paint the cells this escape needs, around its stones, for a ladder coming in by the + cells: tap or drag.'
             : t.card.kind === 'pivot'
-            ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
+            ? 'Paint the cells this pattern needs: tap or drag.'
             : t.card.kind === 'template'
-            ? `Paint the carrier of ${t.card.name} around its stones: tap or drag. ${goalText(t.card.hexboard)}`
+            ? `Paint the carrier of ${t.card.name} around its stones: tap or drag.`
             : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
     } else if (t.kind === 'stones') {
         const { position, region, start } = setup.value;
@@ -335,12 +338,16 @@ const start = async (t: Task) => {
         drawing.value = new Map([...wanted.keys()].map(k => [k, 'carrier']));
         const [up, down] = glyphs();
         const both = marks.up.length && marks.down.length ? `, a third time for ${down}` : '';
-        const mark = !markCount(marks) ? '' : `, again to mark it ${marks.up.length ? up : down}${both} (${markCount(marks) === 1 ? 'one stone' : `${markCount(marks)} stones`})`;
+        const mark = !markCount(marks) ? '' : `, again to mark it ${marks.up.length ? up : down}${both} (${markCount(marks) === 1 ? 'one stone has it' : `${markCount(marks)} stones have it`})`;
         const place = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${t.card.name} on its carrier`;
         message.value = t.card.kind === 'escape'
-            ? `${t.card.note ?? ''} ${place}, for a ladder coming in by the + cells: tap a cell for a stone${mark}.`
-            : `${place}: tap a cell for a stone${mark}. ${goalText(t.card.hexboard)}`;
-    } else if (t.kind === 'defend') {
+            ? `${place}, for a ladder coming in by the + cells: tap a cell for a stone${mark}.`
+            : `${place}: tap a cell for a stone${mark}.`;
+    }
+    if (t.kind === 'carrier' || t.kind === 'stones' || t.kind === 'defend') {
+        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card.hexboard)}` : t.card.note ?? '';
+    }
+    if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
         const { position } = setup.value!;
@@ -1068,6 +1075,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             <template v-else-if="task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones'">
                 <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
                 <p>{{ message }}</p>
+                <p v-if="aside" class="small">{{ aside }}</p>
                 <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
                 <p v-if="!finished">
                     <button @click="checkDrawing">Check</button>
@@ -1078,6 +1086,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             <template v-else>
                 <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" @tap="tap" />
                 <p :class="{ busy }">{{ message }}</p>
+                <p v-if="aside" class="small">{{ aside }}</p>
                 <ul v-if="legend.length" class="legend">
                     <li v-for="entry in legend" :key="entry.name + entry.colour">
                         <span class="swatch" :style="{ background: entry.colour }" /> {{ entry.name }}
