@@ -6,8 +6,8 @@
  *   with a plain minimax search that knows no templates.
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
- * - Ladders: the local fact ladders.ts relies on for 3rd row ladders, and positions joined by a
- *   ladder link into a proven escape are won by Red according to the minimax search.
+ * - Ladders: positions joined by a ladder link into a proven escape are won by Red according to
+ *   the minimax search.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -150,20 +150,6 @@ for (const card of diagrams) {
     }
 }
 console.log(`links: ${linked} positions joined by a pivot`);
-
-// A 3rd row ladder stone, the cells below it, the 1st row cell behind and the next column: after
-// any Blue move but the block and the cell under it, Red to move connects within these cells.
-const ladder = [{ c: 0, r: 3 }, { c: 1, r: 2 }, { c: 2, r: 1 }, { c: 1, r: 1 }, { c: 1, r: 3 }, { c: 2, r: 2 }, { c: 3, r: 1 }];
-const ladderSolver = new Solver(new Region(ladder, true), [[0, EDGE]], []);
-for (let z = 3; z < ladder.length; z++) {
-    const s = new Uint8Array(ladder.length);
-    s[0] = RED;
-    s[z] = BLUE;
-    if (!minimax(ladderSolver, s, RED, new Map())) {
-        failures++;
-        console.log(`ladders: after Blue on ${JSON.stringify(ladder[z])}, a 3rd row ladder stone does not connect locally`);
-    }
-}
 
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.

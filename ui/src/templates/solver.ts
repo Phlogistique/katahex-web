@@ -43,10 +43,9 @@ export const L_K: Record<number, number[]> = { 2: [1], 3: [2, 1], 4: [3, 2, 1], 
 /**
  * A ladder escape's ladder: its stone arrives on row `row`, Blue to move, with L_k empty. `step`
  * goes from the ladder stone to the one before it, `down` from a cell to the one below it in its
- * column (the cells where Blue blocks and below). `reach`: how many columns before that stone the
- * ladder may start.
+ * column (the cells where Blue blocks and below).
  */
-export interface Ladder { row: number; step: Hex; down: Hex; reach: number }
+export interface Ladder { row: number; step: Hex; down: Hex }
 
 /**
  * A virtual connection, as a library entry: these stones connect to each other (and the edge).
@@ -707,27 +706,27 @@ export class Solver {
     private escapeLinks(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
         for (const escape of this.library.escapes) {
-            const { row, step, down, reach } = escape.ladder;
+            const { row, step, down } = escape.ladder;
             const side = this.side(escape, group);
             if (escape.helpers.some(i => state[i] !== RED) || escape.grounded.some(i => group[i] !== side)) continue;
-            // The cells of the column of cell i, on the ladder's row, from `from` cells down.
-            const column = (i: number, from: number) => {
+            const anchor = this.region.hexes[escape.red[0]];
+            // The cells of the column m columns before the escape's ladder stone, from `from` cells under the ladder's row down.
+            const column = (m: number, from: number) => {
                 const cells: number[] = [];
-                for (let k = from; k < row && i !== -1; k++) cells.push(at(this.region.hexes[i], k, down));
-                return i === -1 ? [-1] : cells;
+                for (let k = from; k < row; k++) cells.push(this.region.at({ c: anchor.c + m * step.c + k * down.c, r: anchor.r + m * step.r + k * down.r }) ?? -1);
+                return cells;
             };
             const cells = [escape.red[0], ...escape.carrier];
             if (cells.some(i => state[i] === BLUE)) continue;
-            for (let m = 0; m <= reach; m++) {
-                const stone = at(this.region.hexes[escape.red[0]], m, step);
+            for (let m = 0; ; m++) {
+                const [stone] = column(m, 0);
                 if (stone === -1 || state[stone] === BLUE) break;
                 if (state[stone] === EMPTY) {
-                    cells.push(...column(stone, 0));
+                    cells.push(...column(m, 0));
                     continue;
                 }
-                L_K[row].forEach((count, b) => cells.push(...column(at(this.region.hexes[stone], b, step), row - count)));
+                L_K[row].forEach((count, b) => cells.push(...column(m + b, row - count)));
                 if (group[stone] !== side && cells.every(i => i !== -1 && state[i] !== BLUE)) {
                     result.push({ groups: [group[stone], side], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }

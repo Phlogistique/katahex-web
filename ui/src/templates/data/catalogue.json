@@ -4415,7 +4415,7 @@
    "visible": "-c1 d1 d2",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R b2 E *:c1 E *:d1 E *:d2"
   },
-  "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"], "reach": 2}],
+  "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"], "shift": 2}],
   "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
@@ -4477,7 +4477,7 @@
    "visible": "-c1 c5",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b2 R c3 E *:c1 E *:d1 E *:d2"
   },
-  "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"], "reach": 2}],
+  "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"], "shift": 1}],
   "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },

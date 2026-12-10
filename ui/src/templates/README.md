@@ -38,11 +38,11 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
   In a ladder creation template, a ladder along the arrowed cells also ends the line.
-  A ladder escape is defended from its proof positions (see `ladders.ts`) with the longest ladder:
-  on the 2nd row the ladder stone in the column before the + cells, on the 3rd row a ladder stone
-  one column further back and a 2nd row ladder, on the 4th and 5th rows a ladder stone two
-  columns further back. Blue dropping the ladder to a lower row is one of the first intrusions.
-  Red's earlier ladder stones and Blue's blocks are drawn behind the ladder stone.
+  A ladder escape is defended from its proof position with the longest ladder on its row (see
+  `ladders.ts`): the ladder stone on the top + cell on the 2nd row, one column before it on the
+  3rd row, six on the 4th row, two on the 5th row (more for escapes 6 and 7). Blue dropping the
+  ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
+  blocks are drawn behind the ladder stone.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
@@ -187,10 +187,11 @@ named as in the diagram:
 - `"pivot": "e1"` (with `connect`): or Red plays e1 and joins it to the edge.
 - `"ladders"` (with `connect`): or Red gets a ladder along these cells; with two ladders in one
   claim, Red gets both (see "Ladder creation templates").
-- `{ "escape": ["d5", "d4", "d3", "d2"] }`: a ladder on the 4th row arrives from the left into the
-  column d, edge first, Blue to move, and Red connects the ladder stone (see `ladders.ts`).
-  `grounded` lists stones joined to the edge outside the diagram; `"reach": 2` limits the escape to
-  ladders that start at most 2 columns before (5th row escapes 6 and 7).
+- `{ "escape": ["d5", "d4", "d3", "d2"] }`: the + cells, edge first: a 4th row ladder arriving
+  from the left at any distance connects, its stone reaching d2 at the latest (Selinger's
+  convention, see `ladders.ts`). `grounded` lists stones joined to the edge outside the diagram;
+  `"shift": 1` says the 5th row escape is proven by Selinger's theorem 11 with that shift (5th
+  row escapes 6 and 7).
 - `{ "find": ["b5", "c5"] }`: the answer of a cells card.
 
 Several claims are stated each on its own: Red connects either stone at its choice (two stones on
@@ -408,9 +409,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   joins A's group. Pivots are never Blue walls. The known solver uses the pivots the player
   learned.
 - **Ladders as links:** a red stone on rows 2 to 5 joins the edge if a ladder from it runs
-  through empty columns into a proven ladder escape. The ladder may have any length
-  (`ladders.ts` explains why), except into 5th row escapes 6 and 7: there it must start at most 2
-  columns before the escape's ladder stone. The known solver uses the escapes the player learned.
+  through empty columns into a proven ladder escape, or stands on its top + cell. The ladder may
+  have any length (`ladders.ts` explains why). The known solver uses the escapes the player
+  learned.
 - **Edge templates inland:** each edge template (not pivots or ladders) is also placed anywhere
   in the region, in all 12 symmetries, where a row of red stones stands under its first row and
   plays the edge. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
@@ -727,27 +728,22 @@ connect Red.
   switchback and an escape) connects. The prover should handle "this template gives a ladder in
   this direction with this carrier" and "this template is an escape with this carrier" as concepts,
   not by enumerating every creation, escape and distance.
-- **What was found.** The `+` column (escape) and `→` column (creation) mark the next column the
-  ladder enters; the ladder stone sits on row k in the previous column with Blue to move, and Blue
-  must block in its column at row k-1. Rows behind the stone must be empty for threats on rows 3
-  and up. With two empty rows behind the stone, ladder plus escape proves on rows 2 to 4. Composing
-  creation and escape as fixed templates hit the budget in all 91 cases tried, so ladders became
-  their own kind of link in the solver.
-- **A 3rd row escape must also stop a dropped ladder:** Blue can drop a 3rd row ladder to the 2nd
-  row by playing on the 1st row under the block. A first version proved each 3rd row escape
-  against a 2nd row ladder arriving in its own column; 7 of the 21 (11, 12, 13, 17, 19, 20 and 21)
-  failed. They are not wrong: when Blue drops the ladder 1 to 6 columns before escapes 11, 13 and
-  19, Red still wins, and one of Red's winning moves climbs back to the 3rd row. So each 3rd row
-  escape is now proven with a 3rd row ladder stone in its ladder stone's column and in the column
-  before, and with a 2nd row ladder stone in the column before, with the 3rd row above it empty.
-  All 21 hold.
-- **Higher rows:** on the 4th and 5th rows Blue can drop the ladder on any row below the block.
-  Selinger's theorems 8 and 9 reduce a ladder of any length to a few proof positions
-  (`ladders.ts`). All 15 4th row escapes hold. 5th row escapes 1 to 5 hold in theorem 9's 7
-  positions. Escapes 6 and 7 hold for 5th row ladders starting 0 to 2 columns before, but Blue
-  wins when the ladder drops to the 2nd row (escape 6), or to any lower row (escape 7). Starting
-  the dropped ladders further back (theorem 11) does not change a 2nd row ladder, so they are
-  links for those 3 lengths only. 5th row escape 8 is not proven within 200,000 positions.
+- **Escapes follow Selinger's convention.** The top `+` cell is where the ladder stone stands
+  when the ladder reaches the escape (Selinger's L_k + P); the other `+` cells are the cells under
+  it. The proofs first put the ladder stone one column further back, which proved Selinger's
+  1 + P instead: sound, but the solver then missed every ladder that had reached its escape, and
+  the minimality proofs found the `+` cells spare. Composing creation and escape as fixed
+  templates hit the budget in all 91 cases tried, so ladders became their own kind of link in the
+  solver.
+- **Selinger's theorems give the proof positions** (`ladders.ts`): theorem 1 for the 2nd row, 5
+  for the 3rd, 8 for the 4th and 11 for the 5th, where Blue can drop the ladder to any lower row.
+  They cover Blue dropping a 3rd row ladder to the 2nd row, which an earlier version proved with a
+  position of its own. 5th row escapes 6 and 7 fail theorem 9 (a dropped 2nd row ladder at
+  distance 0 wins for Blue) but pass theorem 11 with a shift of 1 and 2, as Selinger's page says,
+  so they escape ladders of any length. An earlier attempt at theorem 11 had made the columns
+  between a dropped ladder and the escape only as high as the dropped ladder, and kept the escape's
+  `+` cells above it Blue's, both stricter than the theorem. All 21 3rd row escapes and all 15
+  4th row escapes hold; 5th row escape 8 is not proven within 200,000 positions.
 - **Selinger's L_5** needs empty, behind the ladder stone, rows 1 to 3 of the first two columns,
   rows 1 and 2 of the third and row 1 of the fourth. With row 3 of the third column instead of
   row 1 of the fourth, Blue wins when a ladder arrives at 5th row escape 8.
@@ -913,10 +909,8 @@ Map over V2j's cells.
 
 - **Undecided cells** (budget exceeded on the minimality check): V2j (cell 0; its 3 other
   undecided cells were settled with 2,000,000 positions). It is proven valid, not proven minimal. V1a, IV1d, King a5-8 and King a6-7 are proven minimal.
-- **Spare cells in ladder escapes**, once the proof positions hold the cells the ladder itself
-  needs: 3rd row escape 6 (1 cell), 3rd row escape 18 (the 5th row cell left of its two stones)
-  and 4th row escape 10 (its four `+` cells: its grounded stone touches the ladder stone, so the
-  escape needs no empty cell). These escapes are valid; their carriers hold cells they do not need.
+- **Spare cells in ladder escapes:** 3rd row escape 18 (the 5th row cell left of its two
+  stones). The `+` cells are the ladder's, not the escape's, so the minimality proofs skip them.
 - **Two stones on the fifth row** promises to connect the stone Red chooses, not both. Its proof
   positions are one per stone, and the solver uses it as "A connects, helped by B".
 - **The pivoting ladder creation template** has 4 spare cells: minimality is measured with the

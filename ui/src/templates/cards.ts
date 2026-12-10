@@ -50,10 +50,10 @@ export type Group = string[] | 'edge';
  *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
  *            them, or of both if there are two (see "Ladder creation templates" in README.md).
  *            Red stones in no group are helpers.
- *   escape   A ladder on the row of the column's top cell, arriving from the left, enters the
- *            column (edge first): Red connects the ladder stone. `grounded`: stones joined to the
- *            edge outside the diagram. `reach`: only for ladders that start at most this many
- *            columns before the column. See ladders.ts.
+ *   escape   These cells (edge first) are an escape's + cells: a ladder on the row of the top
+ *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
+ *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
+ *            Selinger's theorem 11 with this shift.
  *   find     These cells are the answer of a cells card (dead, captured, dominated...).
  *
  * An entry with several claims states each of them on its own: Red picks which stone to connect,
@@ -61,7 +61,7 @@ export type Group = string[] | 'edge';
  */
 export type Claim =
     | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
-    | { escape: string[]; grounded?: string[]; reach?: number }
+    | { escape: string[]; grounded?: string[]; shift?: number }
     | { find: string[] };
 
 export interface Entry {

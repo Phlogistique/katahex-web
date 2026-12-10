@@ -1,1 +1,1 @@
-{"root":"010000000100022222","goals":[[[9,-1]]],"nodes":{"010000000100022222":{"must":[],"threats":[],"groups":[],"chain":[{"pattern":"edge-template-iii2f","cells":[0,2,11,3,4,5,12,10,6,7,8]}]}}}
+{"root":"1100000000222","goals":[[[0,-1]]],"nodes":{"1100000000222":{"must":[],"threats":[],"groups":[],"chain":[{"pattern":"ziggurat","cells":[2,3,4,5,9,6,7,8]}]}}}
