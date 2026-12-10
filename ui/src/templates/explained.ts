@@ -8,10 +8,18 @@ export interface ExplainedNode {
     chain?: { pattern: string; cells: number[] }[];
     /** The position whose answers Red uses here: it shows the same fight. */
     as?: string;
+    /** The goal this position proves, an index in `goals`; absent for the template's own goal. */
+    part?: number;
+    /** Cells given to Blue because they belong to the other link of a split above. */
+    off?: number[];
+    /** Red's connection cut at a red group: one link wins in `area`, the other in the other cells. */
+    split?: { area: number[]; parts: string[] };
 }
 
 export interface Explained {
     root: string;
+    /** Each goal's alternatives, each a list of cells (-1: the edge) to join. */
+    goals?: number[][][];
     nodes: Record<string, ExplainedNode>;
 }
 

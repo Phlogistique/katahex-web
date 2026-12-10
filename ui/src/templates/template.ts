@@ -20,12 +20,13 @@ export interface Position {
     /** Shading colours from the diagram, by `hexKey`. */
     shades: Map<string, string>;
     /**
-     * Red's stones to connect: those marked with an arrow, or else all of them. In an edge
-     * template, several arrows mean that any one of those stones reaching the edge is enough.
+     * Red's stones to connect: those marked with an arrow, or else all of them. An arrow says which
+     * side the stone is connected to outside the diagram: `up`, the side opposite the edge, or
+     * `down`. The stones of one side are one group, so the goal is to connect the two sides.
      */
     terminals: Hex[];
-    /** Several stones carry an arrow. */
-    anyOf: boolean;
+    up: Hex[];
+    down: Hex[];
 }
 
 export const positionFromHexboard = (tag: string): Position => {
@@ -34,7 +35,8 @@ export const positionFromHexboard = (tag: string): Position => {
     const region: Hex[] = [];
     const red: Hex[] = [];
     const blue: Hex[] = [];
-    const arrows: Hex[] = [];
+    const up: Hex[] = [];
+    const down: Hex[] = [];
     const labels = new Map<string, string>();
     const shades = new Map<string, string>();
     for (const cell of diagram.cells.values()) {
@@ -45,7 +47,8 @@ export const positionFromHexboard = (tag: string): Position => {
         if (cell.stone === 'B') blue.push(h);
         if (cell.label) labels.set(hexKey(h), cell.label);
         if (cell.shade) shades.set(hexKey(h), cell.shade);
-        if (cell.stone === 'R' && cell.label && /[↑↗↘↓↙↖→←]/.test(cell.label)) arrows.push(h);
+        if (cell.stone === 'R' && /^[↑↗↖]$/.test(cell.label ?? '')) up.push(h);
+        if (cell.stone === 'R' && /^[↓↘↙]$/.test(cell.label ?? '')) down.push(h);
     }
     return {
         hexes,
@@ -55,8 +58,9 @@ export const positionFromHexboard = (tag: string): Position => {
         edge: diagram.edges.has('bottom'),
         labels,
         shades,
-        terminals: arrows.length ? arrows : red,
-        anyOf: arrows.length > 1,
+        terminals: up.length || down.length ? [...up, ...down] : red,
+        up,
+        down,
     };
 };
 
@@ -162,18 +166,17 @@ export const goalOf = (position: Position, region: Region, side = 0): Goal => {
     const terminals = position.terminals.map(h => region.at(h)!);
     if (!position.edge) return [terminals];
     const ladders = laddersOf(position);
-    if (!ladders.length) return position.anyOf ? terminals.map(t => [t, EDGE]) : [[...terminals, EDGE]];
+    if (!ladders.length) return [[...terminals, EDGE]];
     const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(position, region, cells, arrow, terminals);
     const goal = [[...terminals, EDGE], ...bothLadders(position) ? bothGoals(region, terminals, ladders.map(ladderGoal)) : ladderGoal(ladders[side])];
     return [...new Map(goal.map(alternative => [[...alternative].sort((a, b) => a - b).join(), alternative])).values()];
 };
 
 /**
- * The region the solver plays in. In a ladder creation template the stones marked ↑ are connected
- * upwards, outside the diagram: one group, which any of them can join.
+ * The region the solver plays in, the stones of each side joined outside the diagram. In an edge
+ * diagram only ladder escapes have stones on the edge's side, and `escapeOf` grounds them.
  */
-export const regionOf = (position: Position) =>
-    new Region(position.region, position.edge, laddersOf(position).length && position.anyOf ? position.terminals : []);
+export const regionOf = (position: Position) => new Region(position.region, position.edge, [position.up, position.down]);
 
 /** The region, its starting state, and the goal: the terminals joined, with the edge if any. */
 export const problemOf = (position: Position) => {

@@ -10,7 +10,7 @@ import { type Card, CARDS, cardById, CATEGORY_ORDER, goalText } from './cards.js
 import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { defenceSetupOf, drawingMatches, type Known, type Lemma, marksOf, type Setup, setupOf } from './engine.js';
+import { defenceSetupOf, drawingMatches, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
@@ -30,14 +30,20 @@ interface Task {
     arrival?: number;
 }
 
-/** Templates whose name says their shape: the player draws them whole. Others are drawn in two exercises, carrier and stones. */
+/** Templates whose name says their shape: the player draws them whole. Others are drawn half given: the stones, or the carrier. */
 const DRAWN_WHOLE = new Set(['bridge', 'edge-ii', 'ziggurat', 'wheel', 'crescent', 'trapezoid']);
 const INTRODUCED = 'hex-templates-introduced';
-/** A template's draw item, if it is no longer drawn whole, passes its schedule to both its exercises. */
-const items = ref<Record<string, ItemState>>(Object.fromEntries(Object.entries(loadItems()).flatMap(([id, item]) => {
-    const card = id.match(/^(.*)\/draw$/)?.[1];
-    return card && !DRAWN_WHOLE.has(card) ? [[`${card}/carrier`, item], [`${card}/stones`, item]] : [[id, item]];
-})));
+/** A template's carrier and stones items, which older versions saved, become its draw item: the one due first. */
+const items = ref<Record<string, ItemState>>((() => {
+    const saved = loadItems();
+    for (const [id, item] of Object.entries(saved)) {
+        const [card, kind, ...rest] = id.split('/');
+        if (cardById.get(card)?.kind !== 'template' || !['carrier', 'stones'].includes(kind) || rest.length) continue;
+        delete saved[id];
+        if (!saved[`${card}/draw`] || item.due < saved[`${card}/draw`].due) saved[`${card}/draw`] = item;
+    }
+    return saved;
+})());
 const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
 
 const now = ref(Date.now());
@@ -91,7 +97,9 @@ const knownIds = () => [...introduced.value];
 
 /** The items of a card, the first intrusions coming from the solver. */
 const tasksOf = async (card: Card): Promise<Task[]> => {
-    const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
+    // A ladder escape is drawn half given, like a template: the stones, or the carrier.
+    const spaceKind: TaskKind = card.kind === 'escape' && Math.random() < 0.5 ? 'stones' : 'carrier';
+    const space = card.space ? [{ card, kind: spaceKind, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
         const defend: Task[] = [];
         for (let arrival = 0; arrival < sidesOf(positionFromHexboard(card.hexboard)); arrival++) {
@@ -101,8 +109,8 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
             const side = arrival ? `${arrival}/` : '';
             defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
         }
-        const draw = card.kind !== 'template' ? [] : (DRAWN_WHOLE.has(card.id) ? ['draw' as const] : ['carrier' as const, 'stones' as const])
-            .map(kind => ({ card, kind, item: `${card.id}/${kind}` }));
+        const kind = DRAWN_WHOLE.has(card.id) ? 'draw' : Math.random() < 0.5 ? 'carrier' : 'stones';
+        const draw = card.kind === 'template' ? [{ card, kind: kind as TaskKind, item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend)];
     }
     if (card.kind === 'escape') {
@@ -227,15 +235,13 @@ let shownAt = 0;
 
 /* Drawing */
 const drawHexes = shallowRef<Hex[]>([]);
-/** `mark`: a stone marked with an arrow, one the goal names. */
-type Drawn = 'carrier' | 'stone' | 'mark';
+/** `up`, `down`: a stone marked with an arrow, for the side it is connected to outside the diagram. */
+type Drawn = 'carrier' | 'stone' | 'up' | 'down';
 const drawing = ref(new Map<string, Drawn>());
 const reveal = ref(false);
 /** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
 let wanted = new Map<string, Drawn>();
-/** For a ladder escape, only the column the ladder comes in by is given: the stones are drawn too. */
-const drawStones = ref(false);
 const drawRings = ref(new Map<string, string>());
 
 /* Sequences */
@@ -291,8 +297,7 @@ const start = async (t: Task) => {
     } else if (t.kind === 'carrier') {
         const { position, region, start } = setup.value;
         const entry = t.card.kind === 'template' ? [] : region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
-        drawStones.value = entry.length > 0;
-        const stones = [...drawStones.value ? [] : position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
+        const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
         // A pivot's empty B, and a ladder creation template's arrowed cells: shown, and painted like any carrier cell.
         const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
@@ -302,15 +307,12 @@ const start = async (t: Task) => {
             }),
             ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
         ]);
-        wanted = new Map([
-            ...region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const),
-            ...drawStones.value ? position.red.map(h => [hexKey(h), 'stone'] as const) : [],
-        ]);
+        wanted = new Map(region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const));
         const near = new Set(blankBoard(setup.value).map(hexKey));
         drawHexes.value = [...blankBoard(setup.value), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map();
-        message.value = drawStones.value
-            ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
+        message.value = t.card.kind === 'escape'
+            ? `${t.card.note ?? ''} Paint the cells this escape needs, around its stones, for a ladder coming in by the + cells: tap or drag.`
             : t.card.kind === 'pivot'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
             : t.card.kind === 'template'
@@ -318,18 +320,24 @@ const start = async (t: Task) => {
             : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
     } else if (t.kind === 'stones') {
         const { position, region, start } = setup.value;
-        const marks = new Set(marksOf(position).map(hexKey));
-        const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
+        const marks = marksOf(position);
+        const side = (h: Hex) => marks.up.some(m => hexKey(m) === hexKey(h)) ? 'up' : marks.down.some(m => hexKey(m) === hexKey(h)) ? 'down' : 'stone';
+        const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←+]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...position.blue.map((h): [string, CellLook] => [hexKey(h), { fill: 'blue' }]),
             ...arrowed.map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
         ]);
-        wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE ? []
-            : [[hexKey(h), start[i] !== RED ? 'carrier' : marks.has(hexKey(h)) ? 'mark' : 'stone'] as const]));
+        wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE || position.labels.get(hexKey(h)) === '*' ? []
+            : [[hexKey(h), start[i] !== RED ? 'carrier' : side(h)] as const]));
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map([...wanted.keys()].map(k => [k, 'carrier']));
-        const mark = marks.size ? `, again to mark it with an arrow (${marks.size === 1 ? 'one stone' : `${marks.size} stones`})` : '';
-        message.value = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${t.card.name} on its carrier: tap a cell for a stone${mark}. ${goalText(t.card.hexboard)}`;
+        const [up, down] = glyphs();
+        const both = marks.up.length && marks.down.length ? `, a third time for ${down}` : '';
+        const mark = !markCount(marks) ? '' : `, again to mark it ${marks.up.length ? up : down}${both} (${markCount(marks) === 1 ? 'one stone' : `${markCount(marks)} stones`})`;
+        const place = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${t.card.name} on its carrier`;
+        message.value = t.card.kind === 'escape'
+            ? `${t.card.note ?? ''} ${place}, for a ladder coming in by the + cells: tap a cell for a stone${mark}.`
+            : `${place}: tap a cell for a stone${mark}. ${goalText(t.card.hexboard)}`;
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
@@ -708,10 +716,12 @@ const tapDrawing = (h: Hex) => {
     const next = new Map(drawing.value);
     const current = next.get(k);
     const kind = task.value!.kind;
+    const marks = marksOf(setup.value!.position);
     // On the stones exercise, only the carrier's cells can change, between carrier and stone.
     if (current === undefined) { if (kind !== 'stones') next.set(k, 'carrier'); }
-    else if (current === 'carrier' && (kind !== 'carrier' || drawStones.value)) next.set(k, 'stone');
-    else if (current === 'stone' && kind === 'stones' && marksOf(setup.value!.position).length) next.set(k, 'mark');
+    else if (current === 'carrier' && kind !== 'carrier') next.set(k, 'stone');
+    else if (current === 'stone' && kind === 'stones' && markCount(marks)) next.set(k, marks.up.length ? 'up' : 'down');
+    else if (current === 'up' && marks.down.length) next.set(k, 'down');
     else if (kind === 'stones') next.set(k, 'carrier');
     else next.delete(k);
     drawing.value = next;
@@ -740,14 +750,15 @@ const checkDrawing = async () => {
     const stones = t.kind === 'carrier' ? position.red : cells.filter(([, v]) => v !== 'carrier').map(([k]) => parse(k));
     const carrier = cells.filter(([, v]) => v === 'carrier').map(([k]) => parse(k));
     // Only the stones exercise asks for marks; elsewhere the stones are given with theirs, or the template has none.
-    const marks = t.kind === 'stones' ? cells.filter(([, v]) => v === 'mark').map(([k]) => parse(k)) : undefined;
-    if (t.kind === 'carrier' && t.card.kind !== 'template') return checkCarrier(took);
+    const side = (s: Drawn) => cells.filter(([, v]) => v === s).map(([k]) => parse(k));
+    const marks = t.kind === 'stones' ? { up: side('up'), down: side('down') } : undefined;
+    if (t.kind !== 'draw' && t.card.kind !== 'template') return checkCarrier(took);
     if (drawingMatches(t.card, stones, carrier, true, marks)) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, setup.value!.position.region.length));
         return;
     }
-    const other = await otherTemplate(t.card, stones, carrier, marks ?? marksOf(position));
+    const other = await otherTemplate(t.card, stones, carrier, marks ?? (t.kind === 'carrier' ? position : { up: [], down: [] }));
     if (other) message.value = `${other} Try again.`;
     else if (t.kind !== 'draw') checkCarrier(took);
     else {
@@ -758,11 +769,11 @@ const checkDrawing = async () => {
 };
 
 /** What a drawing that is not the card's template gets right: it is another template, or a valid one. */
-const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[], marks: Hex[]): Promise<string | null> => {
+const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[], marks: Sides): Promise<string | null> => {
     if (!stones.length) return null;
     const connectsAll = (other: Card) => {
         const position = positionFromHexboard(other.hexboard);
-        return other.kind === 'template' && position.edge === setup.value!.position.edge && !marksOf(position).length && !laddersOf(position).length;
+        return other.kind === 'template' && position.edge === setup.value!.position.edge && !markCount(marksOf(position)) && !laddersOf(position).length;
     };
     const templates = CARDS.filter(connectsAll);
     const same = templates.find(other => drawingMatches(other, stones, carrier));
@@ -770,7 +781,7 @@ const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[], marks: H
     const inside = [card, ...templates].find(other => drawingMatches(other, stones, carrier, false, other === card ? marks : undefined));
     if (inside) return `Valid, but not minimal: ${inside.name} needs only some of these cells.`;
     busy.value = true;
-    const wins = await call('drawingWins', card.id, stones, carrier, marks);
+    const wins = await call('drawingWins', card.id, stones, carrier, { up: marks.up, down: marks.down });
     busy.value = false;
     if (wins) return `Valid, but this is not ${card.name}.`;
     return wins === undefined ? `This is not ${card.name}, and I could not check in time whether it is valid.` : null;
@@ -905,10 +916,17 @@ const lookPlay = (h: Hex): CellLook => {
 const lookDraw = (h: Hex): CellLook => {
     const k = hexKey(h);
     const v = drawing.value.get(k);
-    const fill = v === 'stone' || v === 'mark' ? 'red' : v === 'carrier' ? 'carrier' : 'plain';
+    const fill = v === 'carrier' ? 'carrier' : v ? 'red' : 'plain';
     const stone = given.value.get(k);
-    const label = v === 'mark' ? '↑' : v === 'stone' ? undefined : stone?.label;
+    const [up, down] = glyphs();
+    const label = v === 'up' ? up : v === 'down' ? down : v === 'stone' ? undefined : stone?.label;
     return { ...stone, fill: fixed(k) ? stone!.fill : fill, label, ring: drawRings.value.get(k) };
+};
+
+/** The arrows the player marks the two sides with: the diagram's own. */
+const glyphs = () => {
+    const { up, down, labels } = setup.value!.position;
+    return [labels.get(hexKey(up[0] ?? { c: 0, r: 0 })) ?? '↑', labels.get(hexKey(down[0] ?? { c: 0, r: 0 })) ?? '↓'];
 };
 
 /** A lemma's cells alone: its stones, those it joins ringed, and its carrier. */

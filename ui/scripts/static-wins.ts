@@ -44,7 +44,7 @@ const boardOf = (n: number) => {
         const hexes: Hex[] = [];
         for (let y = 1; y <= n; y++) for (let x = 1; x <= n; x++) hexes.push({ c: x + y, r: n - y + 1 });
         const top = Array.from({ length: n + 1 }, (_, i) => ({ c: i + 1, r: n + 1 }));
-        const region = new Region([...hexes, ...top], true, top, n + 1);
+        const region = new Region([...hexes, ...top], true, [top], n + 1);
         const solver = new Solver(region, [[region.top!, EDGE]], allPatterns());
         boards.set(n, { solver, cell: (x, y, blue) => blue ? y - 1 + (x - 1) * n : x - 1 + (y - 1) * n });
     }
