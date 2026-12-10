@@ -5,6 +5,8 @@ body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #fbfaf6; co
 .trainer { max-width: 34rem; margin: 0 auto; padding: 0.8rem 1rem 3rem; }
 h1 { font-size: 1.5rem; margin: 0.4rem 0; }
 h2 { font-size: 1.05rem; margin: 1.2rem 0 0.3rem; }
+summary { padding: 0.4rem 0; }
+summary h2 { display: inline; }
 ul { list-style: none; padding: 0; margin: 0; }
 li { display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #eee; }
 li.locked { opacity: 0.45; }

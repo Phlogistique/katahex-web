@@ -1086,8 +1086,8 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     </select>
                 </label>
             </p>
-            <section v-for="[category, cards] in sections" :key="category">
-                <h2>{{ category }}</h2>
+            <details v-for="[category, cards] in sections" :key="category" :open="sections.size === 1">
+                <summary><h2>{{ category }}</h2> <span class="status">{{ cards.filter(card => introduced.has(card.id)).length }} of {{ cards.length }} learned</span></summary>
                 <ul>
                     <li v-for="card in cards" :key="card.id" :class="{ locked: !isUnlocked(card) }">
                         <button class="link" :disabled="!isUnlocked(card)"
@@ -1096,7 +1096,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                         <span class="status">{{ describe(card) }}</span>
                     </li>
                 </ul>
-            </section>
+            </details>
         </template>
 
         <template v-else-if="setup">
