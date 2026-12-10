@@ -8,7 +8,7 @@
  * another one shows points there. A position where Red's connection goes through a red group in two
  * links whose cells do not overlap is split: each link has its own positions.
  */
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import HexBoard, { type CellLook } from './HexBoard.vue';
 import { cardById, problemById } from './cards.js';
 import { proofSetupOf } from './engine.js';
@@ -32,7 +32,10 @@ const card = problemById.get(props.id);
 const setup = card && proofSetupOf(card);
 const graph = shallowRef<Explained | null>(null);
 const missing = ref(!card || !EXPLAINED[props.id]);
-if (!missing.value) EXPLAINED[props.id]().then(g => graph.value = g);
+if (!missing.value) EXPLAINED[props.id]().then(g => {
+    graph.value = g;
+    readHash();
+});
 
 /** How each position was first reached, walking breadth first from the start, and its number. */
 const first = computed(() => {
@@ -60,11 +63,31 @@ const current = computed(() => {
     return { key: at.key, node: g.nodes[at.key], before: steps.length > 1 ? steps.at(-2)!.key : null, group: at.group, steps };
 });
 
+const nextOf = (node: ExplainedNode, group: number) =>
+    group === AS ? node.as : group < AS ? node.split?.parts[-2 - group] : node.groups[group]?.next;
 const open = (group: number) => {
     const c = current.value!;
-    const next = group === AS ? c.node.as! : group < AS ? c.node.split!.parts[-2 - group] : c.node.groups[group].next;
-    path.value = [...c.steps, { key: next, group }];
+    path.value = [...c.steps, { key: nextOf(c.node, group)!, group }];
 };
+// The URL's hash holds the groups chosen from the start, after the id (#proof/<id>/1.0), so that
+// the browser's back button and links reach a position.
+const readHash = () => {
+    const g = graph.value!;
+    const steps: { key: string; group?: number }[] = [{ key: g.root }];
+    for (const group of (location.hash.split('/')[2] ?? '').split('.').filter(Boolean).map(Number)) {
+        const key = nextOf(g.nodes[steps.at(-1)!.key], group);
+        if (!key) break;
+        steps.push({ key, group });
+    }
+    path.value = steps;
+};
+// Another template's hash reloads the page (catalogue.ts).
+addEventListener('popstate', () => graph.value && location.hash.split('/')[1] === props.id && readHash());
+watch(path, steps => {
+    const groups = steps.slice(1).map(s => s.group).join('.');
+    const hash = `#proof/${props.id}${groups ? `/${groups}` : ''}`;
+    if (hash !== location.hash) history.pushState(null, '', hash);
+});
 const back = (k: number) => path.value = current.value!.steps.slice(0, k + 1);
 /** The line that first reached this position. */
 const firstLine = (key: string) => {
@@ -171,7 +194,8 @@ const reachedOtherwise = computed(() => {
                 <p>Red is connected{{ current.node.chain.length ? ' by:' : '.' }}</p>
                 <ul class="legend">
                     <li v-for="(link, k) in current.node.chain" :key="k">
-                        <span class="swatch" :style="{ background: COLOURS[k % COLOURS.length] }" /> {{ nameOf(link.pattern) }}
+                        <span class="swatch" :style="{ background: COLOURS[k % COLOURS.length] }" />
+                        <a v-if="EXPLAINED[link.pattern]" :href="`#proof/${link.pattern}`">{{ nameOf(link.pattern) }}</a><template v-else>{{ nameOf(link.pattern) }}</template>
                     </li>
                 </ul>
             </template>
@@ -209,7 +233,10 @@ const reachedOtherwise = computed(() => {
                     <ul class="threats">
                         <li v-for="(threat, k) in current.node.threats" :key="k">
                             <HexBoard :hexes="setup.region.hexes" :look="lookThreat(current.node, k, current.key)" :edge="edge" @tap="() => {}" />
-                            <span>{{ threat.patterns.map(nameOf).join(', ') || 'connected at once' }}</span>
+                            <span>
+                                <template v-for="(pattern, j) in threat.patterns" :key="j">{{ j ? ', ' : '' }}<a v-if="EXPLAINED[pattern]" :href="`#proof/${pattern}`">{{ nameOf(pattern) }}</a><template v-else>{{ nameOf(pattern) }}</template></template>
+                                <template v-if="!threat.patterns.length">connected at once</template>
+                            </span>
                         </li>
                     </ul>
                 </details>

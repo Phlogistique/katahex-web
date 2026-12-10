@@ -116,7 +116,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
                 <div class="about">
                     <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
                     <span class="status">{{ row.card.category }}</span>
-                    <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`" target="_blank">proof</a>
+                    <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`">proof</a>
                 </div>
                 <dl class="rates">
                     <template v-for="(label, id) in COLUMNS" :key="id">
