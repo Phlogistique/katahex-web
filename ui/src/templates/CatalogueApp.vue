@@ -76,6 +76,19 @@ const diagramOf = (card: Card) => {
     };
 };
 const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagramOf(card)]));
+
+/** Each human game won statically, with its proof (scripts/static-wins.ts), fetched on the first click. */
+let proofs: Promise<{ hexplorer?: string; links?: [string, string][] }[]> | undefined;
+/** Opens in Hexplorer, at its first static win, a random human game whose proof uses the pattern. */
+const openGame = async (id: string) => {
+    // Opened now, while the click still allows a new tab.
+    const tab = window.open('', '_blank')!;
+    proofs ??= fetch(new URL('./data/static-wins-humans-games.jsonl', import.meta.url))
+        .then(response => response.text())
+        .then(text => text.split('\n').filter(Boolean).map(line => JSON.parse(line)));
+    const using = (await proofs).filter(game => game.links?.some(([pattern]) => pattern === id));
+    tab.location.href = `index.html#${using[Math.floor(Math.random() * using.length)].hexplorer}`;
+};
 </script>
 
 <template>
@@ -117,6 +130,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
                     <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
                     <span class="status">{{ row.card.category }}</span>
                     <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`" target="_blank">proof</a>
+                    <a v-if="POPULATIONS.humans.wins.templates[row.card.id]" class="status" href="" @click.prevent="openGame(row.card.id)">a human game it wins</a>
                 </div>
                 <dl class="rates">
                     <template v-for="(label, id) in COLUMNS" :key="id">
