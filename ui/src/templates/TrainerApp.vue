@@ -503,10 +503,8 @@ const redMove = async (i: number) => {
         rings.value.set(i, '#d73027');
         played.value.set(i, '✗');
         message.value = 'Blue can now cut. Looking for the moves that keep Red connected...';
-        const { wins } = await call('redAnswers', before);
+        const wins = await ringAnswers(before);
         const some = wins.length > 0 && await call('holdsSome', after);
-        // Dead and dominated answers would be marked down too: they are not ringed.
-        for (const w of wins) if (await call('inferior', before, w) === null) rings.value.set(w, '#1a9850');
         busy.value = false;
         message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
             : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
@@ -571,6 +569,23 @@ const redMove = async (i: number) => {
         }
     }
     await blueIntrudes(after, known.mustplay, `${remark}Blue intrudes again.`);
+};
+
+/** Rings Red's winning answers, but dead and dominated ones, which would be marked down too; returns every winning answer. */
+const ringAnswers = async (before: Uint8Array) => {
+    const { wins } = await call('redAnswers', before);
+    for (const w of wins) if (await call('inferior', before, w) === null) rings.value.set(w, '#1a9850');
+    return wins;
+};
+
+/** In a defence or a puzzle: the player gives up, and sees the answers. */
+const showAnswers = async () => {
+    busy.value = true;
+    message.value = 'Looking for the moves that keep Red connected...';
+    await ringAnswers(state.value);
+    busy.value = false;
+    message.value = 'The moves that keep Red connected are ringed in green.';
+    finish(0);
 };
 
 /** Colours the templates and threats that connect Red; returns their cells and what to say. */
@@ -1107,6 +1122,9 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     <button class="secondary" @click="giveUp">Show me</button>
                 </p>
                 <p v-if="branchWaiting"><button @click="nextBranch">{{ nextLabel }}</button></p>
+                <p v-if="(task.kind === 'defend' || task.kind === 'solve') && !finished && !branchWaiting && !busy">
+                    <button class="secondary" @click="showAnswers">Show me</button>
+                </p>
                 <details v-if="lemmas.length" class="lemmas" :open="newLemmas.size > 0">
                     <summary>Lemmas your lines proved on this card ({{ lemmas.length }})</summary>
                     <p class="small">Each joins the ringed stones{{ setup.position.edge ? ', or a ringed stone and the edge,' : '' }}

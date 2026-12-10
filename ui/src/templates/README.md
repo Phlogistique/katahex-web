@@ -30,7 +30,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
   Red is connected by templates the player already knows. Each first intrusion is its own item.
   Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
-  a ladder escape, the card's note; drawings show it too.
+  a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
+  Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
   In a ladder creation template, a ladder along the arrowed cells also ends the line.
   A ladder escape is defended from its proof positions (see `ladders.ts`) with the longest ladder:
   on the 2nd row the ladder stone in the column before the + cells, on the 3rd row a ladder stone
