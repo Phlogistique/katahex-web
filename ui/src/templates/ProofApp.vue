@@ -102,6 +102,20 @@ const firstLine = (key: string) => {
 
 const cells = (key: string) => [...key.slice(key.indexOf(':') + 1)].map(Number);
 
+/** The moves that led to the current position, by cell: numbered, = for Blue's other moves, × for cells filled for Blue. */
+const moved = computed(() => {
+    const c = current.value;
+    const marks = new Map<number, string>();
+    if (!c || c.before === null || c.group === undefined || c.group < 0) return marks;
+    const group = graph.value!.nodes[c.before].groups[c.group];
+    const state = cells(c.key), before = cells(c.before);
+    state.forEach((s, i) => s === BLUE && before[i] === EMPTY && marks.set(i, '×'));
+    group.blue.forEach(i => marks.set(i, '='));
+    [group.blue[0], ...group.line].forEach((i, k) => marks.set(i, `${k + 1}`));
+    return marks;
+});
+const markShown = (mark: string) => [...moved.value.values()].includes(mark);
+
 /** The labels the current position shows: the moves that led here, numbered, and Blue's moves, lettered. */
 const look = (h: Hex): CellLook => {
     const c = current.value!;
@@ -110,14 +124,9 @@ const look = (h: Hex): CellLook => {
     if (c.node.off?.includes(i)) return { fill: 'off' };
     const fill = state[i] === RED ? 'red' : state[i] === BLUE ? 'blue' : 'carrier';
     const end = ends.value.has(i) ? { ring: '#222' } : {};
-    if (c.node.split) return { fill, ...end, tint: c.node.split.area.includes(i) ? COLOURS[0] : undefined };
-    if (c.before !== null && c.group !== undefined && c.group >= 0) {
-        const group = graph.value!.nodes[c.before].groups[c.group];
-        const moves = [group.blue[0], ...group.line];
-        if (moves.includes(i)) return { fill, label: `${moves.indexOf(i) + 1}` };
-        if (group.blue.includes(i)) return { fill, label: '=' };
-        if (state[i] === BLUE && cells(c.before)[i] === EMPTY) return { fill, label: '×' };
-    }
+    const label = moved.value.get(i);
+    if (c.node.split) return { fill, ...end, label, tint: c.node.split.area.includes(i) ? COLOURS[0] : undefined };
+    if (label) return { fill, label };
     const chain = c.node.chain?.findIndex(link => link.cells.includes(i)) ?? -1;
     if (chain >= 0) return { fill, ...end, tint: COLOURS[chain % COLOURS.length] };
     const k = c.node.groups.findIndex(g => g.blue.includes(i));
@@ -186,9 +195,10 @@ const reachedOtherwise = computed(() => {
                 This position proves one link only: Red connects the ringed stones{{ toEdge ? ' to the edge' : '' }}.
                 Grey cells belong to the other link.
             </p>
-            <p v-if="current.before !== null && current.group !== undefined && current.group >= 0" class="small">
-                Numbers: the moves since n°{{ numberOf(current.before) }}, Blue first.
-                = : Blue's other moves that Red answers the same way. × : cells no one needs, filled for Blue.
+            <p v-if="moved.size" class="small">
+                Numbers: the moves since n°{{ numberOf(current.before!) }}, Blue first.
+                <template v-if="markShown('=')">= : Blue's other moves that Red answers the same way.</template>
+                <template v-if="markShown('×')">× : cells no one needs, filled for Blue.</template>
             </p>
             <template v-if="current.node.chain">
                 <p>Red is connected{{ current.node.chain.length ? ' by:' : '.' }}</p>
