@@ -39,8 +39,11 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
 - **Sequence.** The player replays a numbered line.
-- **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
-  cells, or the cells of a fork).
+- **Cells.** The player finds the empty cells the diagram marks with `*` or shades red (dead,
+  captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
+  "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,
+  those missed in orange, the wrong ones in red. A card whose marked cells are all its empty cells
+  (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints

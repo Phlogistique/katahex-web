@@ -126,7 +126,11 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const kill = card.id in KILLS ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
-    return [{ card, kind, item: `${card.id}/${kind}` }, ...space, ...kill];
+    // Finding the cells is no exercise when they are all the empty cells: the kill exercise drills those.
+    const s = setupOf(card);
+    const all = kind === 'cells' && kill.length && cellsOf(s).length === s.start.filter(c => c === EMPTY).length;
+    const own: Task = { card, kind, item: `${card.id}/${kind}` };
+    return [...all ? [] : [own], ...space, ...kill];
 };
 
 const shuffle = <T,>(list: T[]) => {
@@ -356,8 +360,11 @@ const start = async (t: Task) => {
         message.value = t.card.note ?? 'Play Red\'s moves.';
         playBlueSteps();
     } else if (t.kind === 'cells') {
-        targets.value = new Set(targetsOf(setup.value));
-        message.value = t.card.note ?? 'Find the marked cells.';
+        targets.value = new Set(cellsOf(setup.value));
+        const shaded = [...targets.value].some(i => setup.value!.position.labels.get(hexKey(setup.value!.region.hexes[i])) !== '*');
+        const ask = `Find the ${targets.value.size} cells the diagram ${shaded ? 'shades red' : 'marks *'}, then press Check.`;
+        // Most written notes already ask ("Find the dead cell").
+        message.value = /\bFind\b/.test(t.card.note ?? '') ? t.card.note! : `${t.card.note ?? ''} ${ask}`;
     } else if (t.kind === 'kill') {
         killer = killerOf(t.card.hexboard, setup.value);
         playBlueKill();
@@ -413,6 +420,8 @@ const defenceGrade = () => Math.min(gradeOf(mistakes, average(seconds), 2), wast
 
 const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
 
+/** The ring of a cell the player should have marked. */
+const MISSED = '#f28e2b';
 const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
 const patternName = (id: string) => id === 'double' ? 'two common empty neighbours'
     : id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
@@ -805,7 +814,8 @@ const checkCarrier = (took: number) => {
 const giveUp = () => {
     reveal.value = true;
     if (task.value!.kind === 'carrier' || task.value!.kind === 'stones') drawing.value = new Map(wanted);
-    message.value = 'Here it is:';
+    if (task.value!.kind === 'cells') rings.value = new Map([...targets.value].map(i => [i, '#1a9850']));
+    message.value = task.value!.kind === 'cells' ? 'Here they are, ringed in green.' : 'Here it is:';
     finish(0);
 };
 
@@ -877,12 +887,25 @@ const tapKill = (i: number) => {
     playBlueKill();
 };
 
+/** A cells card's answer: its empty cells marked * or shaded red. */
+const cellsOf = (s: Setup) => targetsOf(s).filter(i => s.start[i] === EMPTY);
+
 const checkCells = () => {
     const took = elapsed();
-    const right = targets.value.size === marked.value.size && [...targets.value].every(i => marked.value.has(i));
-    rings.value = new Map([...targets.value].map(i => [i, '#1a9850']));
-    for (const i of marked.value) if (!targets.value.has(i)) rings.value.set(i, '#d73027');
-    message.value = right ? 'Correct.' : 'Not quite: the cells are ringed in green.';
+    const found = [...targets.value].filter(i => marked.value.has(i));
+    const extra = [...marked.value].filter(i => !targets.value.has(i));
+    const right = found.length === targets.value.size && !extra.length;
+    rings.value = new Map([
+        ...[...targets.value].map(i => [i, marked.value.has(i) ? '#1a9850' : MISSED] as const),
+        ...extra.map(i => [i, '#d73027'] as const),
+    ]);
+    const missed = targets.value.size - found.length;
+    const parts = [
+        `you found ${found.length} of the ${targets.value.size} cells${found.length ? ' (ringed in green)' : ''}`,
+        missed && `missed ${missed} (orange)`,
+        extra.length && `marked ${extra.length} wrong (red)`,
+    ];
+    message.value = right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`;
     finish(right ? gradeOf(0, took, 2 * targets.value.size) : 1);
 };
 
@@ -1039,7 +1062,10 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                         <span class="swatch" :style="{ background: entry.colour }" /> {{ entry.name }}
                     </li>
                 </ul>
-                <p v-if="task.kind === 'cells' && !finished"><button @click="checkCells">Check</button></p>
+                <p v-if="task.kind === 'cells' && !finished">
+                    <button @click="checkCells">Check</button>
+                    <button class="secondary" @click="giveUp">Show me</button>
+                </p>
                 <p v-if="branchWaiting"><button @click="nextBranch">{{ nextLabel }}</button></p>
                 <details v-if="lemmas.length" class="lemmas" :open="newLemmas.size > 0">
                     <summary>Lemmas your lines proved on this card ({{ lemmas.length }})</summary>
