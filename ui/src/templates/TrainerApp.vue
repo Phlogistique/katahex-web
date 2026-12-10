@@ -483,8 +483,9 @@ const redMove = async (i: number) => {
         message.value = 'Blue can now cut. Looking for the moves that keep Red connected...';
         const { wins } = await call('redAnswers', before);
         const some = wins.length > 0 && await call('holdsSome', after);
+        // Dead and dominated answers would be marked down too: they are not ringed.
+        for (const w of wins) if (await call('inferior', before, w) === null) rings.value.set(w, '#1a9850');
         busy.value = false;
-        wins.forEach(w => rings.value.set(w, '#1a9850'));
         message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
             : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
             : 'Blue can now cut. The moves that keep Red connected are ringed in green.';

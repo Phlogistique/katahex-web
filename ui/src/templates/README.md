@@ -404,7 +404,7 @@ solver already does; it missed a threat built on a larger template.
 
 The defence loop is in `TrainerApp.vue`. After each Red answer:
 
-1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed.
+1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed, except inferior ones (next step).
 2. **Inferior answers.** If the answer wins but is dead, captured or dominated (every neighbour of
    it, except the better cell, is a neighbour of the better cell), or if another answer keeps more
    stones connected, the trainer says so, rings the better cells and caps the grade at 3. The owner
