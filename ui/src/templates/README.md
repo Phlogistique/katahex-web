@@ -429,7 +429,7 @@ The defence loop is in `TrainerApp.vue`. After each Red answer:
    colours each template's cells, names them in the legend, and the line ends.
 5. **Otherwise Blue intrudes again**, inside the known mustplay. Blue's other sensible tries wait
    on a stack; the player defends each later, from the position where Blue had the choice ("Blue
-   tries another move").
+   tries another move (N waiting)").
 
 A defence stops after 30 answers (`MAX_ANSWERS`).
 

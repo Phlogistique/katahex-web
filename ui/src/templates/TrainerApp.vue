@@ -647,7 +647,7 @@ const lineOver = async () => {
     busy.value = false;
     if (seconds.length >= MAX_ANSWERS) return finish(defenceGrade());
     if (!branches.length && !parts) return finish(defenceGrade());
-    nextLabel.value = branches.length ? 'Blue tries another move' : 'Next part';
+    nextLabel.value = branches.length ? `Blue tries another move (${branches.length} waiting)` : 'Next part';
     branchWaiting.value = true;
 };
 
