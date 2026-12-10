@@ -52,10 +52,21 @@ point to the judges' scratch scripts, which are not kept.
   - a ladder should be defined by a pattern (like Selinger's L_k), proven to arise; using
     connections to prove the nature of a ladder is not constructive enough.
 
-  Open: two L_k with Blue to move are already a connection on row 2, so "both" cannot mean two
-  live ladders there. Today's goal (one L_k, and on the other side one red move away from one)
-  lets Blue kill the second ladder by giving up a tempo (line found on 4th row (b)). An
-  experiment is measuring which shaded-alike templates hold under the strict definition.
+  Measured on the 7 shaded-alike templates (all have ladders on rows 2 and 3 only): two
+  disjoint L_k, Blue to move, is unreachable on all 7, because on rows 2 and 3 an L_k with Red to
+  move is already a connection, so two of them are a connection, and none of the 7 is one. All 7
+  prove under "one live L_k, plus one L_k in hand": Blue to move, a ladder stone with its L_k
+  cells not Blue's on one side; on the other an empty cell next to Red's group where a red stone
+  would be an L_k; all those cells distinct. This is the meaning the owner wants: Blue must answer
+  the live ladder inside its cells (on rows 2 and 3, ignoring it lets Red connect), which leaves
+  the other side intact, so Red can then make the second ladder live when an escape appears.
+  The line first reported against 4th row (b) is not a refutation: Blue killing the ladder in
+  hand ignores the live one and Red connects.
+
+  Decision: keep "live plus in hand" for "both", and drop from it the "one push away just outside
+  the diagram" alternatives, which none of the 7 proofs needs, so the goal is fully static. For
+  ladders on rows 4 and 5, two live ladders would mean something stronger; no shaded-alike
+  template has those today.
 - **The learning-failure rule stays for now.** One slip resets a card being learned, which is
   harsh when a card has 19 to 51 exercises. The owner's view: the real problem is that a human
   cannot learn a 51-step proof; the trainer should teach only what a player cannot work out at
