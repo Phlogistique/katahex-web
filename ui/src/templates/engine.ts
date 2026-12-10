@@ -383,17 +383,17 @@ export class CardEngine {
     }
 
     /**
-     * A link through a red group that the player's templates and lemmas already settle, its area,
-     * and the other link, which Red still wins outside that area; null if none.
+     * A link through a red group that the player's templates and lemmas already settle, how, its
+     * area, and the other link, which Red still wins outside that area; null if none.
      */
-    settledLink(state: Uint8Array): { area: number[]; other: Goal } | null {
+    settledLink(state: Uint8Array): { known: Known; area: number[]; other: Goal } | null {
         for (const pair of this.links2(this.setup.goal, state)) {
             for (const [one, other] of [pair, [pair[1], pair[0]]]) {
                 const known = this.statusOf(one, state, 1);
                 if (!known.chain && !known.fork && !known.split) continue;
                 const area = areaOf(known).filter(i => state[i] === EMPTY);
                 const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { area, other };
+                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
             }
         }
         return null;

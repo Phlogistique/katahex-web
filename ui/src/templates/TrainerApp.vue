@@ -563,8 +563,9 @@ const redMove = async (i: number) => {
         if (settled) {
             parts = { second: null, branches, node, state: after, cells: new Set(settled.area) };
             branches = [];
-            remark += 'Your answers connect a red group one way, with templates or lemmas you know: the dimmed cells. Blue now attacks the other way. ';
-            if (!await playLink(after, settled.other, settled.area, remark)) await lineOver();
+            remark += 'Part of Red\'s connection is settled: the tinted cells join it with templates or lemmas you know (below). Blue cannot cut them, so it attacks the rest. ';
+            if (await playLink(after, settled.other, settled.area, remark)) tintParts(settled.known);
+            else await lineOver();
             return;
         }
     }
@@ -588,16 +589,22 @@ const showAnswers = async () => {
     finish(0);
 };
 
-/** Colours the templates and threats that connect Red; returns their cells and what to say. */
-const showConnection = (known: Known): { cells: number[]; text: string } => {
+/** Colours the templates and threats that connect Red, named in the legend; returns them. */
+const tintParts = (known: Known): { cells: number[]; name: string }[] => {
     const partsOf = (k: Known): { cells: number[]; name: string }[] => k.chain
         ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
         : k.fork ? [{ cells: k.fork.map(t => t.move), name: 'either + connects Red at once' }]
         : k.split!.flatMap(partsOf);
-    const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
     legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
+    return parts;
+};
+
+/** Colours the templates and threats that connect Red; returns their cells and what to say. */
+const showConnection = (known: Known): { cells: number[]; text: string } => {
+    const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
+    const parts = tintParts(known);
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
         : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both.'
