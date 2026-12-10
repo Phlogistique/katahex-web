@@ -5,7 +5,7 @@
 
 import { EDGE_SYMMETRIES, fromDiagram, type Hex, hexKey, mirror, type Side } from './geometry.js';
 import { parseHexboard } from './hexboard.js';
-import { BLUE, clear, EDGE, type Goal, type Pattern, RED, Region } from './solver.js';
+import { BLUE, clear, EDGE, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
 
 export interface Position {
     /** Every visible cell: the region, plus shaded cells, which Blue may own. */
@@ -77,14 +77,10 @@ export const laddersOf = (position: Position) => ['→', '←']
     .map(arrow => ({ arrow, cells: position.region.filter(h => position.labels.get(hexKey(h)) === arrow) }))
     .filter(ladder => ladder.cells.length);
 
-/**
- * The cells that Selinger's ladder pattern L_k needs empty, for a ladder stone on row k going
- * right ("Theory of ladder escapes" on HexWiki): the triangle under the stone, and on the 5th row
- * three more cells to its left. There is no ladder above the 5th row.
- */
+/** The cells of L_k for a ladder stone on row k going right, from the stone, a row at a time down, each from the back. */
 const ladderPattern = (row: number): Hex[] => {
     const cells: Hex[] = [];
-    for (let d = 1; d < row; d++) for (let c = row === 5 && d > 1 ? 0 : 1; c <= d; c++) cells.push({ c, r: -d });
+    for (let d = 1; d < row; d++) for (let j = L_K[row].length - 1; j >= 0; j--) if (L_K[row][j] >= row - d) cells.push({ c: d - j, r: -d });
     return cells;
 };
 

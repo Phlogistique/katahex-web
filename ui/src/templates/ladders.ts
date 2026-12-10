@@ -3,11 +3,10 @@
  *
  * A catalogue escape marks with + the column a ladder enters. Its proof positions add the ladder
  * stone on row k in the column before (the escape's ladder stone), and the empty cells of
- * Selinger's L_k (hexwiki.net/index.php/Theory_of_ladder_escapes): the cells below it in its
- * column (where Blue blocks, and below), and BEHIND[k] in the columns behind it. Blue moves first;
- * Red connects the ladder stone.
+ * Selinger's L_k (`L_K` in solver.ts): the cells below it in its column (where Blue blocks, and
+ * below), and some in the columns behind it. Blue moves first; Red connects the ladder stone.
  *
- * Why a ladder of any length into a proven escape connects (Solver.ladderLinks):
+ * Why a ladder of any length into a proven escape connects (Solver.escapeLinks):
  *   - On the 2nd row, if Blue does not play the cell below and ahead of the ladder stone, Red
  *     plays it and touches the edge. If Blue does, Red pushes one column on and the ladder is one
  *     shorter.
@@ -33,7 +32,7 @@
 
 import type { Card } from './cards.js';
 import { type Hex, hexKey } from './geometry.js';
-import { BLUE, EDGE, EMPTY, type Goal, type Pattern, RED, Region } from './solver.js';
+import { BLUE, EDGE, EMPTY, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
 import { positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
@@ -42,8 +41,6 @@ const ROWS = [2, 3, 4, 5];
  * (his theorem 11) changes: links only for ladders that start at most 2 columns before.
  */
 const SHORT = new Set(['ladder-escape-5th-row-6', 'ladder-escape-5th-row-7']);
-/** For a ladder on row k: how many cells, from the 1st row up, each column behind its stone needs empty. */
-const BEHIND: Record<number, number[]> = { 2: [], 3: [1], 4: [2, 1], 5: [3, 3, 2, 1] };
 
 export interface Escape {
     region: Region;
@@ -73,12 +70,11 @@ export const escapeOf = (card: Card): Escape | null => {
     const cell = (m: number, r: number) => add(add(stone, m, step), row - r, down);
     const rows = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
     const column = (m: number, k = row) => rows(k).map(r => cell(m, r));
-    // What a ladder stone on row k, m columns before, needs empty (Solver.ladderLinks): the columns
-    // between, the cells below it, and BEHIND[k].
+    // What a ladder stone on row k, m columns before, needs empty (Solver.escapeLinks): the columns
+    // between, and L_k.
     const needs = (m: number, k = row) => [
         ...rows(m).flatMap(i => column(i - 1, k)),
-        ...rows(k - 1).map(r => cell(m, r)),
-        ...BEHIND[k].flatMap((n, b) => rows(n).map(r => cell(m + b + 1, r))),
+        ...L_K[k].flatMap((n, b) => rows(n).map(r => cell(m + b, r))),
     ];
     const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows((row === 4 ? 6 : 2) + 1).map(m => m - 1);
     const positions: { red: Hex[]; empty: Hex[]; blue?: Hex[] }[] = ladders.map(m => ({ red: [cell(m, row)], empty: needs(m) }));
@@ -123,7 +119,7 @@ export const escapeOf = (card: Card): Escape | null => {
             helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
-            ladder: { row, step, down, behind: BEHIND[row], reach: short ? 2 : Infinity },
+            ladder: { row, step, down, reach: short ? 2 : Infinity },
             grounded,
         },
     };

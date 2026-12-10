@@ -34,13 +34,19 @@ export const clear = (i: number) => -2 - i;
 export type Goal = number[][];
 
 /**
- * A ladder escape's ladder: its stone arrives on row `row`, Blue to move. `step` goes from the
- * ladder stone to the one before it, `down` from a cell to the one below it in its column (the
- * cells where Blue blocks and below). `behind[b]`: how many cells, from the 1st row up, the column
- * b+1 columns behind the ladder stone needs empty. `reach`: how many columns before that stone the
+ * Selinger's ladder pattern L_k ("Theory of ladder escapes" on HexWiki), for a ladder stone on row
+ * k: how many cells each column needs empty, from the 1st row up, from the stone's own column (the
+ * cells below it) back. There is no ladder above the 5th row.
+ */
+export const L_K: Record<number, number[]> = { 2: [1], 3: [2, 1], 4: [3, 2, 1], 5: [4, 3, 3, 2, 1] };
+
+/**
+ * A ladder escape's ladder: its stone arrives on row `row`, Blue to move, with L_k empty. `step`
+ * goes from the ladder stone to the one before it, `down` from a cell to the one below it in its
+ * column (the cells where Blue blocks and below). `reach`: how many columns before that stone the
  * ladder may start.
  */
-export interface Ladder { row: number; step: Hex; down: Hex; behind: number[]; reach: number }
+export interface Ladder { row: number; step: Hex; down: Hex; reach: number }
 
 /**
  * A virtual connection, as a library entry: these stones connect to each other (and the edge).
@@ -360,7 +366,7 @@ interface Entry {
 export class Solver {
     readonly instances: Instance[];
     private readonly pivots: Extract<Instance, { kind: 'pivot' }>[];
-    private readonly ladders: Extract<Instance, { kind: 'escape' }>[];
+    private readonly escapes: Extract<Instance, { kind: 'escape' }>[];
     /** The instances' indices by their first stone, so that only those on red cells are looked at. */
     private readonly byStone: number[][];
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
@@ -391,7 +397,7 @@ export class Solver {
         const placed = placePatterns(region, patterns);
         this.instances = placed.filter(i => i.kind === 'template');
         this.pivots = placed.filter(i => i.kind === 'pivot');
-        this.ladders = placed.filter(i => i.kind === 'escape');
+        this.escapes = placed.filter(i => i.kind === 'escape');
         this.byStone = region.hexes.map(() => []);
         this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
         const byCell = region.hexes.map(() => new Map<number, number[]>());
@@ -560,7 +566,7 @@ export class Solver {
             if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
             if (!instance.carrier.some(i => state[i] === BLUE)) add(instance);
         }
-        result.push(...this.pivotLinks(state, group, red, blue), ...this.ladderLinks(state, group));
+        result.push(...this.pivotLinks(state, group, red, blue), ...this.escapeLinks(state, group));
         if (!this.orRule) return result;
         const doubles = doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
@@ -684,15 +690,14 @@ export class Solver {
     /**
      * A ladder joins its stone's group to the edge if the ladder runs, through empty cells, into
      * an escape: see ladders.ts for why. Each column the ladder crosses needs its cells on the
-     * ladder's row and below; a ladder also needs the cells of `behind` in the columns behind its
-     * stone.
+     * ladder's row and below, and the ladder stone needs L_k.
      */
-    private ladderLinks(state: Uint8Array, group: Int32Array): Link[] {
+    private escapeLinks(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
         const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
-        for (const escape of this.ladders) {
-            const { row, step, down, behind, reach } = escape.ladder;
+        for (const escape of this.escapes) {
+            const { row, step, down, reach } = escape.ladder;
             const side = this.side(escape, group);
             if (escape.helpers.some(i => state[i] !== RED) || escape.grounded.some(i => group[i] !== side)) continue;
             // The cells of the column of cell i, on the ladder's row, from `from` cells down.
@@ -710,8 +715,7 @@ export class Solver {
                     cells.push(...column(stone, 0));
                     continue;
                 }
-                cells.push(...column(stone, 1));
-                behind.forEach((count, b) => cells.push(...column(at(this.region.hexes[stone], b + 1, step), row - count)));
+                L_K[row].forEach((count, b) => cells.push(...column(at(this.region.hexes[stone], b, step), row - count)));
                 if (group[stone] !== side && cells.every(i => i !== -1 && state[i] !== BLUE)) {
                     result.push({ groups: [group[stone], side], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
