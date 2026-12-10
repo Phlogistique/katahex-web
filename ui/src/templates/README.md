@@ -144,8 +144,14 @@ foldback a sequence, the two forks and two dead cells cells cards. It has 410 en
 edge templates, 27 interior, 21 pivoting, 27 ladder creation, 77 ladder escape, 35 switchbacks, 5
 foldbacks, 59 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
 
-The first 23 entries are the core patterns, from the bridge to the C4 foldback, written by hand
-before the rest of the catalogue was built.
+23 entries, the core patterns from the bridge to the C4 foldback, were written by hand before the
+rest of the catalogue was built. The entries are in teaching order (see "Card order").
+
+**Ladder escapes are named like edge templates** (asked by the owner): the row of the ladder they
+escape, a dash, the height of the diagram in Roman numerals, the number of red stones, and a letter.
+2nd row escape 3 on HexWiki is "Ladder escape 2-III1a": it escapes 2nd row ladders, is 3 rows high
+and has 1 stone. The letters follow HexWiki's numbers, and the ids keep them
+(`ladder-escape-2nd-row-3`). A stone marked ↓ counts as a stone.
 
 **The claims are what an entry states; the diagram is only its drawing.** The solver, the prover
 and the trainer read an entry's meaning from its claims alone (`Claim` in `cards.ts`), with cells

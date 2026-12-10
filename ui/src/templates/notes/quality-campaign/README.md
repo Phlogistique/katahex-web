@@ -150,6 +150,12 @@ point to the judges' scratch scripts, which are not kept.
   templates and pivots; about half are still easy, since the solver gives one chain per threat
   and another chain may avoid the intrusion. This is the first step of "drill only the hard
   intrusions" above.
+- **Ladder escapes are named like edge templates, at the owner's request:** ladder row, height,
+  stones, letter ("Ladder escape 2-III1a"). Choices the lead made, open to the owner: the height
+  is the diagram's, + cells and `*` cells included; a stone marked ↓ counts; the letters follow
+  HexWiki's numbers rather than size, so that they do not move when an escape is added in the
+  middle; parallel escapes and the escapes HexWiki gives as positions keep their names; ids keep
+  HexWiki's numbers, so the player's progress is kept.
 - **A ladder's join is a connection, not "templates chain the stones".** On ladder creation 5th
   row (f) the solver misses a ladder whose stone joins the template's stones only by a choice of
   two routes to two different groups; the test's minimax, which accepts any join Red wins with
