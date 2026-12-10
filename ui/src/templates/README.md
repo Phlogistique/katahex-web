@@ -38,7 +38,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
-- **Sequence.** The player replays a numbered line.
+- **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
+  the right one, ringed in green, and the line goes on.
 - **Cells.** The player finds the empty cells the diagram marks with `*` or shades red (dead,
   captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
   "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,

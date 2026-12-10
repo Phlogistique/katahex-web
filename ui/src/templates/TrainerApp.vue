@@ -837,7 +837,7 @@ const playBlueSteps = () => {
     }
     state.value = next;
     if (step >= sequence.length) {
-        message.value = 'Done.';
+        message.value = mistakes ? `Done, with ${mistakes} wrong move${mistakes > 1 ? 's' : ''}.` : 'Correct.';
         finish(gradeOf(mistakes, average(seconds), 2));
     }
 };
@@ -848,8 +848,10 @@ const tapSequence = (i: number) => {
     if (i !== expected.cell) {
         mistakes++;
         rings.value = new Map([[expected.cell, '#1a9850'], [i, '#d73027']]);
+        message.value = `Not this one: Red plays ${expected.label} at the cell ringed in green. Go on from there.`;
     } else {
         rings.value = new Map();
+        message.value = task.value!.card.note ?? 'Play Red\'s moves.';
     }
     const next = state.value.slice();
     next[expected.cell] = RED;
