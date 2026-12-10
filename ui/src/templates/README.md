@@ -364,6 +364,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - The solver agrees with a naive exhaustive search on every small card, on 4,352 positions from
   catalogue diagrams up to 16 empty cells with random added stones.
 - The walls agree with the plain cut test on 12,000 random positions.
+- `solver.test.ts`, part of `npm test`, compares the solver with a plain minimax search on 1,800
+  positions in random regions of 12 to 27 cells, in a few seconds. With double links allowed one
+  common cell instead of two, it reports 351 failures.
 - `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,712 positions up to
   12 empty cells). It found that edge templates were placed on the bottom row of diagrams without
   an edge, so two stones that each reached that row counted as connected; edge templates now apply
