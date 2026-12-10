@@ -290,6 +290,11 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   through empty columns into a proven ladder escape. The ladder may have any length
   (`ladders.ts` explains why), except into 5th row escapes 6 to 8, where it must start at most 2
   columns before the escape's ladder stone. The known solver uses the escapes the player learned.
+- **Edge templates inland:** each edge template (not pivots or ladders) is also placed anywhere
+  in the region, in all 12 symmetries, where a row of red stones stands under its first row and
+  plays the edge. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
+  solver treats as one group; edge templates, pivots and ladders are then also placed upside down
+  against it. `scripts/static-wins.ts` uses it for the whole board.
   Instances are indexed by their first stone.
 - **Blue's mustplay:** after each Red move that would connect outright, Blue must answer inside
   that threat's area (the move plus its carrier). The intersection of all those areas is Blue's
@@ -709,6 +714,26 @@ against 87% overall, more on 14x14 and 19x19, and a bit shorter). The order bare
 top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked in 17% of human
 games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to 1.9 times as often.
 Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
+
+## Static wins
+
+`scripts/static-wins.ts` asks, for each game, whether the solver proves the winner's win
+without searching, and if so from which move on. The board is the solver's region with the top
+edge as a row of red stones; Blue's games are transposed. A position is a static win if the
+winner is connected, or has a chain of templates (see "Solver"), or, with the winner to move,
+some move makes one, or, with the loser to move, the loser's mustplay is empty. The script
+walks each game back from its end while the position stays a static win, and records the
+templates of the earliest one's proof (for an empty mustplay, the threats that emptied it).
+The edge templates are also used inland, against a wall of the winner's stones, and the edge
+pivots and ladders against the top edge too.
+
+On 20,000 of the 566,016 games (every 28th), 85% end in a static win: all but 3 of the 12,946
+games won by a path, 60% of the 5,386 resignations and 46% of the 1,668 games lost on time (the
+script also tries the player who ran out of time). The first static win comes a median of 9
+moves before the end, almost always just after the winner's move; 4% come 20 moves or more
+before. The proofs use the bridge in 58% of these games, edge template II in 38%, the
+ziggurat in 26%, IV1a in 19%, and the OR rule in 17%; then V1a (3.4%), IV2d, the
+Seymour template, a double link, the 5th row pivots, IV1d (2% to 3% each).
 
 ## Findings from the minimality proofs
 
