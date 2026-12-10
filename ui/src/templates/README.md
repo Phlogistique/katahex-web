@@ -268,7 +268,8 @@ budget. `ladders-notes.md` has the background.
 Each card comes after its prerequisites. Beyond that, `ordered` in `cards.ts` uses stages: the
 hand-written cards and the catalogue first, then ladder creation, ladder escapes, pivoting
 templates, switchbacks and foldbacks, in that order (the owner asked for switchbacks, foldbacks and
-pivots after ladder creation and escapes).
+pivots after ladder creation and escapes). Within a stage, cards follow the catalogue's order, which
+groups edge templates, then interior templates, then inferior cells.
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
 localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The

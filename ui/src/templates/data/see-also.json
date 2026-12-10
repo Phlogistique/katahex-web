@@ -221,208 +221,6 @@
   "edge-template-iii2d",
   "iii-1b"
  ],
- "box": [
-  "fork"
- ],
- "bicycle": [
-  "fork"
- ],
- "trapezoid-extension": [
-  "trapezoid",
-  "fork"
- ],
- "trapezoid-extension-long": [
-  "trapezoid",
-  "interior-ziggurat",
-  "fork"
- ],
- "interior-iv2a-trapezoid": [
-  "fork",
-  "trapezoid",
-  "crescent"
- ],
- "ladder-creation-template-2nd-row-b": [
-  "fork"
- ],
- "ladder-creation-template-3rd-row-c": [
-  "fork"
- ],
- "ladder-creation-template-3rd-row-d": [
-  "fork"
- ],
- "ladder-creation-template-4th-row-c": [
-  "fork",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "iii-1b"
- ],
- "ladder-creation-template-4th-row-d": [
-  "ziggurat",
-  "fork",
-  "edge-template-iii2g",
-  "edge-template-iii2b",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "iii-1b"
- ],
- "ladder-creation-template-5th-row-b": [
-  "fork",
-  "ziggurat",
-  "iii-1b",
-  "edge-template-iii2e",
-  "edge-template-iii2d",
-  "edge-template-iii2b",
-  "ziggurat-bent-left",
-  "ladder-escape-3rd-row-1",
-  "pivot-iii-a",
-  "edge-template-iii2g",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "iv-2a",
-  "edge-template-iv2i",
-  "iii-2a",
-  "edge-template-iv2e"
- ],
- "ladder-creation-template-5th-row-c": [
-  "ziggurat",
-  "iii-1b",
-  "iv-2b",
-  "iv-1a",
-  "trapezoid"
- ],
- "ladder-creation-template-5th-row-d": [
-  "fork",
-  "iii-2a",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "edge-template-iii2c",
-  "iii-1b",
-  "edge-template-iii2d",
-  "edge-template-iv2j"
- ],
- "ladder-creation-template-5th-row-e": [
-  "edge-template-iii2d",
-  "fork",
-  "ziggurat",
-  "pivoting-ladder-creation-template",
-  "edge-template-iii2c",
-  "pivot-ii",
-  "iii-1b",
-  "pivoting-template-4th-row-a"
- ],
- "ladder-creation-template-5th-row-f": [
-  "edge-template-iii2c",
-  "fork",
-  "edge-template-iii2d",
-  "edge-template-iii2e",
-  "pivot-iii-a"
- ],
- "ladder-creation-template-6th-row-a": [
-  "fork",
-  "iii-1b",
-  "ziggurat",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "edge-template-iii2b",
-  "edge-template-iii2g",
-  "edge-template-iii2c",
-  "iii-2a",
-  "edge-template-iv2e",
-  "ziggurat-bent-left",
-  "edge-template-v2d"
- ],
- "ladder-creation-template-6th-row-b": [
-  "fork",
-  "ziggurat",
-  "parallelogram",
-  "iii-1b",
-  "edge-template-iii2e",
-  "edge-template-iii2d",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "trapezoid",
-  "edge-template-iii2c",
-  "pivot-iii-a",
-  "pivot-ii",
-  "iii-2a",
-  "iv-2a",
-  "crescent",
-  "edge-template-iv2j",
-  "edge-template-iv2i",
-  "edge-template-iv2c",
-  "ladder-escape-2nd-row-4",
-  "ladder-escape-2nd-row-3",
-  "iv-2b",
-  "interior-ziggurat",
-  "edge-template-iv2e",
-  "edge-template-v2k"
- ],
- "ladder-creation-template-6th-row-d": [
-  "fork",
-  "ziggurat",
-  "edge-template-iii2d",
-  "crescent",
-  "iii-1b",
-  "edge-template-iii2e",
-  "edge-template-iii2c",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "edge-template-iv2j",
-  "pivot-ii",
-  "edge-template-iii2g",
-  "edge-template-iii2b",
-  "iv-2d",
-  "ladder-escape-3rd-row-1",
-  "ziggurat-bent-left",
-  "pivot-iii-a",
-  "edge-template-v2k"
- ],
- "ladder-creation-template-6th-row-e": [
-  "fork",
-  "crescent",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "pivot-ii",
-  "ziggurat",
-  "iii-1b",
-  "edge-template-iii2c",
-  "edge-template-iii2b",
-  "edge-template-iii2g",
-  "iv-2a",
-  "edge-template-iv2i",
-  "edge-template-iv2c",
-  "edge-template-iv2j",
-  "iv-1a"
- ],
- "ladder-creation-template-6th-row-f": [
-  "iii-1b",
-  "fork",
-  "edge-template-iii2b",
-  "edge-template-iii2g",
-  "ladder-escape-2nd-row-2",
-  "ladder-escape-2nd-row-1",
-  "ziggurat",
-  "iv-1b",
-  "iv-1a",
-  "edge-template-iv3b",
-  "edge-template-iv2c",
-  "king-a5-21",
-  "ziggurat-bent-left",
-  "crescent"
- ],
- "ziggurat-ladder-right": [
-  "fork"
- ],
- "ziggurat-ladder-right-2": [
-  "fork"
- ],
- "ziggurat-ladder-left": [
-  "fork"
- ],
- "iii1b-ladder-left": [
-  "fork",
-  "pivot-ii"
- ],
  "toms-move-alternative-connection-up": [
   "ladder-escape-2nd-row-3",
   "fork",
@@ -666,12 +464,6 @@
   "ziggurat",
   "iii-1b"
  ],
- "king-br3": [
-  "trapezoid"
- ],
- "king-br5": [
-  "trapezoid"
- ],
  "seymour-k-6": [
   "ziggurat",
   "fork",
@@ -698,5 +490,213 @@
   "ladder-escape-3rd-row-1",
   "ziggurat-bent-left",
   "king-a5-21"
+ ],
+ "box": [
+  "fork"
+ ],
+ "bicycle": [
+  "fork"
+ ],
+ "trapezoid-extension": [
+  "trapezoid",
+  "fork"
+ ],
+ "trapezoid-extension-long": [
+  "trapezoid",
+  "interior-ziggurat",
+  "fork"
+ ],
+ "interior-iv2a-trapezoid": [
+  "fork",
+  "trapezoid",
+  "crescent"
+ ],
+ "king-br3": [
+  "trapezoid"
+ ],
+ "king-br5": [
+  "trapezoid"
+ ],
+ "ladder-creation-template-2nd-row-b": [
+  "fork"
+ ],
+ "ladder-creation-template-3rd-row-c": [
+  "fork"
+ ],
+ "ladder-creation-template-3rd-row-d": [
+  "fork"
+ ],
+ "ladder-creation-template-4th-row-c": [
+  "fork",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "iii-1b"
+ ],
+ "ladder-creation-template-4th-row-d": [
+  "ziggurat",
+  "fork",
+  "edge-template-iii2g",
+  "edge-template-iii2b",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "iii-1b"
+ ],
+ "ladder-creation-template-5th-row-b": [
+  "fork",
+  "ziggurat",
+  "iii-1b",
+  "edge-template-iii2e",
+  "edge-template-iii2d",
+  "edge-template-iii2b",
+  "ziggurat-bent-left",
+  "ladder-escape-3rd-row-1",
+  "pivot-iii-a",
+  "edge-template-iii2g",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "iv-2a",
+  "edge-template-iv2i",
+  "iii-2a",
+  "edge-template-iv2e"
+ ],
+ "ladder-creation-template-5th-row-c": [
+  "ziggurat",
+  "iii-1b",
+  "iv-2b",
+  "iv-1a",
+  "trapezoid"
+ ],
+ "ladder-creation-template-5th-row-d": [
+  "fork",
+  "iii-2a",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "edge-template-iii2c",
+  "iii-1b",
+  "edge-template-iii2d",
+  "edge-template-iv2j"
+ ],
+ "ladder-creation-template-5th-row-e": [
+  "edge-template-iii2d",
+  "fork",
+  "ziggurat",
+  "pivoting-ladder-creation-template",
+  "edge-template-iii2c",
+  "pivot-ii",
+  "iii-1b",
+  "pivoting-template-4th-row-a"
+ ],
+ "ladder-creation-template-5th-row-f": [
+  "edge-template-iii2c",
+  "fork",
+  "edge-template-iii2d",
+  "edge-template-iii2e",
+  "pivot-iii-a"
+ ],
+ "ladder-creation-template-6th-row-a": [
+  "fork",
+  "iii-1b",
+  "ziggurat",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "edge-template-iii2b",
+  "edge-template-iii2g",
+  "edge-template-iii2c",
+  "iii-2a",
+  "edge-template-iv2e",
+  "ziggurat-bent-left",
+  "edge-template-v2d"
+ ],
+ "ladder-creation-template-6th-row-b": [
+  "fork",
+  "ziggurat",
+  "parallelogram",
+  "iii-1b",
+  "edge-template-iii2e",
+  "edge-template-iii2d",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "trapezoid",
+  "edge-template-iii2c",
+  "pivot-iii-a",
+  "pivot-ii",
+  "iii-2a",
+  "iv-2a",
+  "crescent",
+  "edge-template-iv2j",
+  "edge-template-iv2i",
+  "edge-template-iv2c",
+  "ladder-escape-2nd-row-4",
+  "ladder-escape-2nd-row-3",
+  "iv-2b",
+  "interior-ziggurat",
+  "edge-template-iv2e",
+  "edge-template-v2k"
+ ],
+ "ladder-creation-template-6th-row-d": [
+  "fork",
+  "ziggurat",
+  "edge-template-iii2d",
+  "crescent",
+  "iii-1b",
+  "edge-template-iii2e",
+  "edge-template-iii2c",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "edge-template-iv2j",
+  "pivot-ii",
+  "edge-template-iii2g",
+  "edge-template-iii2b",
+  "iv-2d",
+  "ladder-escape-3rd-row-1",
+  "ziggurat-bent-left",
+  "pivot-iii-a",
+  "edge-template-v2k"
+ ],
+ "ladder-creation-template-6th-row-e": [
+  "fork",
+  "crescent",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "pivot-ii",
+  "ziggurat",
+  "iii-1b",
+  "edge-template-iii2c",
+  "edge-template-iii2b",
+  "edge-template-iii2g",
+  "iv-2a",
+  "edge-template-iv2i",
+  "edge-template-iv2c",
+  "edge-template-iv2j",
+  "iv-1a"
+ ],
+ "ladder-creation-template-6th-row-f": [
+  "iii-1b",
+  "fork",
+  "edge-template-iii2b",
+  "edge-template-iii2g",
+  "ladder-escape-2nd-row-2",
+  "ladder-escape-2nd-row-1",
+  "ziggurat",
+  "iv-1b",
+  "iv-1a",
+  "edge-template-iv3b",
+  "edge-template-iv2c",
+  "king-a5-21",
+  "ziggurat-bent-left",
+  "crescent"
+ ],
+ "ziggurat-ladder-right": [
+  "fork"
+ ],
+ "ziggurat-ladder-right-2": [
+  "fork"
+ ],
+ "ziggurat-ladder-left": [
+  "fork"
+ ],
+ "iii1b-ladder-left": [
+  "fork",
+  "pivot-ii"
  ]
 }

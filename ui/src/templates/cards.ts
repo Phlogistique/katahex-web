@@ -273,8 +273,6 @@ const fromCatalogue = (): Card[] => {
     const cards = (catalogue as Entry[])
         .map(entry => cardOf(entry, id => PROVEN.has(id) || id in kills))
         .filter((card): card is Card => card !== null);
-    const order = Object.values(CATEGORIES);
-    cards.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
     const ids = new Set([...WRITTEN, ...cards].map(card => card.id));
     return cards.map(card => {
         const prerequisites = card.prerequisites.filter(id => ids.has(id));

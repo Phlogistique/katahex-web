@@ -1175,6 +1175,556 @@
   ]
  },
  {
+  "id": "toms-move-alternative-connection-up",
+  "name": "Tom's move: alternative connection up",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom's_move",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a2 a1 b1 f1 g1 g2)",
+   "contents": "R arrow(12):b2 a3 a4 d3 B b3 a5 E a:c1 b:d1"
+  },
+  "meaning": "Tom's move still works when the cell a is not empty, provided that b connects to Red's main group.",
+  "prerequisites": [
+   "toms-move"
+  ]
+ },
+ {
+  "id": "toms-move-tall-variant",
+  "name": "Tom's move: tall variant",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom's_move",
+  "hexboard": {
+   "size": "6x7",
+   "edges": "bottom",
+   "visible": "-(f1 g1 g2 g3 area(a1,a3,c1))",
+   "contents": "R arrow(12):a4 a5 b3 B a6 b4 R d4 E c:e2 d:f2 e:d3 R d1 B b:d2 R c2"
+  },
+  "meaning": "If d is empty, this variant of Tom's move does not need the connection through b; it only needs c and e to threaten to connect to Red's main group.",
+  "prerequisites": [
+   "toms-move"
+  ]
+ },
+ {
+  "id": "toms-move-bridge-first",
+  "name": "Tom's move: bridge-first variant",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom's_move",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "-(a1--a4 b2 b1 c1 g1 h1 h2)",
+   "contents": "R arrow(12):c2 b3 e3 1:e1 B c3 a5 d4 E *:f2"
+  },
+  "meaning": "If the end of the 2nd row ladder is not yet under the end of the 4th row ladder, Red can first play the bridge at 1; Red then answers any intrusion other than * by playing at *.",
+  "prerequisites": [
+   "toms-move"
+  ]
+ },
+ {
+  "id": "toms-move-bridge-first-position",
+  "name": "Tom's move: bridge-first position",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom's_move",
+  "hexboard": {
+   "size": "7x7",
+   "contents": "R d1 b3 b4 a5 B b2 e1--g1 b5 E a:d5 b:c6 c:d3 d:d2"
+  },
+  "meaning": "Red's only winning move is Tom's move at a; if Blue answers b, Red's only winning reply is c, and if Blue answers c, Red's only winning reply is d.",
+  "prerequisites": [
+   "toms-move-bridge-first"
+  ]
+ },
+ {
+  "id": "toms-move-3rd-5th",
+  "name": "Tom's move for 3rd and 5th row parallel ladders",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom's_move_for_3rd_and_5th_row_parallel_ladders",
+  "hexboard": {
+   "size": "6x12",
+   "edges": "bottom",
+   "visible": "area(d1,b3,b6,l6,l4,j2,f1)",
+   "contents": "R arrow(12):c2 b3 b4 B b5 c3 R 1:e3"
+  },
+  "meaning": "With a parallel ladder on the 3rd and 5th rows and this space, Red plays 1 and connects the stone marked ↑ to the bottom edge.",
+  "prerequisites": [
+   "edge-template-v2m",
+   "toms-move",
+   "ziggurat",
+   "iv-2b",
+   "edge-template-iv1d"
+  ]
+ },
+ {
+  "id": "toms-move-3rd-5th-tall",
+  "name": "Tom's move for 3rd and 5th row parallel ladders: tall variant",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom's_move",
+  "hexboard": {
+   "size": "7x12",
+   "edges": "bottom",
+   "visible": "area(d2,b4,b7,l7,l5,j3,g2,f1,e1)",
+   "contents": "R arrow(12):e1 d2 c3 b4 b5 B b6 c4 e2 R 1:e4 B 2:d5 R 3:f2"
+  },
+  "meaning": "A taller variant of Tom's move for 3rd and 5th row parallel ladders: Red plays 1 and connects the stone marked ↑ to the bottom edge.",
+  "prerequisites": [
+   "toms-move-3rd-5th"
+  ]
+ },
+ {
+  "id": "king-a4-8",
+  "name": "David King edge template a4-8",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "4x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 a2 a3 e3 d4 e4)",
+   "contents": "R arrow(12):c1 arrow(12):e1 S d1"
+  },
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a4-11",
+  "name": "David King edge template a4-11",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "4x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 a2 b2 a3 f3 f4)",
+   "contents": "R arrow(12):d1 arrow(12):f1 S e1 d2"
+  },
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-2",
+  "name": "David King edge template a5-2",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):f1 d4"
+  },
+  "meaning": "Matthew Seymour's book calls it template I-5.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-7",
+  "name": "David King edge template a5-7",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 a3 a4)",
+   "contents": "R arrow(12):e1 c2 b4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-8",
+  "name": "David King edge template a5-8",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 g1 h1 a2 b2 h2 a3 b3 a4)",
+   "contents": "R arrow(12):d1 f2"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-9",
+  "name": "David King edge template a5-9",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "f1 d2 e2 f2 c3 d3 e3 b4 c4 d4 a5 b5 c5 d5",
+   "contents": "R arrow(12):f1 arrow(12):d2"
+  },
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-10",
+  "name": "David King edge template a5-10",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 a2 b2 a3 a4)",
+   "contents": "R arrow(12):e1 e2 e3 S d3"
+  },
+  "meaning": "The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-12",
+  "name": "David King edge template a5-12",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):e1 g2"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-13",
+  "name": "David King edge template a5-13",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):f1 b4"
+  },
+  "meaning": "Matthew Seymour's book calls it template K-5.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-14",
+  "name": "David King edge template a5-14",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):e1 c3 e4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-15",
+  "name": "David King edge template a5-15",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 a3)",
+   "contents": "R arrow(12):f1 d2 b3"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-16",
+  "name": "David King edge template a5-16",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 f1 a2 b2 c2 d2 a3 b3 a4)",
+   "contents": "R arrow(12):g1 d3"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-17",
+  "name": "David King edge template a5-17",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x9",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 h1 i1 a2 b2 c2 d2 i2 a3 b3 a4 c5)",
+   "contents": "R arrow(12):f1 b4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-18",
+  "name": "David King edge template a5-18",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 f1 g1 a2 b2 c2 d2 e2 a3 b3 c3 a4)",
+   "contents": "R arrow(12):h1 f2 d3 b4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-19",
+  "name": "David King edge template a5-19",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):g1 c3"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-21",
+  "name": "David King edge template a5-21",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 f1 h1 a2 b2 c2 d2 h2 a3 b3 a4)",
+   "contents": "R arrow(12):g1 g3 S c5"
+  },
+  "meaning": "The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-22",
+  "name": "David King edge template a5-22",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 h1 a2 b2 c2 h2 a3 b3 a4)",
+   "contents": "R arrow(12):f1 c3"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-24",
+  "name": "David King edge template a5-24",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 a2 b2 a3 b3 f3 a4 f4 f5)",
+   "contents": "R arrow(12):d1 arrow(12):f1 S e1"
+  },
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a5-27",
+  "name": "David King edge template a5-27",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):e1 arrow(12):g1 S f1 e3"
+  },
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-1",
+  "name": "David King edge template a6-1",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
+   "contents": "R arrow(12):f1 d3 b5"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-2",
+  "name": "David King edge template a6-2",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
+   "contents": "R arrow(12):f1 e4"
+  },
+  "meaning": "Matthew Seymour's book calls it template I-6.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-3",
+  "name": "David King edge template a6-3",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
+   "contents": "R arrow(12):f1 f4"
+  },
+  "meaning": "Matthew Seymour's book calls it template J-6.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-4",
+  "name": "David King edge template a6-4",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4 a5)",
+   "contents": "R arrow(12):e1 c3 b5"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-5",
+  "name": "David King edge template a6-5",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 a3 b3 a4 a5)",
+   "contents": "R arrow(12):f1 c3 b5"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-6",
+  "name": "David King edge template a6-6",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
+   "contents": "R arrow(12):f1 d3 e4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-7",
+  "name": "David King edge template a6-7",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 f1 g1 a2 b2 g2 a3 g3 a4 a5)",
+   "contents": "R arrow(12):d1 b3 c4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-9",
+  "name": "David King edge template a6-9",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 g1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5 g5 g6)",
+   "contents": "R arrow(12):f1 d3 f5"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "king-a6-10",
+  "name": "David King edge template a6-10",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "6x7",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
+   "contents": "R arrow(12):f1 e2 d3 S e3"
+  },
+  "meaning": "The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "seymour-f-2",
+  "name": "Template F-2",
+  "category": "edge-templates",
+  "source": "https://www.mseymour.ca/hex_book/hexstrat9.html",
+  "hexboard": {
+   "size": "2x3",
+   "edges": "bottom",
+   "visible": "b1 c1 a2 c2",
+   "contents": "R arrow(12):b1 c1"
+  },
+  "meaning": "",
+  "prerequisites": [
+   "edge-ii"
+  ],
+  "transcribed": true
+ },
+ {
+  "id": "seymour-k-6",
+  "name": "Template K-6",
+  "category": "edge-templates",
+  "source": "https://www.mseymour.ca/hex_book/hexstrat9.html",
+  "hexboard": {
+   "size": "6x8",
+   "edges": "bottom",
+   "visible": "f1 g1 e2 f2 g2 d3 e3 f3 g3 c4 d4 e4 f4 g4 h4 b5 c5 d5 e5 f5 g5 h5 a6 b6 c6 d6 e6 f6 g6 h6",
+   "contents": "R arrow(12):f1 g4"
+  },
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
   "id": "span",
   "name": "Span",
   "category": "interior-templates",
@@ -1481,6 +2031,74 @@
   "prerequisites": [
    "iv-2a",
    "trapezoid"
+  ],
+  "transcribed": true
+ },
+ {
+  "id": "king-br3",
+  "name": "David King bridge template br3",
+  "category": "interior-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x3",
+   "edges": "none",
+   "visible": "-(a1 c4 b5 c5)",
+   "contents": "R arrow(12):c1 b1 a3 c3 arrow(6):a5"
+  },
+  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
+  "prerequisites": [
+   "bridge"
+  ],
+  "transcribed": true
+ },
+ {
+  "id": "king-br5",
+  "name": "David King bridge template br5",
+  "category": "interior-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x3",
+   "edges": "none",
+   "visible": "-(a1 c5)",
+   "contents": "R arrow(12):c1 b1 a3 b5 arrow(6):a5"
+  },
+  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
+  "prerequisites": [
+   "bridge"
+  ],
+  "transcribed": true
+ },
+ {
+  "id": "king-br6",
+  "name": "David King bridge template br6",
+  "category": "interior-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x4",
+   "edges": "none",
+   "visible": "-(a1 b1 a2 d4 b5 c5 d5)",
+   "contents": "R arrow(12):a3 d1 d2 d3 arrow(6):a5"
+  },
+  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
+  "prerequisites": [
+   "bridge"
+  ],
+  "transcribed": true
+ },
+ {
+  "id": "king-br7",
+  "name": "David King bridge template br7",
+  "category": "interior-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x3",
+   "edges": "none",
+   "visible": "-(a1 b1 a2 c5)",
+   "contents": "R arrow(12):c1 a3 c3 c4 arrow(6):a5"
+  },
+  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
+  "prerequisites": [
+   "bridge"
   ],
   "transcribed": true
  },
@@ -3222,104 +3840,6 @@
    "span"
   ],
   "transcribed": true
- },
- {
-  "id": "toms-move-alternative-connection-up",
-  "name": "Tom's move: alternative connection up",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a2 a1 b1 f1 g1 g2)",
-   "contents": "R arrow(12):b2 a3 a4 d3 B b3 a5 E a:c1 b:d1"
-  },
-  "meaning": "Tom's move still works when the cell a is not empty, provided that b connects to Red's main group.",
-  "prerequisites": [
-   "toms-move"
-  ]
- },
- {
-  "id": "toms-move-tall-variant",
-  "name": "Tom's move: tall variant",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move",
-  "hexboard": {
-   "size": "6x7",
-   "edges": "bottom",
-   "visible": "-(f1 g1 g2 g3 area(a1,a3,c1))",
-   "contents": "R arrow(12):a4 a5 b3 B a6 b4 R d4 E c:e2 d:f2 e:d3 R d1 B b:d2 R c2"
-  },
-  "meaning": "If d is empty, this variant of Tom's move does not need the connection through b; it only needs c and e to threaten to connect to Red's main group.",
-  "prerequisites": [
-   "toms-move"
-  ]
- },
- {
-  "id": "toms-move-bridge-first",
-  "name": "Tom's move: bridge-first variant",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move",
-  "hexboard": {
-   "size": "5x8",
-   "edges": "bottom",
-   "visible": "-(a1--a4 b2 b1 c1 g1 h1 h2)",
-   "contents": "R arrow(12):c2 b3 e3 1:e1 B c3 a5 d4 E *:f2"
-  },
-  "meaning": "If the end of the 2nd row ladder is not yet under the end of the 4th row ladder, Red can first play the bridge at 1; Red then answers any intrusion other than * by playing at *.",
-  "prerequisites": [
-   "toms-move"
-  ]
- },
- {
-  "id": "toms-move-bridge-first-position",
-  "name": "Tom's move: bridge-first position",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move",
-  "hexboard": {
-   "size": "7x7",
-   "contents": "R d1 b3 b4 a5 B b2 e1--g1 b5 E a:d5 b:c6 c:d3 d:d2"
-  },
-  "meaning": "Red's only winning move is Tom's move at a; if Blue answers b, Red's only winning reply is c, and if Blue answers c, Red's only winning reply is d.",
-  "prerequisites": [
-   "toms-move-bridge-first"
-  ]
- },
- {
-  "id": "toms-move-3rd-5th",
-  "name": "Tom's move for 3rd and 5th row parallel ladders",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move_for_3rd_and_5th_row_parallel_ladders",
-  "hexboard": {
-   "size": "6x12",
-   "edges": "bottom",
-   "visible": "area(d1,b3,b6,l6,l4,j2,f1)",
-   "contents": "R arrow(12):c2 b3 b4 B b5 c3 R 1:e3"
-  },
-  "meaning": "With a parallel ladder on the 3rd and 5th rows and this space, Red plays 1 and connects the stone marked ↑ to the bottom edge.",
-  "prerequisites": [
-   "edge-template-v2m",
-   "toms-move",
-   "ziggurat",
-   "iv-2b",
-   "edge-template-iv1d"
-  ]
- },
- {
-  "id": "toms-move-3rd-5th-tall",
-  "name": "Tom's move for 3rd and 5th row parallel ladders: tall variant",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom's_move",
-  "hexboard": {
-   "size": "7x12",
-   "edges": "bottom",
-   "visible": "area(d2,b4,b7,l7,l5,j3,g2,f1,e1)",
-   "contents": "R arrow(12):e1 d2 c3 b4 b5 B b6 c4 e2 R 1:e4 B 2:d5 R 3:f2"
-  },
-  "meaning": "A taller variant of Tom's move for 3rd and 5th row parallel ladders: Red plays 1 and connects the stone marked ↑ to the bottom edge.",
-  "prerequisites": [
-   "toms-move-3rd-5th"
-  ]
  },
  {
   "id": "switchback-a3",
@@ -5254,526 +5774,6 @@
    "bridge",
    "dead-interior-1"
   ],
-  "transcribed": true
- },
- {
-  "id": "king-a4-8",
-  "name": "David King edge template a4-8",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "4x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 a2 a3 e3 d4 e4)",
-   "contents": "R arrow(12):c1 arrow(12):e1 S d1"
-  },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a4-11",
-  "name": "David King edge template a4-11",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "4x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 a2 b2 a3 f3 f4)",
-   "contents": "R arrow(12):d1 arrow(12):f1 S e1 d2"
-  },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-2",
-  "name": "David King edge template a5-2",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):f1 d4"
-  },
-  "meaning": "Matthew Seymour's book calls it template I-5.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-7",
-  "name": "David King edge template a5-7",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 a3 a4)",
-   "contents": "R arrow(12):e1 c2 b4"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-8",
-  "name": "David King edge template a5-8",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x8",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 g1 h1 a2 b2 h2 a3 b3 a4)",
-   "contents": "R arrow(12):d1 f2"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-9",
-  "name": "David King edge template a5-9",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "f1 d2 e2 f2 c3 d3 e3 b4 c4 d4 a5 b5 c5 d5",
-   "contents": "R arrow(12):f1 arrow(12):d2"
-  },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-10",
-  "name": "David King edge template a5-10",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 a2 b2 a3 a4)",
-   "contents": "R arrow(12):e1 e2 e3 S d3"
-  },
-  "meaning": "The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-12",
-  "name": "David King edge template a5-12",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):e1 g2"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-13",
-  "name": "David King edge template a5-13",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):f1 b4"
-  },
-  "meaning": "Matthew Seymour's book calls it template K-5.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-14",
-  "name": "David King edge template a5-14",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):e1 c3 e4"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-15",
-  "name": "David King edge template a5-15",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 a3)",
-   "contents": "R arrow(12):f1 d2 b3"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-16",
-  "name": "David King edge template a5-16",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 f1 a2 b2 c2 d2 a3 b3 a4)",
-   "contents": "R arrow(12):g1 d3"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-17",
-  "name": "David King edge template a5-17",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x9",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 h1 i1 a2 b2 c2 d2 i2 a3 b3 a4 c5)",
-   "contents": "R arrow(12):f1 b4"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-18",
-  "name": "David King edge template a5-18",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x8",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 f1 g1 a2 b2 c2 d2 e2 a3 b3 c3 a4)",
-   "contents": "R arrow(12):h1 f2 d3 b4"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-19",
-  "name": "David King edge template a5-19",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):g1 c3"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-21",
-  "name": "David King edge template a5-21",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x8",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 f1 h1 a2 b2 c2 d2 h2 a3 b3 a4)",
-   "contents": "R arrow(12):g1 g3 S c5"
-  },
-  "meaning": "The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-22",
-  "name": "David King edge template a5-22",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x8",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 h1 a2 b2 c2 h2 a3 b3 a4)",
-   "contents": "R arrow(12):f1 c3"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-24",
-  "name": "David King edge template a5-24",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 a2 b2 a3 b3 f3 a4 f4 f5)",
-   "contents": "R arrow(12):d1 arrow(12):f1 S e1"
-  },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a5-27",
-  "name": "David King edge template a5-27",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):e1 arrow(12):g1 S f1 e3"
-  },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-1",
-  "name": "David King edge template a6-1",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
-   "contents": "R arrow(12):f1 d3 b5"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-2",
-  "name": "David King edge template a6-2",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
-   "contents": "R arrow(12):f1 e4"
-  },
-  "meaning": "Matthew Seymour's book calls it template I-6.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-3",
-  "name": "David King edge template a6-3",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
-   "contents": "R arrow(12):f1 f4"
-  },
-  "meaning": "Matthew Seymour's book calls it template J-6.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-4",
-  "name": "David King edge template a6-4",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4 a5)",
-   "contents": "R arrow(12):e1 c3 b5"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-5",
-  "name": "David King edge template a6-5",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 a3 b3 a4 a5)",
-   "contents": "R arrow(12):f1 c3 b5"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-6",
-  "name": "David King edge template a6-6",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
-   "contents": "R arrow(12):f1 d3 e4"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-7",
-  "name": "David King edge template a6-7",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 f1 g1 a2 b2 g2 a3 g3 a4 a5)",
-   "contents": "R arrow(12):d1 b3 c4"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-9",
-  "name": "David King edge template a6-9",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 g1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5 g5 g6)",
-   "contents": "R arrow(12):f1 d3 f5"
-  },
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-a6-10",
-  "name": "David King edge template a6-10",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "6x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
-   "contents": "R arrow(12):f1 e2 d3 S e3"
-  },
-  "meaning": "The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
-  "id": "king-br3",
-  "name": "David King bridge template br3",
-  "category": "interior-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x3",
-   "edges": "none",
-   "visible": "-(a1 c4 b5 c5)",
-   "contents": "R arrow(12):c1 b1 a3 c3 arrow(6):a5"
-  },
-  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
-  "prerequisites": [
-   "bridge"
-  ],
-  "transcribed": true
- },
- {
-  "id": "king-br5",
-  "name": "David King bridge template br5",
-  "category": "interior-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x3",
-   "edges": "none",
-   "visible": "-(a1 c5)",
-   "contents": "R arrow(12):c1 b1 a3 b5 arrow(6):a5"
-  },
-  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
-  "prerequisites": [
-   "bridge"
-  ],
-  "transcribed": true
- },
- {
-  "id": "king-br6",
-  "name": "David King bridge template br6",
-  "category": "interior-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x4",
-   "edges": "none",
-   "visible": "-(a1 b1 a2 d4 b5 c5 d5)",
-   "contents": "R arrow(12):a3 d1 d2 d3 arrow(6):a5"
-  },
-  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
-  "prerequisites": [
-   "bridge"
-  ],
-  "transcribed": true
- },
- {
-  "id": "king-br7",
-  "name": "David King bridge template br7",
-  "category": "interior-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x3",
-   "edges": "none",
-   "visible": "-(a1 b1 a2 c5)",
-   "contents": "R arrow(12):c1 a3 c3 c4 arrow(6):a5"
-  },
-  "meaning": "The red stone marked ↑ connects to the red stone marked ↓, with help from the other red stones shown.",
-  "prerequisites": [
-   "bridge"
-  ],
-  "transcribed": true
- },
- {
-  "id": "seymour-f-2",
-  "name": "Template F-2",
-  "category": "edge-templates",
-  "source": "https://www.mseymour.ca/hex_book/hexstrat9.html",
-  "hexboard": {
-   "size": "2x3",
-   "edges": "bottom",
-   "visible": "b1 c1 a2 c2",
-   "contents": "R arrow(12):b1 c1"
-  },
-  "meaning": "",
-  "prerequisites": [
-   "edge-ii"
-  ],
-  "transcribed": true
- },
- {
-  "id": "seymour-k-6",
-  "name": "Template K-6",
-  "category": "edge-templates",
-  "source": "https://www.mseymour.ca/hex_book/hexstrat9.html",
-  "hexboard": {
-   "size": "6x8",
-   "edges": "bottom",
-   "visible": "f1 g1 e2 f2 g2 d3 e3 f3 g3 c4 d4 e4 f4 g4 h4 b5 c5 d5 e5 f5 g5 h5 a6 b6 c6 d6 e6 f6 g6 h6",
-   "contents": "R arrow(12):f1 g4"
-  },
-  "meaning": "",
-  "prerequisites": [],
   "transcribed": true
  }
 ]
