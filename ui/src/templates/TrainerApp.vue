@@ -259,6 +259,12 @@ const drawing = ref(new Map<string, Drawn>());
 const reveal = ref(false);
 /** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
+/** In the carrier exercise of a ladder escape: the row of the ladder, whose cells the player paints. */
+let ladderRow = 0;
+/** The diagonal the ladder comes in by: the leftmost one painted on its rows, as ladders arrive from the left. */
+const entryDiagonal = computed(() => Math.min(...[...drawing.value]
+    .filter(([k, v]) => v === 'carrier' && Number(k.split(',')[1]) <= ladderRow)
+    .map(([k]) => k.split(',').map(Number).reduce((c, r) => c + r))));
 let wanted = new Map<string, Drawn>();
 const drawRings = ref(new Map<string, string>());
 
@@ -304,13 +310,17 @@ const start = async (t: Task) => {
     }
     drawRings.value = new Map();
     given.value = new Map();
+    ladderRow = 0;
     if (t.kind === 'draw') {
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map();
         message.value = `Draw ${t.card.name}: tap a cell once for the carrier (the empty cells the template needs), twice for a red stone; drag to colour several.`;
     } else if (t.kind === 'carrier') {
         const { position, region, start } = setup.value;
-        const entry = t.card.kind === 'template' ? [] : region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
+        const plus = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
+        // How far before the escape the ladder arrives is the point of an escape: the player paints the + cells too.
+        if (t.card.kind === 'escape') ladderRow = plus.length;
+        const entry = t.card.kind === 'template' || ladderRow ? [] : plus;
         const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
         // A pivot's empty B, and a ladder creation template's arrowed cells: given, already painted.
         const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
@@ -326,7 +336,7 @@ const start = async (t: Task) => {
         drawHexes.value = [...blankBoard(setup.value), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map([...entry, ...lettered].map(h => [hexKey(h), 'carrier']));
         message.value = t.card.kind === 'escape'
-            ? 'Paint the cells this escape needs, around its stones, for a ladder coming in by the + cells: tap or drag.'
+            ? `Paint the cells this escape needs, around its stones, for a ladder coming in on row ${ladderRow}: tap or drag. The + cells show where your carrier lets it come in.`
             : t.card.kind === 'pivot'
             ? 'Paint the cells this pattern needs: tap or drag.'
             : t.card.kind === 'template'
@@ -1014,7 +1024,8 @@ const lookDraw = (h: Hex): CellLook => {
     const fill = v === 'carrier' ? 'carrier' : v ? 'red' : 'plain';
     const stone = given.value.get(k);
     const [up, down] = glyphs();
-    const label = v === 'up' ? up : v === 'down' ? down : v === 'stone' ? undefined : stone?.label;
+    const entry = v === 'carrier' && h.r <= ladderRow && h.c + h.r === entryDiagonal.value;
+    const label = v === 'up' ? up : v === 'down' ? down : v === 'stone' ? undefined : entry ? '+' : stone?.label;
     return { ...stone, fill: fixed(k) ? stone!.fill : fill, label, ring: drawRings.value.get(k) };
 };
 
