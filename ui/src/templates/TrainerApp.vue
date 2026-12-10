@@ -1016,6 +1016,13 @@ const SEE_ALSO: Record<string, string[]> = seeAlso;
 
 const lookDiagram = (h: Hex): CellLook => diagramLook(setup.value!, h);
 
+/** What the colours of a diagram mean. */
+const diagramKey = (s: Setup) => [
+    'Beige: the pattern\'s empty cells (a template\'s carrier)',
+    s.position.hexes.some(h => diagramLook(s, h).fill === 'off') && 'grey: outside it, Blue may own them',
+    s.position.edge && 'the red band: Red\'s edge',
+].filter(Boolean).join('; ') + '.';
+
 const diagramLook = (s: Setup, h: Hex): CellLook => {
     const k = hexKey(h);
     const inRegion = s.region.at(h) !== undefined;
@@ -1080,6 +1087,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             <template v-if="task.kind === 'intro'">
                 <HexBoard :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" :sides="setup.position.sides" @tap="() => {}" />
                 <p>{{ task.card.note }}</p>
+                <p class="small">{{ diagramKey(setup) }}</p>
                 <p v-if="task.card.prerequisites.length" class="small">
                     Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
                 </p>

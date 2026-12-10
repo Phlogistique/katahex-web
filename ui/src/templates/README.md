@@ -73,6 +73,9 @@ learned, seen in a review, is not affected.
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
 once the player passes one of its exercises. Reading the introduction and leaving does not count.
 
+**Introduction.** Under the card's note, the introduction says what the diagram's colours mean:
+beige for the pattern's empty cells, grey for cells outside it, the red band for Red's edge.
+
 ## Files
 
 All under `ui/src/templates/` unless noted.
