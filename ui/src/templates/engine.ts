@@ -83,8 +83,9 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
 const patternsOf = (cards: Card[]): Pattern[] => cards
     .filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id))
     .map(lemmaOf).filter(p => p !== null);
+let full: Pattern[] | undefined;
 /** What the full solver knows: templates proven only offline have no card, but are lemmas too. */
-export const allPatterns = () => patternsOf([...CARDS, ...SILENT_ESCAPES, ...[...PROVEN_OFFLINE].map(id => problemById.get(id)!)]);
+export const allPatterns = () => full ??= patternsOf([...CARDS, ...SILENT_ESCAPES, ...[...PROVEN_OFFLINE].map(id => problemById.get(id)!)]);
 
 /** A card as a pattern for the chain finder, if it is a pivot, a ladder escape or a template that connects all its stones, not stones joined outside it. */
 export const lemmaOf = (card: Card): Pattern | null => {

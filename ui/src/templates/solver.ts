@@ -1159,17 +1159,4 @@ export class Solver {
         }
         return Math.max(...nodes.map(node => dist[node]));
     }
-
-    /** The cells where `mover` can play and win. */
-    winningMoves(state: Uint8Array, mover: typeof RED | typeof BLUE): number[] {
-        const result: number[] = [];
-        for (let i = 0; i < state.length; i++) {
-            if (state[i] !== EMPTY) continue;
-            const s = state.slice();
-            s[i] = mover;
-            const redWins = this.redWins(s, mover === RED ? BLUE : RED);
-            if (redWins === (mover === RED)) result.push(i);
-        }
-        return result;
-    }
 }

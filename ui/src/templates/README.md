@@ -664,7 +664,7 @@ templates that connect it, which explains little.
   - A pivot can be used as a link when both A and B already have full connections to one Red group
     (this would also cover parallel escapes). A sente pivot (their Proposition 6.5) lets B need only
     a one-move connection, and adding one cell between A and B makes any pivot sente (6.6).
-  - `pivots.ts` checks their pivoting (Definition 6.1) and sente pivoting (6.4) directly, with a
+  - `scripts/pivots.ts` checks their pivoting (Definition 6.1) and sente pivoting (6.4) directly, with a
     search of its own; `scripts/check-pivots.ts` runs it on every stored pivot (150 s each).
     Every pivot it decides is pivoting in their sense, so the weak goal hides no wrong card:
     pivot II, pivot III (a), 3rd row (b), 4th row (a), (b) and (c), the pivoting ladder creation
