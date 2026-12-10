@@ -282,9 +282,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   joins A's group. Pivots are never Blue walls. The known solver uses the pivots the player
   learned.
 - **Ladders as links:** a red stone on rows 2 to 5 joins the edge if a ladder from it runs
-  through empty columns into a proven ladder escape. On rows 2 and 3 the ladder may have any
-  length (`ladders.ts` explains why); on rows 4 and 5 it must start at most 2 columns before the
-  escape's ladder stone. The known solver uses the escapes the player learned.
+  through empty columns into a proven ladder escape. The ladder may have any length
+  (`ladders.ts` explains why), except into 5th row escapes 6 and 7: there it must start at most 2
+  columns before the escape's ladder stone. The known solver uses the escapes the player learned.
   Instances are indexed by their first stone.
 - **Blue's mustplay:** after each Red move that would connect outright, Blue must answer inside
   that threat's area (the move plus its carrier). The intersection of all those areas is Blue's
@@ -579,12 +579,16 @@ templates that connect it, which explains little.
   escape is now proven with a 3rd row ladder stone in its ladder stone's column and in the column
   before, and with a 2nd row ladder stone in the column before, with the 3rd row above it empty.
   All 21 hold.
-- **Higher rows:** on the 4th and 5th rows Blue can drop the ladder on any row below the block,
-  and after a drop on the 1st row one of Red's winning moves keeps pushing on the 4th row, leaving
-  Blue's stone where the ladder's cells must be empty. No argument for any length was found, so
-  each escape is proven with the ladder starting 0, 1 and 2 columns before its ladder stone, and
-  is a link for those lengths only. All 15 4th row escapes hold, and 5th row escapes 1 to 7; 5th
-  row escape 8 is not proven within 200,000 positions.
+- **Higher rows:** on the 4th and 5th rows Blue can drop the ladder on any row below the block.
+  Selinger's theorems 8 and 9 reduce a ladder of any length to a few proof positions
+  (`ladders.ts`). All 15 4th row escapes hold. 5th row escapes 1 to 5 hold in theorem 9's 7
+  positions. Escapes 6 and 7 hold for 5th row ladders starting 0 to 2 columns before, but Blue
+  wins when the ladder drops to the 2nd row (escape 6), or to any lower row (escape 7). Starting
+  the dropped ladders further back (theorem 11) does not change a 2nd row ladder, so they are
+  links for those 3 lengths only. 5th row escape 8 is not proven within 200,000 positions.
+- **Selinger's L_5** needs empty, behind the ladder stone, rows 1 to 3 of the first two columns,
+  rows 1 and 2 of the third and row 1 of the fourth. With row 3 of the third column instead of
+  row 1 of the fourth, Blue wins when a ladder arrives at 5th row escape 8.
 - **Parallel ladder escapes** need two ladder stones advancing together and an "either one"
   goal; the catalogue texts also say some only work at distance 2 or more.
 - **Demer and Selinger, "On 3-terminal positions in Hex" (arXiv:2507.08247).**
