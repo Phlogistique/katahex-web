@@ -809,6 +809,12 @@ const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[], marks: S
 const checkCarrier = (took: number) => {
     const missing = [...wanted].filter(([k, v]) => drawing.value.get(k) !== v).map(([k]) => k);
     const extra = [...drawing.value.keys()].filter(k => !wanted.has(k));
+    const stone = (v?: Drawn) => v !== undefined && v !== 'carrier';
+    if (missing.length && !extra.length && missing.every(k => stone(wanted.get(k)) && stone(drawing.value.get(k)))) {
+        drawRings.value = new Map(missing.map(k => [k, MISSED]));
+        message.value = 'Right cells, but the stones ringed in orange need another mark: tap a stone to change its mark, then Check again.';
+        return;
+    }
     drawRings.value = new Map([...missing.map(k => [k, '#1a9850'] as const), ...extra.map(k => [k, '#d73027'] as const)]);
     if (!missing.length && !extra.length) {
         message.value = 'Correct.';
