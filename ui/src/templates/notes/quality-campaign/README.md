@@ -104,8 +104,16 @@ point to the judges' scratch scripts, which are not kept.
   catalogue migration lands:
   - the trainer drills only the hard intrusions, grouped by answer, and a card with none keeps its
     drawing and one spot check;
-  - a card whose depth goes past 3 non-obvious answers in a row becomes reference only (catalogue
-    and proof page, no defence items);
+  - a card whose depth goes past 3 non-obvious answers in a row goes to the end of the queue. The
+    lead first proposed making it reference only; the owner's rule: a template is useless if the
+    player cannot defend it, so a card nobody can learn to defend is not worth learning, and moves
+    to the very end;
+  - the card order rests on three measures: ease of learning (this measure), occurrence in real
+    games (`data/occurrence.json`) and usefulness for proving other templates. A first usefulness
+    count is how many cards' `see-also.json` entries name a card: fork 63, III1b 47, ziggurat 42,
+    III2c 25, III2d 20, pivot II 19, 2nd row escape 2 18; everything else 16 or less. Another session
+    ("Pedagogical approach discussion") owns the order in `cards.ts`; this campaign supplies the
+    measures;
   - the ladder area gets its own card per row, since every hard intrusion of an escape lies there;
     this belongs to the ladder work.
   The measure is generous in places (it credits forks through templates) and strict in others (it
