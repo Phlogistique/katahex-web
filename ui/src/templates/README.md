@@ -387,6 +387,9 @@ solver already does; it missed a threat built on a larger template.
   answer the trainer says so at once, and rings the right answers when the warm-up ends.
 - A thin bar at the bottom of the page shows the solver working: the warm-up's progress, or a
   sliding segment for other calls. It appears only after 0.3 s, so quick calls do not flash it.
+- Listing a session's exercises takes the solver up to 5 s (David King a6-10): a banner says
+  "Preparing the exercises..." meanwhile. A defence or puzzle shows its instruction at once, and
+  takes answers once the solver has loaded the card (2.6 s on Tom's move).
 - IV1a: worst answer under 0.5 s. IV1b: about 0.6 s. Tom's move: every first move decided in 4 to
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.

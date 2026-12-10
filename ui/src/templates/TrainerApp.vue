@@ -145,32 +145,32 @@ const shuffle = <T,>(list: T[]) => {
 /** The card a session introduces for the first time: failing one of its exercises sends it back. */
 let learning: Card | null = null;
 
-const learn = async (card: Card) => {
+/** While the solver lists a session's exercises: up to a few seconds. */
+const preparing = ref(false);
+
+const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
+    if (preparing.value) return;
+    preparing.value = true;
     learning = card;
     await call('forget');
-    queue.value = [{ card, kind: 'intro' }, ...await tasksOf(card)];
+    queue.value = await tasks();
+    preparing.value = false;
     advance();
 };
 
-const practise = async (card: Card) => {
-    learning = null;
-    await call('forget');
-    queue.value = await tasksOf(card);
-    advance();
-};
+const learn = (card: Card) => prepare(card, async () => [{ card, kind: 'intro' }, ...await tasksOf(card)]);
 
-const reviewDue = async () => {
-    learning = null;
-    await call('forget');
+const practise = (card: Card) => prepare(null, () => tasksOf(card));
+
+const reviewDue = () => prepare(null, async () => {
     const due = new Set(dueItems.value);
     const tasks: Task[] = [];
     for (const card of CARDS) {
         if (!itemsOf(card).some(id => due.has(id))) continue;
         tasks.push(...(await tasksOf(card)).filter(t => t.item && due.has(t.item)));
     }
-    queue.value = tasks;
-    advance();
-};
+    return tasks;
+});
 
 const advance = () => {
     const next = queue.value.shift();
@@ -292,10 +292,6 @@ const start = async (t: Task) => {
     }
     drawRings.value = new Map();
     given.value = new Map();
-    if (t.kind === 'defend' || t.kind === 'solve') {
-        await call('open', t.card.id, knownIds(), t.arrival);
-        lemmas.value = await call('lemmas');
-    }
     if (t.kind === 'draw') {
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map();
@@ -372,6 +368,13 @@ const start = async (t: Task) => {
         killer = killerOf(t.card.hexboard, setup.value);
         targets.value = new Set(targetsOf(setup.value));
         playBlueKill();
+    }
+    if (t.kind === 'defend' || t.kind === 'solve') {
+        // The instruction shows at once; the board takes no answer until the solver has the card.
+        busy.value = true;
+        await call('open', t.card.id, knownIds(), t.arrival);
+        lemmas.value = await call('lemmas');
+        busy.value = false;
     }
     shownAt = performance.now();
     // Solve the position while the player thinks: the solver keeps what it proves, so judging
@@ -1100,6 +1103,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             <p v-if="sentBack">This card goes back among the cards to learn.</p>
             <p v-if="finished"><button @click="advance">Next</button></p>
         </template>
+        <p v-if="preparing" class="preparing">Preparing the exercises...</p>
         <div v-if="solverWork.calls || solverWork.answers" class="solver-bar"
             :class="{ unknown: !solverWork.answers }"
             :style="solverWork.answers ? { width: `${100 * solverWork.answers.done / solverWork.answers.total}%` } : {}" />
@@ -1110,6 +1114,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
 .setting { display: block; margin-top: 0.5em; }
 .busy { color: #777; }
 /* While the solver works. Hidden for the first 0.3 s, so that quick calls do not flash it. */
+.preparing { position: fixed; top: 0.5rem; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.4rem 0.9rem; border-radius: 6px; background: #333; color: white; white-space: nowrap; }
 .solver-bar { position: fixed; left: 0; bottom: 0; height: 3px; background: #d0312d; opacity: 0; animation: solver-show 0s 0.3s forwards; }
 .solver-bar.unknown { width: 30%; animation: solver-show 0s 0.3s forwards, solver-slide 1.2s linear infinite; }
 @keyframes solver-show { to { opacity: 0.6; } }
