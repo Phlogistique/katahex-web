@@ -1,0 +1,77 @@
+# Quality campaign: decisions and insights
+
+In December 2026 the owner asked Claude to run a quality campaign on the template trainer, hands
+off: judge subagents review one aspect each, fixer subagents act on their reports, and the lead
+records here what was decided and why. These notes are a trace of the reasoning, not rules: a
+later reader who finds a reason wrong should change the decision.
+
+The `judge-*.md` files are the judges' first reports, kept as written. Paths under `/tmp` in them
+point to the judges' scratch scripts, which are not kept.
+
+## Method
+
+- **Six judges:** solver architecture, solver soundness, catalogue, user experience, tests, and
+  the theory behind the solver's ladder and other "at a distance" reasoning.
+- **Fixers work in their own git worktree** and do not push; the lead reviews, cherry-picks onto
+  `main` and pushes. Two fixers never edit the same file at the same time when it can be avoided.
+- **The owner's suspicions were given to the judges as leads to check, not conclusions.**
+
+## Findings that changed the plan
+
+- **The solver is sound as far as anyone checked.** The soundness judge compared it with a
+  minimax that knows no templates on about 40,000 positions and found no disagreement. The owner
+  expected many soundness bugs; none was found. The weak point is the checks themselves:
+  `checkProof` settled positions with the same static rules it was meant to check, and
+  `test-solver.ts` used the solver's own chain finder to decide ladder goals. So the first solver
+  work is making the checks independent, before any refactor, so that the refactor is checked.
+- **The distance reasoning under-claims rather than over-claims.** The ladder theory judge found
+  every distance lemma sound, but escapes are proven one column further back than Selinger's
+  convention, 5th row escapes 6 and 7 are limited to short distances that Theorem 11 does not
+  require, and higher-row escapes never serve lower-row ladders.
+- **Only three kinds of lemma reach the solver:** plain connections, pivots, ladder escapes.
+  Ladder creation templates, switchbacks (except as pivots), foldbacks, multi-arrow templates and
+  flank templates do not. This confirms the owner's suspicion.
+- **The catalogue's syntax is uniform but its meaning is not in the data.** About ten symbols
+  change meaning with the category, and the code reads the meaning from category names and
+  regular expressions. Decision: give each entry an explicit statement that the code reads.
+- **Nothing ran the tests.** CI only built and deployed. Decision: a fast tier gates the deploy,
+  the slow checks run in a manual workflow.
+- **One real bug:** a lemma that replaced a less general one was never placed by solvers built
+  earlier (fixed in `6cf03da`).
+
+## Decisions
+
+- **Push straight to `main`.** The repository's `CLAUDE.md` says so; it wins over the session's
+  default of a feature branch.
+- **"Red gets both ladders" stays a static pattern, not a connection.** The lead first proposed
+  defining a ladder creation template by composition (template, then any ladder, then any escape,
+  is a connection). The owner rejected it, rightly, for two reasons:
+  - composition with one escape cannot tell "Red gets both ladders" from "Red picks the side";
+    "both" means Red holds both ladders, so that an escape appearing later on either side can be
+    used;
+  - a ladder should be defined by a pattern (like Selinger's L_k), proven to arise; using
+    connections to prove the nature of a ladder is not constructive enough.
+
+  Open: two L_k with Blue to move are already a connection on row 2, so "both" cannot mean two
+  live ladders there. Today's goal (one L_k, and on the other side one red move away from one)
+  lets Blue kill the second ladder by giving up a tempo (line found on 4th row (b)). An
+  experiment is measuring which shaded-alike templates hold under the strict definition.
+- **The learning-failure rule stays for now.** One slip resets a card being learned, which is
+  harsh when a card has 19 to 51 exercises. The owner's view: the real problem is that a human
+  cannot learn a 51-step proof; the trainer should teach only what a player cannot work out at
+  the board, and some proven templates are unlearnable. So the fix is to shrink what is drilled,
+  not to soften the rule.
+- **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
+  overriding them.
+
+## Insights
+
+- **The point of the solver is compact proofs.** It exists to find proofs small enough for a
+  human to learn. Ideas for that, not started:
+  - group Blue's intrusions by a Red answer that covers them all ("if Blue plays in this area,
+    answer here");
+  - drop intrusions whose answer a well-defined naive player finds alone;
+  - rank cards by what is left: drill the defence, drill only recognition, or keep as reference.
+- **A learned model could guide the search toward simple proofs.** The owner suggested training
+  a model whose intuition steers the solver to the simplest proofs. A separate project.
+- **Bridge ladders need regions with two edges**, so they come last among the ladder concepts.
