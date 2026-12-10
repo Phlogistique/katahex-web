@@ -112,7 +112,7 @@ export class PivotChecker {
         const narrow = (solver: Solver, t: number) => {
             const u = s.slice();
             u[t] = RED;
-            const area = solver.connected(u) ? [] : solver.chain(u)?.carrier;
+            const area = solver.connection(u)?.carrier;
             if (area) must = new Set([...must].filter(m => m === t || area.includes(m)));
         };
         for (const t of [...must]) narrow(this.onA, t);

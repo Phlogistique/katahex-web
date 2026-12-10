@@ -205,8 +205,7 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const walk = (t: Uint8Array, mover: Colour) => {
             if (seen.has(key(t) + mover)) return;
             seen.add(key(t) + mover);
-            if (solver.connected(t)) return solver.exposed(t).forEach(i => cells.add(i));
-            const chain = solver.chain(t);
+            const chain = solver.connection(t);
             if (chain) return chain.carrier.forEach(i => cells.add(i));
             const moves = expand(t, mover);
             const m = mover === RED ? proof[diff(s, t)] : undefined;

@@ -470,14 +470,14 @@ export class Solver {
         });
     }
 
-    /** Once Red is connected: the empty clear cells of what it reached, where Blue still undoes it. */
-    exposed(state: Uint8Array): number[] {
-        return [...new Set(this.reached(state).flatMap(({ clear }) => clear.filter(i => state[i] === EMPTY)))];
-    }
-
-    /** Once Red is connected: how, as a chain whose only link is the ladder's empty clear cells, if any. */
-    reachedChain(state: Uint8Array): Chain {
-        const open = this.exposed(state);
+    /**
+     * How Red is connected: by stones, the chain's only link then being the empty clear cells of
+     * what it reached, where Blue still undoes it; or else by a chain (see `chain`). Null if not.
+     */
+    connection(state: Uint8Array, maxLinks = 4): Chain | null {
+        const reached = this.reached(state);
+        if (!reached.length) return this.chain(state, maxLinks);
+        const open = [...new Set(reached.flatMap(({ clear }) => clear.filter(i => state[i] === EMPTY)))];
         return { carrier: open, links: ladderLinks(open) };
     }
 
@@ -960,7 +960,7 @@ export class Solver {
         if (toMove === RED) {
             for (const m of empties) {
                 s[m] = RED;
-                const wins = this.connected(s) || this.chain(s) !== null;
+                const wins = this.connection(s) !== null;
                 s[m] = EMPTY;
                 if (wins) return true;
             }
@@ -991,7 +991,7 @@ export class Solver {
         const hits = new Map<number, number>();
         for (const m of empties) {
             s[m] = RED;
-            const threat = this.connected(s) ? this.exposed(s) : this.chain(s)?.carrier;
+            const threat = this.connection(s)?.carrier;
             s[m] = EMPTY;
             if (threat === undefined) continue;
             const area = new Set([m, ...threat]);

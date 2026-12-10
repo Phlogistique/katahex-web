@@ -423,7 +423,7 @@ export class CardEngine {
         const record = (lemma: Omit<Lemma, 'number'>) => {
             const canonical = this.canonical(lemma.stones, lemma.carrier);
             const known = this.knownSolver([lemma.ends]);
-            const isKnown = () => known.connected(canonical) || known.chain(canonical) !== null;
+            const isKnown = () => known.connection(canonical) !== null;
             if (isKnown()) return;
             for (const [one, two] of splits-- > 0 ? this.cuts(lemma) : []) {
                 record(one);
@@ -545,8 +545,7 @@ export class CardEngine {
     }
 
     private settled(known: Solver, state: Uint8Array): Known {
-        if (known.connected(state)) return { chain: known.reachedChain(state), mustplay: [], fork: null, split: null };
-        const chain = known.chain(state);
+        const chain = known.connection(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats = this.threatsOf(known, state);
         const direct = threats.filter(t => !t.chain.links.length);
@@ -562,7 +561,7 @@ export class CardEngine {
             if (state[m] !== EMPTY) continue;
             const s = state.slice();
             s[m] = RED;
-            const threat = known.connected(s) ? known.reachedChain(s) : known.chain(s);
+            const threat = known.connection(s);
             if (threat) threats.push({ move: m, chain: threat });
         }
         return threats;

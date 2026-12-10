@@ -35,7 +35,7 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
     const threat = (s: Uint8Array, m: number) => {
         const t = s.slice();
         t[m] = RED;
-        return solver.connected(t) ? { carrier: [], links: [] } : solver.chain(t);
+        return solver.connection(t);
     };
     const seen = new Set<string>();
     const walk = (s: Uint8Array, mover: Colour) => {
@@ -44,8 +44,7 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
         seen.add(key);
         const moves = expand.call(solver, s, mover);
         if (moves === true) {
-            if (solver.connected(s)) return;
-            const chain = solver.chain(s);
+            const chain = solver.connection(s);
             if (chain) return add(chain);
             const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => ({ m, chain: threat(s, m) })).filter(t => t.chain);
             if (mover === RED) return add(threats[0].chain);

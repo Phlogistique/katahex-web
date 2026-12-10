@@ -80,14 +80,13 @@ const replay = (game: Game) => {
 
 /** The proof's links if the player wins by the static rules, else null. */
 const proof = (solver: Solver, s: Uint8Array, empties: number[], toMove: boolean): Chain['links'] | null => {
-    if (solver.connected(s)) return [];
-    const chain = solver.chain(s, MAX_LINKS);
+    const chain = solver.connection(s, MAX_LINKS);
     if (chain) return chain.links;
     let must = new Set(empties);
     const links: Chain['links'] = [];
     for (const m of empties) {
         s[m] = RED;
-        const threat = solver.connected(s) ? { carrier: [], links: [] } : solver.chain(s, MAX_LINKS);
+        const threat = solver.connection(s, MAX_LINKS);
         s[m] = EMPTY;
         if (!threat) continue;
         if (toMove) return threat.links;
