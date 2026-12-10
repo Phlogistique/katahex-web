@@ -148,11 +148,15 @@ let learning: Card | null = null;
 
 /** While the solver lists a session's exercises: up to a few seconds. */
 const preparing = ref(false);
+/** The exercises graded in the last session, and those passed. */
+const graded = ref({ done: 0, passed: 0 });
+const learnedCount = computed(() => CARDS.filter(card => introduced.value.has(card.id)).length);
 
 const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     if (preparing.value) return;
     preparing.value = true;
     learning = card;
+    graded.value = { done: 0, passed: 0 };
     await call('forget');
     queue.value = await tasks();
     preparing.value = false;
@@ -411,6 +415,7 @@ const finish = (grade: Grade | null) => {
     finished.value = true;
     const t = task.value!;
     if (t.item && grade !== null) {
+        graded.value = { done: graded.value.done + 1, passed: graded.value.passed + (grade >= 3 ? 1 : 0) };
         const next = { ...items.value };
         for (const item of [t.item, ...alsoSettled]) next[item] = review(next[item], grade);
         items.value = next;
@@ -1020,6 +1025,10 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <a href="https://www.hexwiki.net">HexWiki</a>, <a href="https://www.drking.org.uk/hexagons/hex/templates.html">David King</a>
                 and <a href="https://www.mseymour.ca">Matthew Seymour</a>.
                 <a href="catalogue.html">The list of templates</a> shows how often each occurs in real games, and its proof.
+            </p>
+            <p class="small">
+                <template v-if="graded.done">Last session: {{ graded.passed }} of {{ graded.done }} exercises passed.</template>
+                {{ learnedCount }} of {{ CARDS.length }} cards learned.
             </p>
             <p class="actions">
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
