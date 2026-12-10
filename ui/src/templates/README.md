@@ -19,11 +19,11 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Draw (templates).** The player paints the template's stones and carrier, by tap or by drag. On
   a drag, every cell the finger crosses takes the state of the first cell touched. Only the bridge,
   edge template II, the ziggurat, the wheel, the crescent and the trapezoid are drawn whole, because
-  their names say their shape and a name like IV2c does not. Every other template has two items,
-  both given the edge, the name, the goal sentence (see "Goals") and a ladder creation template's
-  arrowed cells: given the stones, the player paints the carrier; given the carrier, the player
-  places the stones, and if the goal does not name every stone, marks the ones it names with an
-  arrow by tapping a stone again.
+  their names say their shape and a name like IV2c does not. Every other template is drawn half
+  given, one way or the other at random each time, with the edge, the name, the goal sentence (see
+  "Goals") and a ladder creation template's arrowed cells: given the stones, the player paints the
+  carrier; given the carrier, the player places the stones, and marks the arrowed ones by tapping a
+  stone again (a third time for the other side, on an interior template).
   A drawing that is not the card's template but connects is not a mistake: the trainer says which
   template it is, or "not minimal" if it holds the card's template or another one with spare cells,
   or else asks the solver whether Red connects in it, and the player tries again.
@@ -41,11 +41,12 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Sequence.** The player replays a numbered line.
 - **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
   cells, or the cells of a fork).
-- **Carrier.** For ladder patterns, and for templates the solver cannot prove, the stones are given
-  and the player paints the region the pattern needs. For ladder escapes the `+` cells (where the
-  ladder arrives) are given and the player draws the stones too: giving both the `+` cells and the
-  stones would give the answer away. After a mistake the trainer shows the expected answer, with
-  missed cells ringed in green and extra cells in red.
+- **Carrier.** For ladder patterns, the stones are given and the player paints the region the
+  pattern needs. A ladder escape is drawn half given like a template, one way or the other at
+  random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
+  the carrier; given the carrier, the player places the stones and marks ↓ the ones already
+  connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
+  ringed in green and extra cells in red.
 - **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells and the player
   answers so that Blue's stone is dead, until no Blue move there needs an answer.
 
@@ -141,6 +142,8 @@ Decisions about the data:
 - **David King's a5-17 lost cell c5.** King's diagram marks it as needed, but the solver proves
   Red connects with a Blue stone there, also without the OR rule, in a proof of 133 positions
   that check-proofs.ts accepts.
+- **Arrows are written in HexWiki's syntax**, `arrow(12):c1`, in every diagram: 35 diagrams wrote
+  them as the symbol, `↑:c1` or `→:(b1 b2)`.
 - **Duplicates of hand-written cards were removed** (21 entries) and their prerequisites point at
   the written ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
@@ -183,13 +186,19 @@ Today the trainer has 241 cards: 141 templates (25 of them ladder creation templ
 
 The goal is what the solver checks, and what the template's note says first (`goalText`):
 
+A template proves a connection between two opposite sides. An arrow on a red stone says which side
+that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘,
+↙) the other one. The stones of one side are one group: `regionOf` joins them in the solver's
+region. The goal is to connect the two sides.
+
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
   edge." The owner decided this reading for multi-stone templates without an arrow.
-- **One arrow:** that stone must reach the edge. "Connect the stone marked ↑ to the edge; keep the
-  other red stones connected too if you can."
-- **Several arrows:** at least one of them, and Blue's play decides which. "Connect at least one of
-  the stones marked ↑ to the edge."
-- **No edge:** "Connect all the red stones to each other."
+- **Arrows:** the stones marked ↑ must reach the edge, the other stones are helpers. "Connect the
+  stone marked ↑ to the edge; keep the other red stones connected too if you can." With several ↑,
+  "Connect the stones marked ↑, joined outside the diagram, to the edge."
+- **No edge:** "Connect all the red stones to each other", or with arrows, one side to the other:
+  "Connect the stone marked ↑ to the stone marked ↓" (King's bridge templates), "the stone marked
+  ↖ to the stone marked ↘" (the hammock).
 - **Pivot:** A reaches the edge, or B does after Red plays there: `[[A, EDGE], [B, EDGE]]`.
 - **Ladder creation:** the stones reach the edge, or Red gets a ladder along the arrowed cells
   (next section).
@@ -197,12 +206,10 @@ The goal is what the solver checks, and what the template's note says first (`go
 If an answer loses but keeps one stone connected, the trainer says it is a failure because only
 one of the stones is connected.
 
-**Three kinds of multi-stone goal.** "Every stone connected" and "one stone connected, Red
-chooses" are the same thing: if Red can pick the stone before Blue plays, that stone connects
-whatever Blue does. "One stone connected, Blue's play decides which" is different. About 13 edge
-templates, the 19 pivots and the parallel ladder escapes have it. They are trained. Such templates
-are left out of the chain finder's library, because "A or B reaches the edge" does not join one
-fixed group to the edge; pivots are links only when B joins A's group (see the solver).
+Templates with several stones on one side are left out of the chain finder's library: they join
+those stones to the other side only if the stones are already one group, which a pattern cannot
+say. A stone marked ↓ in an edge diagram is already connected to the edge: only ladder escapes have
+one, and `escapeOf` (`ladders.ts`) grounds it.
 
 ## Ladder creation templates
 
@@ -222,9 +229,7 @@ ladder stone may stand:
   pushes to the next cell. This is how Red still gets the ladder when Blue blocks under the stone
   first (4th row (a), against d3).
 
-The ladder stone may be joined by templates, as long as their carriers avoid the clear cells. The
-stones marked ↑ are connected upwards, outside the diagram, so the solver's region joins them into
-one group (`regionOf`).
+The ladder stone may be joined by templates, as long as their carriers avoid the clear cells.
 
 With a ladder on each side, HexWiki's shading says who decides (`bothLadders`):
 
@@ -294,6 +299,7 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - **Blue walls (`walls.ts`):** Blue cuts a stone from the edge if it joins the outside on the
   stone's left to the outside on its right without crossing the line above the stone. Red's
   templates, swapped to Blue, chain those walls. Placements are indexed by their first stone.
+  A stone joined to another outside the region gets no wall: cutting it alone cuts nothing.
 - **Stored proofs:** `proofOf` gives the winner's move in every position the proof reaches, keyed
   by the difference from the start position. `checkProof` replays it: the winner plays the stored
   moves, the loser tries every move the static mustplay leaves open, and leaves are settled by the
