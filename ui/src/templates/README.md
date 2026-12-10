@@ -92,7 +92,8 @@ All under `ui/src/templates/` unless noted.
   introductions, every exercise, the defence loop.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
   sortable by how often each is needed or attacked in real games, and by how often it is part of
-  the first static proof of a won game (see "Templates in real games").
+  the first static proof of a won game (see "Templates in real games"). Cells patterns show no
+  rates: they connect nothing.
 - **`ProofApp.vue`** is the proof page (see "Proof page"); `catalogue.ts` mounts it for
   `catalogue.html#proof/<id>`. **`explained.ts`** loads its data. `page.css` holds the styles the
   three pages share.

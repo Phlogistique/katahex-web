@@ -43,7 +43,8 @@ const rows = computed(() => {
     const list = [...problemById.values()]
         .filter(card => !category.value || card.category === category.value)
         .map(card => {
-            const counts = occurrence.patterns[card.id];
+            // A cells pattern connects nothing: its counts are its diagram's (Fork's are the ziggurat's).
+            const counts = card.kind === 'cells' ? undefined : occurrence.patterns[card.id];
             return {
                 card,
                 needed: rate(counts?.needed, occurrence.games),
