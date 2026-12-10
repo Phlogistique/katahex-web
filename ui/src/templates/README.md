@@ -50,7 +50,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   the carrier; given the carrier, the player places the stones and marks ↓ the ones already
   connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
   ringed in green and extra cells in red.
-- **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells and the player
+- **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells, shaded red, and the player
   answers so that Blue's stone is dead, until no Blue move there needs an answer.
 
 ### Grades

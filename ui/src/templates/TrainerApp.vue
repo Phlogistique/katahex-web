@@ -367,6 +367,7 @@ const start = async (t: Task) => {
         message.value = /\bFind\b/.test(t.card.note ?? '') ? t.card.note! : `${t.card.note ?? ''} ${ask}`;
     } else if (t.kind === 'kill') {
         killer = killerOf(t.card.hexboard, setup.value);
+        targets.value = new Set(targetsOf(setup.value));
         playBlueKill();
     }
     shownAt = performance.now();
@@ -420,6 +421,8 @@ const defenceGrade = () => Math.min(gradeOf(mistakes, average(seconds), 2), wast
 
 const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
 
+/** A diagram's red shading. */
+const SHADE = '#f4a3a3';
 /** The ring of a cell the player should have marked. */
 const MISSED = '#f28e2b';
 const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
@@ -865,7 +868,7 @@ const playBlueKill = () => {
     next[killer.cellOf(blue)] = BLUE;
     state.value = next;
     lastBlue.value = killer.cellOf(blue);
-    message.value = 'Blue plays into cells Red can kill. Answer so that Blue\'s stone is dead.';
+    message.value = 'Blue plays into the shaded cells. Answer so that Blue\'s stone is dead.';
     shownAt = performance.now();
 };
 
@@ -927,7 +930,7 @@ const lookPlay = (h: Hex): CellLook => {
         fill: colour === RED ? 'red' : colour === BLUE ? 'blue' : 'carrier',
         label: played.value.get(i) ?? shownLabel,
         ring: rings.value.get(i),
-        tint: tints.value.get(i),
+        tint: tints.value.get(i) ?? (t.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
         dim: outside.value.has(i),
     };
     if (t.kind === 'cells' && marked.value.has(i) && !finished.value) look.ring = '#333';
@@ -976,7 +979,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
     return {
         fill: red ? 'red' : blue ? 'blue' : inRegion ? 'carrier' : 'off',
         label: label && !/^\d+$/.test(label) ? label : undefined,
-        tint: s.position.shades.get(k) === 'red' ? '#f4a3a3' : undefined,
+        tint: s.position.shades.get(k) === 'red' ? SHADE : undefined,
     };
 };
 </script>
