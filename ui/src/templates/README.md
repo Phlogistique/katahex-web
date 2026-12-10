@@ -373,7 +373,10 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   agrees with the solver on the start of 4th row (b) and four other ladder creation cards that
   Blue wins if the stones must touch.
 - A dominated answer always lost nothing: across 222 winning answers, 31 are flagged as dominated
-  and every dominating cell also wins.
+  and every dominating cell also wins. A ladder's clear cell is never flagged: the cell that
+  touches more leaves it to Blue, who may break the ladder there. This is a precaution: on the
+  ladder creation cards of up to 10 empty cells, with every way of adding up to 4 stones, the 1,631
+  clear cells it would have flagged all lost nothing.
 
 **The walls bug.** The walls picked the wrong side for outside cells when the outer edge runs
 slanted under the stone (irregular diagrams like "long span at the edge"), and reported a cut with

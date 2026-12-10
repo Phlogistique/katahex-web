@@ -5,7 +5,7 @@
 
 import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
-import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
+import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
 import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
 
@@ -260,8 +260,8 @@ export class CardEngine {
         this.full.fillDead(alive);
         if (alive[move] !== EMPTY) return 'dead';
         const { region, goal } = this.setup;
-        // A pivot's B: the goal wants a stone on this very cell.
-        if (goal.some(terminals => terminals.includes(move))) return null;
+        // A pivot's B wants a stone on this very cell, and a ladder's clear cell wants it not Blue's.
+        if (goal.some(terminals => terminals.includes(move) || terminals.includes(clear(move)))) return null;
         const group = redGroups(region, before);
         const touches = (cell: number) => new Set([
             ...region.nbrs[cell].filter(j => before[j] !== BLUE).map(j => before[j] === RED ? `g${group[j]}` : `${j}`),
