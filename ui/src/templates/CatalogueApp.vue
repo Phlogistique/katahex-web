@@ -55,7 +55,7 @@ const rows = computed(() => {
         });
     const key = sort.value;
     return key === 'name'
-        ? list.sort((a, b) => a.card.name.localeCompare(b.card.name))
+        ? list.sort((a, b) => a.card.name.localeCompare(b.card.name, 'en', { numeric: true }))
         : list.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1));
 });
 
