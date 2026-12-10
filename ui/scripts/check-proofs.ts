@@ -28,3 +28,4 @@ for (const [id, record] of Object.entries(proofs)) {
     failures += wrong.length;
 }
 console.log(Object.keys(proofs).length, 'templates,', failures, 'failures');
+process.exit(failures ? 1 : 0);
