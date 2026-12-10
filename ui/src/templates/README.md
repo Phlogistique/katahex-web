@@ -656,7 +656,7 @@ ladder stone.
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
   back.
 
-210 templates have a page (1.7 MB, about 6 minutes to write). The script skips the templates in
+210 templates have a page (1.7 MB, about 13 CPU hours to write: V1a, V2j, V2n and 5th row (c) take over 30 minutes each). The script skips the templates in
 `proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
 finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
