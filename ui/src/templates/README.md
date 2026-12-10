@@ -371,14 +371,15 @@ solver already does; it missed a threat built on a larger template.
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
 - V2g, V2h and V2j take up to 8 s for the first proof.
-- 45 catalogue templates and pivots are not proven within the trainer's budget: 30 edge templates
+- 44 catalogue templates and pivots are not proven within the trainer's budget: 29 edge templates
   (IV1c, IV2n, two stones on the fifth row and most of rows 5 to 7, 24 to 98 empty cells) and 15
   pivots (5th and 6th row, the two weak pivots, and two switchback templates). A full run skips
-  those with more than 40 empty cells. With 2,000,000 positions, 17 of them prove valid, from 3 s
-  (V1d) to 20 minutes (6th row pivot b): IV1c, IV2n, V1d, V2m, V2n, VI2a, two stones on the fifth
+  those with more than 40 empty cells. With 2,000,000 positions, 16 of them prove valid, from 3 s
+  (V1d) to 20 minutes (6th row pivot b): IV1c, IV2n, V1d, V2n, VI2a, two stones on the fifth
   row, 5th row pivots a and b, 6th row pivots b, e, g and h, the two weak pivots, and switchbacks
-  2-to-4 (6) and 3-to-5 (1). 5th row pivot c and 6th row pivots c, d and f are not proven within
-  2,000,000 positions (an hour to an hour and a half each). A 7x7 whole-board position ("Tom's
+  2-to-4 (6) and 3-to-5 (1). V2m then proves in 0.6 s, with those as lemmas. 5th row pivot c, 6th
+  row pivots a, c, d and f, and V2o are not proven within 2,000,000 positions (an hour to four
+  hours each). A 7x7 whole-board position ("Tom's
   move: bridge-first position") was still running after 15 minutes.
 
 ## How the trainer judges and shortens a defence
@@ -673,6 +674,9 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
 
       npx esbuild scripts/occurrence.ts --bundle --platform=node --outfile=/tmp/occurrence.cjs && node /tmp/occurrence.cjs playhex-games-2026-11-15.json.gz
 
+  `--humans` keeps only games between two humans and writes `data/occurrence-humans.json` (about a
+  minute).
+
 ## Templates in real games
 
 `data/occurrence.json` gives, for 300 cards and catalogue entries, how many of PlayHex's 566,016
@@ -696,6 +700,12 @@ Most attacked templates: ziggurat (69% of games), bridge (68%), edge template II
 templates and pivots on rows 2 to 5 are needed in most games: a stone there often cannot connect
 by template but can still get a ladder. Two catalogue entries never occur:
 `parallel-ladder-escape-3-5-b` and `switchback-template-2-to-4-8`.
+
+`data/occurrence-humans.json` counts only the 34,984 games between two humans (75% on 11x11
+against 87% overall, more on 14x14 and 19x19, and a bit shorter). The order barely changes at the
+top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked in 17% of human
+games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to 1.9 times as often.
+Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
 
 ## Findings from the minimality proofs
 

@@ -259,7 +259,9 @@ export class CardEngine {
         const alive = before.slice();
         this.full.fillDead(alive);
         if (alive[move] !== EMPTY) return 'dead';
-        const { region } = this.setup;
+        const { region, goal } = this.setup;
+        // A pivot's B: the goal wants a stone on this very cell.
+        if (goal.some(terminals => terminals.includes(move))) return null;
         const group = redGroups(region, before);
         const touches = (cell: number) => new Set([
             ...region.nbrs[cell].filter(j => before[j] !== BLUE).map(j => before[j] === RED ? `g${group[j]}` : `${j}`),

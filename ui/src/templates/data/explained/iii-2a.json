@@ -1,1 +1,1 @@
-{"root":"11000000","nodes":{"11000000":{"must":[],"threats":[],"groups":[],"chain":[{"pattern":"or","cells":[3,5,6,4,7,2]}]}}}
+{"root":"11000000","goals":[[[0,1,-1]]],"nodes":{"11000000":{"must":[],"threats":[],"groups":[],"chain":[{"pattern":"or","cells":[3,5,6,4,7,2]}]}}}

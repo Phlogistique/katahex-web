@@ -625,7 +625,7 @@ export class Solver {
      * A ladder joins its stone's group to the edge if the ladder runs, through empty cells, into
      * an escape: see ladders.ts for why. Each column the ladder crosses needs its cells on the
      * ladder's row and below; a ladder on row j also needs the cells below row j-1 in the j-2
-     * columns behind its stone.
+     * columns behind its stone (fewer on row 4, see ladders.ts).
      */
     private ladderLinks(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
@@ -650,7 +650,7 @@ export class Solver {
                     continue;
                 }
                 cells.push(...column(stone, 1));
-                for (let b = 1; b <= row - 2; b++) cells.push(...column(at(this.region.hexes[stone], b, step), 2));
+                for (let b = 1; b <= row - 2; b++) cells.push(...column(at(this.region.hexes[stone], b, step), row === 4 ? 1 + b : 2));
                 if (group[stone] !== n && cells.every(i => i !== -1 && state[i] !== BLUE)) {
                     result.push({ groups: [group[stone], n], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }

@@ -3,7 +3,8 @@
  *
  * A catalogue escape marks with + the column a ladder enters. Its proof positions add the ladder
  * stone on row k in the column before (the escape's ladder stone), the cells below it in its column
- * (where Blue blocks, and below), and the cells below row k-1 in the k-2 columns behind it. Blue
+ * (where Blue blocks, and below), and the cells below row k-1 in the k-2 columns behind it (on
+ * the 4th row, see below). Blue
  * moves first; Red connects the ladder stone.
  *
  * Why a ladder of any length into a proven escape connects (Solver.ladderLinks):
@@ -19,11 +20,14 @@
  *     with the 3rd row above it empty: Blue's drops closer to the escape happen inside the first
  *     two, and a drop further away reaches the third. A 2nd row ladder that reaches the escape's
  *     own column is not enough: there Red may need to climb back to the 3rd row earlier.
- *   - On the 4th and 5th rows, Blue can drop the ladder in more ways, and Red's winning answers
- *     can leave Blue's stones where a ladder needs empty cells, so the argument above does not
- *     carry over. These escapes are links only for ladders that start at most REACH columns
- *     before the escape's ladder stone: each such start is a proof position, so the proof covers
- *     every drop.
+ *   - On the 4th row, Selinger's theorem 8 (hexwiki.net/index.php/Theory_of_ladder_escapes):
+ *     an escape works at every distance if it works for ladders starting 0 to 6 columns before
+ *     the escape's ladder stone, with the cells of his L_4 empty: those are the proof positions.
+ *     L_4 is the columns between, the cells below the stone, rows 1-2 of the column behind it
+ *     and row 1 of the one behind that.
+ *   - On the 5th row, Blue can drop the ladder in more ways and there is no such theorem. These
+ *     escapes are links only for ladders that start at most REACH columns before the escape's
+ *     ladder stone: each such start is a proof position, so the proof covers every drop.
  */
 
 import type { Card } from './cards.js';
@@ -32,7 +36,7 @@ import { BLUE, EDGE, EMPTY, type Goal, type Pattern, RED, Region } from './solve
 import { positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
-/** How many columns before the escape's ladder stone a ladder on row 4 or 5 may start. */
+/** How many columns before the escape's ladder stone a ladder on row 5 may start. */
 const REACH = 2;
 
 export interface Escape {
@@ -65,12 +69,13 @@ export const escapeOf = (card: Card): Escape | null => {
     const column = (m: number) => rows(row).map(r => cell(m, r));
     // What a ladder stone m columns before needs empty (Solver.ladderLinks): the columns between,
     // the cells below it, and the cells below row k-1 in the k-2 columns behind it.
+    const behind = (b: number) => row === 4 ? row - 1 - b : row - 2;
     const needs = (m: number) => [
         ...rows(m).flatMap(i => column(i - 1)),
         ...rows(row - 1).map(r => cell(m, r)),
-        ...rows(row - 2).flatMap(b => rows(row - 2).map(r => cell(m + b, r))),
+        ...rows(row - 2).flatMap(b => rows(behind(b)).map(r => cell(m + b, r))),
     ];
-    const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows(REACH + 1).map(m => m - 1);
+    const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows((row === 4 ? 6 : REACH) + 1).map(m => m - 1);
     const positions = ladders.map(m => ({ red: [cell(m, row)], empty: needs(m) }));
     if (row === 3) positions.push({ red: [cell(1, 2), cell(2, 2)], empty: [...column(0), ...column(1), cell(2, 3)] });
     const window = [...new Map(positions.flatMap(p => [...p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
@@ -108,7 +113,7 @@ export const escapeOf = (card: Card): Escape | null => {
             helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
-            ladder: { row, step, down, reach: row > 3 ? REACH : Infinity },
+            ladder: { row, step, down, reach: row === 5 ? REACH : Infinity },
             grounded,
         },
     };
