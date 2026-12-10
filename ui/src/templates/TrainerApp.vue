@@ -364,7 +364,7 @@ const start = async (t: Task) => {
             : `${place}: tap a cell for a stone${mark}.`;
     }
     if (t.kind === 'carrier' || t.kind === 'stones' || t.kind === 'defend') {
-        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card)}` : t.card.note ?? '';
+        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card, t.arrival)}` : t.card.note ?? '';
     }
     if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;

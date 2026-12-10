@@ -709,7 +709,7 @@
    "visible": "area(c2,a4,f4,f1)",
    "contents": "R d2 arrow(12):f1"
   },
-  "claims": [{"connect": [["f1"], "edge"]}],
+  "claims": [{"connect": [["f1"], "edge"]}, {"connect": [["d2"], "edge"]}],
   "meaning": "Matthew Seymour's book calls it template G-4.",
   "prerequisites": [
    "ziggurat",
@@ -869,7 +869,7 @@
    "visible": "area(f1,b3,a4,f4)",
    "contents": "R b3 d2 arrow(12):f1"
   },
-  "claims": [{"connect": [["f1"], "edge"]}],
+  "claims": [{"connect": [["f1"], "edge"]}, {"connect": [["d2"], "edge"]}],
   "meaning": "",
   "prerequisites": [
    "edge-template-iii2e"
@@ -1126,7 +1126,7 @@
    "visible": "area(c3,a5,f5,f1)",
    "contents": "R d3 arrow(12):f1"
   },
-  "claims": [{"connect": [["f1"], "edge"]}],
+  "claims": [{"connect": [["f1"], "edge"]}, {"connect": [["d3"], "edge"]}],
   "meaning": "Matthew Seymour's book calls it template D-5a.",
   "prerequisites": []
  },
@@ -1141,7 +1141,7 @@
    "visible": "area(e1,a5,g5,g3,f1)",
    "contents": "R c3 arrow(12):e1"
   },
-  "claims": [{"connect": [["e1"], "edge"]}],
+  "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["c3"], "edge"]}],
   "meaning": "Matthew Seymour's book calls it template D-5b.",
   "prerequisites": []
  },
@@ -1156,7 +1156,7 @@
    "visible": "area(e1,a5,h5,h1)",
    "contents": "R arrow(12):e1 g1"
   },
-  "claims": [{"connect": [["e1"], "edge"]}],
+  "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["g1"], "edge"]}],
   "meaning": "Matthew Seymour's book calls it template L-5a.",
   "prerequisites": []
  },
@@ -1186,7 +1186,7 @@
    "visible": "area(a5,h5,h3,f1,e1)",
    "contents": "R arrow(12):e1 g2"
   },
-  "claims": [{"connect": [["e1"], "edge"]}],
+  "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["g2"], "edge"]}],
   "meaning": "",
   "prerequisites": []
  },

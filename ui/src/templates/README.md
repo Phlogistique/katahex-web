@@ -162,7 +162,9 @@ named as in the diagram:
 - `{ "find": ["b5", "c5"] }`: the answer of a cells card.
 
 Several claims are stated each on its own: Red connects either stone at its choice (two stones on
-the fifth row), or Red picks the side of its ladder. An entry without claims states nothing the
+the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
+so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
+in which an ↑ marks the claim's stone. An entry without claims states nothing the
 solver can check: numbered lines, corner and whole-board diagrams, flank and bolstered templates,
 the inferior cells with no marked cells, and the four ladder escape templates transcribed from
 HexWiki's "Ladder escape template" page, which mark no + cells.

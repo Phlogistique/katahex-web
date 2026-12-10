@@ -20,7 +20,7 @@ export interface Position {
     rows: number;
     /** The diagram's other board edges, with the visible cells along them: only its drawing shows them. */
     sides: { side: Side; hexes: Hex[] }[];
-    /** Labels from the diagram, by `hexKey`. */
+    /** Labels from the diagram, by `hexKey`; arrows mark the claim's stones, if it has helpers. */
     labels: Map<string, string>;
     /** Shading colours from the diagram, by `hexKey`. */
     shades: Map<string, string>;
@@ -92,9 +92,18 @@ export const positionOf = (card: Card, k = 0): Position => {
     if (!claim || !('connect' in claim)) return position;
     const at = (name: string) => hexOf(position, name);
     const joined = claim.connect.filter(group => group !== 'edge').map(group => group.map(at));
+    const terminals = new Set(joined.flat().map(hexKey));
+    const labels = new Map(position.labels);
+    if (position.red.length > terminals.size) {
+        for (const k of position.red.map(hexKey)) {
+            if (terminals.has(k) && !labels.has(k)) labels.set(k, '↑');
+            if (!terminals.has(k) && /^[↑↗↖]$/.test(labels.get(k) ?? '')) labels.delete(k);
+        }
+    }
     return {
         ...position,
         edge: claim.connect.includes('edge'),
+        labels,
         terminals: joined.flat(),
         joined,
         ...claim.pivot ? { pivot: at(claim.pivot) } : {},

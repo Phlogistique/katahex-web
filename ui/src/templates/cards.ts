@@ -123,9 +123,9 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 /** An entry's diagram as the attributes of a <hexboard> tag. */
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
-/** Which red stones a template's defence must connect, as the trainer judges it. */
-export const goalText = (card: Card): string => {
-    const { red, joined, terminals, edge, labels, ladders } = positionOf(card);
+/** Which red stones a template's defence must connect for its claim `k`, as the trainer judges it. */
+export const goalText = (card: Card, k = 0): string => {
+    const { red, joined, terminals, edge, labels, ladders } = positionOf(card, k);
     const named = (stones: Hex[], last = false) => {
         const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
         return stones.length > 1 ? `the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
@@ -139,7 +139,8 @@ export const goalText = (card: Card): string => {
             + (ladders.length > 1 ? ' Red gets both ladders: one, and the other too or one move away from it.'
                 : card.claims.length > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
     }
-    if (edge) return `Connect ${stones} to the edge${keep}.`;
+    const other = card.claims.length > 1 ? ' Red may connect another stone instead: each is a separate exercise.' : '';
+    if (edge) return `Connect ${stones} to the edge${keep}.${other}`;
     return arrows && joined.length > 1 ? `Connect ${named(joined[0])} to ${named(joined[1], true)}${keep}.` : 'Connect all the red stones to each other.';
 };
 
