@@ -701,7 +701,7 @@ proofs.
 
       npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
 
-- **Test the solver** (about 2 minutes): agreement with a plain minimax search on small positions,
+- **Test the solver** (15 minutes of CPU, 46 on a busy 4-CPU machine): agreement with a plain minimax search on small positions,
   and a golden file (`scripts/solver-golden.json`) of results, positions searched and proofs. Rerun
   after any change to the solver; `--update` rewrites the golden file after a change to what the
   solver knows.
