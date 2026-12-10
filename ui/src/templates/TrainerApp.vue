@@ -152,6 +152,11 @@ const preparing = ref(false);
 const graded = ref({ done: 0, passed: 0 });
 const learnedCount = computed(() => CARDS.filter(card => introduced.value.has(card.id)).length);
 
+/** The session's exercises, for "exercise N of M". */
+const sessionSize = ref(0);
+/** By card: its defences in the session, one for each of Blue's first moves. */
+let firstMoves = new Map<string, number>();
+
 const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     if (preparing.value) return;
     preparing.value = true;
@@ -159,6 +164,9 @@ const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     graded.value = { done: 0, passed: 0 };
     await call('forget');
     queue.value = await tasks();
+    sessionSize.value = queue.value.length;
+    firstMoves = new Map();
+    for (const q of queue.value) if (q.kind === 'defend') firstMoves.set(q.card.id, (firstMoves.get(q.card.id) ?? 0) + 1);
     preparing.value = false;
     advance();
 };
@@ -216,7 +224,8 @@ let seconds: number[] = [];
  * A position after Red's answer, while Blue's tries from it are defended: the cells the lines
  * from it have used, and how many tries are still open.
  */
-interface Node { goal: Goal; state: Uint8Array; cells: Set<number>; open: number; parent: Node | null }
+/** `tries`: Blue's moves in this position, `open` those whose lines are not over yet. */
+interface Node { goal: Goal; state: Uint8Array; cells: Set<number>; tries: number; open: number; parent: Node | null }
 /** The position whose Blue try the player is answering; null before Red's first answer of a defence or a part. */
 let node: Node | null = null;
 /** The connections the player's lines proved on this card during the session. */
@@ -304,6 +313,7 @@ const start = async (t: Task) => {
     outside.value = new Set();
     alsoSettled = [];
     branchWaiting.value = false;
+    tries.value = [];
     if (t.kind === 'intro') {
         peek.value = undefined;
         return;
@@ -373,6 +383,7 @@ const start = async (t: Task) => {
         const { ladders } = position;
         const ladder = ladders.length > 1 ? 'both ladders' : ladders.length && `the ladder marked ${ladders[0].arrow}`;
         message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get ${ladder}` : ''}.`;
+        showTries();
     } else if (t.kind === 'solve') {
         message.value = t.card.note ?? 'Red to move: connect.';
     } else if (t.kind === 'sequence') {
@@ -629,7 +640,7 @@ const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string)
     const [b, ...others] = await call('blueMoves', after, mustplay);
     // Blue's tries cover the cells every known threat needs; elsewhere, one of the threats stays.
     const cover = await call('threatCover', after);
-    node = { goal, state: after, cells: new Set(cover), open: 1 + others.length, parent: node };
+    node = { goal, state: after, cells: new Set(cover), tries: 1 + others.length, open: 1 + others.length, parent: node };
     for (const other of others) {
         const branch = after.slice();
         branch[other] = BLUE;
@@ -641,8 +652,29 @@ const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string)
     lastBlue.value = b;
     busy.value = false;
     message.value = text;
+    showTries();
     shownAt = performance.now();
 };
+
+/** For each Blue move of the line on the board, from the first: Blue's other tries there, defended and waiting. */
+const tries = ref<{ done: number; waiting: number }[]>([]);
+const showTries = () => {
+    const t = task.value!;
+    if (t.kind !== 'defend') return;
+    const first = queue.value.filter(q => q.card.id === t.card.id && q.kind === 'defend').length;
+    // In the second link of a split, the line goes on from the position where it split.
+    const path: Node[] = [];
+    for (const start of [node, parts?.node ?? null]) for (let n = start; n; n = n.parent) path.unshift(n);
+    const all = [...branches, ...parts?.branches ?? []];
+    tries.value = [
+        { done: firstMoves.get(t.card.id)! - 1 - first, waiting: first },
+        ...path.map(n => {
+            const waiting = all.filter(b => b.node === n).length;
+            return { done: n.tries - 1 - waiting, waiting };
+        }),
+    ];
+};
+const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
 /** Starts one link of a split, unless what the player knows already settles it: then shows that, and returns false. */
 const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: string): Promise<boolean> => {
@@ -776,6 +808,7 @@ const nextBranch = () => {
     branchWaiting.value = false;
     newLemmas.value = new Set();
     message.value = 'Back to an earlier position: Blue tries this instead.';
+    showTries();
     shownAt = performance.now();
 };
 
@@ -1115,7 +1148,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             <header class="task-head">
                 <button class="link" @click="quit">← cards</button>
                 <span>{{ task.card.name }}</span>
-                <span class="left">{{ queue.length }} left</span>
+                <span class="left">exercise {{ sessionSize - queue.length }} of {{ sessionSize }}</span>
             </header>
 
             <template v-if="task.kind === 'intro'">
@@ -1154,6 +1187,13 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" @tap="tap" />
                 <p :class="{ busy }">{{ message }}</p>
                 <p v-if="aside" class="small">{{ aside }}</p>
+                <div v-if="tries.length" class="tries">
+                    <div v-for="(row, k) in tries" :key="k">
+                        <span class="depth">{{ ordinal(k + 1) }} Blue move</span>
+                        <span v-for="i in row.done" :key="'done' + i" class="dot done" /><span class="dot now" /><span v-for="i in row.waiting" :key="'waiting' + i" class="dot" />
+                    </div>
+                    <p class="small">● defended, ◉ this line, ○ waiting</p>
+                </div>
                 <ul v-if="legend.length" class="legend">
                     <li v-for="entry in legend" :key="entry.name + entry.colour">
                         <span class="swatch" :style="{ background: entry.colour }" />

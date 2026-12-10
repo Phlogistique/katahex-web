@@ -20,3 +20,9 @@ button.link { background: none; border: none; color: #2259a8; padding: 0; margin
 .left, .small { color: #777; font-size: 0.9rem; }
 .legend li { justify-content: flex-start; gap: 0.5rem; border: none; }
 .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; }
+.tries { margin: 0.6rem 0; padding: 0.4rem 0.6rem; background: #f1eee4; border-radius: 6px; font-size: 0.9rem; }
+.tries .depth { display: inline-block; width: 7.5rem; color: #555; }
+.tries .dot { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.25rem; border-radius: 50%; border: 2px solid #2c6fd1; box-sizing: border-box; vertical-align: middle; }
+.tries .dot.done { background: #2c6fd1; }
+.tries .dot.now { border-width: 0.25rem; }
+.tries p { margin: 0.2rem 0 0; }
