@@ -687,7 +687,7 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
   minute).
 - **Static wins** (about 1.5 hours for 20,000 games, 4 worker threads). Writes
   `data/static-wins.json`, see "Static wins". `--sample=N` checks every k-th game, N in all;
-  `--humans` as above (about 2.5 hours for all of them).
+  `--humans` as above (about 75 minutes for 15,000 games).
 
       npx esbuild scripts/static-wins.ts --bundle --platform=node --outfile=/tmp/static-wins.cjs && node /tmp/static-wins.cjs playhex-games-2026-11-15.json.gz --sample=20000
 
@@ -740,6 +740,12 @@ moves before the end, almost always just after the winner's move; 4% come 20 mov
 before. The proofs use the bridge in 58% of these games, edge template II in 38%, the
 ziggurat in 26%, IV1a in 19%, and the OR rule in 17%; then V1a (3.4%), IV2d, the
 Seymour template, a double link, the 5th row pivots, IV1d (2% to 3% each).
+
+`data/static-wins-humans.json` does the same on 15,000 of the 34,984 games between two humans
+(every other one): 82% end in a static win, with every game won by a path, 60% of the 4,588
+resignations and 36% of the 1,267 games lost on time. The first static win comes a median of 7
+moves before the end. The order of the templates barely changes: bridge 54%, edge template II
+30%, ziggurat 24%, IV1a 18%, OR rule 15%.
 
 ## Findings from the minimality proofs
 
