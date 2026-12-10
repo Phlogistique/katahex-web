@@ -1,1 +1,1 @@
-{"root":"100000000111","goals":[[[0,9,10,11]]],"nodes":{"100000000111":{"must":[],"threats":[{"move":3,"area":[3,6,7],"patterns":["edge-ii"]},{"move":6,"area":[6,2,3],"patterns":["bridge"]}],"groups":[]}}}
+{"root":"100000000111","goals":[[[0,9,10,11]]],"nodes":{"100000000111":{"must":[],"threats":[{"move":3,"area":[3,6,7],"patterns":["edge-ii"]},{"move":2,"area":[2,5,6],"patterns":["bridge"]},{"move":4,"area":[4,3,1,7,8],"patterns":["bridge","bridge"]}],"groups":[]}}}
