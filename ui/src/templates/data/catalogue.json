@@ -2159,7 +2159,7 @@
    "edges": "bottom",
    "contents": "E +:a1 E +:a2 R b2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2172,7 +2172,7 @@
    "edges": "bottom",
    "contents": "E +:a1 R b1 E +:a2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2186,7 +2186,7 @@
    "visible": "-a1",
    "contents": "E *:a1 R b1 E +:a2 E +:a3"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2200,7 +2200,7 @@
    "visible": "-a1",
    "contents": "E *:a1 R c1 E +:a2 E +:a3"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2214,7 +2214,7 @@
    "visible": "-a1 a2 b1 d3 d4",
    "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E *:b1 R d1 R d2 E *:d3 E *:d4"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2228,7 +2228,7 @@
    "visible": "-a1 a2 b1 d3 d4",
    "contents": "E +:a3 E +:a4 R c1 R d1"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2242,7 +2242,7 @@
    "visible": "-a1 b1 c1 f1 a2",
    "contents": "E *:a1 E *:b1 E *:c1 R d1 E *:f1 E *:a2 E +:a3 E +:a4"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2256,7 +2256,7 @@
    "visible": "-a1 b1 c1 f1 a2",
    "contents": "E *:a1 E *:b1 E *:c1 R e1 E *:f1 E *:a2 E +:a3 E +:a4"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2270,7 +2270,7 @@
    "visible": "-a1 a2 b1 d4 d5",
    "contents": "E *:a1 *:a2 *:b1 *:d4 *:d5 +:a4 +:a5 R c1 R d2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2284,7 +2284,7 @@
    "visible": "-a1 a2 a3 b1 b2 c1 c2 d1 e1 i1 j1 j2",
    "contents": "E *:a1 E *:a2 E *:a3 E +:a4 E +:a5 E *:b1 E *:b2 E *:c1 E *:c2 E *:d1 E *:e1 R g1 E *:i1 E *:j1 E *:j2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2298,7 +2298,7 @@
    "visible": "-a1--a3 b1",
    "contents": "E +:(a4 a5) R c1 d1"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2312,7 +2312,7 @@
    "visible": "-a1 a2 a3 b1 b2 c1 c2 d1 e1 i1 j1 j2",
    "contents": "E *:a1 E *:a2 E *:a3 E +:a4 E +:a5 E *:b1 E *:b2 E *:c1 E *:c2 E *:d1 E *:e1 R g1 E *:i1 E *:j1 E *:j2 R h1 S g2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2326,7 +2326,7 @@
    "visible": "-b2 c2",
    "contents": "E +:a1 R arrow(6):c1 E +:a2 E *:b2 E *:c2"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2340,7 +2340,7 @@
    "visible": "-a1 b3 c3 d3",
    "contents": "E *:a1 E +:a2 R arrow(6):d2 E +:a3 E *:b3 E *:c3 E *:d3"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2354,7 +2354,7 @@
    "visible": "-a1 b1 c1 a2 d2 c3 d3 b4 c4 d4",
    "contents": "E *:a1 E *:b1 E *:c1 R arrow(6):d1 E *:a2 E *:d2 E +:a3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
   },
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2367,7 +2367,7 @@
    "edges": "bottom",
    "contents": "E +:a1 E +:a2 R b2 E +:a3"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2380,7 +2380,7 @@
    "edges": "bottom",
    "contents": "E +:a1 R b1 E +:a2 E +:a3"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2394,7 +2394,7 @@
    "visible": "-b2 c2 b3 c3",
    "contents": "E +:a1 R arrow(6):c1 E +:a2 E *:b2 E *:c2 E +:a3 E *:b3 E *:c3"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2408,7 +2408,7 @@
    "visible": "-a1 b1 d2 b3 c3 d3 b4 c4 d4",
    "contents": "E *:a1 E *:b1 R arrow(6):d1 E +:a2 E *:d2 E +:a3 E *:b3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2422,7 +2422,7 @@
    "visible": "-a1 a2 b1 d3",
    "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E +:a5 E *:b1 R d1 R d2 E *:d3 R d4"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2436,7 +2436,7 @@
    "visible": "-a1 b1 c1 g1 g2",
    "contents": "E *:a1 E +:a3 E +:a4 E +:a5 E *:b1 E *:c1 R e1 R f3 E *:g1 E *:g2 S e3"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2450,7 +2450,7 @@
    "visible": "-a1 a2 b1 c1 f3 f4 f5",
    "contents": "E +:a3 +:a4 +:a5 R e3 R f2"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2464,7 +2464,7 @@
    "visible": "-a1 d3 d4",
    "contents": "E +:(a2,a3,a4) R c1 d1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2478,7 +2478,7 @@
    "visible": "-a1",
    "contents": "E *:a1 R b1 R c1 E +:a2 E +:a3 E +:a4"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2492,7 +2492,7 @@
    "visible": "-a1 b1 a2 f1 g1 g2",
    "contents": "R b2 E +:a3 +:a4 +:a5"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2506,7 +2506,7 @@
    "visible": "-d1",
    "contents": "R b1 E *:d1 E +:a2 E +:a3 E +:a4"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2520,7 +2520,7 @@
    "visible": "-d1",
    "contents": "E +:a2 E +:a3 E +:a4 R c1 E *:d1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2534,7 +2534,7 @@
    "visible": "-d1",
    "contents": "E +:a2 E +:a3 E +:a4 R b1 R c1 E *:d1 S b2"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2548,7 +2548,7 @@
    "visible": "-area(b3,c2,d2,d4,b4)",
    "contents": "R arrow(6):d1 E +:a2 +:a3 +:a4"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2562,7 +2562,7 @@
    "visible": "-a1 b1 a2 b2 d2 e2 a3 b3 d3 e3 a4 b4 d4 e4",
    "contents": "R arrow(6):e1 E *:a2 E *:b2 E +:c2 E *:d2 E *:e2 E *:a3 E *:b3 E +:c3 E *:d3 E *:e3 E *:a4 E *:b4 E +:c4 E *:d4 E *:e4"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2576,7 +2576,7 @@
    "visible": "-a1 b1 c1 e2 e3 e4 e5",
    "contents": "E +:a3 +:a4 +:a5 E *:a1 *:b1 *:c1 *:e2 *:e3 *:e4 *:e5 R arrow(6):e1 S d2"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2590,7 +2590,7 @@
    "visible": "-a1 b1 c1 g1 h1 h2",
    "contents": "E *:a1 E +:a3 E +:a4 E +:a5 E *:b1 E *:c1 R e1 E *:g1 E *:h1 E *:h2"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2604,7 +2604,7 @@
    "visible": "-a1",
    "contents": "E +:(a3 a4 a5) R c1 d1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2618,7 +2618,7 @@
    "visible": "-a1 d1 d2",
    "contents": "E +:(a3 a4 a5) R b1 c1"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2632,7 +2632,7 @@
    "visible": "-a1 a2 b1",
    "contents": "E *:a1 E *:a2 E +:a4 E +:a5 E +:a6 E *:b1 R c1 R d2"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2646,7 +2646,7 @@
    "visible": "-a1 b1 a2",
    "contents": "E *:a1 E *:b1 R c1 E *:a2 R b2 E +:a4 E +:a5 E +:a6"
   },
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2659,7 +2659,7 @@
    "edges": "bottom",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R b3"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2673,7 +2673,7 @@
    "visible": "-c1",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b2 E *:c1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2687,7 +2687,7 @@
    "visible": "-c3 c4",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b3 R c1 E *:c3 E *:c4"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2701,7 +2701,7 @@
    "visible": "-a1 b1",
    "contents": "E +:a2 E +:a3 E +:a4 E +:a5 R b4 R c1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2715,7 +2715,7 @@
    "visible": "-a1 e1 f1 f2",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R d2 E *:e1 E *:f1 E *:f2"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2729,7 +2729,7 @@
    "visible": "-c3 c4",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R c1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2743,7 +2743,7 @@
    "visible": "-c3 c4",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R c2"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2757,7 +2757,7 @@
    "visible": "-a1",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R c2"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2771,7 +2771,7 @@
    "visible": "-a1",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c1 R c2"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2784,7 +2784,7 @@
    "edges": "bottom",
    "contents": "R arrow(6):a1 E +:a2 +:a3 +:a4 +:a5"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
   "prerequisites": []
  },
  {
@@ -2798,7 +2798,7 @@
    "visible": "-a1 b1",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 E *:b1 R b2 R d1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2812,7 +2812,7 @@
    "visible": "-a1 b1",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 E *:b1 R b2 R c1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2826,7 +2826,7 @@
    "visible": "-a1 a2 b1 c1",
    "contents": "E +:a3 E +:a4 E +:a5 E +:a6 R c2 R e1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2840,7 +2840,7 @@
    "visible": "-a1 a2 b1 c1",
    "contents": "E +:a3 E +:a4 E +:a5 E +:a6 R c2 R d1"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2854,7 +2854,7 @@
    "visible": "-a1 a2 b1 c1 f3",
    "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E +:a5 E +:a6 E *:b1 E *:c1 R e3 R f2 E *:f3"
   },
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2867,7 +2867,7 @@
    "edges": "bottom",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b2 R b4"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2880,7 +2880,7 @@
    "edges": "bottom",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c1 R b3"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2894,7 +2894,7 @@
    "visible": "-c4 c5",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c2 R b4 E *:c4 *:c5"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2908,7 +2908,7 @@
    "visible": "-c4 c5",
    "contents": "E +:(a1--a5) R b1 R b4"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2921,7 +2921,7 @@
    "edges": "bottom",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c1 R b4"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2935,7 +2935,7 @@
    "visible": "-c1 c5",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b2 R c3 E *:c1 E *:d1 E *:d2"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2949,7 +2949,7 @@
    "visible": "-c1 d1 d2",
    "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R b2 E *:c1 E *:d1 E *:d2"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2963,7 +2963,7 @@
    "visible": "-a2--a6 e1",
    "contents": "E *:a2 E *:a3 E *:a4 E *:a5 E *:a6 E +:b2 E +:b3 E +:b4 E +:b5 E +:b6 R c3 E *:e1"
   },
-  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. Cells marked * are outside the pattern; a stone marked ↓ is already connected to the bottom edge.",
+  "meaning": "A 5th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -5267,7 +5267,7 @@
    "visible": "-(a1 b1 a2 a3 e3 d4 e4)",
    "contents": "R arrow(12):c1 arrow(12):e1 S d1"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5282,7 +5282,7 @@
    "visible": "-(a1 b1 c1 a2 b2 a3 f3 f4)",
    "contents": "R arrow(12):d1 arrow(12):f1 S e1 d2"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5357,7 +5357,7 @@
    "visible": "-(a1 b1 c1 a2 b2 a3 a4)",
    "contents": "R arrow(12):e1 e2 e3 S d3"
   },
-  "meaning": "Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "The grey cell is not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5492,7 +5492,7 @@
    "visible": "-(a1 b1 c1 d1 e1 f1 h1 a2 b2 c2 d2 h2 a3 b3 a4)",
    "contents": "R arrow(12):g1 g3 S c5"
   },
-  "meaning": "Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "The grey cell is not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5522,7 +5522,7 @@
    "visible": "-(a1 b1 c1 a2 b2 a3 b3 f3 a4 f4 f5)",
    "contents": "R arrow(12):d1 arrow(12):f1 S e1"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5537,7 +5537,7 @@
    "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
    "contents": "R arrow(12):e1 arrow(12):g1 S f1 e3"
   },
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -5672,7 +5672,7 @@
    "visible": "-(a1 b1 c1 d1 e1 a2 b2 c2 d2 a3 b3 c3 a4 b4 a5)",
    "contents": "R arrow(12):f1 e2 d3 S e3"
   },
-  "meaning": "Cells marked X in the original are not needed and may be Blue.",
+  "meaning": "The grey cell is not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
