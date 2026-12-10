@@ -5,7 +5,7 @@
  * --humans keeps only games between two humans and writes static-wins-humans.json. --sample=N
  * takes N games spread evenly over the export. A game takes about a second on one core.
  *
- * The static rules are those the solver applies at each position before searching (`expand` in
+ * The static rules are those the solver applies at each position before searching (`evaluate` in
  * solver.ts), on the whole board, with Red's top edge as a row of red stones above it:
  *   - the player is connected, or chained to both edges by links whose carriers do not overlap;
  *   - with the player to move: some move makes such a chain;

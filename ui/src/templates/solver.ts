@@ -792,7 +792,7 @@ export class Solver {
             const key = keyOf(s) + mover;
             if (seen.has(key)) return;
             seen.add(key);
-            const moves = this.expand(s, mover);
+            const moves = this.evaluate(s, mover);
             if (typeof moves === 'boolean') return;
             const other = mover === RED ? BLUE : RED;
             if (mover !== winner) return moves.forEach(m => walk(this.child(s, m, mover), other));
@@ -846,7 +846,7 @@ export class Solver {
                 else {
                     const searched = () => {
                         if (this.redWins(f, mover) !== red) return undefined;
-                        const moves = this.expand(f, mover);
+                        const moves = this.evaluate(f, mover);
                         return typeof moves === 'boolean' ? undefined : this.provenMove(f, moves, mover, winner);
                     };
                     const m = empties.find(m => settled(child(m))) ?? searched();
@@ -932,13 +932,15 @@ export class Solver {
         return play(toMove);
     }
 
-    private filled(state: Uint8Array) {
+    /** The position with its dead cells filled with Blue, as the search sees it. */
+    filled(state: Uint8Array) {
         const s = state.slice();
         this.fillDead(s);
         return s;
     }
 
-    private child(s: Uint8Array, m: number, mover: Colour) {
+    /** The position after `mover` plays m, dead cells filled. */
+    child(s: Uint8Array, m: number, mover: Colour) {
         const child = s.slice();
         child[m] = mover;
         this.fillDead(child);
@@ -946,10 +948,10 @@ export class Solver {
     }
 
     /**
-     * A position's outcome if it is plain, or the moves worth trying there, best first: the
-     * player's mustplay, which leaves out moves that lose to a threat outright.
+     * A filled position's outcome if it is plain (whether Red wins), or the moves worth trying
+     * there, best first: the player's mustplay, which leaves out moves that lose to a threat outright.
      */
-    private expand(s: Uint8Array, toMove: Colour): boolean | number[] {
+    evaluate(s: Uint8Array, toMove: Colour): boolean | number[] {
         if (this.connected(s)) return true;
         if (this.cut(s) || this.bridgeCut(s) || this.blueChain(s)) return false;
         if (this.chain(s)) return true;
@@ -1017,7 +1019,7 @@ export class Solver {
         if (!entry) {
             this.nodes++;
             if (--this.budget < 0) throw new OutOfBudget();
-            const expanded = this.expand(s, toMove);
+            const expanded = this.evaluate(s, toMove);
             entry = typeof expanded === 'boolean'
                 ? (expanded ? { proof: 0, disproof: INFINITY } : { proof: INFINITY, disproof: 0 })
                 : { proof: 1, disproof: 1, moves: expanded };

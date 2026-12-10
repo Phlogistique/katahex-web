@@ -59,13 +59,6 @@ interface Node {
     split?: { area: number[]; parts: string[] };
 }
 
-/** The search's own steps, as checkProof walks them. */
-interface Steps {
-    expand(s: Uint8Array, mover: Colour): boolean | number[];
-    child(s: Uint8Array, m: number, mover: Colour): Uint8Array;
-    filled(s: Uint8Array): Uint8Array;
-}
-
 const explain = (id: string, library: string[], stored: Record<string, number>) => {
     const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
     const patterns = library.map(l => lemmaOf(problemById.get(l)!)!);
@@ -87,13 +80,12 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const found = parts.findIndex(p => JSON.stringify(p.goal) === JSON.stringify(g));
         if (found >= 0) return found;
         const solver = new Solver(region, g, patterns);
-        const steps = solver as unknown as Steps;
         parts.push({
             goal: g,
             solver,
-            expand: (s, mover) => steps.expand.call(solver, s, mover),
-            child: (s, m, mover) => steps.child.call(solver, s, m, mover),
-            filled: s => steps.filled.call(solver, s),
+            expand: (s, mover) => solver.evaluate(s, mover),
+            child: (s, m, mover) => solver.child(s, m, mover),
+            filled: s => solver.filled(s),
             proofs: [],
         });
         return parts.length - 1;
