@@ -206,7 +206,7 @@ const finished = ref(false);
 const sentBack = ref(false);
 const rings = ref(new Map<number, string>());
 const tints = ref(new Map<number, string>());
-const legend = ref<{ colour: string; name: string }[]>([]);
+const legend = ref<{ colour: string; name: string; card?: Card }[]>([]);
 const lastBlue = ref<number>();
 let mistakes = 0;
 /** Answers that connected what they had to, but gave up stones that another answer kept. */
@@ -553,7 +553,7 @@ const redMove = async (i: number) => {
     const made = await call('completed', before, i);
     if (made.length) {
         tints.value = new Map(made.flatMap((m, k) => m.carrier.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
-        legend.value = made.map((m, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(m.pattern) }));
+        legend.value = made.map((m, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(m.pattern), card: cardById.get(m.pattern) }));
         remark += `Completed: ${made.map(m => patternName(m.pattern)).join(', ')}. `;
     }
     if (splitMode.value === 'solver' && !parts) {
@@ -600,14 +600,14 @@ const showAnswers = async () => {
 };
 
 /** Colours the templates and threats that connect Red, named in the legend; returns them. */
-const tintParts = (known: Known): { cells: number[]; name: string }[] => {
-    const partsOf = (k: Known): { cells: number[]; name: string }[] => k.chain
-        ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
+const tintParts = (known: Known): { cells: number[]; name: string; card?: Card }[] => {
+    const partsOf = (k: Known): { cells: number[]; name: string; card?: Card }[] => k.chain
+        ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern), card: cardById.get(link.pattern) }))
         : k.fork ? [{ cells: k.fork.map(t => t.move), name: 'either + connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
-    legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
+    legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name, card: part.card }));
     return parts;
 };
 
@@ -1155,9 +1155,15 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <p v-if="aside" class="small">{{ aside }}</p>
                 <ul v-if="legend.length" class="legend">
                     <li v-for="entry in legend" :key="entry.name + entry.colour">
-                        <span class="swatch" :style="{ background: entry.colour }" /> {{ entry.name }}
+                        <span class="swatch" :style="{ background: entry.colour }" />
+                        <button v-if="entry.card" class="link" @click="peek = { card: entry.card, setup: setupOf(entry.card) }">{{ entry.name }}</button>
+                        <template v-else>{{ entry.name }}</template>
                     </li>
                 </ul>
+                <template v-if="peek && legend.some(entry => entry.card === peek!.card)">
+                    <HexBoard :hexes="peek.setup.position.hexes" :look="h => diagramLook(peek!.setup, h)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" @tap="() => {}" />
+                    <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
+                </template>
                 <p v-if="task.kind === 'cells' && !finished">
                     <button @click="checkCells">Check</button>
                     <button class="secondary" @click="giveUp">Show me</button>
