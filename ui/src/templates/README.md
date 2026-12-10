@@ -413,8 +413,8 @@ solver already does; it missed a threat built on a larger template.
   (V1d) to 20 minutes (6th row pivot b): IV1c, IV2n, V1d, V2n, VI2a, two stones on the fifth
   row, 5th row pivots a and b, 6th row pivots b, e, g and h, the two weak pivots, and switchbacks
   2-to-4 (6) and 3-to-5 (1). V2m then proves in 0.6 s, with those as lemmas. 5th row pivot c, 6th
-  row pivots a, c, d and f, and V2o are not proven within 2,000,000 positions (an hour to four
-  hours each). A 7x7 whole-board position ("Tom's
+  row pivots a, c, d and f, IV1e, IV1f, VI1a and V2o are not proven within 2,000,000 positions (an
+  hour to five hours each). A 7x7 whole-board position ("Tom's
   move: bridge-first position") was still running after 15 minutes.
 
 ## How the trainer judges and shortens a defence
