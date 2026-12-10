@@ -174,6 +174,10 @@ const reviewDue = () => prepare(null, async () => {
         if (!itemsOf(card).some(id => due.has(id))) continue;
         tasks.push(...(await tasksOf(card)).filter(t => t.item && due.has(t.item)));
     }
+    // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
+    const reviewed = new Set(tasks.map(t => t.item));
+    items.value = Object.fromEntries(Object.entries(items.value).filter(([id]) => !due.has(id) || reviewed.has(id)));
+    saveItems(items.value);
     return tasks;
 });
 
