@@ -118,6 +118,14 @@ point to the judges' scratch scripts, which are not kept.
     this belongs to the ladder work.
   The measure is generous in places (it credits forks through templates) and strict in others (it
   does not know ladder pushes), so its tiers are a starting point, recomputed when those change.
+- **A ladder's join is a connection, not "templates chain the stones".** On ladder creation 5th
+  row (f) the solver misses a ladder whose stone joins the template's stones only by a choice of
+  two routes to two different groups; the test's minimax, which accepts any join Red wins with
+  Blue to move, is right. Making the solver see it (a sub-solver per ladder) worked on 8,320
+  positions, but slowed 6th row cards up to 3.5 times and needs the proof walkers and the trainer
+  to treat the ladder as a link, so it moved to the ladder work. Meanwhile `test-solver.ts`
+  checks two bounds: the solver must find every ladder whose stones touch, and must never find
+  one the full minimax rejects; misses in between are counted, not failed.
 - **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
   overriding them.
 
