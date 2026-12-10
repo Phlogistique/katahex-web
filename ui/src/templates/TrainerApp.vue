@@ -31,14 +31,20 @@ interface Task {
     arrival?: number;
 }
 
-/** Templates whose name says their shape: the player draws them whole. Others are drawn in two exercises, carrier and stones. */
+/** Templates whose name says their shape: the player draws them whole. Others are drawn half given: the stones, or the carrier. */
 const DRAWN_WHOLE = new Set(['bridge', 'edge-ii', 'ziggurat', 'wheel', 'crescent', 'trapezoid']);
 const INTRODUCED = 'hex-templates-introduced';
-/** A template's draw item, if it is no longer drawn whole, passes its schedule to both its exercises. */
-const items = ref<Record<string, ItemState>>(Object.fromEntries(Object.entries(loadItems()).flatMap(([id, item]) => {
-    const card = id.match(/^(.*)\/draw$/)?.[1];
-    return card && !DRAWN_WHOLE.has(card) ? [[`${card}/carrier`, item], [`${card}/stones`, item]] : [[id, item]];
-})));
+/** A template's carrier and stones items, which older versions saved, become its draw item: the one due first. */
+const items = ref<Record<string, ItemState>>((() => {
+    const saved = loadItems();
+    for (const [id, item] of Object.entries(saved)) {
+        const [card, kind, ...rest] = id.split('/');
+        if (cardById.get(card)?.kind !== 'template' || !['carrier', 'stones'].includes(kind) || rest.length) continue;
+        delete saved[id];
+        if (!saved[`${card}/draw`] || item.due < saved[`${card}/draw`].due) saved[`${card}/draw`] = item;
+    }
+    return saved;
+})());
 const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
 
 const now = ref(Date.now());
@@ -102,8 +108,8 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
             const side = arrival ? `${arrival}/` : '';
             defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
         }
-        const draw = card.kind !== 'template' ? [] : (DRAWN_WHOLE.has(card.id) ? ['draw' as const] : ['carrier' as const, 'stones' as const])
-            .map(kind => ({ card, kind, item: `${card.id}/${kind}` }));
+        const kind = DRAWN_WHOLE.has(card.id) ? 'draw' : Math.random() < 0.5 ? 'carrier' : 'stones';
+        const draw = card.kind === 'template' ? [{ card, kind: kind as TaskKind, item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend)];
     }
     if (card.kind === 'escape') {
