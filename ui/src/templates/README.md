@@ -62,6 +62,9 @@ card they are learning for the first time, the card goes back among the cards to
 are deleted, the session stops, and "Learn" starts it again from the introduction. A card already
 learned, seen in a review, is not affected.
 
+**Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
+once the player passes one of its exercises. Reading the introduction and leaving does not count.
+
 ## Files
 
 All under `ui/src/templates/` unless noted.

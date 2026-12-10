@@ -82,6 +82,7 @@ const describe = (card: Card) => {
     const states = itemsOf(card).map(id => items.value[id]);
     const due = states.filter(s => s.due <= now.value).length;
     if (due) return `${due} due`;
+    if (!states.length) return 'no exercise done';
     const next = Math.min(...states.map(s => s.due));
     const days = Math.max(1, Math.round((next - now.value) / 86400000));
     return `in ${days} day${days > 1 ? 's' : ''}`;
@@ -280,8 +281,6 @@ const start = async (t: Task) => {
     branchWaiting.value = false;
     if (t.kind === 'intro') {
         peek.value = undefined;
-        introduced.value = new Set([...introduced.value, t.card.id]);
-        localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
         return;
     }
     drawRings.value = new Map();
@@ -395,16 +394,18 @@ const finish = (grade: Grade | null) => {
         items.value = next;
         saveItems(items.value);
     }
-    if (grade !== null && grade < 3 && learning?.id === t.card.id) {
-        const id = learning.id;
-        learning = null;
-        introduced.value = new Set([...introduced.value].filter(other => other !== id));
-        localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
-        items.value = Object.fromEntries(Object.entries(items.value).filter(([item]) => !item.startsWith(`${id}/`)));
-        saveItems(items.value);
-        queue.value = [];
-        message.value += ' This card goes back among the cards to learn.';
-    }
+    if (grade === null || learning?.id !== t.card.id) return;
+    // A card counts as introduced once the player passes one of its exercises.
+    const id = learning.id;
+    const others = [...introduced.value].filter(other => other !== id);
+    introduced.value = new Set(grade >= 3 ? [...others, id] : others);
+    localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
+    if (grade >= 3) return;
+    learning = null;
+    items.value = Object.fromEntries(Object.entries(items.value).filter(([item]) => !item.startsWith(`${id}/`)));
+    saveItems(items.value);
+    queue.value = [];
+    message.value += ' This card goes back among the cards to learn.';
 };
 
 /** A defence's grade; an answer that gave up stones for nothing makes it hard at best. */
