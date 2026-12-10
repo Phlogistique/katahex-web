@@ -85,6 +85,19 @@ point to the judges' scratch scripts, which are not kept.
 - **Risk to watch: the weekly `template-checks.yml` may run out of time.** A full
   `check-proofs.ts` has never finished in this campaign; it likely takes 2 to 3 CPU hours, and the
   job's limit is 300 minutes. If the first weekly run times out, split it by template.
+- **The solver refactor stops where behaviour would change.** Done: the library is built once
+  and placed once per region; `Solver.connection` answers "how is Red connected" in one call; the
+  static evaluation is public (`evaluate`); patterns carry a `kind`; Selinger's L_k is one table
+  (`L_K` in `solver.ts`). Not done:
+  - lemmas in the OR rule and `sameGroup`: they make the solver prove more (six more templates),
+    so they belong with the ladder work, where the goldens are expected to change;
+  - `Goal` as objects: most goals are a plain cell pair, so the change makes the common case
+    wordier for no reader's gain;
+  - moving `lemmaOf` to a library module: it reads the card category, which the `statement`
+    migration rewrites; redo it after that lands.
+
+  The refactor was checked by a fingerprint of the solver's and the card engine's answers on 219
+  cards, byte-identical before and after, plus the full `test-solver.ts`.
 - **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
   overriding them.
 
