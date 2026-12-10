@@ -191,6 +191,8 @@ const state = ref<Uint8Array>(new Uint8Array());
 const message = ref('');
 const busy = ref(false);
 const finished = ref(false);
+/** The card being learned failed: it goes back among the cards to learn. */
+const sentBack = ref(false);
 const rings = ref(new Map<number, string>());
 const tints = ref(new Map<number, string>());
 const legend = ref<{ colour: string; name: string }[]>([]);
@@ -265,6 +267,7 @@ const start = async (t: Task) => {
     message.value = '';
     busy.value = false;
     finished.value = false;
+    sentBack.value = false;
     rings.value = new Map();
     tints.value = new Map();
     legend.value = [];
@@ -413,7 +416,7 @@ const finish = (grade: Grade | null) => {
     items.value = Object.fromEntries(Object.entries(items.value).filter(([item]) => !item.startsWith(`${id}/`)));
     saveItems(items.value);
     queue.value = [];
-    message.value += ' This card goes back among the cards to learn.';
+    sentBack.value = true;
 };
 
 /** A defence's grade; an answer that gave up stones for nothing makes it hard at best. */
@@ -421,6 +424,8 @@ const defenceGrade = () => Math.min(gradeOf(mistakes, average(seconds), 2), wast
 
 const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
 
+/** After an answer that also beats other Blue moves, marked ✓. */
+const CHECKED = 'This answer would also have worked had Blue played at a ✓. ';
 /** A diagram's red shading. */
 const SHADE = '#f4a3a3';
 /** The ring of a cell the player should have marked. */
@@ -504,18 +509,18 @@ const redMove = async (i: number) => {
     } else if (inferior === 'dead') {
         remark = 'This works, but the cell is dead: a stone there can never matter. ';
     } else if (inferior !== null) {
-        remark = 'This works, but the cell ringed in green touches everything this one touches, and more: it is never worse. ';
+        remark = 'This works, but the cell ringed in green is better: it touches every cell and stone this one touches, and more. ';
         rings.value = new Map([[inferior, '#1a9850']]);
     }
     const gaveUp = remark !== '';
     if (gaveUp) wasteful++;
-    if (beaten) remark += 'This answer also beats Blue\'s other tries marked ✓. ';
+    if (beaten) remark += CHECKED;
     const known = await call('knownStatus', after);
     const { chain, fork, split } = known;
     if (chain || fork || split) {
         const { cells, text } = showConnection(known);
         const settles = lastBlue.value !== undefined && !gaveUp && settleOthers(after, cells);
-        message.value = remark + (settles ? 'This answer also works wherever else Blue intrudes, outside the coloured cells (✓). ' : '') + text;
+        message.value = remark + (settles && !beaten ? CHECKED : '') + text;
         await closeLine(after, cells);
         await lineOver();
         return;
@@ -555,17 +560,17 @@ const redMove = async (i: number) => {
 const showConnection = (known: Known): { cells: number[]; text: string } => {
     const partsOf = (k: Known): { cells: number[]; name: string }[] => k.chain
         ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern) }))
-        : k.fork?.map(t => ({ cells: [t.move], name: 'Red plays +' }))
-        ?? k.split!.flatMap(partsOf);
+        : k.fork ? [{ cells: k.fork.map(t => t.move), name: 'either + connects Red at once' }]
+        : k.split!.flatMap(partsOf);
     const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
     legend.value = parts.map((part, k) => ({ colour: COLOURS[k % COLOURS.length], name: part.name }));
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
-    const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part:'
-        : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both:'
-        : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know:'
-        : parts.length ? 'Connected by templates and lemmas you know:' : 'Connected.';
+    const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
+        : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both.'
+        : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
+        : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
 };
 
@@ -1084,6 +1089,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 </details>
             </template>
 
+            <p v-if="sentBack">This card goes back among the cards to learn.</p>
             <p v-if="finished"><button @click="advance">Next</button></p>
         </template>
         <div v-if="solverWork.calls || solverWork.answers" class="solver-bar"
