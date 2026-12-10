@@ -23,7 +23,7 @@ import { gunzipSync } from 'zlib';
 import { type Card, problemById } from '../src/templates/cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from '../src/templates/geometry.js';
 import { escapeOf } from '../src/templates/ladders.js';
-import { laddersOf, positionFromHexboard } from '../src/templates/template.js';
+import { positionOf } from '../src/templates/template.js';
 
 const NEVER = 1 << 30;
 const OWN = 1;
@@ -51,7 +51,7 @@ interface Pattern {
 
 /** The stones and empty cells a card's pattern needs, the stones it connects, and its rank. */
 const shapeOf = (card: Card) => {
-    const position = positionFromHexboard(card.hexboard);
+    const position = positionOf(card);
     const escape = escapeOf(card);
     if (escape) {
         const { ladder } = escape.arrivals[0];
@@ -60,7 +60,7 @@ const shapeOf = (card: Card) => {
     }
     const stones = new Set([...position.red, ...position.blue].map(hexKey));
     const carrier = position.region.filter(h => !stones.has(hexKey(h)));
-    const weak = card.kind === 'pivot' || laddersOf(position).length > 0;
+    const weak = card.kind === 'pivot' || position.ladders.length > 0;
     const strength = card.kind === 'template' && !weak ? 2 : weak ? 1 : 0;
     const rank = strength ? strength * 1000 - carrier.length : null;
     return { position, own: position.red, opponent: position.blue, carrier, terminals: position.terminals, rank };

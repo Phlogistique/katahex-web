@@ -16,7 +16,7 @@ import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
-import { bothLadders, laddersOf, positionFromHexboard, sidesOf } from './template.js';
+import { positionFromHexboard, positionOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'stones' | 'cells' | 'kill';
 const KILLS: Record<string, Proof> = kills;
@@ -104,7 +104,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     const space = card.space ? [{ card, kind: spaceKind, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
         const defend: Task[] = [];
-        for (let arrival = 0; arrival < sidesOf(positionFromHexboard(card.hexboard)); arrival++) {
+        for (let arrival = 0; arrival < card.claims.length; arrival++) {
             await call('open', card.id, knownIds(), arrival);
             const s = defenceSetupOf(card, arrival);
             const cells = await call('intrusions');
@@ -129,7 +129,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     const kill = card.id in KILLS ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
     // Finding the cells is no exercise when they are all the empty cells: the kill exercise drills those.
     const s = setupOf(card);
-    const all = kind === 'cells' && kill.length && cellsOf(s).length === s.start.filter(c => c === EMPTY).length;
+    const all = kind === 'cells' && kill.length && cellsOf(card, s).length === s.start.filter(c => c === EMPTY).length;
     const own: Task = { card, kind, item: `${card.id}/${kind}` };
     return [...all ? [] : [own], ...space, ...kill];
 };
@@ -364,13 +364,14 @@ const start = async (t: Task) => {
             : `${place}: tap a cell for a stone${mark}.`;
     }
     if (t.kind === 'carrier' || t.kind === 'stones' || t.kind === 'defend') {
-        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card.hexboard)}` : t.card.note ?? '';
+        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card)}` : t.card.note ?? '';
     }
     if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
         const { position } = setup.value!;
-        const ladder = bothLadders(position) ? 'both ladders' : laddersOf(position)[t.arrival ?? 0] && `the ladder marked ${laddersOf(position)[t.arrival ?? 0].arrow}`;
+        const { ladders } = position;
+        const ladder = ladders.length > 1 ? 'both ladders' : ladders.length && `the ladder marked ${ladders[0].arrow}`;
         message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get ${ladder}` : ''}.`;
     } else if (t.kind === 'solve') {
         message.value = t.card.note ?? 'Red to move: connect.';
@@ -385,14 +386,14 @@ const start = async (t: Task) => {
         message.value = t.card.note ?? 'Play Red\'s moves.';
         playBlueSteps();
     } else if (t.kind === 'cells') {
-        targets.value = new Set(cellsOf(setup.value));
+        targets.value = new Set(cellsOf(t.card, setup.value));
         const shaded = [...targets.value].some(i => setup.value!.position.labels.get(hexKey(setup.value!.region.hexes[i])) !== '*');
         const ask = `Find the ${targets.value.size} cells the diagram ${shaded ? 'shades red' : 'marks *'}, then press Check.`;
         // Most written notes already ask ("Find the dead cell").
         message.value = /\bFind\b/.test(t.card.note ?? '') ? t.card.note! : `${t.card.note ?? ''} ${ask}`;
     } else if (t.kind === 'kill') {
-        killer = killerOf(t.card.hexboard, setup.value);
-        targets.value = new Set(targetsOf(setup.value));
+        killer = killerOf(t.card, setup.value);
+        targets.value = new Set(targetsOf(t.card, setup.value));
         playBlueKill();
     }
     if (t.kind === 'defend' || t.kind === 'solve') {
@@ -855,8 +856,8 @@ const checkDrawing = async () => {
 const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[], marks: Sides): Promise<string | null> => {
     if (!stones.length) return null;
     const connectsAll = (other: Card) => {
-        const position = positionFromHexboard(other.hexboard);
-        return other.kind === 'template' && position.edge === setup.value!.position.edge && !markCount(marksOf(position)) && !laddersOf(position).length;
+        const position = positionOf(other);
+        return other.kind === 'template' && position.edge === setup.value!.position.edge && !markCount(marksOf(position)) && !position.ladders.length;
     };
     const templates = CARDS.filter(connectsAll);
     const same = templates.find(other => drawingMatches(other, stones, carrier));
@@ -968,8 +969,8 @@ const tapKill = (i: number) => {
     playBlueKill();
 };
 
-/** A cells card's answer: its empty cells marked * or shaded red. */
-const cellsOf = (s: Setup) => targetsOf(s).filter(i => s.start[i] === EMPTY);
+/** A cells card's answer: the empty cells of its claim. */
+const cellsOf = (card: Card, s: Setup) => targetsOf(card, s).filter(i => s.start[i] === EMPTY);
 
 const checkCells = () => {
     const took = elapsed();

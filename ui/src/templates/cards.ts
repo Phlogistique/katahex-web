@@ -4,12 +4,12 @@
  * soon as Red is connected by known templates.
  *
  * Diagrams are HexWiki's <hexboard> attributes, copied from the page in `source`. Red connects to
- * the bottom edge.
+ * the bottom edge. What an entry states is in its `claims` (see `Claim`), not in its diagram.
  *
  *   template  Blue moves first and Red stays connected: draw it, then defend it.
- *   pivot     Red connects stone A, or plays B and connects B: defend it.
+ *   pivot     Red connects a stone, or plays the pivot cell and connects it: defend it.
  *   escape    A ladder arrives at the + cells, Blue to move: defend the ladder stone's connection.
- *   puzzle    Red to move connects the stone marked with an arrow.
+ *   puzzle    Red to move connects.
  *   sequence  Play Red's numbered moves; Blue's are played for you.
  *   carrier   Paint the space a pattern needs around its stones (ladder escapes, switchbacks...).
  *   cells     Find the marked cells (dead, captured...).
@@ -22,7 +22,7 @@ import offlineIds from './data/proved-offline.json';
 import kills from './data/kills.json';
 import provenIds from './data/proved.json';
 import { type Hex, hexKey } from './geometry.js';
-import { bothLadders, laddersOf, positionFromHexboard } from './template.js';
+import { positionOf } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
 
@@ -35,9 +35,34 @@ export interface Card {
     source: string;
     prerequisites: string[];
     note?: string;
+    claims: Claim[];
     /** A pivot or escape whose diagram marks the space it needs: the player also paints that space. */
     space?: boolean;
 }
+
+/** Stones joined outside the diagram, by their cells' names ("b3"), or Red's edge. */
+export type Group = string[] | 'edge';
+
+/**
+ * What an entry states, in its diagram's cell names. Blue moves first, unless `toMove` says Red.
+ *
+ *   connect  Red joins every group. With `pivot`, Red may instead play that cell and join it to
+ *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
+ *            them, or of both if there are two (see "Ladder creation templates" in README.md).
+ *            Red stones in no group are helpers.
+ *   escape   A ladder on the row of the column's top cell, arriving from the left, enters the
+ *            column (edge first): Red connects the ladder stone. `grounded`: stones joined to the
+ *            edge outside the diagram. `reach`: only for ladders that start at most this many
+ *            columns before the column. See ladders.ts.
+ *   find     These cells are the answer of a cells card (dead, captured, dominated...).
+ *
+ * An entry with several claims states each of them on its own: Red picks which stone to connect,
+ * or which side to get a ladder on.
+ */
+export type Claim =
+    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
+    | { escape: string[]; grounded?: string[]; reach?: number }
+    | { find: string[] };
 
 export interface Entry {
     id: string;
@@ -45,6 +70,8 @@ export interface Entry {
     category: string;
     source: string;
     hexboard: Record<string, string>;
+    /** None if the trainer and the solver cannot use the entry. */
+    claims?: Claim[];
     meaning: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
@@ -69,40 +96,27 @@ const CATEGORIES: Record<string, string> = {
 const SPACES = new Set(['ladder-creation-templates', 'ladder-escape-templates', 'switchbacks', 'foldbacks']);
 
 /**
- * The card a catalogue entry makes, or null if the trainer has no exercise for it. A template
- * is defended only if the solver proves it within its budget (`proven`); unproven entries get no
- * card.
+ * The card a catalogue entry makes, or null if the trainer has no exercise for it. An entry gets
+ * its card only if its claim is proven (`proven`: by the solver within its budget, or for cells,
+ * by a kill strategy), unless it names its `exercise`.
  */
 export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | null => {
-    const category = CATEGORIES[entry.category];
-    if (!category) return null;
-    const contents = entry.hexboard.contents ?? '';
-    const marked = /\*:/.test(contents);
-    const region = entry.hexboard.visible !== undefined;
-    const pivot = /\bA:/.test(contents) && /\bB:/.test(contents) && proven(entry.id);
-    let kind: CardKind | null;
-    if (entry.exercise) kind = entry.exercise;
-    // Nothing checks a numbered line.
-    else if (/(?:^|\s)\d+:/.test(contents)) kind = null;
-    else if (entry.category === 'ladder-escape-templates' && proven(entry.id)) kind = 'escape';
-    else if (entry.category === 'inferior-cells') kind = (marked || /S red/.test(contents)) && proven(entry.id) ? 'cells' : null;
-    else if (entry.category === 'ladder-creation-templates') kind = proven(entry.id) ? 'template' : null;
-    else if (SPACES.has(entry.category) || entry.category === 'pivoting-templates') kind = pivot ? 'pivot' : null;
-    // A whole board, with Red to move: the solver knows no edge but the bottom one.
-    else if (!/^(bottom|none)$/.test(entry.hexboard.edges ?? 'all')) kind = null;
-    else kind = proven(entry.id) ? 'template' : null;
-    if (!kind) return null;
-    const hexboard = hexboardOf(entry);
+    const claims = entry.claims ?? [];
+    const [claim] = claims;
+    const kind: CardKind | null = entry.exercise ?? (!claim ? null : 'find' in claim ? 'cells' : 'escape' in claim ? 'escape'
+        : claim.toMove === 'red' ? 'puzzle' : claim.pivot ? 'pivot' : 'template');
+    if (!kind || !entry.exercise && !proven(entry.id)) return null;
     return {
         id: entry.id,
         name: entry.name,
-        category,
+        category: CATEGORIES[entry.category],
         kind,
-        hexboard,
+        hexboard: hexboardOf(entry),
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
-        space: (kind === 'pivot' || kind === 'escape') && SPACES.has(entry.category) && region,
+        claims,
+        space: (kind === 'pivot' || kind === 'escape') && SPACES.has(entry.category) && entry.hexboard.visible !== undefined,
     };
 };
 
@@ -110,24 +124,23 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
 /** Which red stones a template's defence must connect, as the trainer judges it. */
-export const goalText = (hexboard: string): string => {
-    const position = positionFromHexboard(hexboard);
-    const { red, up, down, terminals, edge, labels } = position;
+export const goalText = (card: Card): string => {
+    const { red, joined, terminals, edge, labels, ladders } = positionOf(card);
     const named = (stones: Hex[], last = false) => {
         const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
         return stones.length > 1 ? `the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
     };
-    const arrows = red.length > 1 && terminals.length < red.length || up.length > 1 || down.length > 0;
-    const keep = arrows && terminals.length < red.length ? '; keep the other red stones connected too if you can' : '';
-    const stones = arrows ? named(up) : red.length === 1 ? 'the red stone' : 'every red stone';
-    const ladders = laddersOf(position).length;
-    if (ladders) {
+    const helpers = red.length > terminals.length;
+    const keep = helpers ? '; keep the other red stones connected too if you can' : '';
+    const arrows = helpers || joined.some(group => group.length > 1);
+    const stones = arrows ? named(joined[0]) : red.length === 1 ? 'the red stone' : 'every red stone';
+    if (ladders.length) {
         return `Connect ${stones} to the edge, or get a ladder along the arrowed cells: a red stone there, joined to ${terminals.length > 1 ? 'them' : 'it'}, that Blue must answer.`
-            + (bothLadders(position) ? ' Red gets both ladders: one, and the other too or one move away from it.'
-                : ladders > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
+            + (ladders.length > 1 ? ' Red gets both ladders: one, and the other too or one move away from it.'
+                : card.claims.length > 1 ? ' Red picks the side: each side is a separate exercise.' : '');
     }
     if (edge) return `Connect ${stones} to the edge${keep}.`;
-    return up.length && down.length ? `Connect ${named(up)} to ${named(down, true)}${keep}.` : 'Connect all the red stones to each other.';
+    return arrows && joined.length > 1 ? `Connect ${named(joined[0])} to ${named(joined[1], true)}${keep}.` : 'Connect all the red stones to each other.';
 };
 
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
@@ -171,7 +184,7 @@ const ordered = (cards: Card[]): Card[] => {
 };
 
 export const CARDS: Card[] = ordered(fromCatalogue().map(card => card.kind === 'template'
-    ? { ...card, note: [goalText(card.hexboard), card.note].filter(Boolean).join(' ') }
+    ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
 /** The categories, in the order the trainer teaches them. */
@@ -182,7 +195,7 @@ export const cardById = new Map(CARDS.map(card => [card.id, card]));
 /** Unproven ladder escapes: no card, but the prover still tries them. */
 export const SILENT_ESCAPES: Card[] = (catalogue as Entry[])
     .filter(entry => entry.category === 'ladder-escape-templates' && !cardById.has(entry.id))
-    .map(entry => ({ id: entry.id, name: entry.name, category: CATEGORIES[entry.category], kind: 'carrier', hexboard: hexboardOf(entry), source: entry.source, prerequisites: [] }));
+    .map(entry => ({ id: entry.id, name: entry.name, category: CATEGORIES[entry.category], kind: 'carrier', hexboard: hexboardOf(entry), source: entry.source, prerequisites: [], claims: entry.claims ?? [] }));
 
 /** Every card, and the silent escapes, by id, catalogue templates and pivots as such even if unproven: for the solver and the scripts that prove and check templates. */
 export const problemById = new Map([

@@ -1,10 +1,11 @@
 /*
  * Ladder escapes, as links for the chain finder.
  *
- * A catalogue escape marks with + the column a ladder enters. Its proof positions add the ladder
- * stone on row k in the column before (the escape's ladder stone), and the empty cells of
- * Selinger's L_k (`L_K` in solver.ts): the cells below it in its column (where Blue blocks, and
- * below), and some in the columns behind it. Blue moves first; Red connects the ladder stone.
+ * An escape's claim names the column a ladder enters (marked + in its diagram). Its proof
+ * positions add the ladder stone on row k in the column before (the escape's ladder stone), and
+ * the empty cells of Selinger's L_k (`L_K` in solver.ts): the cells below it in its column (where
+ * Blue blocks, and below), and some in the columns behind it. Blue moves first; Red connects the
+ * ladder stone.
  *
  * Why a ladder of any length into a proven escape connects (Solver.escapeLinks):
  *   - On the 2nd row, if Blue does not play the cell below and ahead of the ladder stone, Red
@@ -26,21 +27,16 @@
  *     5th row ladders starting 0 to 2 columns before the escape's ladder stone, for 4th row
  *     ladders starting 0 or 1 column before, and for a 3rd and a 2nd row ladder starting in the
  *     escape's ladder stone's column, each lower ladder with the escape's cells above its row
- *     counted as Blue's. Those are the proof positions. Escapes in SHORT fail this and are
- *     proven for 5th row ladders starting 0 to 2 columns before only.
+ *     counted as Blue's. Those are the proof positions. Escapes whose claim has a `reach` fail
+ *     this and are proven for 5th row ladders starting 0 to 2 columns before only.
  */
 
 import type { Card } from './cards.js';
 import { type Hex, hexKey } from './geometry.js';
 import { BLUE, EDGE, EMPTY, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
-import { positionFromHexboard } from './template.js';
+import { hexOf, positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
-/**
- * 5th row escapes that fail Selinger's theorem 9 on a ladder dropped to the 2nd row, which no shift
- * (his theorem 11) changes: links only for ladders that start at most 2 columns before.
- */
-const SHORT = new Set(['ladder-escape-5th-row-6', 'ladder-escape-5th-row-7']);
 
 export interface Escape {
     region: Region;
@@ -59,9 +55,10 @@ const add = (h: Hex, k: number, v: Hex): Hex => ({ c: h.c + k * v.c, r: h.r + k 
 
 /** A ladder escape card's proof positions and pattern, or null if it is not one the solver uses. */
 export const escapeOf = (card: Card): Escape | null => {
-    if (card.category !== 'Ladder escapes') return null;
+    const [claim] = card.claims;
+    if (!claim || !('escape' in claim)) return null;
     const position = positionFromHexboard(card.hexboard);
-    const plus = position.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
+    const plus = claim.escape.map(name => hexOf(position, name));
     const row = plus.length;
     if (!ROWS.includes(row) || plus.some(h => h.c + h.r !== plus[0].c + plus[0].r || h.r > row)) return null;
     const step = { c: -1, r: 0 }, down = { c: 1, r: -1 };
@@ -79,12 +76,11 @@ export const escapeOf = (card: Card): Escape | null => {
     const ladders = row === 3 ? [0, 1] : row === 2 ? [0] : rows((row === 4 ? 6 : 2) + 1).map(m => m - 1);
     const positions: { red: Hex[]; empty: Hex[]; blue?: Hex[] }[] = ladders.map(m => ({ red: [cell(m, row)], empty: needs(m) }));
     if (row === 3) positions.push({ red: [cell(1, 2), cell(2, 2)], empty: [...column(0), ...column(1), cell(2, 3)] });
-    const short = SHORT.has(card.id);
-    if (row === 5 && !short) positions.push(...[[4, 0], [4, 1], [3, 0], [2, 0]].map(([k, m]) => ({ red: [cell(m, k)], empty: needs(m, k), blue: plus.filter(h => h.r > k) })));
+    if (row === 5 && claim.reach === undefined) positions.push(...[[4, 0], [4, 1], [3, 0], [2, 0]].map(([k, m]) => ({ red: [cell(m, k)], empty: needs(m, k), blue: plus.filter(h => h.r > k) })));
     const window = [...new Map(positions.flatMap(p => [...p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
     // A stone marked ↓ touches the edge outside the diagram: through red cells, for the proof.
     const outside = new Set([...position.hexes, ...window].map(hexKey));
-    const grounded = position.red.filter(h => position.labels.get(hexKey(h)) === '↓');
+    const grounded = (claim.grounded ?? []).map(name => hexOf(position, name));
     const paths = grounded.map(h => pathDown(h, outside, stone.c + stone.r));
     if (paths.some(path => path === null) || window.some(h => position.hexes.some(o => hexKey(o) === hexKey(h)))) return null;
     const ground = paths.flat() as Hex[];
@@ -119,7 +115,7 @@ export const escapeOf = (card: Card): Escape | null => {
             helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
-            ladder: { row, step, down, reach: short ? 2 : Infinity },
+            ladder: { row, step, down, reach: claim.reach ?? Infinity },
             grounded,
         },
     };

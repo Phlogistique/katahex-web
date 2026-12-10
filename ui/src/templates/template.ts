@@ -1,10 +1,11 @@
 /*
  * A position from a HexWiki diagram, in the trainer's coordinates: the cells in play, the stones,
- * and what Red wants to connect.
+ * and, from a card's claim, what Red wants to connect.
  */
 
+import type { Card } from './cards.js';
 import { EDGE_SYMMETRIES, fromDiagram, type Hex, hexKey, mirror, type Side } from './geometry.js';
-import { parseHexboard } from './hexboard.js';
+import { parseCellName, parseHexboard } from './hexboard.js';
 import { BLUE, clear, EDGE, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
 
 export interface Position {
@@ -14,23 +15,29 @@ export interface Position {
     region: Hex[];
     red: Hex[];
     blue: Hex[];
+    /** Whether Red connects to the bottom edge: the claim's, or else whether the diagram shows it. */
     edge: boolean;
+    rows: number;
     /** The diagram's other board edges, with the visible cells along them: only its drawing shows them. */
     sides: { side: Side; hexes: Hex[] }[];
     /** Labels from the diagram, by `hexKey`. */
     labels: Map<string, string>;
     /** Shading colours from the diagram, by `hexKey`. */
     shades: Map<string, string>;
-    /**
-     * Red's stones to connect: those marked with an arrow, or else all of them. An arrow says which
-     * side the stone is connected to outside the diagram: `up`, the side opposite the edge, or
-     * `down`. The stones of one side are one group, so the goal is to connect the two sides.
-     */
-    terminals: Hex[];
+    /** Red's stones marked with an arrow in the diagram, by the side it points to: `up`, the side opposite the edge, or `down`. */
     up: Hex[];
     down: Hex[];
+    /** Red's stones to connect, from the claim: all joined together, and to the edge if `edge`. */
+    terminals: Hex[];
+    /** The claim's groups of terminals, each joined outside the diagram. */
+    joined: Hex[][];
+    /** A pivot's cell, from the claim. */
+    pivot?: Hex;
+    /** A ladder creation template's ladders, from the claim: Red gets one, or both if there are two. */
+    ladders: { arrow: string; cells: Hex[] }[];
 }
 
+/** The diagram alone: nothing to connect. */
 export const positionFromHexboard = (tag: string): Position => {
     const diagram = parseHexboard(tag);
     const hexes: Hex[] = [];
@@ -58,6 +65,7 @@ export const positionFromHexboard = (tag: string): Position => {
         red,
         blue,
         edge: diagram.edges.has('bottom'),
+        rows: diagram.rows,
         sides: (['top', 'left', 'right'] as const).filter(side => diagram.edges.has(side)).map(side => ({
             side,
             hexes: [...diagram.cells.values()]
@@ -66,16 +74,33 @@ export const positionFromHexboard = (tag: string): Position => {
         })).filter(({ hexes }) => hexes.length),
         labels,
         shades,
-        terminals: up.length || down.length ? [...up, ...down] : red,
         up,
         down,
+        terminals: [],
+        joined: [],
+        ladders: [],
     };
 };
 
-/** A ladder creation template's ladders: for each arrow, the arrowed cells, down the column the ladder enters. */
-export const laddersOf = (position: Position) => ['→', '←']
-    .map(arrow => ({ arrow, cells: position.region.filter(h => position.labels.get(hexKey(h)) === arrow) }))
-    .filter(ladder => ladder.cells.length);
+/** A cell named as in HexWiki ("b3"). */
+export const hexOf = (position: Position, name: string): Hex => fromDiagram(...parseCellName(name), position.rows);
+
+/** A card's position for one of its claims, by index. */
+export const positionOf = (card: Card, k = 0): Position => {
+    const position = positionFromHexboard(card.hexboard);
+    const claim = card.claims[k];
+    if (!claim || !('connect' in claim)) return position;
+    const at = (name: string) => hexOf(position, name);
+    const joined = claim.connect.filter(group => group !== 'edge').map(group => group.map(at));
+    return {
+        ...position,
+        edge: claim.connect.includes('edge'),
+        terminals: joined.flat(),
+        joined,
+        ...claim.pivot ? { pivot: at(claim.pivot) } : {},
+        ladders: (claim.ladders ?? []).map(({ arrow, cells }) => ({ arrow, cells: cells.map(at) })),
+    };
+};
 
 /** The cells of L_k for a ladder stone on row k going right, from the stone, a row at a time down, each from the back. */
 const ladderPattern = (row: number): Hex[] => {
@@ -154,33 +179,24 @@ const bothGoals = (region: Region, stones: number[], sides: Goal[]): Goal => {
         .map(alternative => [...alternative, ...other.slice(n)])));
 };
 
-/** Whether Red gets both ladders of a two-sided template: HexWiki shades them alike. Otherwise Red picks one. */
-export const bothLadders = (position: Position) =>
-    laddersOf(position).length > 1 && new Set(laddersOf(position).flatMap(ladder => ladder.cells.map(h => position.shades.get(hexKey(h))))).size === 1;
-
-/** How many separate proofs, and exercises, a template has: one per ladder when Red picks the side. */
-export const sidesOf = (position: Position) => bothLadders(position) ? 1 : Math.max(1, laddersOf(position).length);
-
 /**
- * What Red has to connect, as the solver's goal over a region of the position. In a ladder
- * creation template a ladder will do instead (see `ladderGoals`), or both ladders (see
- * `bothGoals`); when Red picks the side, `side` says which.
+ * What Red has to connect, as the solver's goal over a region of the position. A pivot's cell
+ * will do instead; in a ladder creation template a ladder will (see `ladderGoals`), or both
+ * ladders (see `bothGoals`).
  */
-export const goalOf = (position: Position, region: Region, side = 0): Goal => {
+export const goalOf = (position: Position, region: Region): Goal => {
     const terminals = position.terminals.map(h => region.at(h)!);
     if (!position.edge) return [terminals];
-    const ladders = laddersOf(position);
+    if (position.pivot) return [[...terminals, EDGE], [region.at(position.pivot)!, EDGE]];
+    const { ladders } = position;
     if (!ladders.length) return [[...terminals, EDGE]];
     const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(position, region, cells, arrow, terminals);
-    const goal = [[...terminals, EDGE], ...bothLadders(position) ? bothGoals(region, terminals, ladders.map(ladderGoal)) : ladderGoal(ladders[side])];
+    const goal = [[...terminals, EDGE], ...ladders.length > 1 ? bothGoals(region, terminals, ladders.map(ladderGoal)) : ladderGoal(ladders[0])];
     return [...new Map(goal.map(alternative => [[...alternative].sort((a, b) => a - b).join(), alternative])).values()];
 };
 
-/**
- * The region the solver plays in, the stones of each side joined outside the diagram. In an edge
- * diagram only ladder escapes have stones on the edge's side, and `escapeOf` grounds them.
- */
-export const regionOf = (position: Position) => new Region(position.region, position.edge, [position.up, position.down]);
+/** The region the solver plays in, the stones of each group joined outside the diagram. */
+export const regionOf = (position: Position) => new Region(position.region, position.edge, position.joined);
 
 /** The region, its starting state, and the goal: the terminals joined, with the edge if any. */
 export const problemOf = (position: Position) => {
@@ -191,16 +207,16 @@ export const problemOf = (position: Position) => {
     return { region, state, goal: goalOf(position, region) };
 };
 
-/** A template as a library entry for the solver's chain finder. */
+/** A template or a pivot as a library entry for the solver's chain finder. */
 export const patternOf = (id: string, position: Position): Pattern => {
     const stones = new Set([...position.red, ...position.blue].map(hexKey));
     const terminals = new Set(position.terminals.map(hexKey));
     return {
         id,
-        kind: 'template',
         red: position.terminals,
         helpers: position.red.filter(h => !terminals.has(hexKey(h))),
         carrier: position.region.filter(h => !stones.has(hexKey(h))),
         edge: position.edge,
+        ...position.pivot ? { kind: 'pivot', pivot: position.pivot } : { kind: 'template' },
     };
 };

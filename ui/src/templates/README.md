@@ -43,8 +43,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
   the right one, ringed in green, and the line goes on.
-- **Cells.** The player finds the empty cells the diagram marks with `*` or shades red (dead,
-  captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
+- **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
+  `*` or shades red (dead, captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
   "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,
   those missed in orange, the wrong ones in red. A card whose marked cells are all its empty cells
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
@@ -83,8 +83,8 @@ All under `ui/src/templates/` unless noted.
 - **`hexboard.ts`** parses HexWiki's `<hexboard>` tags (size, edges, visible, contents with
   `R`/`B`/`E`/`S` modes, labels, arrows, `area()` polygons, lines and set operators).
 - **`geometry.ts`** has the hex grid, mirrors and rotations.
-- **`template.ts`** turns a diagram into a `Position` (region, red and blue stones, terminals,
-  labels, shades) and a goal (`goalOf`).
+- **`template.ts`** turns a diagram and a card's claim into a `Position` (region, red and blue
+  stones, terminals, labels, shades) and a goal (`goalOf`).
 - **`solver.ts`** is the exact solver: proof-number search, chain finder, mustplay, stored proofs
   (`proofOf`, `checkProof`).
 - **`walls.ts`** finds Blue's cutting walls with Red's templates swapped to Blue.
@@ -135,8 +135,8 @@ are drawn so that corner patterns read right.
 
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
-an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites, and `suspect`
-when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
+an id, name, category, source, a `hexboard`, `claims`, a `meaning` text and prerequisites, and
+`suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
 foldback a sequence, the two forks and two dead cells cells cards. It has 410 entries today: 126
 edge templates, 27 interior, 21 pivoting, 27 ladder creation, 77 ladder escape, 35 switchbacks, 5
@@ -144,6 +144,32 @@ foldbacks, 59 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
 
 The first 23 entries are the core patterns, from the bridge to the C4 foldback, written by hand
 before the rest of the catalogue was built.
+
+**The claims are what an entry states; the diagram is only its drawing.** The solver, the prover
+and the trainer read an entry's meaning from its claims alone (`Claim` in `cards.ts`), with cells
+named as in the diagram:
+
+- `{ "connect": [["f1"], "edge"] }`: Blue moves first and Red joins f1 to the edge. Each group
+  lists stones joined outside the diagram; red stones in no group are helpers. Without "edge", Red
+  joins the groups to each other. `toMove: "red"` makes it a puzzle.
+- `"pivot": "e1"` (with `connect`): or Red plays e1 and joins it to the edge.
+- `"ladders"` (with `connect`): or Red gets a ladder along these cells; with two ladders in one
+  claim, Red gets both (see "Ladder creation templates").
+- `{ "escape": ["d5", "d4", "d3", "d2"] }`: a ladder on the 4th row arrives from the left into the
+  column d, edge first, Blue to move, and Red connects the ladder stone (see `ladders.ts`).
+  `grounded` lists stones joined to the edge outside the diagram; `"reach": 2` limits the escape to
+  ladders that start at most 2 columns before (5th row escapes 6 and 7).
+- `{ "find": ["b5", "c5"] }`: the answer of a cells card.
+
+Several claims are stated each on its own: Red connects either stone at its choice (two stones on
+the fifth row), or Red picks the side of its ladder. An entry without claims states nothing the
+solver can check: numbered lines, corner and whole-board diagrams, flank and bolstered templates,
+the inferior cells with no marked cells, and the four ladder escape templates transcribed from
+HexWiki's "Ladder escape template" page, which mark no + cells.
+
+The claims were written from what the code read in the diagrams until then (the rules under
+"Goals" below), so every stored proof still holds. In the file, each entry's claims sit on one
+line.
 
 Decisions about the data:
 
@@ -189,34 +215,28 @@ Decisions about the data:
 `cardOf` in `cards.ts`:
 
 - an entry with an `exercise` gets that card;
-- numbered diagrams get no card, since nothing checks the line they show;
-- inferior cell diagrams with `*` or red shading become cells cards if `kills.json` has a strategy
-  for them (see "Kill strategies" below);
-- ladder escapes listed in `proved.json` become escape cards, with a carrier item if their diagram
-  marks a region;
-- pivots with A and B labels become pivot cards if proven; a switchback pivot card also gets a
-  carrier item;
-- other templates become template cards if `proved.json` lists them;
+- a `find` claim makes a cells card if `kills.json` has a strategy for it (see "Kill strategies"
+  below);
+- an `escape` claim listed in `proved.json` makes an escape card, with a carrier item if its
+  diagram marks a region;
+- a `connect` claim with a `pivot` makes a pivot card if proven; a switchback pivot card also gets
+  a carrier item;
+- another `connect` claim makes a template card if `proved.json` lists it;
 - every other entry gets no card: the trainer shows nothing the solver has not proven. Templates
   and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
-  solver uses them, but they get no card, since the trainer could not answer a defence in time;
-- diagrams with an edge other than the bottom one (whole boards, Red to move) get no card, since
-  the solver knows only the bottom edge.
-
-A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
-outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
+  solver uses them, but they get no card, since the trainer could not answer a defence in time.
 
 Today the trainer has 242 cards: 142 templates (25 of them ladder creation templates), 18 pivots,
 57 ladder escapes, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
 
-The goal is what the solver checks, and what the template's note says first (`goalText`):
-
-A template proves a connection between two opposite sides. An arrow on a red stone says which side
-that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘,
-↙) the other one. The stones of one side are one group: `regionOf` joins them in the solver's
-region. The goal is to connect the two sides.
+The goal is what the solver checks, and what the template's note says first (`goalText`). It
+comes from the claim's groups: `regionOf` joins the stones of each group in the solver's region.
+The claims were written from the diagrams by these rules, which the drawing exercise still uses
+to read the player's arrows. An arrow on a red stone says which side that stone is connected to
+outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
+stones of one side are one group, and the goal is to connect the two sides.
 
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
   edge." The owner decided this reading for multi-stone templates without an arrow.
@@ -227,16 +247,18 @@ region. The goal is to connect the two sides.
   "Connect the stone marked ↑ to the stone marked ↓" (King's bridge templates), "the stone marked
   ↖ to the stone marked ↘" (the hammock).
 - **Pivot:** A reaches the edge, or B does after Red plays there: `[[A, EDGE], [B, EDGE]]`.
+- **Either stone:** an edge template with red stones A and B connects either one, at Red's
+  choice: one claim each.
 - **Ladder creation:** the stones reach the edge, or Red gets a ladder along the arrowed cells
   (next section).
 
 If an answer loses but keeps one stone connected, the trainer says it is a failure because only
 one of the stones is connected.
 
-Templates with several stones on one side are left out of the chain finder's library: they join
+Templates with a group of several stones are left out of the chain finder's library: they join
 those stones to the other side only if the stones are already one group, which a pattern cannot
 say. A stone marked ↓ in an edge diagram is already connected to the edge: only ladder escapes have
-one, and `escapeOf` (`ladders.ts`) grounds it.
+one, their claim lists it as `grounded`, and `escapeOf` (`ladders.ts`) grounds it.
 
 ## Ladder creation templates
 
@@ -258,13 +280,13 @@ ladder stone may stand:
 
 The ladder stone may be joined by templates, as long as their carriers avoid the clear cells.
 
-With a ladder on each side, HexWiki's shading says who decides (`bothLadders`):
+With a ladder on each side, HexWiki's shading says who decides, and the claims say it too:
 
 - **Shaded alike: Red gets both.** Red ends with a ladder on one side and, on the other, a ladder
-  too or one red move away from one, the two needing different cells (`bothGoals`). One proof, one
-  exercise.
-- **Shaded differently: Red picks the side.** Each side is a separate proof and a separate
-  exercise.
+  too or one red move away from one, the two needing different cells (`bothGoals`). One claim
+  with both ladders: one proof, one exercise.
+- **Shaded differently: Red picks the side.** One claim per side: each is a separate proof and a
+  separate exercise.
 
 Not proven: 4th row (e) (see its `suspect` field), and 6th row (c), which exceeds the trainer's
 budget. `ladders-notes.md` has the background.
