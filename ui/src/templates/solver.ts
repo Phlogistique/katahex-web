@@ -52,11 +52,12 @@ export interface Pattern {
     pivot?: Hex;
     /**
      * For a ladder escape: its stone (`red`) is the ladder stone arriving on row `row`, Blue to
-     * move. `reach`: how many columns before that stone the ladder may start. `step` goes from the
-     * ladder stone to the one before it, `down` from a cell to the one below
-     * it in its column (the cells where Blue blocks and below).
+     * move. `step` goes from the ladder stone to the one before it, `down` from a cell to the one
+     * below it in its column (the cells where Blue blocks and below). `behind[b]`: how many cells,
+     * from the 1st row up, the column b+1 columns behind the ladder stone needs empty. `reach`: how
+     * many columns before that stone the ladder may start.
      */
-    ladder?: { row: number; step: Hex; down: Hex; reach: number };
+    ladder?: { row: number; step: Hex; down: Hex; behind: number[]; reach: number };
     /** Red stones that must already touch the edge, through red stones. */
     grounded?: Hex[];
 }
@@ -131,7 +132,7 @@ export interface Instance {
     /** Placed upside down: its edge is the region's top row. */
     top?: boolean;
     pivot?: number;
-    ladder?: { row: number; step: Hex; down: Hex; reach: number };
+    ladder?: { row: number; step: Hex; down: Hex; behind: number[]; reach: number };
     grounded?: number[];
 }
 
@@ -680,15 +681,15 @@ export class Solver {
     /**
      * A ladder joins its stone's group to the edge if the ladder runs, through empty cells, into
      * an escape: see ladders.ts for why. Each column the ladder crosses needs its cells on the
-     * ladder's row and below; a ladder on row j also needs the cells below row j-1 in the j-2
-     * columns behind its stone (fewer on row 4, see ladders.ts).
+     * ladder's row and below; a ladder also needs the cells of `behind` in the columns behind its
+     * stone.
      */
     private ladderLinks(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
         const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
         for (const escape of this.ladders) {
-            const { row, step, down, reach } = escape.ladder!;
+            const { row, step, down, behind, reach } = escape.ladder!;
             const side = this.side(escape, group);
             if (escape.helpers.some(i => state[i] !== RED) || escape.grounded!.some(i => group[i] !== side)) continue;
             // The cells of the column of cell i, on the ladder's row, from `from` cells down.
@@ -707,7 +708,7 @@ export class Solver {
                     continue;
                 }
                 cells.push(...column(stone, 1));
-                for (let b = 1; b <= row - 2; b++) cells.push(...column(at(this.region.hexes[stone], b, step), row === 4 ? 1 + b : 2));
+                behind.forEach((count, b) => cells.push(...column(at(this.region.hexes[stone], b + 1, step), row - count)));
                 if (group[stone] !== side && cells.every(i => i !== -1 && state[i] !== BLUE)) {
                     result.push({ groups: [group[stone], side], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
