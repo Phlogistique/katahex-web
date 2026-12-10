@@ -126,6 +126,12 @@ point to the judges' scratch scripts, which are not kept.
   to treat the ladder as a link, so it moved to the ladder work. Meanwhile `test-solver.ts`
   checks two bounds: the solver must find every ladder whose stones touch, and must never find
   one the full minimax rejects; misses in between are counted, not failed.
+- **Proof pages draw the threats the OR rule used.** They drew, per Red move, the solver's first
+  chain, which on 129 positions over 60 pages left threats that all shared a cell while the text
+  said they shared none. The solver now keeps each OR link's threats and the pages draw those.
+  Side effect left as is: the ziggurat shows 3 threats, not the classic 2. Taking the smallest
+  chain per move would give 2 but redraws nearly every page, at about 13 CPU hours; open to the
+  owner.
 - **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
   overriding them.
 
