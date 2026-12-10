@@ -276,8 +276,14 @@ const fromCatalogue = (): Card[] => {
     const order = Object.values(CATEGORIES);
     cards.sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
     const ids = new Set([...WRITTEN, ...cards].map(card => card.id));
-    return cards.map(card => ({ ...card, prerequisites: card.prerequisites.filter(id => ids.has(id)) }));
+    return cards.map(card => {
+        const prerequisites = card.prerequisites.filter(id => ids.has(id));
+        return { ...card, prerequisites: prerequisites.length || !AFTER_ZIGGURAT.includes(card.category) ? prerequisites : ['ziggurat'] };
+    });
 };
+
+/** Categories whose cards with no prerequisites in the catalogue come after the ziggurat, not on the first day. */
+const AFTER_ZIGGURAT = ['Edge templates', 'Ladder creation templates', 'Ladder escapes', 'Pivoting templates'];
 
 /** Ladders come after the rest, then the patterns built on them, written cards included. */
 const LATER = ['Ladder creation templates', 'Ladder escapes', 'Pivoting templates', 'Switchbacks', 'Foldbacks'];

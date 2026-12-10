@@ -278,6 +278,11 @@ them templates, so the order does not pile obscure templates in front of the puz
 
 Notable prerequisites:
 
+- **The ziggurat by default.** A catalogue edge, ladder creation, ladder escape or pivoting
+  template with no prerequisites comes after the ziggurat (`AFTER_ZIGGURAT` in `cards.ts`).
+  Otherwise 139 cards were open on the first day, while the ziggurat was not, and a defence could
+  end on edge template III2b before the player had learned the ziggurat.
+
 - **Fork of direct connections** (`direct-fork`) comes after the bridge and edge template II: on a
   3x4 board the player finds every cell where one stone connects at once (a2, b2, c2). Two of them
   that do not overlap make a fork.
