@@ -17,16 +17,16 @@ import { type Hex, hexKey } from './geometry.js';
 import { positionFromHexboard } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
-interface Wins { won: number; templates: Record<string, number> }
+interface Wins { games: number; templates: Record<string, number> }
 
 const POPULATIONS: Record<string, { label: string; occurrence: Occurrence; wins: Wins }> = {
     all: { label: 'All games', occurrence: allGames, wins: allWins },
     humans: { label: 'Games between two humans', occurrence: humanGames, wins: humanWins },
 };
 const COLUMNS = {
-    needed: 'Needed',
+    needed: 'Needed for a threat',
     attacked: 'Attacked',
-    wins: 'In wins',
+    wins: 'Needed for victory',
 } as const;
 type Column = keyof typeof COLUMNS;
 
@@ -49,7 +49,7 @@ const rows = computed(() => {
                 needed: rate(counts?.needed, occurrence.games),
                 attacked: rate(counts?.attacked, occurrence.games),
                 // Only patterns the solver uses as links can be in a proof.
-                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.won) : undefined,
+                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.games) : undefined,
             };
         });
     const key = sort.value;
@@ -87,9 +87,9 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
         <p class="small">
             How often each pattern occurs in the {{ allGames.games.toLocaleString('en') }} games of PlayHex's export
             ({{ humanGames.games.toLocaleString('en') }} of them between two humans), for either player.
-            <b>Needed</b>: games where, at some moment, the pattern is on the board and no simpler template connects
-            the same stones. <b>Attacked</b>: games where the opponent played inside it while it was needed.
-            <b>In wins</b>: among the games that end in a win the solver proves without searching, the share whose
+            <b>Needed for a threat</b>: games where, at some moment, the pattern is on the board and no simpler
+            template connects the same stones. <b>Attacked</b>: games where the opponent played inside it while it was
+            needed. <b>Needed for victory</b>: games that end in a win the solver proves without searching, and whose
             first such proof uses the pattern (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of
             {{ humanWins.games.toLocaleString('en') }} games between two humans).
         </p>
