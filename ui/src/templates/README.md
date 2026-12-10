@@ -41,11 +41,12 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Sequence.** The player replays a numbered line.
 - **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
   cells, or the cells of a fork).
-- **Carrier.** For ladder patterns, and for templates the solver cannot prove, the stones are given
-  and the player paints the region the pattern needs. For ladder escapes the `+` cells (where the
-  ladder arrives) are given and the player draws the stones too: giving both the `+` cells and the
-  stones would give the answer away. After a mistake the trainer shows the expected answer, with
-  missed cells ringed in green and extra cells in red.
+- **Carrier.** For ladder patterns, the stones are given and the player paints the region the
+  pattern needs. A ladder escape is drawn half given like a template, one way or the other at
+  random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
+  the carrier; given the carrier, the player places the stones and marks ↓ the ones already
+  connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
+  ringed in green and extra cells in red.
 - **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells and the player
   answers so that Blue's stone is dead, until no Blue move there needs an answer.
 

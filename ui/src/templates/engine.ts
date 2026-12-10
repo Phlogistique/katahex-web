@@ -617,8 +617,8 @@ export class CardEngine {
 /** Stones marked with an arrow, by the side they are connected to outside the diagram. */
 export type Sides = Pick<Position, 'up' | 'down'>;
 
-/** The arrows a player marks when placing a template's stones: none on a single stone. */
-export const marksOf = (position: Position): Sides => position.red.length > 1 ? position : { up: [], down: [] };
+/** The arrows a player marks when placing a pattern's stones: no ↑ on a single stone, which is the one to connect anyway. */
+export const marksOf = (position: Position): Sides => position.red.length > 1 ? position : { up: [], down: position.down };
 
 export const markCount = (sides: Sides) => sides.up.length + sides.down.length;
 

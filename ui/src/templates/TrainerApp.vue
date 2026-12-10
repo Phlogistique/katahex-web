@@ -98,7 +98,9 @@ const knownIds = () => [...introduced.value];
 
 /** The items of a card, the first intrusions coming from the solver. */
 const tasksOf = async (card: Card): Promise<Task[]> => {
-    const space = card.space ? [{ card, kind: 'carrier' as const, item: `${card.id}/carrier` }] : [];
+    // A ladder escape is drawn half given, like a template: the stones, or the carrier.
+    const spaceKind: TaskKind = card.kind === 'escape' && Math.random() < 0.5 ? 'stones' : 'carrier';
+    const space = card.space ? [{ card, kind: spaceKind, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot') {
         const defend: Task[] = [];
         for (let arrival = 0; arrival < sidesOf(positionFromHexboard(card.hexboard)); arrival++) {
@@ -241,8 +243,6 @@ const reveal = ref(false);
 /** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
 let wanted = new Map<string, Drawn>();
-/** For a ladder escape, only the column the ladder comes in by is given: the stones are drawn too. */
-const drawStones = ref(false);
 const drawRings = ref(new Map<string, string>());
 
 /* Sequences */
@@ -298,8 +298,7 @@ const start = async (t: Task) => {
     } else if (t.kind === 'carrier') {
         const { position, region, start } = setup.value;
         const entry = t.card.kind === 'template' ? [] : region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
-        drawStones.value = entry.length > 0;
-        const stones = [...drawStones.value ? [] : position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
+        const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
         // A pivot's empty B, and a ladder creation template's arrowed cells: shown, and painted like any carrier cell.
         const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
@@ -309,15 +308,12 @@ const start = async (t: Task) => {
             }),
             ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
         ]);
-        wanted = new Map([
-            ...region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const),
-            ...drawStones.value ? position.red.map(h => [hexKey(h), 'stone'] as const) : [],
-        ]);
+        wanted = new Map(region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const));
         const near = new Set(blankBoard(setup.value).map(hexKey));
         drawHexes.value = [...blankBoard(setup.value), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map();
-        message.value = drawStones.value
-            ? `${t.card.note ?? ''} Draw this escape for a ladder coming in by the + cells: tap a cell once for the carrier, twice for a red stone.`
+        message.value = t.card.kind === 'escape'
+            ? `${t.card.note ?? ''} Paint the cells this escape needs, around its stones, for a ladder coming in by the + cells: tap or drag.`
             : t.card.kind === 'pivot'
             ? `${t.card.note ?? ''} Paint the cells this pattern needs: tap or drag.`
             : t.card.kind === 'template'
@@ -327,18 +323,22 @@ const start = async (t: Task) => {
         const { position, region, start } = setup.value;
         const marks = marksOf(position);
         const side = (h: Hex) => marks.up.some(m => hexKey(m) === hexKey(h)) ? 'up' : marks.down.some(m => hexKey(m) === hexKey(h)) ? 'down' : 'stone';
-        const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
+        const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←+]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...position.blue.map((h): [string, CellLook] => [hexKey(h), { fill: 'blue' }]),
             ...arrowed.map((h): [string, CellLook] => [hexKey(h), { fill: 'plain', label: position.labels.get(hexKey(h)) }]),
         ]);
-        wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE ? []
+        wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE || position.labels.get(hexKey(h)) === '*' ? []
             : [[hexKey(h), start[i] !== RED ? 'carrier' : side(h)] as const]));
         drawHexes.value = blankBoard(setup.value);
         drawing.value = new Map([...wanted.keys()].map(k => [k, 'carrier']));
         const [up, down] = glyphs();
-        const mark = !markCount(marks) ? '' : `, again to mark it ${up}${marks.down.length ? `, a third time for ${down}` : ''} (${markCount(marks) === 1 ? 'one stone' : `${markCount(marks)} stones`})`;
-        message.value = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${t.card.name} on its carrier: tap a cell for a stone${mark}. ${goalText(t.card.hexboard)}`;
+        const both = marks.up.length && marks.down.length ? `, a third time for ${down}` : '';
+        const mark = !markCount(marks) ? '' : `, again to mark it ${marks.up.length ? up : down}${both} (${markCount(marks) === 1 ? 'one stone' : `${markCount(marks)} stones`})`;
+        const place = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${t.card.name} on its carrier`;
+        message.value = t.card.kind === 'escape'
+            ? `${t.card.note ?? ''} ${place}, for a ladder coming in by the + cells: tap a cell for a stone${mark}.`
+            : `${place}: tap a cell for a stone${mark}. ${goalText(t.card.hexboard)}`;
     } else if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;
         lastBlue.value = t.intrusion;
@@ -717,11 +717,12 @@ const tapDrawing = (h: Hex) => {
     const next = new Map(drawing.value);
     const current = next.get(k);
     const kind = task.value!.kind;
+    const marks = marksOf(setup.value!.position);
     // On the stones exercise, only the carrier's cells can change, between carrier and stone.
     if (current === undefined) { if (kind !== 'stones') next.set(k, 'carrier'); }
-    else if (current === 'carrier' && (kind !== 'carrier' || drawStones.value)) next.set(k, 'stone');
-    else if (current === 'stone' && kind === 'stones' && markCount(marksOf(setup.value!.position))) next.set(k, 'up');
-    else if (current === 'up' && marksOf(setup.value!.position).down.length) next.set(k, 'down');
+    else if (current === 'carrier' && kind !== 'carrier') next.set(k, 'stone');
+    else if (current === 'stone' && kind === 'stones' && markCount(marks)) next.set(k, marks.up.length ? 'up' : 'down');
+    else if (current === 'up' && marks.down.length) next.set(k, 'down');
     else if (kind === 'stones') next.set(k, 'carrier');
     else next.delete(k);
     drawing.value = next;
@@ -752,7 +753,7 @@ const checkDrawing = async () => {
     // Only the stones exercise asks for marks; elsewhere the stones are given with theirs, or the template has none.
     const side = (s: Drawn) => cells.filter(([, v]) => v === s).map(([k]) => parse(k));
     const marks = t.kind === 'stones' ? { up: side('up'), down: side('down') } : undefined;
-    if (t.kind === 'carrier' && t.card.kind !== 'template') return checkCarrier(took);
+    if (t.kind !== 'draw' && t.card.kind !== 'template') return checkCarrier(took);
     if (drawingMatches(t.card, stones, carrier, true, marks)) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, setup.value!.position.region.length));
