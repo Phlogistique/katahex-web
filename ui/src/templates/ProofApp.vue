@@ -26,7 +26,7 @@ const AS = -1;
 const LINK = (j: number) => -2 - j;
 const letter = (k: number) => k === AS ? '≈' : k < AS ? `link ${-1 - k}` : String.fromCharCode(97 + k);
 const nameOf = (pattern: string) => pattern === 'double' ? 'two common empty neighbours'
-    : pattern === 'or' ? 'two Red moves that each connect, through cells that do not overlap'
+    : pattern === 'or' ? 'Red moves that each connect, through cells that do not all overlap'
     : pattern === 'ladder' ? 'a ladder' : problemById.get(pattern)?.name ?? pattern;
 
 const card = problemById.get(props.id);

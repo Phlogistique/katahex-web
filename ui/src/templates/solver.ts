@@ -244,11 +244,13 @@ interface Link {
     groups: number[];
     carrier: number[];
     pattern: string;
+    /** An OR link's threats, each a move and the cells it needs, with no cell common to all. */
+    threats?: number[][];
 }
 
 export interface Chain {
     carrier: number[];
-    links: { pattern: string; carrier: number[] }[];
+    links: { pattern: string; carrier: number[]; threats?: number[][] }[];
 }
 
 /** The link `ladder`: the empty cells Red's ladder still needs. */
@@ -625,16 +627,16 @@ export class Solver {
             const sorted = list.sort((x, y) => x.length - y.length);
             for (const first of sorted) {
                 let common = first;
-                const carrier = new Set(first);
+                const chosen = [first];
                 for (const other of sorted) {
                     const fewer = common.filter(c => other.includes(c));
                     if (fewer.length === common.length) continue;
                     common = fewer;
-                    other.forEach(c => carrier.add(c));
+                    chosen.push(other);
                     if (!common.length) break;
                 }
                 if (!common.length) {
-                    result.push({ groups: key.split(',').map(Number), carrier: [...carrier], pattern: 'or' });
+                    result.push({ groups: key.split(',').map(Number), carrier: [...new Set(chosen.flat())], pattern: 'or', threats: chosen });
                     break;
                 }
             }
@@ -754,7 +756,7 @@ export class Solver {
         const found = this.chainPath(state, maxLinks);
         return found && {
             carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
-            links: [...found.path.map(link => ({ pattern: link.pattern, carrier: link.carrier })), ...ladderLinks(found.open)],
+            links: [...found.path.map(({ pattern, carrier, threats }) => ({ pattern, carrier, threats })), ...ladderLinks(found.open)],
         };
     }
 

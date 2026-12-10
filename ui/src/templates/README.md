@@ -341,9 +341,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - **Dead cells** are filled with Blue first.
 - **Chain finder:** Red is connected if template instances with disjoint carriers chain the goal's
   ends (the AND rule of virtual connections), plus "double links" (two common empty neighbours).
-- **OR rule** (full solver only): two groups are joined if two Red moves would each join them,
-  through cells that do not overlap. A move joins them by touching them, or through templates
-  whose carriers do not overlap.
+- **OR rule** (full solver only): two groups are joined if some Red moves would each join them,
+  through cells with none common to all of them. A move joins them by touching them, or through
+  templates whose carriers do not overlap.
 - **Pivots as links:** a proven pivot joins its stone A's group to the edge if a Red stone on B
   would join that group too (by touching it, or through one template), through cells outside the
   pivot's. Blue moves first; Red either connects A, or plays B, connects B to the edge, and B
@@ -659,8 +659,9 @@ ladder stone.
 210 templates have a page (1.7 MB, about 6 minutes to write). The script skips the templates in
 `proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
-finder proves at once, like the ziggurat (by the OR rule), show a single position with the
-templates that connect it, which explains little.
+finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
+threats, or, if the script finds no threats that leave Blue no cell, with the templates that
+connect Red.
 
 ## Ladders and 3-terminal positions
 

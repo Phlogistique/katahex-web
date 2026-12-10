@@ -95,9 +95,10 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
     const nodeKey = (p: number, s: Uint8Array) => p ? `${p}:${key(s)}` : key(s);
     const cellsOf = (k: string) => Uint8Array.from(k.slice(k.indexOf(':') + 1), Number);
 
-    const threatOf = (p: number, s: Uint8Array, m: number): Threat | null => {
+    /** Red's threat to play m and connect, in the cells `within` if given. */
+    const threatOf = (p: number, s: Uint8Array, m: number, within?: number[]): Threat | null => {
         const { solver } = parts[p];
-        const t = s.slice();
+        const t = within ? s.map((c, i) => c === EMPTY && !within.includes(i) ? BLUE : c) : s.slice();
         t[m] = RED;
         if (solver.connected(t)) return { move: m, area: [m], patterns: [] };
         const chain = solver.chain(t);
@@ -236,10 +237,14 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const moves = expand(s, BLUE);
         if (moves === false) throw new Error(`${id}: the proof loses`);
         const chain = solver.connected(s) ? { links: [] as Chain['links'] } : solver.chain(s);
-        // An OR link shows as the few threats it stands for: Blue cannot stop them all.
-        if (chain?.links.some(l => l.pattern === 'or')) node.threats = explainMust(p, s, new Set());
-        else if (chain) node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
-        if (chain) return k;
+        if (chain) {
+            // An OR link shows as the few threats it stands for, if they leave Blue no cell. Its own
+            // threats connect Red only when it is the chain's single link.
+            const threats = chain.links.some(l => l.pattern === 'or') && explainMust(p, s, new Set(), chain.links.length === 1 ? chain.links[0].threats : []);
+            if (threats) node.threats = threats;
+            else node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
+            return k;
+        }
         const split = moves === true ? null : splitOf(p, s);
         if (split) {
             const area = new Set(split.area);
@@ -256,7 +261,9 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
             return k;
         }
         node.must = moves === true ? [] : moves;
-        node.threats = explainMust(p, s, new Set(node.must));
+        const threats = explainMust(p, s, new Set(node.must));
+        if (!threats) throw new Error(`${id}: the threats leave Blue more than the mustplay`);
+        node.threats = threats;
         if (moves === true) return k;
         const known = (strategy: Strategy, b: number) => {
             const t = child(s, b, BLUE);
@@ -318,15 +325,22 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         }
         return supports.get(k)!;
     };
-    /** Few threats whose areas leave Blue only `must`: greedily, the one that rules out most cells. */
-    const explainMust = (p: number, s: Uint8Array, must: Set<number>): Threat[] => {
-        const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => threatOf(p, s, m)).filter((t): t is Threat => t !== null);
+    /**
+     * Few threats whose areas leave Blue only `must`: greedily, the one that rules out most cells;
+     * null if they cannot. The candidates are Red's threat on each cell, and `extra`, an OR link's
+     * threats.
+     */
+    const explainMust = (p: number, s: Uint8Array, must: Set<number>, extra: number[][] = []): Threat[] | null => {
+        const threats = [
+            ...[...s.keys()].filter(m => s[m] === EMPTY).map(m => threatOf(p, s, m)),
+            ...extra.map(([m, ...cells]) => threatOf(p, s, m, cells)),
+        ].filter((t): t is Threat => t !== null);
         let open = new Set([...s.keys()].filter(m => s[m] === EMPTY));
         const chosen: Threat[] = [];
         while ([...open].some(m => !must.has(m))) {
             const cut = (t: Threat) => [...open].filter(m => !t.area.includes(m)).length;
             const best = threats.sort((a, b) => cut(b) - cut(a) || a.area.length - b.area.length)[0];
-            if (!best || cut(best) === 0) break;
+            if (!best || cut(best) === 0) return null;
             chosen.push(best);
             open = new Set(best.area.filter(m => open.has(m)));
         }
