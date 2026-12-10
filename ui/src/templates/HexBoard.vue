@@ -28,7 +28,7 @@ const props = defineProps<{
     scale?: number;
 }>();
 
-const emit = defineEmits<{ tap: [h: Hex]; paint: [h: Hex, from: Hex] }>();
+const emit = defineEmits<{ tap: [h: Hex]; paint: [h: Hex] }>();
 
 const SIZE = 20;
 const W = Math.sqrt(3) * SIZE;
@@ -41,12 +41,12 @@ const corners = (x: number, y: number, size = SIZE) => Array.from({ length: 6 },
 
 const cells = computed(() => props.hexes.map(h => ({ h, key: hexKey(h), ...centre(h), look: props.look(h) })));
 
-/** The drag in progress: the cell it started on, and those it has passed over. */
-let stroke: { from: Hex; seen: Set<string> } | null = null;
+/** The cells the drag in progress has passed over. */
+let stroke: Set<string> | null = null;
 
 const press = (h: Hex) => {
     if (!props.paint) return;
-    stroke = { from: h, seen: new Set([hexKey(h)]) };
+    stroke = new Set([hexKey(h)]);
     emit('tap', h);
 };
 
@@ -55,9 +55,9 @@ const drag = (event: PointerEvent) => {
     // A touch keeps sending its events to the cell it started on: ask what is under it.
     const key = (document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cell]') as SVGElement | null)?.dataset.cell;
     const cell = cells.value.find(c => c.key === key);
-    if (!cell || stroke.seen.has(cell.key)) return;
-    stroke.seen.add(cell.key);
-    emit('paint', cell.h, stroke.from);
+    if (!cell || stroke.has(cell.key)) return;
+    stroke.add(cell.key);
+    emit('paint', cell.h);
 };
 
 const end = () => {

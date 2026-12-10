@@ -761,8 +761,12 @@ const nextBranch = () => {
     shownAt = performance.now();
 };
 
+/** The cell a press started on, and what it held before the press tapped it. */
+let pressed: { k: string; before?: Drawn } | undefined;
+
 const tapDrawing = (h: Hex) => {
     const k = hexKey(h);
+    pressed = { k, before: drawing.value.get(k) };
     if (fixed(k)) return;
     const next = new Map(drawing.value);
     const current = next.get(k);
@@ -780,14 +784,25 @@ const tapDrawing = (h: Hex) => {
 
 const fixed = (k: string) => given.value.has(k);
 
-/** A drag gives every cell it passes over what the cell it started on now is. */
-const paintDrawing = (h: Hex, from: Hex) => {
-    if (fixed(hexKey(h)) || fixed(hexKey(from))) return;
-    if (task.value!.kind === 'stones' && !drawing.value.has(hexKey(h))) return;
+/**
+ * A drag draws what the exercise asks for (red stones on the given carrier, or the carrier) on the
+ * cells it passes over, or erases it if the drag started on some. It changes nothing else.
+ */
+const paintDrawing = (h: Hex) => {
+    if (!pressed || busy.value || finished.value) return;
+    const stones = task.value!.kind === 'stones';
+    const ink: Drawn = stones ? 'stone' : 'carrier', ground = stones ? 'carrier' : undefined;
+    const inked = (v?: Drawn) => stones ? v !== undefined && v !== 'carrier' : v === 'carrier';
+    const erase = inked(pressed.before);
     const next = new Map(drawing.value);
-    const value = next.get(hexKey(from));
-    if (value) next.set(hexKey(h), value);
-    else next.delete(hexKey(h));
+    // The drag replaces what the press's tap did to the cell it started on.
+    const cells: [string, Drawn | undefined][] = [[pressed.k, pressed.before], [hexKey(h), next.get(hexKey(h))]];
+    for (const [k, v] of cells) {
+        if (fixed(k)) continue;
+        const after = erase ? (inked(v) ? ground : v) : (v === ground ? ink : v);
+        if (after === undefined) next.delete(k);
+        else next.set(k, after);
+    }
     drawing.value = next;
 };
 
