@@ -190,11 +190,11 @@ const reachedOtherwise = computed(() => {
             <p class="small crumbs">
                 <template v-for="(step, k) in current.steps" :key="k">
                     <span v-if="k"> › {{ letter(step.group!) }} › </span>
-                    <button class="link" :disabled="k === current.steps.length - 1" @click="back(k)">n°{{ numberOf(step.key) }}</button>
+                    <button class="link" :disabled="k === current.steps.length - 1" @click="back(k)">#{{ numberOf(step.key) }}</button>
                 </template>
             </p>
             <p v-if="reachedOtherwise" class="small">
-                Position n°{{ numberOf(current.key) }} is also reached by another line:
+                Position #{{ numberOf(current.key) }} is also reached by another line:
                 <button class="link" @click="firstLine(current.key)">see the line that first reaches it</button>.
             </p>
             <p v-if="current.steps.length === 1">{{ goal }}</p>
@@ -204,7 +204,7 @@ const reachedOtherwise = computed(() => {
                 Grey cells belong to the other link.
             </p>
             <p v-if="moved.size" class="small">
-                Numbers: the moves since n°{{ numberOf(current.before!) }}, Blue first.
+                Numbers: the moves since #{{ numberOf(current.before!) }}, Blue first.
                 <template v-if="markShown('=')">= : Blue's other moves that Red answers the same way.</template>
                 <template v-if="markShown('×')">× : cells no one needs, filled for Blue.</template>
             </p>
@@ -218,7 +218,7 @@ const reachedOtherwise = computed(() => {
                 </ul>
             </template>
             <p v-else-if="current.node.as">
-                Blue to move. Red answers as in <button class="link" @click="open(AS)">n°{{ numberOf(current.node.as) }}</button>:
+                Blue to move. Red answers as in <button class="link" @click="open(AS)">#{{ numberOf(current.node.as) }}</button>:
                 the stones that differ from there change none of Red's answers.
             </p>
             <template v-else-if="current.node.split">
@@ -228,7 +228,7 @@ const reachedOtherwise = computed(() => {
                 </p>
                 <ul class="groups">
                     <li v-for="(part, j) in current.node.split.parts" :key="j">
-                        <button class="link" @click="open(LINK(j))">link {{ j + 1 }}{{ j ? ', in the other cells' : ', in the shaded cells' }} → n°{{ numberOf(part) }}</button>
+                        <button class="link" @click="open(LINK(j))">link {{ j + 1 }}{{ j ? ', in the other cells' : ', in the shaded cells' }} → #{{ numberOf(part) }}</button>
                     </li>
                 </ul>
             </template>
@@ -241,7 +241,7 @@ const reachedOtherwise = computed(() => {
                     <li v-for="(group, k) in current.node.groups" :key="k">
                         <button class="link" @click="open(k)">{{ letter(k) }}: {{ group.blue.length }} Blue move{{ group.blue.length > 1 ? 's' : '' }},
                             {{ Math.ceil(group.line.length / 2) }} Red move{{ group.line.length > 1 ? 's' : '' }}
-                            → n°{{ numberOf(group.next) }}</button>
+                            → #{{ numberOf(group.next) }}</button>
                     </li>
                 </ul>
                 <details v-if="current.node.threats.length" open>
