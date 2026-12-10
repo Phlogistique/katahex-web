@@ -566,14 +566,22 @@ export class CardEngine {
     }
 
     /**
-     * The first intrusions to drill: every empty cell of the template that is not dead, one per
-     * set of cells the template's symmetries swap.
+     * The first intrusions to drill: the empty cells that are not dead and that every known threat
+     * of Red needs. Elsewhere one of them stays, and Red connects in one move by templates the
+     * player knows, for example by pushing a ladder Blue did not block. If every cell leaves one,
+     * the cells of the smallest threat, so that the card keeps a check. One per set of cells the
+     * template's symmetries swap.
      */
     intrusions(): number[] {
-        const alive = this.setup.start.slice();
+        const { start } = this.setup;
+        const alive = start.slice();
         this.full.fillDead(alive);
-        const symmetries = this.symmetries(this.setup.start);
-        return [...alive.keys()].filter(i => alive[i] === EMPTY && symmetries.every(map => map[i] >= i));
+        const areas = this.threatsOf(this.known, start).map(t => [t.move, ...t.chain.carrier]).sort((a, b) => a.length - b.length);
+        const cells = [...alive.keys()].filter(i => alive[i] === EMPTY);
+        const hard = cells.filter(i => areas.every(area => area.includes(i)));
+        const pool = !areas.length ? cells : hard.length ? hard : cells.filter(i => areas[0].includes(i));
+        const symmetries = this.symmetries(start);
+        return pool.filter(i => symmetries.every(map => map[i] >= i));
     }
 
     /** The maps of cells to cells that leave a position and the goal as they are. */

@@ -141,6 +141,15 @@ point to the judges' scratch scripts, which are not kept.
   - the tiers were measured with the old order. Under the new one a card knows fewer cards before
     it, so some tiers may rise. The measure should be rerun on the new order, and the order
     recomputed until it stops changing.
+- **First intrusions skip the cells where Red keeps a known threat.** The owner noticed that a
+  ladder escape's defence mostly asked about Blue moves that do not block the ladder, where Red
+  just connects. Measured: 1,640 of the 1,884 escape items and 2,032 of the 2,454 template and
+  pivot items were answered by one Red move that known templates connect. `intrusions` now keeps
+  only the cells inside every known threat's area, or the smallest threat's cells if none are.
+  Every 2nd row escape keeps one item, Blue's block. Items left: 299 for escapes, 841 for
+  templates and pivots; about half are still easy, since the solver gives one chain per threat
+  and another chain may avoid the intrusion. This is the first step of "drill only the hard
+  intrusions" above.
 - **A ladder's join is a connection, not "templates chain the stones".** On ladder creation 5th
   row (f) the solver misses a ladder whose stone joins the template's stones only by a choice of
   two routes to two different groups; the test's minimax, which accepts any join Red wins with

@@ -28,7 +28,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   template it is, or "not minimal" if it holds the card's template or another one with spare cells,
   or else asks the solver whether Red connects in it, and the player tries again.
 - **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
-  Red is connected by templates the player already knows. Each first intrusion is its own item.
+  Red is connected by templates the player already knows. Each first intrusion is its own item,
+  but only those that every known threat of Red needs: elsewhere Red connects in one move by known
+  templates, or by pushing a ladder Blue did not block (`intrusions` in `engine.ts`).
   Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
