@@ -144,7 +144,7 @@ const fills: Record<CellLook['fill'], string> = {
 
 <style scoped>
 .hex-board {
-    --carrier: #f1e6c8;
+    --carrier: #e2c48c;
     --off: #9a9a9a;
     --plain: #e6e6e6;
     display: block;
@@ -161,7 +161,7 @@ const fills: Record<CellLook['fill'], string> = {
 .red { fill: #d0312d; stroke: #7a1512; stroke-width: 1.5; }
 .blue { fill: #2f6fd1; stroke: #183b72; stroke-width: 1.5; }
 .ring { fill: none; stroke-width: 3.5; }
-.tint { pointer-events: none; opacity: 0.55; }
+.tint { pointer-events: none; opacity: 0.85; }
 .edge { stroke-width: 7; stroke-linecap: round; }
 .label { font: bold 15px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: #222; }
 .label.onstone { fill: white; }
