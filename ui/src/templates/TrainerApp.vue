@@ -433,7 +433,8 @@ const CHECKED = 'This answer would also have worked had Blue played at a ✓. ';
 const SHADE = '#f4a3a3';
 /** The ring of a cell the player should have marked. */
 const MISSED = '#f28e2b';
-const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
+/** Tints for the templates that connect Red: no green, the colour of the rings around good answers. */
+const COLOURS = ['#fdc086', '#80b1d3', '#f0a3c8', '#beaed4', '#ffff99'];
 const patternName = (id: string) => id === 'double' ? 'two common empty neighbours'
     : id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
     : id.startsWith('lemma-') ? `your lemma ${id.slice('lemma-'.length)}`
