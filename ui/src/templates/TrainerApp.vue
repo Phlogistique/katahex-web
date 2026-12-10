@@ -15,7 +15,7 @@ import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
-import { gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
+import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import { bothLadders, laddersOf, positionFromHexboard, sidesOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'stones' | 'cells' | 'kill';
@@ -422,23 +422,19 @@ const finish = (grade: Grade | null) => {
         saveItems(items.value);
     }
     if (grade === null || learning?.id !== t.card.id) return;
-    // A card counts as introduced once the player passes one of its exercises.
-    const id = learning.id;
-    const others = [...introduced.value].filter(other => other !== id);
-    introduced.value = new Set(grade >= 3 ? [...others, id] : others);
+    const after = afterLearning(introduced.value, items.value, learning.id, grade);
+    introduced.value = after.introduced;
     localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
-    if (grade >= 3) return;
+    if (!after.sentBack) return;
     learning = null;
-    items.value = Object.fromEntries(Object.entries(items.value).filter(([item]) => !item.startsWith(`${id}/`)));
+    items.value = after.items;
     saveItems(items.value);
     queue.value = [];
     sentBack.value = true;
 };
 
-/** A defence's grade; an answer that gave up stones for nothing makes it hard at best. */
-const defenceGrade = () => Math.min(gradeOf(mistakes, average(seconds), 2), wasteful ? 3 : 5) as Grade;
-
 const average = (list: number[]) => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
+const finishDefence = () => finish(defenceGrade(mistakes, average(seconds), wasteful > 0));
 
 /** After an answer that also beats other Blue moves, marked ✓. */
 const CHECKED = 'This answer would also have worked had Blue played at a ✓. ';
@@ -510,7 +506,7 @@ const redMove = async (i: number) => {
             : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
             : 'Blue can now cut. The moves that keep Red connected are ringed in green.';
         seconds.push(took);
-        finish(defenceGrade());
+        finishDefence();
         return;
     }
     seconds.push(took);
@@ -660,8 +656,8 @@ const lineOver = async () => {
     }
     // Only now: until the lemmas are found, a tap would play a Red move with no Blue move before it.
     busy.value = false;
-    if (seconds.length >= MAX_ANSWERS) return finish(defenceGrade());
-    if (!branches.length && !parts) return finish(defenceGrade());
+    if (seconds.length >= MAX_ANSWERS) return finishDefence();
+    if (!branches.length && !parts) return finishDefence();
     nextLabel.value = branches.length ? `Blue tries another move (${branches.length} waiting)` : 'Next part';
     branchWaiting.value = true;
 };

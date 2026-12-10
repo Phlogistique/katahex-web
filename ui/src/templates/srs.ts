@@ -43,6 +43,22 @@ export const gradeOf = (mistakes: number, seconds: number, fastSeconds: number):
     return 3;
 };
 
+/** A defence's grade; an answer that gave up stones for nothing makes it hard at best. */
+export const defenceGrade = (mistakes: number, seconds: number, wasteful: boolean) =>
+    Math.min(gradeOf(mistakes, seconds, 2), wasteful ? 3 : 5) as Grade;
+
+/**
+ * After an exercise of the card a session introduces: the card counts as introduced once the
+ * player passes one of its exercises, and failing one sends it back among the cards to learn,
+ * without its items.
+ */
+export const afterLearning = (introduced: Set<string>, items: Record<string, ItemState>, id: string, grade: Grade) => {
+    const others = [...introduced].filter(other => other !== id);
+    if (grade >= 3) return { introduced: new Set([...others, id]), items, sentBack: false };
+    const kept = Object.fromEntries(Object.entries(items).filter(([item]) => !item.startsWith(`${id}/`)));
+    return { introduced: new Set(others), items: kept, sentBack: true };
+};
+
 const STORAGE = 'hex-templates-srs';
 
 export const loadItems = (): Record<string, ItemState> => {
