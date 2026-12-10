@@ -9,6 +9,8 @@ import HexBoard, { type CellLook } from './HexBoard.vue';
 import { CATEGORY_ORDER, type Card, problemById } from './cards.js';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
+import allWins from './data/static-wins.json';
+import humanWins from './data/static-wins-humans.json';
 import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
@@ -16,11 +18,10 @@ import { positionFromHexboard } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
 interface Wins { won: number; templates: Record<string, number> }
-const wins = import.meta.glob<Wins>('./data/static-wins*.json', { eager: true, import: 'default' });
 
-const POPULATIONS: Record<string, { label: string; occurrence: Occurrence; wins?: Wins }> = {
-    all: { label: 'All games', occurrence: allGames, wins: wins['./data/static-wins.json'] },
-    humans: { label: 'Games between two humans', occurrence: humanGames, wins: wins['./data/static-wins-humans.json'] },
+const POPULATIONS: Record<string, { label: string; occurrence: Occurrence; wins: Wins }> = {
+    all: { label: 'All games', occurrence: allGames, wins: allWins },
+    humans: { label: 'Games between two humans', occurrence: humanGames, wins: humanWins },
 };
 const COLUMNS = {
     needed: 'Needed',
@@ -48,7 +49,7 @@ const rows = computed(() => {
                 needed: rate(counts?.needed, occurrence.games),
                 attacked: rate(counts?.attacked, occurrence.games),
                 // Only patterns the solver uses as links can be in a proof.
-                wins: wins && lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.won) : undefined,
+                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.won) : undefined,
             };
         });
     const key = sort.value;
@@ -89,7 +90,8 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
             <b>Needed</b>: games where, at some moment, the pattern is on the board and no simpler template connects
             the same stones. <b>Attacked</b>: games where the opponent played inside it while it was needed.
             <b>In wins</b>: among the games that end in a win the solver proves without searching, the share whose
-            first such proof uses the pattern.
+            first such proof uses the pattern (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of
+            {{ humanWins.games.toLocaleString('en') }} games between two humans).
         </p>
         <p class="controls">
             <select v-model="population">
