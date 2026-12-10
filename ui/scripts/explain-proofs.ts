@@ -29,7 +29,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
 import offline from '../src/templates/data/proved-offline.json';
 import { lemmaOf, proofSetupOf } from '../src/templates/engine.js';
-import { BLUE, type Colour, EDGE, EMPTY, type Goal, RED, redGroups, Solver } from '../src/templates/solver.js';
+import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, RED, redGroups, Solver } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
 const MAX_STORED = 600;
@@ -244,7 +244,7 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         nodes.set(k, node);
         const moves = expand(s, BLUE);
         if (moves === false) throw new Error(`${id}: the proof loses`);
-        const chain = solver.connected(s) ? { links: [] } : solver.chain(s);
+        const chain = solver.connected(s) ? { links: [] as Chain['links'] } : solver.chain(s);
         // An OR link shows as the few threats it stands for: Blue cannot stop them all.
         if (chain?.links.some(l => l.pattern === 'or')) node.threats = explainMust(p, s, new Set());
         else if (chain) node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));

@@ -9,7 +9,7 @@
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "isolatedModules": true,
-    "types": ["node", "unplugin-icons/types/vue"],
+    "types": ["node", "unplugin-icons/types/vue", "vite/client"],
     "lib": ["ES2022", "DOM"],
 
     // The vendored code is PlayHex's, so it is checked with PlayHex's own settings.
@@ -40,6 +40,6 @@
       "@tensorflow/tfjs-backend-wasm/*": ["./node_modules/@tensorflow/tfjs-backend-wasm/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "vite.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "scripts/**/*.ts", "vite.config.ts"],
   "exclude": ["**/test/**"]
 }

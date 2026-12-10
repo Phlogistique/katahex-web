@@ -62,7 +62,7 @@ const replay = (game: Game) => {
     moves.forEach((move, i) => {
         if (move === 'swap-pieces') {
             // Red's first stone becomes Blue's, mirrored across the long diagonal.
-            const cell = owner.findIndex(o => o);
+            const cell = owner.findIndex(o => o !== 0);
             const [x, y] = [cell % n, Math.floor(cell / n)];
             owner[cell] = 0;
             owner[y + x * n] = 2;

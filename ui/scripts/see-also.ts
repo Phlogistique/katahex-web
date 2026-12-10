@@ -56,7 +56,7 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
         if (moves === false) throw new Error(`${id}: the proof loses`);
         const diff = [...s.keys()].filter(i => s[i] !== start[i]).map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
         if (mover === RED) walk(child.call(solver, s, valid[diff], RED), BLUE);
-        else moves.forEach(m => walk(child.call(solver, s, m, BLUE), RED));
+        else moves.forEach((m: number) => walk(child.call(solver, s, m, BLUE), RED));
     };
     walk(filled.call(solver, start), BLUE);
     const ids = [...used].filter(([other]) => !common(other) && other !== id).sort((a, b) => b[1] - a[1]).map(([other]) => other);

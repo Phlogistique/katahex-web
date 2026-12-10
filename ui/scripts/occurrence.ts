@@ -105,7 +105,7 @@ const replay = (game: Game) => {
     moves.forEach((move, i) => {
         if (move === 'swap-pieces') {
             // Red's first stone becomes Blue's, mirrored across the long diagonal.
-            const cell = owner.findIndex(o => o);
+            const cell = owner.findIndex(o => o !== 0);
             const x = cell % n;
             const y = Math.floor(cell / n);
             owner[cell] = 0;
@@ -241,5 +241,5 @@ games.forEach((game, g) => {
     });
 });
 
-const byId = Object.fromEntries(patterns.map((pattern, p) => [pattern.id, counts[p]]).sort((a, b) => b[1].attacked - a[1].attacked));
+const byId = Object.fromEntries(patterns.map((pattern, p) => [pattern.id, counts[p]] as const).sort((a, b) => b[1].attacked - a[1].attacked));
 writeFileSync(`src/templates/data/occurrence${humans ? '-humans' : ''}.json`, `${JSON.stringify({ source: source.split('/').pop(), games: games.length, patterns: byId }, null, 1)}\n`);
