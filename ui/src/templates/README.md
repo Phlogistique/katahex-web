@@ -299,11 +299,27 @@ budget. `ladders-notes.md` has the background.
 
 ## Card order
 
-Each card comes after its prerequisites. Beyond that, `ordered` in `cards.ts` uses stages: edge
-templates, interior templates and inferior cells first, then ladder creation, ladder escapes,
-pivoting templates, switchbacks and foldbacks, in that order (the owner asked for switchbacks,
-foldbacks and pivots after ladder creation and escapes). Within a stage, cards follow the
-catalogue's order: the core patterns, then edge templates, interior templates and inferior cells.
+Each card comes after its prerequisites, otherwise in the catalogue's order.
+`notes/quality-campaign/order.py` sorts the catalogue; rerun it with `--write` from this folder
+after the statistics or the learnability measure change. The order is:
+
+- **The cards the owner asked for first:** the bridge, edge template II, the fork, the ziggurat,
+  IV1a, IV2a, IV2b and IV2d.
+- **The 2nd row ladder escapes** that a player can learn. The owner finds them easy and wants them
+  before most 4th row templates. In `data/occurrence.json` they are rare (0.1% to 1% of games),
+  because a ladder must arrive at them, so the score below would put them later.
+- **Every other card a player can learn,** by value per effort. The value is the percentage of
+  PlayHex games where the opponent attacks the pattern while it is needed (`attacked` in
+  `data/occurrence.json`), plus one per other card whose stored proof uses it
+  (`data/see-also.json`). The effort is 1 plus the answers a player must memorise (M in
+  `notes/quality-campaign/learnability-cards.txt`, for a player who reads forks).
+- **Last, the cards a player cannot learn** (tier 3 of the learnability measure) and the cards
+  that were not measured, by value. The owner's rule: a template is not worth learning if its
+  defence needs many non-obvious answers. An undecided card (tier 3?) is judged by its proof page
+  instead, with the tier 2 bounds: at most 12 answers, at most 3 in a row.
+
+The learnability measure depends on the order, since a player knows the cards before the current
+one. The numbers used were measured with the previous order.
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
 localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The
@@ -312,8 +328,8 @@ page counts the cards learned and, after a session, the exercises passed in it.
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
 carrier, so a topological order exists; the proving script uses it (smallest first). The possible
-exception is templates about theorems on templates. Only 17 cards come before Tom's move, 13 of
-them templates, so the order does not pile obscure templates in front of the puzzles.
+exception is templates about theorems on templates. 52 cards come before Tom's move, 33 of
+them templates.
 
 Notable prerequisites:
 

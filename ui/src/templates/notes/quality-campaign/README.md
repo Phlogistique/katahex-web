@@ -111,13 +111,36 @@ point to the judges' scratch scripts, which are not kept.
   - the card order rests on three measures: ease of learning (this measure), occurrence in real
     games (`data/occurrence.json`) and usefulness for proving other templates. A first usefulness
     count is how many cards' `see-also.json` entries name a card: fork 63, III1b 47, ziggurat 42,
-    III2c 25, III2d 20, pivot II 19, 2nd row escape 2 18; everything else 16 or less. Another session
-    ("Pedagogical approach discussion") owns the order in `cards.ts`; this campaign supplies the
-    measures;
+    III2c 25, III2d 20, pivot II 19, 2nd row escape 2 18; everything else 16 or less. The owner
+    then gave the order to this campaign (relayed on 2026-12-10 by the session working on the
+    trainer's interface), see the next decision;
   - the ladder area gets its own card per row, since every hard intrusion of an escape lies there;
     this belongs to the ladder work.
   The measure is generous in places (it credits forks through templates) and strict in others (it
   does not know ladder pushes), so its tiers are a starting point, recomputed when those change.
+- **A script sets the card order: `order.py`, next to this file.** The rules are in the
+  templates README, "Card order": the owner's cards first, then the 2nd row ladder escapes, then
+  value per effort, then the cards nobody can learn. `cards.ts` no longer reorders by category.
+  The owner's wishes, relayed by the trainer interface session: order by usefulness from the game
+  statistics; the ziggurat and about 3 important 4th row templates first (IV1a, "the triangle with
+  2 stones", "the one with 2 stones on the 4th row, very narrow triangle"); then the 2nd row ladder
+  escapes, before most 4th row templates. Choices the lead made, open to the owner:
+  - the two descriptions were read as IV2d (its diagram is a triangle) and IV2a (both stones on
+    the 4th row). IV2b was added too: it is the most attacked of the three (6.7% of games) and
+    needs nothing memorised;
+  - the value counts `attacked`, not `needed`, since the trainer drills defences, and uses all
+    games, not only those between humans;
+  - one proof that uses a card weighs as much as 1% of games. The weight is arbitrary; with it the
+    fork, III1b, III2c and III2d come early because many proofs use them;
+  - the previous stages put pivots, switchbacks and foldbacks after ladder creation and escapes, at
+    an earlier request of the owner. Switchbacks and foldbacks still end up last, since they
+    measure as unlearnable, except the basic switchback, a prerequisite of IV2m. Pivot II now
+    comes 29th, after five ladder creation templates but before the 2nd row ones;
+  - ladder creation 5th row (a) comes before rows 4, 3 and 2: it is the most attacked (61% of
+    games) and needed nothing memorised;
+  - the tiers were measured with the old order. Under the new one a card knows fewer cards before
+    it, so some tiers may rise. The measure should be rerun on the new order, and the order
+    recomputed until it stops changing.
 - **A ladder's join is a connection, not "templates chain the stones".** On ladder creation 5th
   row (f) the solver misses a ladder whose stone joins the template's stones only by a choice of
   two routes to two different groups; the test's minimax, which accepts any join Red wins with

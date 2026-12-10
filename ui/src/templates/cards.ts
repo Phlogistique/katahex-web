@@ -80,7 +80,7 @@ export interface Entry {
     exercise?: CardKind;
 }
 
-/** The catalogue's categories the trainer has exercises for, in the order it teaches them. */
+/** The catalogue's categories the trainer has exercises for, in the order its card list shows them. */
 const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
@@ -165,12 +165,8 @@ const fromCatalogue = (): Card[] => {
 /** Categories whose cards with no prerequisites come after the ziggurat, not on the first day, unless the ziggurat needs them. */
 const AFTER_ZIGGURAT = ['Edge templates', 'Ladder creation templates', 'Ladder escapes', 'Pivoting templates'];
 
-/** Ladders come after the rest, then the patterns built on them. */
-const LATER = ['Ladder creation templates', 'Ladder escapes', 'Pivoting templates', 'Switchbacks', 'Foldbacks'];
-
-/** Each card after its prerequisites, otherwise in the order above. */
+/** Each card after its prerequisites, otherwise in the catalogue's order. */
 const ordered = (cards: Card[]): Card[] => {
-    const stage = (card: Card) => LATER.indexOf(card.category) + 1;
     const byId = new Map(cards.map(card => [card.id, card]));
     const result: Card[] = [];
     const placed = new Set<string>();
@@ -180,7 +176,7 @@ const ordered = (cards: Card[]): Card[] => {
         card.prerequisites.forEach(id => byId.has(id) && place(byId.get(id)!));
         result.push(card);
     };
-    [...cards].sort((a, b) => stage(a) - stage(b)).forEach(place);
+    cards.forEach(place);
     return result;
 };
 
@@ -188,7 +184,7 @@ export const CARDS: Card[] = ordered(fromCatalogue().map(card => card.kind === '
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
-/** The categories, in the order the trainer teaches them. */
+/** The categories, in the order the trainer's card list shows them. */
 export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
