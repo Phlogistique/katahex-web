@@ -425,17 +425,17 @@ export class Solver {
     private readonly byCell: { other: number; ks: number[] }[][];
 
     /**
-     * Connections the player has proven, shared by the solvers of one card and only ever added
-     * to: placed like templates as they arrive.
+     * Connections the player has proven, shared by the solvers of one card: placed like templates
+     * again whenever the list changes.
      */
     lemmas: Pattern[] = [];
-    private lemmasPlaced = 0;
+    private lemmasPlaced: Pattern[] = [];
     private lemmaInstances: Instance[] = [];
 
     private placeLemmas() {
-        if (this.lemmasPlaced === this.lemmas.length) return;
-        this.lemmaInstances.push(...placePatterns(this.region, this.lemmas.slice(this.lemmasPlaced)));
-        this.lemmasPlaced = this.lemmas.length;
+        if (this.lemmasPlaced.length === this.lemmas.length && this.lemmas.every((p, i) => p === this.lemmasPlaced[i])) return;
+        this.lemmasPlaced = [...this.lemmas];
+        this.lemmaInstances = placePatterns(this.region, this.lemmasPlaced);
         this.chains.clear();
     }
 

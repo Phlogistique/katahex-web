@@ -174,6 +174,19 @@ for (const escape of escapes) {
 }
 console.log(`ladders: ${laddered} positions joined by a ladder link`);
 
+// The engine replaces a lemma by a more general one in the shared list: a solver that already
+// placed the old list sees the new one.
+const strip = new Region([{ c: 0, r: 3 }, { c: 1, r: 3 }, { c: 2, r: 3 }, { c: 1, r: 4 }], false);
+const lemmaSolver = new Solver(strip, [[0, 2]], [], false);
+const bridged = new Uint8Array([RED, EMPTY, RED, EMPTY]);
+lemmaSolver.lemmas = [{ id: 'elsewhere', red: [{ c: 9, r: 9 }, { c: 9, r: 10 }], carrier: [], edge: false }];
+lemmaSolver.chain(bridged);
+lemmaSolver.lemmas.splice(0, 1, { id: 'bridge', red: [{ c: 0, r: 3 }, { c: 2, r: 3 }], carrier: [{ c: 1, r: 3 }, { c: 1, r: 4 }], edge: false });
+if (!lemmaSolver.chain(bridged)) {
+    failures++;
+    console.log('lemmas: a solver does not use a lemma that replaced another');
+}
+
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
     const { region, arrivals: [{ start, goal }], paths } = proofSetupOf(problemById.get(id)!);

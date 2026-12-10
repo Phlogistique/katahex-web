@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /*
- * An SVG board of the trainer's cells, Red's edge at the bottom. The parent says how each cell
- * looks; the board reports taps, and with `paint`, the cells a drag passes over.
+ * An SVG board of the trainer's cells, Red's edge at the bottom, and the diagram's other edges if
+ * given. The parent says how each cell looks; the board reports taps, and with `paint`, the cells
+ * a drag passes over.
  */
 import { computed } from 'vue';
-import { type Hex, hexKey } from './geometry.js';
+import { type Hex, hexKey, type Side } from './geometry.js';
 
 export interface CellLook {
     /** Fill: in the template (carrier), outside it (off), or a stone. */
@@ -21,7 +22,10 @@ const props = defineProps<{
     hexes: Hex[];
     look: (h: Hex) => CellLook;
     edge: boolean;
+    sides?: { side: Side; hexes: Hex[] }[];
     paint?: boolean;
+    /** Pixels per unit of the drawing at most: boards drawn at one scale show their cells at one size. */
+    scale?: number;
 }>();
 
 const emit = defineEmits<{ tap: [h: Hex]; paint: [h: Hex, from: Hex] }>();
@@ -60,21 +64,55 @@ const end = () => {
     stroke = null;
 };
 
-const box = computed(() => {
-    const xs = cells.value.map(c => c.x), ys = cells.value.map(c => c.y);
-    const pad = SIZE * 1.2;
-    const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
-    const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad + (props.edge ? SIZE * 0.6 : 0);
-    return { minX, minY, width: maxX - minX, height: maxY - minY };
+type Point = { x: number; y: number };
+
+/** For each side, the direction out of the board. */
+const ANGLES: Record<Side, number> = { top: -90, left: 150, right: -30 };
+
+/** An edge as a band along `on`, a row of cells, on their outer side: `angle` points out of the board. */
+const band = (on: Point[], angle: number, colour: string) => {
+    const a = angle * Math.PI / 180;
+    const n = { x: Math.cos(a), y: Math.sin(a) }, t = { x: -n.y, y: n.x };
+    const along = on.map(c => c.x * t.x + c.y * t.y);
+    const out = on[0].x * n.x + on[0].y * n.y + SIZE * 1.15;
+    const at = (s: number) => ({ x: out * n.x + s * t.x, y: out * n.y + s * t.y });
+    return { from: at(Math.min(...along) - W / 2), to: at(Math.max(...along) + W / 2), colour };
+};
+
+type Band = ReturnType<typeof band>;
+const distance = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y);
+
+/** Two bands that meet at a corner of the board: each runs on to where the other's line crosses it. */
+const join = (a: Band, b: Band) => {
+    const d = { x: a.to.x - a.from.x, y: a.to.y - a.from.y }, e = { x: b.to.x - b.from.x, y: b.to.y - b.from.y };
+    const det = d.x * e.y - d.y * e.x;
+    if (Math.abs(det) < 1e-6) return;
+    const u = ((b.from.x - a.from.x) * e.y - (b.from.y - a.from.y) * e.x) / det;
+    const p = { x: a.from.x + u * d.x, y: a.from.y + u * d.y };
+    const ends = [a, b].map(x => distance(x.from, p) < distance(x.to, p) ? 'from' as const : 'to' as const);
+    if (distance(a[ends[0]], p) < 2 * SIZE && distance(b[ends[1]], p) < 2 * SIZE) {
+        a[ends[0]] = p;
+        b[ends[1]] = p;
+    }
+};
+
+/** The edges: Red's under the bottom row, and the diagram's other sides, Red's in red and Blue's in blue. */
+const bands = computed(() => {
+    const bottom = cells.value.filter(c => c.h.r === 1);
+    const list = [
+        ...props.edge && bottom.length ? [band(bottom, 90, '#d0312d')] : [],
+        ...(props.sides ?? []).map(({ side, hexes }) => band(hexes.map(centre), ANGLES[side], side === 'top' ? '#d0312d' : '#2f6fd1')),
+    ];
+    list.forEach((a, k) => list.slice(k + 1).forEach(b => join(a, b)));
+    return list;
 });
 
-/** The edge: a red band under the bottom row. */
-const edgeLine = computed(() => {
-    const bottom = cells.value.filter(c => c.h.r === 1);
-    if (!props.edge || bottom.length === 0) return null;
-    const xs = bottom.map(c => c.x);
-    const y = bottom[0].y + SIZE * 1.15;
-    return { x1: Math.min(...xs) - W / 2, x2: Math.max(...xs) + W / 2, y };
+const box = computed(() => {
+    const pad = SIZE * 1.2, margin = 4;
+    const points = [...cells.value.flatMap(c => [{ x: c.x - pad, y: c.y - pad }, { x: c.x + pad, y: c.y + pad }]), ...bands.value.flatMap(b => [b.from, b.to])];
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const minX = Math.min(...xs) - margin, minY = Math.min(...ys) - margin;
+    return { minX, minY, width: Math.max(...xs) + margin - minX, height: Math.max(...ys) + margin - minY };
 });
 
 const fills: Record<CellLook['fill'], string> = {
@@ -89,8 +127,8 @@ const fills: Record<CellLook['fill'], string> = {
 <template>
     <svg class="hex-board" :class="{ paint }" @pointermove="drag" @pointerup="end" @pointercancel="end"
         :viewBox="`${box.minX} ${box.minY} ${box.width} ${box.height}`"
-        :style="{ maxWidth: `${box.width * 1.7}px` }">
-        <line v-if="edgeLine" :x1="edgeLine.x1" :x2="edgeLine.x2" :y1="edgeLine.y" :y2="edgeLine.y" class="edge" />
+        :style="{ maxWidth: `${box.width * (scale ?? 1.7)}px` }">
+        <line v-for="(b, k) in bands" :key="k" :x1="b.from.x" :y1="b.from.y" :x2="b.to.x" :y2="b.to.y" :stroke="b.colour" class="edge" />
         <g v-for="cell in cells" :key="cell.key" class="cell" :class="{ dim: cell.look.dim }" :data-cell="cell.key"
             @pointerdown="press(cell.h)" @click="paint || emit('tap', cell.h)">
             <polygon :points="corners(cell.x, cell.y)" :fill="fills[cell.look.fill]" class="hex" />
@@ -124,7 +162,7 @@ const fills: Record<CellLook['fill'], string> = {
 .blue { fill: #2f6fd1; stroke: #183b72; stroke-width: 1.5; }
 .ring { fill: none; stroke-width: 3.5; }
 .tint { pointer-events: none; opacity: 0.55; }
-.edge { stroke: #d0312d; stroke-width: 7; stroke-linecap: round; }
+.edge { stroke-width: 7; stroke-linecap: round; }
 .label { font: bold 15px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: #222; }
 .label.onstone { fill: white; }
 </style>

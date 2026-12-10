@@ -29,6 +29,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   or else asks the solver whether Red connects in it, and the player tries again.
 - **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
   Red is connected by templates the player already knows. Each first intrusion is its own item.
+  Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
+  a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
+  Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
   In a ladder creation template, a ladder along the arrowed cells also ends the line.
   A ladder escape is defended from its proof positions (see `ladders.ts`) with the longest ladder:
   on the 2nd row the ladder stone in the column before the + cells, on the 3rd row a ladder stone
@@ -38,16 +41,21 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
-- **Sequence.** The player replays a numbered line.
-- **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
-  cells, or the cells of a fork).
+- **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
+  the right one, ringed in green, and the line goes on.
+- **Cells.** The player finds the empty cells the diagram marks with `*` or shades red (dead,
+  captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
+  "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,
+  those missed in orange, the wrong ones in red. A card whose marked cells are all its empty cells
+  (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
   the carrier; given the carrier, the player places the stones and marks ↓ the ones already
   connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
-  ringed in green and extra cells in red.
-- **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells and the player
+  ringed in green and extra cells in red. Stones on the right cells with the wrong marks are
+  ringed in orange instead, and the player tries again.
+- **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells, shaded red, and the player
   answers so that Blue's stone is dead, until no Blue move there needs an answer.
 
 ### Grades
@@ -61,6 +69,12 @@ answers" below). A grade under 3 makes the item due again in ten minutes.
 card they are learning for the first time, the card goes back among the cards to learn: its items
 are deleted, the session stops, and "Learn" starts it again from the introduction. A card already
 learned, seen in a review, is not affected.
+
+**Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
+once the player passes one of its exercises. Reading the introduction and leaving does not count.
+
+**Introduction.** Under the card's note, the introduction says what the diagram's colours mean:
+beige for the pattern's empty cells, grey for cells outside it, the red band for Red's edge.
 
 ## Files
 
@@ -92,7 +106,8 @@ All under `ui/src/templates/` unless noted.
   introductions, every exercise, the defence loop.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
   sortable by how often each is needed or attacked in real games, and by how often it is part of
-  the first static proof of a won game (see "Templates in real games").
+  the first static proof of a won game (see "Templates in real games"). Cells patterns show no
+  rates: they connect nothing.
 - **`ProofApp.vue`** is the proof page (see "Proof page"); `catalogue.ts` mounts it for
   `catalogue.html#proof/<id>`. **`explained.ts`** loads its data. `page.css` holds the styles the
   three pages share.
@@ -112,8 +127,9 @@ few others). Those diagrams were rewritten in the catalogue so that grey means "
 entry. The owner asked for this explicitly: the ambiguity must be resolved in the data, not with a
 side flag that every reader has to apply.
 
-The board only draws the bottom edge. Diagrams with a right, top or left edge are drawn without it
-(open item).
+The board draws the diagram's edges where its visible cells touch them: Red's at the bottom and top
+in red, Blue's at the left and right in blue. Only the bottom one matters to the solver; the others
+are drawn so that corner patterns read right.
 
 ## Catalogue
 
@@ -255,7 +271,8 @@ templates, switchbacks and foldbacks, in that order (the owner asked for switchb
 pivots after ladder creation and escapes).
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
-localStorage under `hex-templates-in-order`).
+localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The
+page counts the cards learned and, after a session, the exercises passed in it.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
@@ -264,6 +281,11 @@ exception is templates about theorems on templates. Only 17 cards come before To
 them templates, so the order does not pile obscure templates in front of the puzzles.
 
 Notable prerequisites:
+
+- **The ziggurat by default.** A catalogue edge, ladder creation, ladder escape or pivoting
+  template with no prerequisites comes after the ziggurat (`AFTER_ZIGGURAT` in `cards.ts`).
+  Otherwise 139 cards were open on the first day, while the ziggurat was not, and a defence could
+  end on edge template III2b before the player had learned the ziggurat.
 
 - **Fork of direct connections** (`direct-fork`) comes after the bridge and edge template II: on a
   3x4 board the player finds every cell where one stone connects at once (a2, b2, c2). Two of them
@@ -377,6 +399,9 @@ solver already does; it missed a threat built on a larger template.
   answer the trainer says so at once, and rings the right answers when the warm-up ends.
 - A thin bar at the bottom of the page shows the solver working: the warm-up's progress, or a
   sliding segment for other calls. It appears only after 0.3 s, so quick calls do not flash it.
+- Listing a session's exercises takes the solver up to 5 s (David King a6-10): a banner says
+  "Preparing the exercises..." meanwhile. A defence or puzzle shows its instruction at once, and
+  takes answers once the solver has loaded the card (2.6 s on Tom's move).
 - IV1a: worst answer under 0.5 s. IV1b: about 0.6 s. Tom's move: every first move decided in 4 to
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
@@ -396,7 +421,7 @@ solver already does; it missed a threat built on a larger template.
 
 The defence loop is in `TrainerApp.vue`. After each Red answer:
 
-1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed.
+1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed, except inferior ones (next step).
 2. **Inferior answers.** If the answer wins but is dead, captured or dominated (every neighbour of
    it, except the better cell, is a neighbour of the better cell), or if another answer keeps more
    stones connected, the trainer says so, rings the better cells and caps the grade at 3. The owner
@@ -408,7 +433,7 @@ The defence loop is in `TrainerApp.vue`. After each Red answer:
    colours each template's cells, names them in the legend, and the line ends.
 5. **Otherwise Blue intrudes again**, inside the known mustplay. Blue's other sensible tries wait
    on a stack; the player defends each later, from the position where Blue had the choice ("Blue
-   tries another move").
+   tries another move (N waiting)").
 
 A defence stops after 30 answers (`MAX_ANSWERS`).
 
@@ -431,12 +456,14 @@ Using every template would shorten the defences a lot but teach less; that desig
 - **Symmetries.** Blue tries one intrusion per symmetry class of the position (the wheel has 2
   instead of 4, IV1b 11 instead of 22).
 - **Template ✓ (`settleOthers`).** When an answer settles the line by known templates, the cells
-  outside their carriers get a ✓: "This answer also works wherever else Blue intrudes, outside the
-  coloured cells". Waiting tries there are dropped, and pending items on those cells get the same
-  grade. On the ziggurat, 8 intrusions take 3 answers.
+  outside their carriers get a ✓. Waiting tries there are dropped, and pending items on those cells
+  get the same grade. On the ziggurat, 8 intrusions take 3 answers.
 - **Solver ✓ (`settleTries`).** After a correct answer, the solver checks whether the same Red
   move also beats each of Blue's other tries from the same position. Those tries are dropped and
   marked ✓. This is the trainer's definition of "equivalent" tries.
+
+Both ✓ mean the same, and one sentence explains them: "This answer would also have worked had Blue
+played at a ✓".
 
 ### Splitting the connection
 
@@ -555,7 +582,9 @@ patterns for the solver, so III2e has no see-also. Such links would have to be w
 
 The list of templates links each proven template to `catalogue.html#proof/<id>`, which shows the
 validity proof from `data/explained/<id>.json`, written by `ui/scripts/explain-proofs.ts` from the
-stored proof. The page shows one position at a time, with Blue to move:
+stored proof. The page shows one position at a time, with Blue to move. The first one says what
+Red connects; boards show the diagram's arrows and capital letters, and ring a ladder escape's
+ladder stone.
 
 - Blue's moves that need an answer are lettered. Moves beaten by the same strategy share a letter
   (the script checks it by replaying the strategy with the other move's stone added).
@@ -563,7 +592,7 @@ stored proof. The page shows one position at a time, with Blue to move:
   complete (shaded). Blue must play in the shaded cells of all of them at once.
 - Choosing a letter shows the next position, the moves since the last one numbered, Blue first,
   through the moves where Blue has a single sensible answer. = marks Blue's other moves that get
-  the same answer, × the dead cells filled for Blue.
+  the same answer, × the dead cells filled for Blue; the text explains only the marks shown.
 - A leaf colours the templates that connect Red.
 - Positions are numbered in the order a breadth-first walk from the start finds them. A position
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
@@ -794,8 +823,6 @@ Map over V2j's cells.
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
 - **Ladders as links in the solver**, and pivots as links (above).
-- **Edges other than the bottom are not drawn** (some foldbacks and escapes, the b2 corner kill
-  card).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.
 - **Precompute the proofs of slow puzzles** (Tom's move, 7 s), and an ordering of Blue's tries.
