@@ -281,6 +281,10 @@ ladder stone may stand:
   first (4th row (a), against d3).
 
 The ladder stone may be joined by templates, as long as their carriers avoid the clear cells.
+Joined otherwise, it is a ladder all the same, but the solver misses it: Blue takes a clear cell
+before Red's stones touch. In 5th row (f), with Red on b3, d3 and d4 and Blue on e2, b4 and c5,
+Red joins d3 to the template's stones by d2, or else by c3 and b3's bridge, which no template
+shows.
 
 With a ladder on each side, HexWiki's shading says who decides, and the claims say it too:
 
@@ -416,7 +420,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   For a ladder goal, the minimax counts the ladder stone as joined to the stones when Red wins that
   connection with the empty clear cells Blue's, so it does not use the solver's templates. It
   agrees with the solver on the start of 4th row (b) and four other ladder creation cards that
-  Blue wins if the stones must touch.
+  Blue wins if the stones must touch. So on a ladder goal the solver must win at least where the
+  minimax with touching stones wins, and at most where this one does; between the two it misses a
+  ladder (see "Ladder creation templates").
 - A dominated answer always lost nothing: across 222 winning answers, 31 are flagged as dominated
   and every dominating cell also wins. A ladder's clear cell is never flagged: the cell that
   touches more leaves it to Blue, who may break the ladder there. This is a precaution: on the
