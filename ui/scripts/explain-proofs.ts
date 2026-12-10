@@ -267,7 +267,11 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         node.must = moves === true ? [] : moves;
         node.threats = explainMust(p, s, new Set(node.must));
         if (moves === true) return k;
-        if (!parts[p].proofs.some(strategy => moves.every(b => moveOf(strategy, child(s, b, BLUE)) !== undefined))) {
+        const known = (strategy: Strategy, b: number) => {
+            const t = child(s, b, BLUE);
+            return expand(t, RED) === true || moveOf(strategy, t) !== undefined;
+        };
+        if (!parts[p].proofs.some(strategy => moves.every(b => known(strategy, b)))) {
             // No strategy knows this position (the stored proof stops at a split's link): search one.
             if (solver.tryRedWins(s, BLUE, BIG) !== true) throw new Error(`${id}: no win found`);
             parts[p].proofs.push({ base: s, proof: solver.proofOf(s, BLUE) });
