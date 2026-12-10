@@ -333,9 +333,14 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   templates, swapped to Blue, chain those walls. Placements are indexed by their first stone.
   A stone joined to another outside the region gets no wall: cutting it alone cuts nothing.
 - **Stored proofs:** `proofOf` gives the winner's move in every position the proof reaches, keyed
-  by the difference from the start position. `checkProof` replays it: the winner plays the stored
-  moves, the loser tries every move the static mustplay leaves open, and leaves are settled by the
-  static rules (known templates, dead cells, cuts), with no search.
+  by the difference from the start position. `checkProof` checks it by plain play, so that a
+  wrong static rule cannot pass its own proofs: the winner plays the stored moves, the loser tries
+  every empty cell, dead cells included. A line ends where Red is connected or cut, or where the
+  static rules find a win that a plain minimax confirms: each link of Red's chain alone on its own
+  cells, every other empty cell Blue's (the AND rule), or Blue's bridges or wall on their cells.
+  A link or a wall of more than 12 cells is taken as the rules say. After a loser move the search
+  never looked at, the winner plays a move after which such a win is confirmed, or else the
+  search's move.
 
 ### What was tried and removed
 
@@ -367,6 +372,11 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - `solver.test.ts`, part of `npm test`, compares the solver with a plain minimax search on 1,800
   positions in random regions of 12 to 27 cells, in a few seconds. With double links allowed one
   common cell instead of two, it reports 351 failures.
+- `scripts/check-proofs.ts` checks the stored proofs by plain play (see "Stored proofs" above), so
+  a proof built on a wrong static rule fails. With a bridge that needs one of its two cells only,
+  the search proves 28 positions of 7 small templates that Blue wins; the plain check rejects all
+  28, where the replay it replaced accepted them. It still takes from the static rules the links
+  and walls of more than 12 cells: on 156 templates, 16% of Red's links and 0.2% of Blue's cuts.
 - `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,712 positions up to
   12 empty cells). It found that edge templates were placed on the bottom row of diagrams without
   an edge, so two stones that each reached that row counted as connected; edge templates now apply
@@ -697,7 +707,7 @@ proofs.
   `--offline` retries every template that fails with that budget (hours). `--add=id,id` proves
   only those templates and adds them to the stored results, so a long search need not be redone.
 
-- **Check the stored proofs** (about 100 s, no search):
+- **Check the stored proofs** (hours: IV1c alone takes 17 minutes of CPU), see "Stored proofs":
 
       npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
 

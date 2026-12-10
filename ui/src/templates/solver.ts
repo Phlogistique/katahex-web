@@ -334,6 +334,8 @@ const diffKey = (start: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => 
     .map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
 
 const INFINITY = 1e9;
+/** The most cells `checkProof` reads out with a plain minimax. */
+const PLAIN_CELLS = 12;
 /** Entries a chain cache keeps before it starts over: a Map holds at most 2^24. */
 const CACHE_SIZE = 1 << 22;
 
@@ -735,9 +737,19 @@ export class Solver {
     }
 
     private findChain(state: Uint8Array, maxLinks: number): Chain | null {
+        const found = this.chainPath(state, maxLinks);
+        return found && {
+            carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
+            links: [...found.path.map(link => ({ pattern: link.pattern, carrier: link.carrier })), ...ladderLinks(found.open)],
+        };
+    }
+
+    /** The chain's links, the alternative they reach, and its empty clear cells. */
+    private chainPath(state: Uint8Array, maxLinks: number) {
         const group = redGroups(this.region, state);
         const links = this.links(state, group);
-        for (const { nodes, clear } of this.alternatives) {
+        for (const alternative of this.alternatives) {
+            const { nodes, clear } = alternative;
             if (clear.some(i => state[i] === BLUE)) continue;
             // Blue may take an empty clear cell: it is part of the carrier, and no link may use it.
             const open = clear.filter(i => state[i] === EMPTY);
@@ -745,12 +757,7 @@ export class Solver {
             if (targets.some(t => t === -1)) continue;
             const usable = open.length ? links.filter(link => !link.carrier.some(i => open.includes(i))) : links;
             const path = linkPath(usable, this.region.size + 1, maxLinks, [targets[0]], reached => targets.every(t => reached[t]));
-            if (path) {
-                return {
-                    carrier: [...path.flatMap(link => link.carrier), ...open],
-                    links: [...path.map(link => ({ pattern: link.pattern, carrier: link.carrier })), ...ladderLinks(open)],
-                };
-            }
+            if (path) return { path, alternative, open };
         }
         return null;
     }
@@ -789,10 +796,7 @@ export class Solver {
             if (typeof moves === 'boolean') return;
             const other = mover === RED ? BLUE : RED;
             if (mover !== winner) return moves.forEach(m => walk(this.child(s, m, mover), other));
-            const m = moves.find(m => {
-                const entry = this.table.get(keyOf(this.child(s, m, mover)) + other);
-                return entry?.[winner === RED ? 'proof' : 'disproof'] === 0;
-            })!;
+            const m = this.provenMove(s, moves, mover, winner)!;
             proof[diffKey(state, s)] = m;
             walk(this.child(s, m, mover), other);
         };
@@ -800,26 +804,132 @@ export class Solver {
         return proof;
     }
 
+    /** Among `moves` from the filled position s, one the search has proven wins for `winner`. */
+    private provenMove(s: Uint8Array, moves: number[], mover: Colour, winner: Colour) {
+        const other = mover === RED ? BLUE : RED;
+        return moves.find(m => this.table.get(keyOf(this.child(s, m, mover)) + other)?.[winner === RED ? 'proof' : 'disproof'] === 0);
+    }
+
     /**
-     * Whether `proof` shows that `winner` wins, without searching: the winner plays the stored
-     * moves, the other player tries every move the mustplay leaves, and each line ends in a
-     * position whose outcome the chain finder or Blue's cut rules settle.
+     * Whether `proof` shows that `winner` wins, checked by plain play rather than by the rules that
+     * built it. The winner plays the stored moves, the loser tries every empty cell, dead ones
+     * included. Where the proof has no move, the winner plays one after which `settled` holds, or
+     * else the search's. A line ends where Red is connected or cut, or where `settled` holds: the
+     * static rules find a win, and a plain minimax confirms it on the cells it needs.
      */
     checkProof(state: Uint8Array, toMove: Colour, winner: Colour, proof: Proof): boolean {
-        const memo = new Map<string, boolean>();
+        const memo = new Map<string, boolean>(), plain = new Map<string, boolean>();
+        const red = winner === RED;
+        const settled = (s: Uint8Array) => {
+            const key = `settled${keyOf(s)}`;
+            if (!plain.has(key)) plain.set(key, red ? this.redSettled(s, plain) : this.blueSettled(s, plain));
+            return plain.get(key)!;
+        };
         const holds = (s: Uint8Array, mover: Colour): boolean => {
+            if (this.connected(s)) return red;
+            if (this.cut(s)) return !red;
             const key = keyOf(s) + mover;
             if (!memo.has(key)) {
-                const moves = this.expand(s, mover);
                 const other = mover === RED ? BLUE : RED;
-                const m = proof[diffKey(state, s)];
-                memo.set(key, typeof moves === 'boolean' ? moves === (winner === RED)
-                    : mover === winner ? s[m] === EMPTY && holds(this.child(s, m, mover), other)
-                        : moves.every(m => holds(this.child(s, m, mover), other)));
+                const child = (m: number) => {
+                    const c = s.slice();
+                    c[m] = mover;
+                    return c;
+                };
+                const empties = [...s.keys()].filter(i => s[i] === EMPTY);
+                const f = mover === winner ? this.filled(s) : s;
+                const stored = mover === winner ? proof[diffKey(state, f)] : undefined;
+                let result: boolean;
+                if (stored !== undefined) result = s[stored] === EMPTY && holds(child(stored), other);
+                else if (settled(s)) result = true;
+                else if (mover !== winner) result = empties.every(m => holds(child(m), other));
+                else {
+                    const searched = () => {
+                        if (this.redWins(f, mover) !== red) return undefined;
+                        const moves = this.expand(f, mover);
+                        return typeof moves === 'boolean' ? undefined : this.provenMove(f, moves, mover, winner);
+                    };
+                    const m = empties.find(m => settled(child(m))) ?? searched();
+                    result = m !== undefined && holds(child(m), other);
+                }
+                memo.set(key, result);
             }
             return memo.get(key)!;
         };
-        return holds(this.filled(state), toMove);
+        return holds(state, toMove);
+    }
+
+    /**
+     * Whether Red has won with Blue to move, by the AND rule: the chain finder's links have carriers
+     * apart from each other and from the empty clear cells, join the alternative's terminals, and
+     * each holds alone, every other empty cell Blue's, by a plain minimax. A link of more than
+     * `PLAIN_CELLS` cells is taken as the chain finder says.
+     */
+    private redSettled(s: Uint8Array, memo: Map<string, boolean>): boolean {
+        const f = this.filled(s);
+        const found = this.chain(f) && this.chainPath(f, 4);
+        if (!found) return false;
+        const n = this.region.size;
+        const used = new Set(found.open);
+        const root = Array.from({ length: n + 1 }, (_, i) => i);
+        const find = (i: number): number => root[i] === i ? i : root[i] = find(root[i]);
+        const group = redGroups(this.region, s);
+        for (const { groups, carrier } of found.path) {
+            if (carrier.some(i => used.has(i) || s[i] !== EMPTY)) return false;
+            carrier.forEach(i => used.add(i));
+            if (carrier.length <= PLAIN_CELLS && !this.plainWins(s, BLUE, carrier, BLUE, groups, memo)) return false;
+            for (const g of groups) root[find(g)] = find(groups[0]);
+        }
+        const ends = found.alternative.nodes.map(node => group[node]);
+        return ends.every(g => g !== -1 && find(g) === find(ends[0]));
+    }
+
+    /**
+     * Whether Blue has won with Red to move: Blue's bridges or wall, by a plain minimax on their
+     * cells, every other empty cell Red's. More than `PLAIN_CELLS` cells are taken as the rules say.
+     */
+    private blueSettled(s: Uint8Array, memo: Map<string, boolean>): boolean {
+        const f = this.filled(s);
+        const cells = this.bridgeCut(f) ?? this.blueChain(f);
+        return cells !== null && (cells.length > PLAIN_CELLS || !this.plainWins(s, RED, cells.filter(i => s[i] === EMPTY), RED, null, memo));
+    }
+
+    /**
+     * Whether Red wins by plain play on `cells`, every other empty cell `rest`'s: joining the
+     * nodes `ends` if given, else reaching the goal.
+     */
+    private plainWins(s: Uint8Array, toMove: Colour, cells: number[], rest: Colour, ends: number[] | null, memo: Map<string, boolean>): boolean {
+        const t = s.map((c, i) => c === EMPTY && !cells.includes(i) ? rest : c);
+        const joins = (ends: number[], pass: (i: number) => boolean) => {
+            const n = this.region.size;
+            const seen = new Uint8Array(n + 1);
+            const stack = [ends[0]];
+            seen[ends[0]] = 1;
+            while (stack.length) {
+                for (const o of this.region.graph[stack.pop()!]) {
+                    if (seen[o] || (o !== n && !pass(o))) continue;
+                    seen[o] = 1;
+                    stack.push(o);
+                }
+            }
+            return ends.every(node => seen[node]);
+        };
+        const play = (mover: Colour): boolean => {
+            if (ends ? joins(ends, i => t[i] === RED) : this.connected(t)) return true;
+            if (ends ? !joins(ends, i => t[i] !== BLUE) : this.cut(t)) return false;
+            const key = `${ends}|${keyOf(t)}${mover}`;
+            if (!memo.has(key)) {
+                const other = mover === RED ? BLUE : RED;
+                memo.set(key, cells.filter(i => t[i] === EMPTY)[mover === RED ? 'some' : 'every'](i => {
+                    t[i] = mover;
+                    const wins = play(other);
+                    t[i] = EMPTY;
+                    return wins;
+                }));
+            }
+            return memo.get(key)!;
+        };
+        return play(toMove);
     }
 
     private filled(state: Uint8Array) {
