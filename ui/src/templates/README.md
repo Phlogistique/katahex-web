@@ -557,7 +557,9 @@ patterns for the solver, so III2e has no see-also. Such links would have to be w
 
 The list of templates links each proven template to `catalogue.html#proof/<id>`, which shows the
 validity proof from `data/explained/<id>.json`, written by `ui/scripts/explain-proofs.ts` from the
-stored proof. The page shows one position at a time, with Blue to move:
+stored proof. The page shows one position at a time, with Blue to move. The first one says what
+Red connects; boards show the diagram's arrows and capital letters, and ring a ladder escape's
+ladder stone.
 
 - Blue's moves that need an answer are lettered. Moves beaten by the same strategy share a letter
   (the script checks it by replaying the strategy with the other move's stone added).
@@ -565,7 +567,7 @@ stored proof. The page shows one position at a time, with Blue to move:
   complete (shaded). Blue must play in the shaded cells of all of them at once.
 - Choosing a letter shows the next position, the moves since the last one numbered, Blue first,
   through the moves where Blue has a single sensible answer. = marks Blue's other moves that get
-  the same answer, × the dead cells filled for Blue.
+  the same answer, × the dead cells filled for Blue; the text explains only the marks shown.
 - A leaf colours the templates that connect Red.
 - Positions are numbered in the order a breadth-first walk from the start finds them. A position
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
