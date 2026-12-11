@@ -7,20 +7,21 @@
  *
  * Each game's result is appended to static-wins[-humans]-games.jsonl as it comes, so a run that
  * stops resumes where it left off; the summary is written once every game is in. A won game's
- * line holds the game as a Hexplorer hash with the cursor on the first position won statically,
- * and the patterns of the proof there; the catalogue computes the proof again to show it.
+ * line holds the game as a Hexplorer hash with the cursor on that game's position below, and the
+ * patterns of the proof there; the catalogue computes the proof again to show it.
  *
- * The static rules are in src/templates/staticWin.ts. For each game whose final position is won this way by the winner (or, after a loss on time,
- * by the loser), the script goes back move by move to the first position of the last run of
- * positions won this way, and counts the links of the proof there, and the ladder L_k of each
- * ladder link.
+ * The static rules are in src/templates/staticWin.ts. For each game whose final position is won
+ * this way by the winner (or, after a loss on time, by the loser), the script goes back over the
+ * positions after the winner's moves, and the final one, to the first of the last run of positions
+ * won this way. There the proof is the winner's chain, or threats the loser cannot all stop. It
+ * counts the links of the proof there, and the ladder L_k of each ladder link.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
 import { gunzipSync } from 'zlib';
 import { movesToHexworldString } from '../src/shared/app/hexworld.js';
 import { ladderOf } from '../src/templates/engine.js';
-import { type ProofLink, staticProof } from '../src/templates/staticWin.js';
+import { staticProof } from '../src/templates/staticWin.js';
 
 interface Game {
     id: string;
@@ -36,7 +37,7 @@ interface Game {
 interface Line {
     id: string;
     outcome: string;
-    /** Moves before the end of the first position won statically. */
+    /** Moves before the end of the position. */
     before?: number;
     player?: 'red' | 'blue';
     hexplorer?: string;
@@ -44,18 +45,19 @@ interface Line {
     patterns?: string[];
 }
 
-/** For one player: from the end back, the first position of the last run won statically, and its proof. */
+/** For one player: from the end back over the positions after their moves, the first of the last run won statically, and its proof. */
 const firstWin = (game: Game, player: 'red' | 'blue'): Line | null => {
     const moves = game.moves.split(' ');
     const at = staticProof(game.boardsize, moves, player);
-    let found: { k: number; links: ProofLink[] } | null = null;
-    for (let k = moves.length; k >= 0; k--) {
-        const links = at(k);
-        if (!links) break;
-        found = { k, links };
+    let k = moves.length + 1;
+    // Move j is Red's if j is even: the player is to move after j moves if j is even for Red.
+    for (let j = moves.length; j >= 0; j--) {
+        if (j < moves.length && j % 2 === (player === 'blue' ? 1 : 0)) continue;
+        if (!at(j)) break;
+        k = j;
     }
-    if (!found) return null;
-    const { k, links } = found;
+    if (k > moves.length) return null;
+    const links = at(k)!;
     const hash = (part: string[]) => movesToHexworldString(part as Parameters<typeof movesToHexworldString>[0]);
     return {
         id: game.id, outcome: game.outcome, before: moves.length - k, player,

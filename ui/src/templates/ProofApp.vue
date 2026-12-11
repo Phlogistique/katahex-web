@@ -15,19 +15,17 @@ import { proofSetupOf } from './engine.js';
 import { EXPLAINED, type Explained, type ExplainedNode } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
 import { BLUE, EMPTY, RED } from './solver.js';
+import ProofLinks from './ProofLinks.vue';
+import { COLOURS } from './proofLegend.js';
 import { positionFromHexboard } from './template.js';
 
 const props = defineProps<{ id: string }>();
 
-const COLOURS = ['#7fc97f', '#beaed4', '#fdc086', '#80b1d3', '#f0a3c8', '#bfe0a0'];
 /** In a path, the step from a position to the one whose fight it shares. */
 const AS = -1;
 /** In a path, the step from a split to its link j. */
 const LINK = (j: number) => -2 - j;
 const letter = (k: number) => k === AS ? '≈' : k < AS ? `link ${-1 - k}` : String.fromCharCode(97 + k);
-const nameOf = (pattern: string) => pattern === 'double' ? 'two common empty neighbours'
-    : pattern === 'or' ? 'Red moves that each connect, through cells that do not all overlap'
-    : pattern === 'ladder' ? 'a ladder' : problemById.get(pattern)?.name ?? pattern;
 
 const card = problemById.get(props.id);
 const setup = card && proofSetupOf(card);
@@ -164,6 +162,8 @@ const lookThreat = (node: ExplainedNode, k: number, key: string) => (h: Hex): Ce
     };
 };
 
+const threatBoard = computed(() => ({ hexes: setup!.region.hexes, edge, look: (k: number) => lookThreat(current.value!.node, k, current.value!.key) }));
+
 const tap = (h: Hex) => {
     const k = current.value!.node.groups.findIndex(g => g.blue.includes(setup!.region.at(h)!));
     if (k >= 0) open(k);
@@ -208,15 +208,7 @@ const reachedOtherwise = computed(() => {
                 <template v-if="markShown('=')">= : Blue's other moves that Red answers the same way.</template>
                 <template v-if="markShown('×')">× : cells no one needs, filled for Blue.</template>
             </p>
-            <template v-if="current.node.chain">
-                <p>Red is connected{{ current.node.chain.length ? ' by:' : '.' }}</p>
-                <ul class="legend">
-                    <li v-for="(link, k) in current.node.chain" :key="k">
-                        <span class="swatch" :style="{ background: COLOURS[k % COLOURS.length] }" />
-                        <a v-if="EXPLAINED[link.pattern]" :href="`#proof/${link.pattern}`">{{ nameOf(link.pattern) }}</a><template v-else>{{ nameOf(link.pattern) }}</template>
-                    </li>
-                </ul>
-            </template>
+            <ProofLinks v-if="current.node.chain" player="Red" :chain="current.node.chain" :threats="[]" :board="threatBoard" />
             <p v-else-if="current.node.as">
                 Blue to move. Red answers as in <button class="link" @click="open(AS)">#{{ numberOf(current.node.as) }}</button>:
                 the stones that differ from there change none of Red's answers.
@@ -244,20 +236,9 @@ const reachedOtherwise = computed(() => {
                             → #{{ numberOf(group.next) }}</button>
                     </li>
                 </ul>
-                <details v-if="current.node.threats.length" open>
-                    <summary>{{ current.node.groups.length ? 'Why Blue must play there' : 'Red\'s threats' }}</summary>
-                    <p class="small">Red threatens to play + and connect by the shaded templates. Blue has to play in the
-                        shaded cells of every threat at once.</p>
-                    <ul class="threats">
-                        <li v-for="(threat, k) in current.node.threats" :key="k">
-                            <HexBoard :hexes="setup.region.hexes" :look="lookThreat(current.node, k, current.key)" :edge="edge" @tap="() => {}" />
-                            <span>
-                                <template v-for="(pattern, j) in threat.patterns" :key="j">{{ j ? ', ' : '' }}<a v-if="EXPLAINED[pattern]" :href="`#proof/${pattern}`">{{ nameOf(pattern) }}</a><template v-else>{{ nameOf(pattern) }}</template></template>
-                                <template v-if="!threat.patterns.length">connected at once</template>
-                            </span>
-                        </li>
-                    </ul>
-                </details>
+                <ProofLinks player="Red" :threats="current.node.threats" :board="threatBoard"
+                    :why="current.node.groups.length ? 'Why Blue must play there' : undefined">
+                    Blue has to play in the shaded cells of every threat at once.</ProofLinks>
             </template>
         </template>
         <p v-else>Loading…</p>
@@ -267,6 +248,4 @@ const reachedOtherwise = computed(() => {
 <style>
 .proof .crumbs button.link:disabled { color: #222; opacity: 1; }
 .proof .groups li { border: none; }
-.proof .threats { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.proof .threats li { flex-direction: column; align-items: center; width: 15rem; border: none; font-size: 0.85rem; }
 </style>
