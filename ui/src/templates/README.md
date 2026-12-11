@@ -28,9 +28,12 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   template it is, or "not minimal" if it holds the card's template or another one with spare cells,
   or else asks the solver whether Red connects in it, and the player tries again.
 - **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
-  Red is connected by templates the player already knows. Each first intrusion is its own item,
-  but only those that every known threat of Red needs: elsewhere Red connects in one move by known
-  templates, or by pushing a ladder Blue did not block (`intrusions` in `engine.ts`).
+  Red is connected by templates the player already knows. Blue does not play where Red has an
+  easy answer: a stone that connects Red at once by adding only links of patterns the player uses
+  fluently (see "Fluency" below), the links already on the board doing the rest. Each first
+  intrusion is its own item, but only those that every easy answer needs (`intrusions` in
+  `engine.ts`); later Blue moves follow the same rule. When no Blue move stops every easy answer,
+  the line is over, and the trainer shows them with a + each.
   Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
@@ -75,6 +78,23 @@ learned, seen in a review, is not affected.
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
 once the player passes one of its exercises. Reading the introduction and leaving does not count.
 
+### Fluency
+
+The owner's rule: Blue should not play a silly move after which Red just connects, but what is
+silly depends on the player. A pattern, "direct" (a stone touching what it joins) included, is
+practised by a correct answer that connects Red at once by adding links of fluent patterns and of
+that one pattern (`practised` in `engine.ts`; the first such pattern in the order cards are
+taught). After 10 such answers the pattern is fluent (`fluency.ts`, stored in localStorage under
+`hex-templates-fluency`): at the start Blue plays even where Red then connects directly; once
+"direct" is fluent, Blue stops playing there, then once bridges are fluent, where Red connects with
+a new bridge, and so on. Links of the chain already on the board never count.
+
+A fluent pattern is reviewed by spaced repetition, like an item: while it is due, it counts as not
+fluent, so Blue plays the moves whose answer needs it, and the next answer that practises it
+reviews it, graded by its time. A failure ("Show me" included) takes fluency away from every pattern
+that a winning answer connecting at once needs, and its count goes back to 5 at most. The menu's
+"Statistics" lists, per pattern, its own exercises and its use inside other templates.
+
 **Introduction.** Under the card's note, the introduction says what the diagram's colours mean:
 beige for the pattern's empty cells, grey for cells outside it, the red band for Red's edge.
 
@@ -102,6 +122,8 @@ All under `ui/src/templates/` unless noted.
   (`cardOf`), orders them (`ordered`) and prepends the goal sentence to every template note
   (`goalText`).
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
+- **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
+  shows it next to each card's own items.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
@@ -537,8 +559,8 @@ Using every template would shorten the defences a lot but teach less; that desig
 
 ### Forks
 
-- **Only direct forks end a line:** two empty cells that each connect Red at once, and only once
-  the player knows "Fork of direct connections". A fork whose threats go through templates is
+- **Only forks of easy answers end a line:** empty cells that each connect Red at once by adding
+  only fluent links, with no cell common to them all. A fork whose answers add other templates is
   played out. The owner's reasoning: before the trainer credits a fork that completes templates,
   the player must have shown they can complete those templates.
 - Two groups sharing two empty cells end a line only if they form a real bridge.

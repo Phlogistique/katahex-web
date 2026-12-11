@@ -11,7 +11,7 @@ import { BLUE, EMPTY, type Goal, RED } from './solver.js';
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved during this session, by card. */
 const books = new Map<string, LemmaBook>();
-let opened: { cardId: string; known: string[]; arrival: number } | undefined;
+let opened: { cardId: string; known: string[]; arrival: number; fluent: string[] } | undefined;
 let current: CardEngine | undefined;
 /** While one link of a split is played: the empty cells outside it, which count as Blue's. */
 let outside: number[] = [];
@@ -67,11 +67,13 @@ const startAnswers = (state: Uint8Array): Answers => {
     return answers;
 };
 
-const engine = (cardId: string, known: string[], arrival: number, link?: Goal) => {
+const engine = (cardId: string, known: string[], arrival: number, fluent: string[], link?: Goal) => {
     const key = `${cardId}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
     if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
     if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, link, books.get(cardId), arrival));
-    return engines.get(key)!;
+    const result = engines.get(key)!;
+    result.fluent = new Set(fluent);
+    return result;
 };
 
 const methods = {
@@ -80,15 +82,18 @@ const methods = {
         engines.clear();
         books.clear();
     },
-    /** `arrival`: for a ladder escape, which of its proof positions the defence starts from. */
-    open(cardId: string, known: string[], arrival = 0) {
-        opened = { cardId, known, arrival };
-        current = engine(cardId, known, arrival);
+    /**
+     * `arrival`: for a ladder escape, which of its proof positions the defence starts from.
+     * `fluent`: see `CardEngine.fluent`.
+     */
+    open(cardId: string, known: string[], arrival: number, fluent: string[]) {
+        opened = { cardId, known, arrival, fluent };
+        current = engine(cardId, known, arrival, fluent);
         outside = [];
     },
     /** Judge one link of a split, or with `link` null, the whole card again. */
     focus(link: Goal | null, cells: number[]) {
-        current = engine(opened!.cardId, opened!.known, opened!.arrival, link ?? undefined);
+        current = engine(opened!.cardId, opened!.known, opened!.arrival, opened!.fluent, link ?? undefined);
         outside = cells;
     },
     redWins: (state: Uint8Array, toMove: 1 | 2) => current!.redWins(masked(state), toMove),
@@ -113,6 +118,7 @@ const methods = {
     holdsSome: (after: Uint8Array) => current!.holdsSome(masked(after)),
     inferior: (before: Uint8Array, move: number) => current!.inferior(masked(before), move),
     completed: (before: Uint8Array, move: number) => current!.completed(masked(before), move),
+    practised: (before: Uint8Array, move: number) => current!.practised(masked(before), move),
     betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(masked(before), move),
 };
 

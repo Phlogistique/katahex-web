@@ -164,6 +164,51 @@ point to the judges' scratch scripts, which are not kept.
   5 either way, and 1 trainer question in 21 is forced; Blue's static cuts usually leave 5 to 15
   cells, of which 2 to 8 win. The number of questions depends a lot on the player's answers: the
   same card took 21 or 165 questions with two different winning answers from the solver.
+- **Blue skips a move only where Red's answer adds links the player uses fluently.** The owner's
+  rule: the trainer does not ask when Red could add one stone that connects directly, or that
+  connects statically without adding a template or a fork to the chain already there. Skipping
+  whenever Red has a static answer skips too much (a fork between two lines of templates is worth
+  a question); skipping only where no template is on the path is too weak (Red has a bridge,
+  threatens to connect, Blue plays elsewhere: too easy). Asked whether a new bridge made by the
+  stone counts as a template, the owner made it depend on the player: a pattern ("direct", a stone
+  touching what it joins, counts as one) becomes fluent after 10 answers that add only links of
+  fluent patterns and of that one; direct connections come first, then bridges, then the
+  ziggurat, and so on. Then, since nobody would notice a pattern the player loses, fluency became
+  a spaced repetition item.
+  - Implemented: `Solver.threat` connects Red after one stone with the links already on the board
+    and the links of the stone whose pattern is fluent; `CardEngine.fluent` is the set. Blue plays
+    only in cells that every such answer needs, for first intrusions too, and a line ends when no
+    cell is in all of them. That replaces the direct fork, which needed the card "Fork of direct
+    connections": with "direct" fluent it is a special case.
+  - Pushing a ladder adds an escape link, so it is skipped only once that escape is fluent. Every
+    2nd row escape keeps 1 first intrusion, Blue's block, once "direct" is fluent; before that,
+    4 to 19.
+  - Measured with the solver's answers (the lowest cell that settles the line by known cards,
+    else the proof's move), arrival 0, the cards known being those before the card, questions
+    capped at 2,000 per card: on the 170 template, pivot and escape cards that finished in all
+    four runs within 40 minutes and stayed under the cap (41 slow cards and 6 capped switchback
+    and pivot cards left out), the questions were 4,036 before, 15,442 with nothing fluent,
+    8,348 with {direct}, and 5,247 with {direct, bridge}. First intrusions: 687, 2,151, 1,718,
+    1,465 (templates 515, 1,501, 1,228, 1,017; escapes other than 2nd row 141, 436, 401, 364;
+    pivots 19, 100, 77, 72; 2nd row escapes 12, 114, 12, 12). Most raised with {direct}: king a5-17
+    758 to 1,264, edge template V2j 205 to 617, pivoting template 5th row d 886 to 1,298, edge
+    template V2g 297 to 619, ladder creation 6th row (a) 186 to 488. Fewer questions on 5 cards
+    with {direct} (where Blue used to play in the union of all threats' areas), on 37 with
+    {direct, bridge} (ladder creation 6th row (d) 569 to 366, pivoting template 4th row b 86 to
+    43). The old rule counted as easy any known template the stone made.
+  - Choices the lead made, open to the owner: an answer practises the first pattern, in the order
+    cards are taught, with which it connects at once (`practised`); an inferior answer counts; a
+    lemma is never a pattern to learn, but a lemma already on the board is part of the chain. The
+    10th answer makes the pattern fluent and schedules its first review from that answer's time
+    grade. While due, the pattern counts as not fluent, so Blue plays the moves it would skip, and
+    the next answer that practises it reviews it; the set is read when an exercise starts, so an
+    exercise may ask more than one such move. A failure ("Show me" included) takes fluency away
+    from every pattern that a winning answer needs, among the winning answers that connect at once
+    with fluent patterns and at most one other; their count goes back to 5 at most, not 0, since
+    the player had shown them before. Counts live in localStorage (`hex-templates-fluency`) and
+    survive a card sent back to learn. The menu's "Statistics" lists them next to each card's items.
+  - Left as before: Blue's skip reads one chain per answer, so a Blue move inside every answer's
+    area may still leave one by another chain.
 - **Ladder escapes are named like edge templates, at the owner's request:** ladder row, height,
   stones, letter ("Ladder escape 2-III1a"). Choices the lead made, open to the owner: the height
   is the diagram's, + cells and `*` cells included; a stone marked ↓ counts; the letters follow

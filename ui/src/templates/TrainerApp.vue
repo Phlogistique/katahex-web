@@ -15,7 +15,9 @@ import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
+import { type Fluency, fluentNow, loadFluency, miss, practise as practisePattern, saveFluency } from './fluency.js';
 import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
+import StatsView from './StatsView.vue';
 import { positionFromHexboard, positionOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'stones' | 'cells' | 'kill';
@@ -44,6 +46,11 @@ const items = ref<Record<string, ItemState>>((() => {
     }
     return saved;
 })());
+const fluency = ref(loadFluency());
+const setFluency = (next: Record<string, Fluency>) => {
+    fluency.value = next;
+    saveFluency(next);
+};
 const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
 
 const now = ref(Date.now());
@@ -105,7 +112,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     if (card.kind === 'template' || card.kind === 'pivot') {
         const defend: Task[] = [];
         for (let arrival = 0; arrival < card.claims.length; arrival++) {
-            await call('open', card.id, knownIds(), arrival);
+            await call('open', card.id, knownIds(), arrival, fluentNow(fluency.value));
             const s = defenceSetupOf(card, arrival);
             const cells = await call('intrusions');
             const side = arrival ? `${arrival}/` : '';
@@ -118,7 +125,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
     if (card.kind === 'escape') {
         const defend: Task[] = [];
         for (const arrival of escapeOf(card)!.drills) {
-            await call('open', card.id, knownIds(), arrival);
+            await call('open', card.id, knownIds(), arrival, fluentNow(fluency.value));
             const s = defenceSetupOf(card, arrival);
             const cells = await call('intrusions');
             defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${arrival}/${hexKey(s.region.hexes[i])}` })));
@@ -410,7 +417,7 @@ const start = async (t: Task) => {
     if (t.kind === 'defend' || t.kind === 'solve') {
         // The instruction shows at once; the board takes no answer until the solver has the card.
         busy.value = true;
-        await call('open', t.card.id, knownIds(), t.arrival);
+        await call('open', t.card.id, knownIds(), t.arrival ?? 0, fluentNow(fluency.value));
         lemmas.value = await call('lemmas');
         busy.value = false;
     }
@@ -528,6 +535,7 @@ const redMove = async (i: number) => {
         played.value.set(i, '✗');
         message.value = 'Blue can now cut. Looking for the moves that keep Red connected...';
         const wins = await ringAnswers(before);
+        await missPatterns(before, wins);
         const some = wins.length > 0 && await call('holdsSome', after);
         busy.value = false;
         message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
@@ -538,6 +546,8 @@ const redMove = async (i: number) => {
         return;
     }
     seconds.push(took);
+    const lesson = (await call('practised', before, i))?.lesson;
+    if (lesson) setFluency(practisePattern(fluency.value, lesson, gradeOf(0, took, 2)));
     const beaten = await settleTries(before, i);
     const better = await call('betterAnswers', before, i);
     const inferior = better.length ? null : await call('inferior', before, i);
@@ -603,11 +613,21 @@ const ringAnswers = async (before: Uint8Array) => {
     return wins;
 };
 
+/** After a failure: the patterns that the winning answers which connect at once need stop being fluent. */
+const missPatterns = async (before: Uint8Array, wins: number[]) => {
+    const needed: string[] = [];
+    for (const w of wins) {
+        const p = await call('practised', before, w);
+        if (p) needed.push(...p.fluent, ...p.lesson ? [p.lesson] : []);
+    }
+    if (needed.length) setFluency(miss(fluency.value, needed));
+};
+
 /** In a defence or a puzzle: the player gives up, and sees the answers. */
 const showAnswers = async () => {
     busy.value = true;
     message.value = 'Looking for the moves that keep Red connected...';
-    await ringAnswers(state.value);
+    await missPatterns(state.value, await ringAnswers(state.value));
     busy.value = false;
     message.value = 'The moves that keep Red connected are ringed in green.';
     finish(0);
@@ -617,7 +637,7 @@ const showAnswers = async () => {
 const tintParts = (known: Known): { cells: number[]; name: string; card?: Card }[] => {
     const partsOf = (k: Known): { cells: number[]; name: string; card?: Card }[] => k.chain
         ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern), card: cardById.get(link.pattern) }))
-        : k.fork ? [{ cells: k.fork.map(t => t.move), name: 'either + connects Red at once' }]
+        : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each + connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
@@ -631,7 +651,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     const parts = tintParts(known);
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
-        : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both.'
+        : known.fork ? 'A fork: each + connects Red at once with patterns you use fluently, and no Blue move stops them all.'
         : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
         : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
@@ -640,7 +660,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
 /** Blue's move in a line, its other tries kept for later. */
 const blueIntrudes = async (after: Uint8Array, mustplay: number[], text: string) => {
     const [b, ...others] = await call('blueMoves', after, mustplay);
-    // Blue's tries cover the cells every known threat needs; elsewhere, one of the threats stays.
+    // Blue's tries cover the cells every easy answer needs; elsewhere, one of the threats stays.
     const cover = await call('threatCover', after);
     node = { goal, state: after, cells: new Set(cover), tries: 1 + others.length, open: 1 + others.length, parent: node };
     for (const other of others) {
@@ -1147,6 +1167,10 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                         <span class="status">{{ describe(card) }}</span>
                     </li>
                 </ul>
+            </details>
+            <details>
+                <summary><h2>Statistics</h2></summary>
+                <StatsView :items="items" :fluency="fluency" :now="now" />
             </details>
         </template>
 
