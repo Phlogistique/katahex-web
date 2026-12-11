@@ -24,15 +24,12 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
 import { gunzipSync } from 'zlib';
-import { allPatterns } from '../src/templates/engine.js';
+import { allPatterns, ladderOf } from '../src/templates/engine.js';
 import { movesToHexworldString } from '../src/shared/app/hexworld.js';
 import { type Hex } from '../src/templates/geometry.js';
 import { BLUE, type Chain, EDGE, EMPTY, RED, Region, Solver } from '../src/templates/solver.js';
 
 const MAX_LINKS = 8;
-
-/** A ladder into an escape is also Selinger's ladder L_k of the escape's row, the catalogue's `ladder-row-k`. */
-const ladderOf = new Map(allPatterns().flatMap(p => p.kind === 'escape' ? [[p.id, `ladder-row-${p.ladder.row}`]] : []));
 
 interface Game {
     id: string;
@@ -203,7 +200,7 @@ if (isMainThread) {
             won++;
             counts.won++;
             before[line.before] = (before[line.before] ?? 0) + 1;
-            for (const id of new Set(line.links!.flatMap(([pattern]) => [pattern, ladderOf.get(pattern) ?? []].flat()))) templates[id] = (templates[id] ?? 0) + 1;
+            for (const id of new Set(line.links!.flatMap(([pattern]) => [pattern, ladderOf(pattern) ?? []].flat()))) templates[id] = (templates[id] ?? 0) + 1;
         }
         const sorted = Object.fromEntries(Object.entries(templates).sort((a, b) => b[1] - a[1]));
         writeFileSync(`${out}.json`,

@@ -11,7 +11,7 @@ import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
 import allWins from './data/static-wins.json';
 import humanWins from './data/static-wins-humans.json';
-import { lemmaOf } from './engine.js';
+import { ladderOf, lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
 import { positionFromHexboard } from './template.js';
@@ -82,15 +82,20 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
 
 /** Each human game won statically, with its proof (scripts/static-wins.ts), fetched on the first click. */
 let proofs: Promise<{ hexplorer?: string; links?: [string, string][] }[]> | undefined;
-/** Opens in Hexplorer, at its first static win, a random human game whose proof uses the pattern. */
+/**
+ * Opens in Hexplorer, at its first static win, a random human game whose proof uses the pattern,
+ * with the carriers of the pattern's links highlighted.
+ */
 const openGame = async (id: string) => {
     // Opened now, while the click still allows a new tab.
     const tab = window.open('', '_blank')!;
     proofs ??= fetch(new URL('./data/static-wins-humans-games.jsonl', import.meta.url))
         .then(response => response.text())
         .then(text => text.split('\n').filter(Boolean).map(line => JSON.parse(line)));
-    const using = (await proofs).filter(game => game.links?.some(([pattern]) => pattern === id));
-    tab.location.href = `index.html#${using[Math.floor(Math.random() * using.length)].hexplorer}`;
+    const uses = ([pattern]: [string, string]) => pattern === id || ladderOf(pattern) === id;
+    const using = (await proofs).filter(game => game.links?.some(uses));
+    const game = using[Math.floor(Math.random() * using.length)];
+    tab.location.href = `index.html?select=${game.links!.filter(uses).map(([, cells]) => cells).join('')}#${game.hexplorer}`;
 };
 </script>
 
