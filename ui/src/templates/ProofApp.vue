@@ -8,13 +8,14 @@
  * another one shows points there. A position where Red's connection goes through a red group in two
  * links whose cells do not overlap is split: each link has its own positions.
  */
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import HexBoard, { type CellLook } from './HexBoard.vue';
-import { cardById, problemById } from './cards.js';
+import { cardById, goalText, problemById } from './cards.js';
 import { proofSetupOf } from './engine.js';
 import { EXPLAINED, type Explained, type ExplainedNode } from './explained.js';
-import { type Hex } from './geometry.js';
+import { type Hex, hexKey } from './geometry.js';
 import { BLUE, EMPTY, RED } from './solver.js';
+import { positionFromHexboard } from './template.js';
 
 const props = defineProps<{ id: string }>();
 
@@ -25,14 +26,17 @@ const AS = -1;
 const LINK = (j: number) => -2 - j;
 const letter = (k: number) => k === AS ? '≈' : k < AS ? `link ${-1 - k}` : String.fromCharCode(97 + k);
 const nameOf = (pattern: string) => pattern === 'double' ? 'two common empty neighbours'
-    : pattern === 'or' ? 'two Red moves that each connect, through cells that do not overlap'
+    : pattern === 'or' ? 'Red moves that each connect, through cells that do not all overlap'
     : pattern === 'ladder' ? 'a ladder' : problemById.get(pattern)?.name ?? pattern;
 
 const card = problemById.get(props.id);
 const setup = card && proofSetupOf(card);
 const graph = shallowRef<Explained | null>(null);
 const missing = ref(!card || !EXPLAINED[props.id]);
-if (!missing.value) EXPLAINED[props.id]().then(g => graph.value = g);
+if (!missing.value) EXPLAINED[props.id]().then(g => {
+    graph.value = g;
+    readHash();
+});
 
 /** How each position was first reached, walking breadth first from the start, and its number. */
 const first = computed(() => {
@@ -60,11 +64,31 @@ const current = computed(() => {
     return { key: at.key, node: g.nodes[at.key], before: steps.length > 1 ? steps.at(-2)!.key : null, group: at.group, steps };
 });
 
+const nextOf = (node: ExplainedNode, group: number) =>
+    group === AS ? node.as : group < AS ? node.split?.parts[-2 - group] : node.groups[group]?.next;
 const open = (group: number) => {
     const c = current.value!;
-    const next = group === AS ? c.node.as! : group < AS ? c.node.split!.parts[-2 - group] : c.node.groups[group].next;
-    path.value = [...c.steps, { key: next, group }];
+    path.value = [...c.steps, { key: nextOf(c.node, group)!, group }];
 };
+// The URL's hash holds the groups chosen from the start, after the id (#proof/<id>/1.0), so that
+// the browser's back button and links reach a position.
+const readHash = () => {
+    const g = graph.value!;
+    const steps: { key: string; group?: number }[] = [{ key: g.root }];
+    for (const group of (location.hash.split('/')[2] ?? '').split('.').filter(Boolean).map(Number)) {
+        const key = nextOf(g.nodes[steps.at(-1)!.key], group);
+        if (!key) break;
+        steps.push({ key, group });
+    }
+    path.value = steps;
+};
+// Another template's hash reloads the page (catalogue.ts).
+addEventListener('popstate', () => graph.value && location.hash.split('/')[1] === props.id && readHash());
+watch(path, steps => {
+    const groups = steps.slice(1).map(s => s.group).join('.');
+    const hash = `#proof/${props.id}${groups ? `/${groups}` : ''}`;
+    if (hash !== location.hash) history.pushState(null, '', hash);
+});
 const back = (k: number) => path.value = current.value!.steps.slice(0, k + 1);
 /** The line that first reached this position. */
 const firstLine = (key: string) => {
@@ -79,6 +103,20 @@ const firstLine = (key: string) => {
 
 const cells = (key: string) => [...key.slice(key.indexOf(':') + 1)].map(Number);
 
+/** The moves that led to the current position, by cell: numbered, = for Blue's other moves, × for cells filled for Blue. */
+const moved = computed(() => {
+    const c = current.value;
+    const marks = new Map<number, string>();
+    if (!c || c.before === null || c.group === undefined || c.group < 0) return marks;
+    const group = graph.value!.nodes[c.before].groups[c.group];
+    const state = cells(c.key), before = cells(c.before);
+    state.forEach((s, i) => s === BLUE && before[i] === EMPTY && marks.set(i, '×'));
+    group.blue.forEach(i => marks.set(i, '='));
+    [group.blue[0], ...group.line].forEach((i, k) => marks.set(i, `${k + 1}`));
+    return marks;
+});
+const markShown = (mark: string) => [...moved.value.values()].includes(mark);
+
 /** The labels the current position shows: the moves that led here, numbered, and Blue's moves, lettered. */
 const look = (h: Hex): CellLook => {
     const c = current.value!;
@@ -87,18 +125,13 @@ const look = (h: Hex): CellLook => {
     if (c.node.off?.includes(i)) return { fill: 'off' };
     const fill = state[i] === RED ? 'red' : state[i] === BLUE ? 'blue' : 'carrier';
     const end = ends.value.has(i) ? { ring: '#222' } : {};
-    if (c.node.split) return { fill, ...end, tint: c.node.split.area.includes(i) ? COLOURS[0] : undefined };
-    if (c.before !== null && c.group !== undefined && c.group >= 0) {
-        const group = graph.value!.nodes[c.before].groups[c.group];
-        const moves = [group.blue[0], ...group.line];
-        if (moves.includes(i)) return { fill, label: `${moves.indexOf(i) + 1}` };
-        if (group.blue.includes(i)) return { fill, label: '=' };
-        if (state[i] === BLUE && cells(c.before)[i] === EMPTY) return { fill, label: '×' };
-    }
+    const label = moved.value.get(i);
+    if (c.node.split) return { fill, ...end, label, tint: c.node.split.area.includes(i) ? COLOURS[0] : undefined };
+    if (label) return { fill, label };
     const chain = c.node.chain?.findIndex(link => link.cells.includes(i)) ?? -1;
     if (chain >= 0) return { fill, ...end, tint: COLOURS[chain % COLOURS.length] };
     const k = c.node.groups.findIndex(g => g.blue.includes(i));
-    return k >= 0 ? { fill, label: letter(k), ring: '#2259a8' } : { fill, ...end };
+    return k >= 0 ? { fill, label: letter(k), ring: '#2259a8' } : { fill, ...end, label: markOf(h) };
 };
 
 const toEdge = computed(() => {
@@ -106,12 +139,18 @@ const toEdge = computed(() => {
     return !!part && graph.value!.goals![part].every(alternative => alternative.includes(-1));
 });
 
-/** The red stones the current position's goal joins, when it is a link of a split. */
+/** The red stones the current position's goal joins, when it is a link of a split, or a ladder escape's ladder stone. */
 const ends = computed(() => {
-    const c = current.value;
-    const part = c?.node.part;
-    return new Set(part ? graph.value!.goals![part].flat().filter(t => t >= 0) : []);
+    const part = current.value?.node.part ?? (card?.kind === 'escape' ? 0 : undefined);
+    return new Set(part === undefined ? [] : graph.value!.goals![part].flat().filter(t => t >= 0));
 });
+
+/** The diagram's arrows and capital letters, which name the stones and cells the goal is about. */
+const marks = card ? positionFromHexboard(card.hexboard).labels : new Map<string, string>();
+const markOf = (h: Hex) => /^[A-Z↑↓↗↘↖↙→←]$/.test(marks.get(hexKey(h)) ?? '') ? marks.get(hexKey(h)) : undefined;
+const goal = card?.kind === 'template' ? goalText(card)
+    : card?.kind === 'pivot' ? 'Red connects A to the edge, or plays B and connects B.'
+    : 'A ladder arrives: Red connects the ringed ladder stone to the edge.';
 
 const lookThreat = (node: ExplainedNode, k: number, key: string) => (h: Hex): CellLook => {
     const i = setup!.region.at(h)!;
@@ -151,32 +190,35 @@ const reachedOtherwise = computed(() => {
             <p class="small crumbs">
                 <template v-for="(step, k) in current.steps" :key="k">
                     <span v-if="k"> › {{ letter(step.group!) }} › </span>
-                    <button class="link" :disabled="k === current.steps.length - 1" @click="back(k)">n°{{ numberOf(step.key) }}</button>
+                    <button class="link" :disabled="k === current.steps.length - 1" @click="back(k)">#{{ numberOf(step.key) }}</button>
                 </template>
             </p>
             <p v-if="reachedOtherwise" class="small">
-                Position n°{{ numberOf(current.key) }} is also reached by another line:
+                Position #{{ numberOf(current.key) }} is also reached by another line:
                 <button class="link" @click="firstLine(current.key)">see the line that first reaches it</button>.
             </p>
+            <p v-if="current.steps.length === 1">{{ goal }}</p>
             <HexBoard :hexes="setup.region.hexes" :look="look" :edge="edge" @tap="tap" />
             <p v-if="current.node.part" class="small">
                 This position proves one link only: Red connects the ringed stones{{ toEdge ? ' to the edge' : '' }}.
                 Grey cells belong to the other link.
             </p>
-            <p v-if="current.before !== null && current.group !== undefined && current.group >= 0" class="small">
-                Numbers: the moves since n°{{ numberOf(current.before) }}, Blue first.
-                = : Blue's other moves that Red answers the same way. × : cells no one needs, filled for Blue.
+            <p v-if="moved.size" class="small">
+                Numbers: the moves since #{{ numberOf(current.before!) }}, Blue first.
+                <template v-if="markShown('=')">= : Blue's other moves that Red answers the same way.</template>
+                <template v-if="markShown('×')">× : cells no one needs, filled for Blue.</template>
             </p>
             <template v-if="current.node.chain">
                 <p>Red is connected{{ current.node.chain.length ? ' by:' : '.' }}</p>
                 <ul class="legend">
                     <li v-for="(link, k) in current.node.chain" :key="k">
-                        <span class="swatch" :style="{ background: COLOURS[k % COLOURS.length] }" /> {{ nameOf(link.pattern) }}
+                        <span class="swatch" :style="{ background: COLOURS[k % COLOURS.length] }" />
+                        <a v-if="EXPLAINED[link.pattern]" :href="`#proof/${link.pattern}`">{{ nameOf(link.pattern) }}</a><template v-else>{{ nameOf(link.pattern) }}</template>
                     </li>
                 </ul>
             </template>
             <p v-else-if="current.node.as">
-                Blue to move. Red answers as in <button class="link" @click="open(AS)">n°{{ numberOf(current.node.as) }}</button>:
+                Blue to move. Red answers as in <button class="link" @click="open(AS)">#{{ numberOf(current.node.as) }}</button>:
                 the stones that differ from there change none of Red's answers.
             </p>
             <template v-else-if="current.node.split">
@@ -186,7 +228,7 @@ const reachedOtherwise = computed(() => {
                 </p>
                 <ul class="groups">
                     <li v-for="(part, j) in current.node.split.parts" :key="j">
-                        <button class="link" @click="open(LINK(j))">link {{ j + 1 }}{{ j ? ', in the other cells' : ', in the shaded cells' }} → n°{{ numberOf(part) }}</button>
+                        <button class="link" @click="open(LINK(j))">link {{ j + 1 }}{{ j ? ', in the other cells' : ', in the shaded cells' }} → #{{ numberOf(part) }}</button>
                     </li>
                 </ul>
             </template>
@@ -199,7 +241,7 @@ const reachedOtherwise = computed(() => {
                     <li v-for="(group, k) in current.node.groups" :key="k">
                         <button class="link" @click="open(k)">{{ letter(k) }}: {{ group.blue.length }} Blue move{{ group.blue.length > 1 ? 's' : '' }},
                             {{ Math.ceil(group.line.length / 2) }} Red move{{ group.line.length > 1 ? 's' : '' }}
-                            → n°{{ numberOf(group.next) }}</button>
+                            → #{{ numberOf(group.next) }}</button>
                     </li>
                 </ul>
                 <details v-if="current.node.threats.length" open>
@@ -209,7 +251,10 @@ const reachedOtherwise = computed(() => {
                     <ul class="threats">
                         <li v-for="(threat, k) in current.node.threats" :key="k">
                             <HexBoard :hexes="setup.region.hexes" :look="lookThreat(current.node, k, current.key)" :edge="edge" @tap="() => {}" />
-                            <span>{{ threat.patterns.map(nameOf).join(', ') || 'connected at once' }}</span>
+                            <span>
+                                <template v-for="(pattern, j) in threat.patterns" :key="j">{{ j ? ', ' : '' }}<a v-if="EXPLAINED[pattern]" :href="`#proof/${pattern}`">{{ nameOf(pattern) }}</a><template v-else>{{ nameOf(pattern) }}</template></template>
+                                <template v-if="!threat.patterns.length">connected at once</template>
+                            </span>
                         </li>
                     </ul>
                 </details>

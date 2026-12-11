@@ -24,28 +24,21 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
     if (!card || card.kind !== 'template') continue;
     const { region, start, goal } = setupOf(card);
     const solver = new Solver(region, goal, library.map(other => lemmaOf(problemById.get(other)!)!));
-    // The search's own steps, as checkProof walks them.
-    const { expand, child, filled } = solver as unknown as {
-        expand(s: Uint8Array, mover: Colour): boolean | number[];
-        child(s: Uint8Array, m: number, mover: Colour): Uint8Array;
-        filled(s: Uint8Array): Uint8Array;
-    };
     const used = new Map<string, number>();
     const add = (chain: Chain | null) => chain?.links.forEach(link => used.set(link.pattern, (used.get(link.pattern) ?? 0) + 1));
     const threat = (s: Uint8Array, m: number) => {
         const t = s.slice();
         t[m] = RED;
-        return solver.connected(t) ? { carrier: [], links: [] } : solver.chain(t);
+        return solver.connection(t);
     };
     const seen = new Set<string>();
     const walk = (s: Uint8Array, mover: Colour) => {
         const key = [...s].join('') + mover;
         if (seen.has(key)) return;
         seen.add(key);
-        const moves = expand.call(solver, s, mover);
+        const moves = solver.evaluate(s, mover);
         if (moves === true) {
-            if (solver.connected(s)) return;
-            const chain = solver.chain(s);
+            const chain = solver.connection(s);
             if (chain) return add(chain);
             const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => ({ m, chain: threat(s, m) })).filter(t => t.chain);
             if (mover === RED) return add(threats[0].chain);
@@ -55,10 +48,10 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
         }
         if (moves === false) throw new Error(`${id}: the proof loses`);
         const diff = [...s.keys()].filter(i => s[i] !== start[i]).map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
-        if (mover === RED) walk(child.call(solver, s, valid[diff], RED), BLUE);
-        else moves.forEach(m => walk(child.call(solver, s, m, BLUE), RED));
+        if (mover === RED) walk(solver.child(s, valid[diff], RED), BLUE);
+        else moves.forEach((m: number) => walk(solver.child(s, m, BLUE), RED));
     };
-    walk(filled.call(solver, start), BLUE);
+    walk(solver.filled(start), BLUE);
     const ids = [...used].filter(([other]) => !common(other) && other !== id).sort((a, b) => b[1] - a[1]).map(([other]) => other);
     if (ids.length) seeAlso[id] = ids;
     console.log(id, ids.join(', ') || '-');

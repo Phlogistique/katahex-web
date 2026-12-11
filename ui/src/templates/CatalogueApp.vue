@@ -36,25 +36,28 @@ const category = ref('');
 
 /** A share of games, or undefined where it was not measured. */
 const rate = (count: number | undefined, total: number | undefined) => count === undefined || !total ? undefined : count / total;
-const percent = (x: number | undefined) => x === undefined ? '–' : `${(100 * x).toFixed(x < 0.01 ? 2 : 1)}%`;
+const percent = (x: number | undefined) => x === undefined ? '–' : x > 0 && x < 0.0001 ? '<0.01%' : `${(100 * x).toFixed(x < 0.01 ? 2 : 1)}%`;
 
 const rows = computed(() => {
     const { occurrence, wins } = POPULATIONS[population.value];
     const list = [...problemById.values()]
         .filter(card => !category.value || card.category === category.value)
         .map(card => {
-            const counts = occurrence.patterns[card.id];
+            // A cells pattern connects nothing: its counts are its diagram's (Fork's are the ziggurat's).
+            const counts = card.kind === 'cells' ? undefined : occurrence.patterns[card.id];
             return {
                 card,
                 needed: rate(counts?.needed, occurrence.games),
                 attacked: rate(counts?.attacked, occurrence.games),
-                // Only patterns the solver uses as links can be in a proof.
-                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.games) : undefined,
+                // Only patterns the solver uses as links can be in a proof, and the ladders L_k that
+                // ladder links use: a file written before static-wins.ts counted them lacks them.
+                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.games)
+                    : card.category === 'Ladders' ? rate(wins.templates[card.id], wins.games) : undefined,
             };
         });
     const key = sort.value;
     return key === 'name'
-        ? list.sort((a, b) => a.card.name.localeCompare(b.card.name))
+        ? list.sort((a, b) => a.card.name.localeCompare(b.card.name, 'en', { numeric: true }))
         : list.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1));
 });
 
@@ -107,13 +110,17 @@ const openGame = async (id: string) => {
             {{ humanWins.games.toLocaleString('en') }} games between two humans).
         </p>
         <p class="controls">
-            <select v-model="population">
-                <option v-for="(p, id) in POPULATIONS" :key="id" :value="id">{{ p.label }}</option>
-            </select>
-            <select v-model="category">
-                <option value="">Every category</option>
-                <option v-for="c in CATEGORY_ORDER" :key="c" :value="c">{{ c }}</option>
-            </select>
+            <label>Games
+                <select v-model="population">
+                    <option v-for="(p, id) in POPULATIONS" :key="id" :value="id">{{ p.label }}</option>
+                </select>
+            </label>
+            <label>Category
+                <select v-model="category">
+                    <option value="">Every category</option>
+                    <option v-for="c in CATEGORY_ORDER" :key="c" :value="c">{{ c }}</option>
+                </select>
+            </label>
             <label>Sort by
                 <select v-model="sort">
                     <option v-for="(label, id) in COLUMNS" :key="id" :value="id">{{ label }}</option>
@@ -121,35 +128,44 @@ const openGame = async (id: string) => {
                 </select>
             </label>
         </p>
-        <ul>
-            <li v-for="row in rows" :key="row.card.id">
-                <div class="diagram">
-                    <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" @tap="() => {}" />
-                </div>
-                <div class="about">
-                    <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
-                    <span class="status">{{ row.card.category }}</span>
-                    <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`" target="_blank">proof</a>
-                    <a v-if="POPULATIONS.humans.wins.templates[row.card.id]" class="status" href="" @click.prevent="openGame(row.card.id)">a human game it wins</a>
-                </div>
-                <dl class="rates">
-                    <template v-for="(label, id) in COLUMNS" :key="id">
-                        <dt :class="{ sorted: sort === id }">{{ label }}</dt>
-                        <dd :class="{ sorted: sort === id }">{{ percent(row[id]) }}</dd>
-                    </template>
-                </dl>
-            </li>
-        </ul>
+        <table>
+            <thead>
+                <tr>
+                    <th colspan="2" />
+                    <th v-for="(label, id) in COLUMNS" :key="id" :class="{ sorted: sort === id }">{{ label }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="row in rows" :key="row.card.id">
+                    <td class="diagram">
+                        <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" :scale="0.8" @tap="() => {}" />
+                    </td>
+                    <td class="about">
+                        <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
+                        <span class="status">{{ row.card.category }}</span>
+                        <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`">proof</a>
+                        <a v-if="POPULATIONS.humans.wins.templates[row.card.id]" class="status" href="" @click.prevent="openGame(row.card.id)">a human game it wins</a>
+                    </td>
+                    <td v-for="(_, id) in COLUMNS" :key="id" class="rate" :class="{ sorted: sort === id }">{{ percent(row[id]) }}</td>
+                </tr>
+            </tbody>
+        </table>
     </main>
 </template>
 
 <style>
 .catalogue.trainer { max-width: 46rem; }
-.catalogue .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-.catalogue li { align-items: center; gap: 0.8rem; }
-.catalogue .diagram { width: 7rem; flex: none; }
-.catalogue .about { flex: 1; display: flex; flex-direction: column; }
-.catalogue .rates { display: grid; grid-template-columns: auto auto; gap: 0 0.6rem; margin: 0; font-size: 0.85rem; color: #555; }
-.catalogue .rates dd { margin: 0; text-align: right; }
-.catalogue .rates .sorted { color: #222; font-weight: 600; }
+.catalogue .controls { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
+.catalogue table { width: 100%; border-collapse: collapse; }
+.catalogue th { position: sticky; top: 0; background: #fbfaf6; font-size: 0.8rem; font-weight: normal; color: #555; text-align: right; vertical-align: bottom; padding: 0.3rem 0 0.3rem 0.5rem; }
+.catalogue td { border-bottom: 1px solid #eee; padding: 0.3rem 0 0.3rem 0.5rem; }
+.catalogue .diagram { width: 9rem; padding-left: 0; }
+.catalogue .about a, .catalogue .about span { display: block; }
+.catalogue .rate { text-align: right; white-space: nowrap; font-size: 0.85rem; color: #555; }
+.catalogue .sorted { color: #222; font-weight: 600; }
+@media (max-width: 36rem) {
+    .catalogue .diagram { width: 4.5rem; }
+    .catalogue .about { font-size: 0.85rem; }
+    .catalogue .about span { display: none; }
+}
 </style>

@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 // The net on the CPU, for a browser whose WebGPU does not work: TensorFlow.js
 // running KataGo's graph (vendor/modelV8.ts) on its WebAssembly backend, with
 // SIMD and threads where the browser has them.

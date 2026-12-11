@@ -1,1 +1,1 @@
-{"root":"1000","goals":[[[0,-1],[0,1,-5]]],"nodes":{"1000":{"must":[],"threats":[{"move":1,"area":[1],"patterns":[]},{"move":2,"area":[2],"patterns":[]}],"groups":[]}}}
+{"root":"1000","goals":[[[0,-1],[0,1,-5]]],"nodes":{"1000":{"must":[],"threats":[{"move":2,"area":[2],"patterns":[]},{"move":1,"area":[1,3],"patterns":["ladder"]}],"groups":[]}}}

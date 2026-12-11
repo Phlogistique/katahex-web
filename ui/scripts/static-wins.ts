@@ -10,7 +10,7 @@
  * line holds the game as a Hexplorer hash with the cursor on the first position won statically,
  * and the proof there: each link's pattern and carrier cells.
  *
- * The static rules are those the solver applies at each position before searching (`expand` in
+ * The static rules are those the solver applies at each position before searching (`evaluate` in
  * solver.ts), on the whole board, with Red's top edge as a row of red stones above it:
  *   - the player is connected, or chained to both edges by links whose carriers do not overlap;
  *   - with the player to move: some move makes such a chain;
@@ -18,7 +18,8 @@
  *     moves that do, with their carriers, have no cell in common: the opponent's mustplay is empty).
  * For each game whose final position is won this way by the winner (or, after a loss on time,
  * by the loser), the script goes back move by move to the first position of the last run of
- * positions won this way, and counts the links of the proof there.
+ * positions won this way, and counts the links of the proof there, and the ladder L_k of each
+ * ladder link.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
@@ -29,6 +30,9 @@ import { type Hex } from '../src/templates/geometry.js';
 import { BLUE, type Chain, EDGE, EMPTY, RED, Region, Solver } from '../src/templates/solver.js';
 
 const MAX_LINKS = 8;
+
+/** A ladder into an escape is also Selinger's ladder L_k of the escape's row, the catalogue's `ladder-row-k`. */
+const ladderOf = new Map(allPatterns().flatMap(p => p.kind === 'escape' ? [[p.id, `ladder-row-${p.ladder.row}`]] : []));
 
 interface Game {
     id: string;
@@ -69,7 +73,7 @@ const replay = (game: Game) => {
     moves.forEach((move, i) => {
         if (move === 'swap-pieces') {
             // Red's first stone becomes Blue's, mirrored across the long diagonal.
-            const cell = owner.findIndex(o => o);
+            const cell = owner.findIndex(o => o !== 0);
             const [x, y] = [cell % n, Math.floor(cell / n)];
             owner[cell] = 0;
             owner[y + x * n] = 2;
@@ -87,14 +91,13 @@ const replay = (game: Game) => {
 
 /** The proof's links if the player wins by the static rules, else null. */
 const proof = (solver: Solver, s: Uint8Array, empties: number[], toMove: boolean): Chain['links'] | null => {
-    if (solver.connected(s)) return [];
-    const chain = solver.chain(s, MAX_LINKS);
+    const chain = solver.connection(s, MAX_LINKS);
     if (chain) return chain.links;
     let must = new Set(empties);
     const links: Chain['links'] = [];
     for (const m of empties) {
         s[m] = RED;
-        const threat = solver.connected(s) ? { carrier: [], links: [] } : solver.chain(s, MAX_LINKS);
+        const threat = solver.connection(s, MAX_LINKS);
         s[m] = EMPTY;
         if (!threat) continue;
         if (toMove) return threat.links;
@@ -200,7 +203,7 @@ if (isMainThread) {
             won++;
             counts.won++;
             before[line.before] = (before[line.before] ?? 0) + 1;
-            for (const id of new Set(line.links!.map(([pattern]) => pattern))) templates[id] = (templates[id] ?? 0) + 1;
+            for (const id of new Set(line.links!.flatMap(([pattern]) => [pattern, ladderOf.get(pattern) ?? []].flat()))) templates[id] = (templates[id] ?? 0) + 1;
         }
         const sorted = Object.fromEntries(Object.entries(templates).sort((a, b) => b[1] - a[1]));
         writeFileSync(`${out}.json`,

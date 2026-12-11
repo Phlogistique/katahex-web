@@ -1,1 +1,1 @@
-{"root":"10000000000100000","goals":[[[0,11,-1]]],"nodes":{"10000000000100000":{"must":[],"threats":[{"move":6,"area":[6,2,3,7,8,12,13,14],"patterns":["iv-2d"]},{"move":3,"area":[3,4,7,8,9,12,13,14,15],"patterns":["ziggurat"]}],"groups":[]}}}
+{"root":"10000000000100000","goals":[[[0,11,-1]]],"nodes":{"10000000000100000":{"must":[],"threats":[{"move":2,"area":[2,6,7,12,13],"patterns":["edge-template-iii2d"]},{"move":4,"area":[4,3,1,5,8,9,10,13,14,15,16],"patterns":["bridge","ziggurat"]},{"move":7,"area":[7,2,3,12,6],"patterns":["bridge","bridge"]}],"groups":[]}}}

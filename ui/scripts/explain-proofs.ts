@@ -29,7 +29,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
 import offline from '../src/templates/data/proved-offline.json';
 import { lemmaOf, proofSetupOf } from '../src/templates/engine.js';
-import { BLUE, type Colour, EDGE, EMPTY, type Goal, RED, redGroups, Solver } from '../src/templates/solver.js';
+import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, RED, redGroups, Solver } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
 const MAX_STORED = 600;
@@ -59,13 +59,6 @@ interface Node {
     split?: { area: number[]; parts: string[] };
 }
 
-/** The search's own steps, as checkProof walks them. */
-interface Steps {
-    expand(s: Uint8Array, mover: Colour): boolean | number[];
-    child(s: Uint8Array, m: number, mover: Colour): Uint8Array;
-    filled(s: Uint8Array): Uint8Array;
-}
-
 const explain = (id: string, library: string[], stored: Record<string, number>) => {
     const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
     const patterns = library.map(l => lemmaOf(problemById.get(l)!)!);
@@ -87,13 +80,12 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const found = parts.findIndex(p => JSON.stringify(p.goal) === JSON.stringify(g));
         if (found >= 0) return found;
         const solver = new Solver(region, g, patterns);
-        const steps = solver as unknown as Steps;
         parts.push({
             goal: g,
             solver,
-            expand: (s, mover) => steps.expand.call(solver, s, mover),
-            child: (s, m, mover) => steps.child.call(solver, s, m, mover),
-            filled: s => steps.filled.call(solver, s),
+            expand: (s, mover) => solver.evaluate(s, mover),
+            child: (s, m, mover) => solver.child(s, m, mover),
+            filled: s => solver.filled(s),
             proofs: [],
         });
         return parts.length - 1;
@@ -103,12 +95,13 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
     const nodeKey = (p: number, s: Uint8Array) => p ? `${p}:${key(s)}` : key(s);
     const cellsOf = (k: string) => Uint8Array.from(k.slice(k.indexOf(':') + 1), Number);
 
-    const threatOf = (p: number, s: Uint8Array, m: number): Threat | null => {
+    /** Red's threat to play m and connect, in the cells `within` if given, and avoiding `avoid`. */
+    const threatOf = (p: number, s: Uint8Array, m: number, within?: number[], avoid?: number): Threat | null => {
         const { solver } = parts[p];
-        const t = s.slice();
+        const t = within ? s.map((c, i) => c === EMPTY && !within.includes(i) ? BLUE : c) : s.slice();
         t[m] = RED;
-        if (solver.connected(t)) return { move: m, area: [m], patterns: [] };
-        const chain = solver.chain(t);
+        if (avoid !== undefined) t[avoid] = BLUE;
+        const chain = solver.connection(t);
         return chain && { move: m, area: [m, ...chain.carrier], patterns: chain.links.map(l => l.pattern) };
     };
     /** Red's move in s (Red to move) by a strategy. */
@@ -205,8 +198,7 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         const walk = (t: Uint8Array, mover: Colour) => {
             if (seen.has(key(t) + mover)) return;
             seen.add(key(t) + mover);
-            if (solver.connected(t)) return solver.exposed(t).forEach(i => cells.add(i));
-            const chain = solver.chain(t);
+            const chain = solver.connection(t);
             if (chain) return chain.carrier.forEach(i => cells.add(i));
             const moves = expand(t, mover);
             const m = mover === RED ? proof[diff(s, t)] : undefined;
@@ -244,11 +236,15 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         nodes.set(k, node);
         const moves = expand(s, BLUE);
         if (moves === false) throw new Error(`${id}: the proof loses`);
-        const chain = solver.connected(s) ? { links: [] } : solver.chain(s);
-        // An OR link shows as the few threats it stands for: Blue cannot stop them all.
-        if (chain?.links.some(l => l.pattern === 'or')) node.threats = explainMust(p, s, new Set());
-        else if (chain) node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
-        if (chain) return k;
+        const chain = solver.connected(s) ? { links: [] as Chain['links'] } : solver.chain(s);
+        if (chain) {
+            // An OR link shows as the few threats it stands for, if they leave Blue no cell. Its own
+            // threats connect Red only when it is the chain's single link.
+            const threats = chain.links.some(l => l.pattern === 'or') && explainMust(p, s, new Set(), chain.links.length === 1 ? chain.links[0].threats : []);
+            if (threats) node.threats = threats;
+            else node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
+            return k;
+        }
         const split = moves === true ? null : splitOf(p, s);
         if (split) {
             const area = new Set(split.area);
@@ -264,19 +260,26 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
             }) };
             return k;
         }
-        node.must = moves === true ? [] : moves;
-        node.threats = explainMust(p, s, new Set(node.must));
+        const threats = explainMust(p, s, new Set(moves === true ? [] : moves));
+        if (!threats) throw new Error(`${id}: the threats leave Blue more than the mustplay`);
+        node.threats = threats;
         if (moves === true) return k;
-        if (!parts[p].proofs.some(strategy => moves.every(b => moveOf(strategy, child(s, b, BLUE)) !== undefined))) {
+        // Red answers Blue's other moves by a threat that avoids them.
+        const must = node.must = moves.filter(b => threats.every(t => t.area.includes(b)));
+        const known = (strategy: Strategy, b: number) => {
+            const t = child(s, b, BLUE);
+            return expand(t, RED) === true || moveOf(strategy, t) !== undefined;
+        };
+        if (!parts[p].proofs.some(strategy => must.every(b => known(strategy, b)))) {
             // No strategy knows this position (the stored proof stops at a split's link): search one.
             if (solver.tryRedWins(s, BLUE, BIG) !== true) throw new Error(`${id}: no win found`);
             parts[p].proofs.push({ base: s, proof: solver.proofOf(s, BLUE) });
         }
         // Red's answer: for a Blue move b, among a few that win, the one whose proof is the
         // smallest for each Blue move its strategy beats, b's included.
-        const afters = new Map(moves.map(b => [b, child(s, b, BLUE)]));
-        const options = new Map(moves.map(b => [b, answers(p, afters.get(b)!)]));
-        const left = new Set(moves);
+        const afters = new Map(must.map(b => [b, child(s, b, BLUE)]));
+        const options = new Map(must.map(b => [b, answers(p, afters.get(b)!)]));
+        const left = new Set(must);
         while (left.size) {
             let pick: { best: number; strategy?: Strategy; beaten: number[]; score: number } | null = null;
             for (const b of left) {
@@ -323,19 +326,29 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
         }
         return supports.get(k)!;
     };
-    /** Few threats whose areas leave Blue only `must`: greedily, the one that rules out most cells. */
-    const explainMust = (p: number, s: Uint8Array, must: Set<number>): Threat[] => {
-        const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => threatOf(p, s, m)).filter((t): t is Threat => t !== null);
+    /**
+     * Few threats whose areas leave Blue at most `must`, and as few of its cells as they can:
+     * greedily, the one that rules out most cells; null if they cannot. The candidates are Red's
+     * threat on each cell, the same move's threats that avoid a cell of it, and `extra`, an OR
+     * link's threats.
+     */
+    const explainMust = (p: number, s: Uint8Array, must: Set<number>, extra: number[][] = []): Threat[] | null => {
+        const first = [...s.keys()].filter(m => s[m] === EMPTY).map(m => threatOf(p, s, m)).filter((t): t is Threat => t !== null);
+        const threats = [
+            ...first,
+            ...first.flatMap(t => t.area.slice(1).map(c => threatOf(p, s, t.move, undefined, c))),
+            ...extra.map(([m, ...cells]) => threatOf(p, s, m, cells)),
+        ].filter((t): t is Threat => t !== null);
         let open = new Set([...s.keys()].filter(m => s[m] === EMPTY));
         const chosen: Threat[] = [];
-        while ([...open].some(m => !must.has(m))) {
+        for (;;) {
             const cut = (t: Threat) => [...open].filter(m => !t.area.includes(m)).length;
             const best = threats.sort((a, b) => cut(b) - cut(a) || a.area.length - b.area.length)[0];
             if (!best || cut(best) === 0) break;
             chosen.push(best);
             open = new Set(best.area.filter(m => open.has(m)));
         }
-        return chosen;
+        return [...open].every(m => must.has(m)) ? chosen : null;
     };
 
     /**
@@ -360,12 +373,18 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
                 const moves = expand(s, BLUE);
                 result = typeof moves === 'boolean' ? moves : moves.every(b => {
                     const group = n.groups.find(g => g.blue.includes(b));
-                    return !!group && beats(n.part ?? 0, group, s, b);
+                    return group ? beats(n.part ?? 0, group, s, b) : n.threats.some(t => threatWins(n.part ?? 0, s, b, t));
                 });
             }
             replayed.set(memo, result);
         }
         return replayed.get(memo)!;
+    };
+    /** Whether Red's threat t wins against Blue's move b in s, b being outside its area. */
+    const threatWins = (p: number, s: Uint8Array, b: number, t: Threat) => {
+        const { expand, child } = parts[p];
+        const u = child(s, b, BLUE);
+        return !t.area.includes(b) && (expand(u, RED) === true || (u[t.move] === EMPTY && expand(child(u, t.move, RED), BLUE) === true));
     };
     /** Whether the graph's line and next node for a group win against Blue's move b in s. */
     const beats = (p: number, group: Group, s: Uint8Array, b: number) => {

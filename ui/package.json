@@ -6,7 +6,11 @@
     "build": "vite build",
     "build:web": "vite build --mode web && mv dist-web/web.html dist-web/index.html",
     "dev": "vite",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "script": "sh -c 'esbuild scripts/$0.ts --bundle --platform=node --log-level=warning --outfile=build/$0.cjs && node build/$0.cjs \"$@\"'",
+    "check:data": "npm run script prove-kills && npm run script see-also && git diff --exit-code src/templates/data",
+    "check": "npm run typecheck && npm test && npm run check:data"
   },
   "dependencies": {
     "@overlastic/vue": "^0.8.10",
@@ -30,12 +34,14 @@
     "@types/node": "^26.4.0",
     "@types/seedrandom": "^3.0.8",
     "@vitejs/plugin-vue": "^5.2.0",
+    "esbuild": "^0.25.12",
     "playwright": "^1.62.1",
     "stylus": "^0.64.0",
     "typescript": "~5.7",
     "unplugin-icons": "^0.22.0",
     "vite": "^6.0.0",
     "vite-plugin-singlefile": "^2.0.0",
+    "vitest": "^5.1.2",
     "vue-tsc": "^2.2.12"
   }
 }

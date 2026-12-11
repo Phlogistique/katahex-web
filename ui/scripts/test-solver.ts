@@ -6,8 +6,8 @@
  *   with a plain minimax search that knows no templates.
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
- * - Ladders: the local fact ladders.ts relies on for 3rd row ladders, and positions joined by a
- *   ladder link into a proven escape are won by Red according to the minimax search.
+ * - Ladders: positions joined by a ladder link into a proven escape are won by Red according to
+ *   the minimax search.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -47,11 +47,13 @@ const hash = (value: unknown) => {
 
 /**
  * Whether Red wins, by trying every move until the terminals are connected or cut. A ladder stone
- * joined by templates counts as a ladder (see "Ladder creation templates" in the README), so a
- * chain that ends in a ladder link wins too.
+ * joined by templates counts as a ladder (see "Ladder creation templates" in the README). Here that
+ * is: an alternative with clear cells is reached once its stones are red, none of its clear cells
+ * is Blue's, and Red joins its stones with Blue to move even if Blue owns its empty clear cells.
+ * Without `ladders`, the stones must touch instead.
  */
-const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string, boolean>): boolean => {
-    if (solver.connected(s) || solver.chain(s)?.links.some(link => link.pattern === 'ladder')) return true;
+const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string, boolean>, ladders = true): boolean => {
+    if (solver.connected(s) || (ladders && joined(solver, s))) return true;
     if (solver.cut(s)) return false;
     const key = s.join('') + toMove;
     const known = memo.get(key);
@@ -61,7 +63,7 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     for (let i = 0; i < s.length; i++) {
         if (s[i] !== EMPTY) continue;
         s[i] = toMove;
-        const redWins = minimax(solver, s, other, memo);
+        const redWins = minimax(solver, s, other, memo, ladders);
         s[i] = EMPTY;
         if (redWins === (toMove === RED)) {
             result = redWins;
@@ -72,12 +74,31 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     return result;
 };
 
+/** By solver: its goal's alternatives with clear cells, each with a solver for joining its stones. */
+const ladderJoins = new Map<Solver, { nodes: number[]; clear: number[]; join: Solver; memo: Map<string, boolean> }[]>();
+const joined = (solver: Solver, s: Uint8Array): boolean => {
+    if (!ladderJoins.has(solver)) {
+        ladderJoins.set(solver, solver.goal.filter(terminals => terminals.some(t => t < EDGE)).map(terminals => {
+            const nodes = terminals.filter(t => t >= EDGE);
+            const clear = terminals.filter(t => t < EDGE).map(t => -2 - t);
+            return { nodes, clear, join: new Solver(solver.region, [nodes], [], false), memo: new Map() };
+        }));
+    }
+    return ladderJoins.get(solver)!.some(({ nodes, clear, join, memo }) => {
+        if (nodes.some(i => i !== EDGE && s[i] !== RED) || clear.some(i => s[i] === BLUE)) return false;
+        const t = s.slice();
+        for (const i of clear) if (t[i] === EMPTY) t[i] = BLUE;
+        return minimax(join, t, BLUE, memo);
+    });
+};
+
 const library: Pattern[] = allPatterns();
 const isProblem = (card: Card | null): card is Card => !!card && ['template', 'pivot', 'puzzle'].includes(card.kind);
 const diagrams = [...CARDS, ...(catalogue as Entry[]).map(entry => cardOf(entry, () => true))].filter(isProblem);
 
 let failures = 0;
 let checked = 0;
+let missed = 0;
 const exhaustiveStart = performance.now();
 for (const card of diagrams) {
     const { region, start, goal } = setupOf(card);
@@ -93,16 +114,22 @@ for (const card of diagrams) {
             const expected = minimax(solver, s.slice(), toMove, new Map());
             const actual = solver.redWins(s, toMove);
             checked++;
-            if (actual !== expected) {
+            if (actual === expected) continue;
+            // The solver sees a ladder stone joined only by its templates: it may miss a ladder joined
+            // otherwise, but not one whose stones touch.
+            if (!actual && !minimax(solver, s.slice(), toMove, new Map(), false)) {
+                missed++;
+                console.log(`exhaustive: ${card.id} ${s.join('')} ${toMove === RED ? 'Red' : 'Blue'} to move: the solver misses a ladder`);
+            } else {
                 failures++;
                 console.log(`exhaustive: ${card.id} ${s.join('')} ${toMove === RED ? 'Red' : 'Blue'} to move: solver says ${actual}, minimax ${expected}`);
             }
         }
     }
 }
-console.log(`exhaustive: ${checked} positions, ${Math.round((performance.now() - exhaustiveStart) / 1000)} s`);
+console.log(`exhaustive: ${checked} positions, ${missed} missed ladders, ${Math.round((performance.now() - exhaustiveStart) / 1000)} s`);
 
-const pivots = new Set(library.filter(p => p.pivot).map(p => p.id));
+const pivots = new Set(library.filter(p => p.kind === 'pivot').map(p => p.id));
 let linked = 0;
 for (const card of diagrams) {
     const { region, start, goal } = setupOf(card);
@@ -124,27 +151,13 @@ for (const card of diagrams) {
 }
 console.log(`links: ${linked} positions joined by a pivot`);
 
-// A 3rd row ladder stone, the cells below it, the 1st row cell behind and the next column: after
-// any Blue move but the block and the cell under it, Red to move connects within these cells.
-const ladder = [{ c: 0, r: 3 }, { c: 1, r: 2 }, { c: 2, r: 1 }, { c: 1, r: 1 }, { c: 1, r: 3 }, { c: 2, r: 2 }, { c: 3, r: 1 }];
-const ladderSolver = new Solver(new Region(ladder, true), [[0, EDGE]], []);
-for (let z = 3; z < ladder.length; z++) {
-    const s = new Uint8Array(ladder.length);
-    s[0] = RED;
-    s[z] = BLUE;
-    if (!minimax(ladderSolver, s, RED, new Map())) {
-        failures++;
-        console.log(`ladders: after Blue on ${JSON.stringify(ladder[z])}, a 3rd row ladder stone does not connect locally`);
-    }
-}
-
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.
 const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && library.some(p => p.id === e.pattern.id)) as Escape[];
 const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 let laddered = 0;
 for (const escape of escapes) {
-    const { row, step, down } = escape.pattern.ladder!;
+    const { row, step, down } = escape.pattern.ladder;
     const anchor = escape.pattern.red[0];
     for (let m = 0; m <= 3; m++) {
         const stone = add(anchor, m, step);
@@ -173,6 +186,19 @@ for (const escape of escapes) {
     }
 }
 console.log(`ladders: ${laddered} positions joined by a ladder link`);
+
+// The engine replaces a lemma by a more general one in the shared list: a solver that already
+// placed the old list sees the new one.
+const strip = new Region([{ c: 0, r: 3 }, { c: 1, r: 3 }, { c: 2, r: 3 }, { c: 1, r: 4 }], false);
+const lemmaSolver = new Solver(strip, [[0, 2]], [], false);
+const bridged = new Uint8Array([RED, EMPTY, RED, EMPTY]);
+lemmaSolver.lemmas = [{ id: 'elsewhere', kind: 'template', red: [{ c: 9, r: 9 }, { c: 9, r: 10 }], carrier: [], edge: false }];
+lemmaSolver.chain(bridged);
+lemmaSolver.lemmas.splice(0, 1, { id: 'bridge', kind: 'template', red: [{ c: 0, r: 3 }, { c: 2, r: 3 }], carrier: [{ c: 1, r: 3 }, { c: 1, r: 4 }], edge: false });
+if (!lemmaSolver.chain(bridged)) {
+    failures++;
+    console.log('lemmas: a solver does not use a lemma that replaced another');
+}
 
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {

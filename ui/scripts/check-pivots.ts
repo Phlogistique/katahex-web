@@ -5,7 +5,7 @@
  */
 import { cardById, problemById } from '../src/templates/cards.js';
 import { lemmaOf, setupOf } from '../src/templates/engine.js';
-import { PivotChecker } from '../src/templates/pivots.js';
+import { PivotChecker } from './pivots.js';
 import { readProofs } from './proofs.js';
 
 const ids = process.argv.slice(2);

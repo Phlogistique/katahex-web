@@ -33,8 +33,29 @@ export const clear = (i: number) => -2 - i;
 
 export type Goal = number[][];
 
-/** A virtual connection, as a library entry: these stones connect to each other (and the edge). */
-export interface Pattern {
+/**
+ * Selinger's ladder pattern L_k ("Theory of ladder escapes" on HexWiki), for a ladder stone on row
+ * k: how many cells each column needs empty, from the 1st row up, from the stone's own column (the
+ * cells below it) back. There is no ladder above the 5th row.
+ */
+export const L_K: Record<number, number[]> = { 2: [1], 3: [2, 1], 4: [3, 2, 1], 5: [4, 3, 3, 2, 1] };
+
+/**
+ * A ladder escape's ladder: its stone arrives on row `row`, Blue to move, with L_k empty. `step`
+ * goes from the ladder stone to the one before it, `down` from a cell to the one below it in its
+ * column (the cells where Blue blocks and below).
+ */
+export interface Ladder { row: number; step: Hex; down: Hex }
+
+/**
+ * A virtual connection, as a library entry: these stones connect to each other (and the edge).
+ *   - A template.
+ *   - A pivot: Blue moves first, and Red connects its stone A (`red`) to the edge, or plays the
+ *     empty cell B (`pivot`) and connects B to the edge.
+ *   - A ladder escape: its stone (`red`) is the ladder stone, and `grounded` are red stones that
+ *     must already touch the edge, through red stones.
+ */
+export type Pattern = {
     id: string;
     /** The stones it connects. */
     red: Hex[];
@@ -45,22 +66,7 @@ export interface Pattern {
     edge: boolean;
     /** Placed like an edge template, at the same distance from the edge, without joining it. */
     nearEdge?: boolean;
-    /**
-     * For a pivot, the empty cell B: Blue moves first, and Red connects its stone A (`red`) to
-     * the edge, or plays B and connects B to the edge.
-     */
-    pivot?: Hex;
-    /**
-     * For a ladder escape: its stone (`red`) is the ladder stone arriving on row `row`, Blue to
-     * move. `step` goes from the ladder stone to the one before it, `down` from a cell to the one
-     * below it in its column (the cells where Blue blocks and below). `behind[b]`: how many cells,
-     * from the 1st row up, the column b+1 columns behind the ladder stone needs empty. `reach`: how
-     * many columns before that stone the ladder may start.
-     */
-    ladder?: { row: number; step: Hex; down: Hex; behind: number[]; reach: number };
-    /** Red stones that must already touch the edge, through red stones. */
-    grounded?: Hex[];
-}
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] });
 
 export class Region {
     readonly index = new Map<string, number>();
@@ -122,7 +128,7 @@ export class Region {
 }
 
 /** A pattern placed on a region. */
-export interface Instance {
+export type Instance = {
     pattern: string;
     red: number[];
     /** Red stones it needs and does not connect, and the empty cells it needs. */
@@ -131,10 +137,7 @@ export interface Instance {
     edge: boolean;
     /** Placed upside down: its edge is the region's top row. */
     top?: boolean;
-    pivot?: number;
-    ladder?: { row: number; step: Hex; down: Hex; behind: number[]; reach: number };
-    grounded?: number[];
-}
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: number } | { kind: 'escape'; ladder: Ladder; grounded: number[] });
 
 /** A half turn, which takes an edge pattern to the top edge. */
 const halfTurn = (h: Hex): Hex => ({ c: -h.c, r: -h.r });
@@ -153,7 +156,7 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
     const seen = new Set<string>();
     const result: Instance[] = [];
     const hasEdge = region.onEdge.some(Boolean);
-    const plain = (p: Pattern) => p.edge && !p.pivot && !p.ladder;
+    const plain = (p: Pattern) => p.edge && p.kind === 'template';
     for (const pattern of patterns.flatMap(p => plain(p) ? [p, inland(p)] : [p])) {
         if (pattern.edge && !hasEdge) continue;
         const anchored = pattern.edge || pattern.nearEdge;
@@ -174,22 +177,24 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                 const carrierCells = carrier.map(place);
                 const helperCells = (pattern.helpers ?? []).map(transform).map(place);
                 if ([...redCells, ...carrierCells, ...helperCells].includes(undefined)) continue;
-                const instance: Instance = {
+                const shape = {
                     pattern: pattern.id,
                     red: redCells as number[],
                     carrier: carrierCells as number[],
                     helpers: helperCells as number[],
                     edge: pattern.edge,
+                    ...top && pattern.edge ? { top } : {},
                 };
-                if (top && pattern.edge) instance.top = true;
-                if (pattern.pivot) instance.pivot = place(transform(pattern.pivot));
-                if (pattern.ladder) {
+                let instance: Instance;
+                if (pattern.kind === 'template') instance = { ...shape, kind: 'template' };
+                else if (pattern.kind === 'pivot') instance = { ...shape, kind: 'pivot', pivot: place(transform(pattern.pivot))! };
+                else {
                     const origin = transform({ c: 0, r: 0 });
                     const vector = (v: Hex) => ({ c: transform(v).c - origin.c, r: transform(v).r - origin.r });
-                    const grounded = (pattern.grounded ?? []).map(transform).map(place);
+                    const grounded = pattern.grounded.map(transform).map(place);
                     if (grounded.includes(undefined)) continue;
-                    instance.ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
-                    instance.grounded = grounded as number[];
+                    const ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
+                    instance = { ...shape, kind: 'escape', ladder, grounded: grounded as number[] };
                 }
                 const id = `${pattern.id}|${top}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
                 if (seen.has(id)) continue;
@@ -238,11 +243,13 @@ interface Link {
     groups: number[];
     carrier: number[];
     pattern: string;
+    /** An OR link's threats, each a move and the cells it needs, with no cell common to all. */
+    threats?: number[][];
 }
 
 export interface Chain {
     carrier: number[];
-    links: { pattern: string; carrier: number[] }[];
+    links: { pattern: string; carrier: number[]; threats?: number[][] }[];
 }
 
 /** The link `ladder`: the empty cells Red's ladder still needs. */
@@ -334,6 +341,8 @@ const diffKey = (start: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => 
     .map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
 
 const INFINITY = 1e9;
+/** The most cells `checkProof` reads out with a plain minimax. */
+const PLAIN_CELLS = 12;
 /** Entries a chain cache keeps before it starts over: a Map holds at most 2^24. */
 const CACHE_SIZE = 1 << 22;
 
@@ -355,15 +364,44 @@ interface Entry {
     moves?: number[];
 }
 
-export class Solver {
-    readonly instances: Instance[];
-    private readonly pivots: Instance[];
-    private readonly ladders: Instance[];
+/** A library placed on a region, indexed for the chain finder. Solvers on the same region and library share it. */
+const placeLibrary = (region: Region, patterns: Pattern[]) => {
+    const placed = placePatterns(region, patterns);
+    const instances = placed.filter(i => i.kind === 'template');
     /** The instances' indices by their first stone, so that only those on red cells are looked at. */
-    private readonly byStone: number[][];
+    const byStone: number[][] = region.hexes.map(() => []);
+    instances.forEach((instance, k) => byStone[instance.red[0]].push(k));
+    /** By each stone or helper of an instance: the instances' indices, by another of their stones (or the same). */
+    const byCell = region.hexes.map(() => new Map<number, number[]>());
+    instances.forEach((instance, k) => {
+        const stones = [...new Set([...instance.red, ...instance.helpers])];
+        for (const i of stones) {
+            const other = stones.find(j => j !== i) ?? i;
+            if (!byCell[i].has(other)) byCell[i].set(other, []);
+            byCell[i].get(other)!.push(k);
+        }
+    });
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
-    private readonly words: number;
-    private readonly masks: Int32Array;
+    const words = (region.size >> 5) + 1;
+    const masks = new Int32Array(instances.length * 2 * words);
+    instances.forEach((instance, k) => {
+        for (const i of [...instance.red, ...instance.helpers]) masks[2 * words * k + (i >> 5)] |= 1 << (i & 31);
+        for (const i of instance.carrier) masks[2 * words * k + words + (i >> 5)] |= 1 << (i & 31);
+    });
+    return {
+        instances,
+        pivots: placed.filter(i => i.kind === 'pivot'),
+        escapes: placed.filter(i => i.kind === 'escape'),
+        byStone,
+        byCell: byCell.map(map => [...map].map(([other, ks]) => ({ other, ks }))),
+        words,
+        masks,
+    };
+};
+const placedLibraries = new WeakMap<Region, WeakMap<Pattern[], ReturnType<typeof placeLibrary>>>();
+
+export class Solver {
+    readonly library: ReturnType<typeof placeLibrary>;
     /** For the double links: by pair of groups, how many empty cells they share, and the first two. */
     private readonly pairCount: Int32Array;
     private readonly pairCells: Int32Array;
@@ -386,27 +424,10 @@ export class Solver {
         readonly orRule = true,
     ) {
         this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
-        this.instances = placePatterns(region, patterns.filter(p => !p.pivot && !p.ladder));
-        this.pivots = placePatterns(region, patterns.filter(p => p.pivot));
-        this.ladders = placePatterns(region, patterns.filter(p => p.ladder));
-        this.byStone = region.hexes.map(() => []);
-        this.instances.forEach((instance, k) => this.byStone[instance.red[0]].push(k));
-        const byCell = region.hexes.map(() => new Map<number, number[]>());
-        this.instances.forEach((instance, k) => {
-            const stones = [...new Set([...instance.red, ...instance.helpers])];
-            for (const i of stones) {
-                const other = stones.find(j => j !== i) ?? i;
-                if (!byCell[i].has(other)) byCell[i].set(other, []);
-                byCell[i].get(other)!.push(k);
-            }
-        });
-        this.byCell = byCell.map(map => [...map].map(([other, ks]) => ({ other, ks })));
-        const words = this.words = (region.size >> 5) + 1;
-        this.masks = new Int32Array(this.instances.length * 2 * words);
-        this.instances.forEach((instance, k) => {
-            for (const i of [...instance.red, ...instance.helpers]) this.masks[2 * words * k + (i >> 5)] |= 1 << (i & 31);
-            for (const i of instance.carrier) this.masks[2 * words * k + words + (i >> 5)] |= 1 << (i & 31);
-        });
+        if (!placedLibraries.has(region)) placedLibraries.set(region, new WeakMap());
+        const libraries = placedLibraries.get(region)!;
+        if (!libraries.has(patterns)) libraries.set(patterns, placeLibrary(region, patterns));
+        this.library = libraries.get(patterns)!;
         const pairs = (region.size + 1) ** 2;
         this.pairCount = new Int32Array(pairs);
         this.pairCells = new Int32Array(2 * pairs);
@@ -414,29 +435,28 @@ export class Solver {
         // the edge is enough, unless it is joined to another outside the region.
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean) && region.top === undefined) {
-            const blue = patterns.filter(p => !p.helpers?.length && !p.pivot && !p.ladder);
+            const blue = patterns.filter(p => p.kind === 'template' && !p.helpers?.length);
             this.walls = alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
         }
     }
 
     private walls: Walls[] = [];
     private readonly alternatives: Alternative[];
-    /** By each stone or helper of an instance: the instances' indices, by another of their stones (or the same). */
-    private readonly byCell: { other: number; ks: number[] }[][];
 
     /**
-     * Connections the player has proven, shared by the solvers of one card and only ever added
-     * to: placed like templates as they arrive.
+     * Connections the player has proven, shared by the solvers of one card: placed like templates
+     * again whenever the list changes.
      */
     lemmas: Pattern[] = [];
-    private lemmasPlaced = 0;
+    private lemmasPlaced: Pattern[] = [];
     private lemmaInstances: Instance[] = [];
 
     private placeLemmas() {
-        if (this.lemmasPlaced === this.lemmas.length) return;
-        this.lemmaInstances.push(...placePatterns(this.region, this.lemmas.slice(this.lemmasPlaced)));
-        this.lemmasPlaced = this.lemmas.length;
+        if (this.lemmasPlaced.length === this.lemmas.length && this.lemmas.every((p, i) => p === this.lemmasPlaced[i])) return;
+        this.lemmasPlaced = [...this.lemmas];
+        this.lemmaInstances = placePatterns(this.region, this.lemmasPlaced);
         this.chains.clear();
+        this.moveLinks.key = '';
     }
 
     /** A wall of Blue templates that cuts some stone off: its carrier, or null. */
@@ -468,14 +488,14 @@ export class Solver {
         });
     }
 
-    /** Once Red is connected: the empty clear cells of what it reached, where Blue still undoes it. */
-    exposed(state: Uint8Array): number[] {
-        return [...new Set(this.reached(state).flatMap(({ clear }) => clear.filter(i => state[i] === EMPTY)))];
-    }
-
-    /** Once Red is connected: how, as a chain whose only link is the ladder's empty clear cells, if any. */
-    reachedChain(state: Uint8Array): Chain {
-        const open = this.exposed(state);
+    /**
+     * How Red is connected: by stones, the chain's only link then being the empty clear cells of
+     * what it reached, where Blue still undoes it; or else by a chain (see `chain`). Null if not.
+     */
+    connection(state: Uint8Array, maxLinks = 4): Chain | null {
+        const reached = this.reached(state);
+        if (!reached.length) return this.chain(state, maxLinks);
+        const open = [...new Set(reached.flatMap(({ clear }) => clear.filter(i => state[i] === EMPTY)))];
         return { carrier: open, links: ladderLinks(open) };
     }
 
@@ -533,7 +553,7 @@ export class Solver {
     private links(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        const { words, masks } = this;
+        const { words, masks } = this.library;
         const red = new Int32Array(words), blue = new Int32Array(words);
         for (let i = 0; i < n; i++) {
             if (state[i] === RED) red[i >> 5] |= 1 << (i & 31);
@@ -546,18 +566,18 @@ export class Solver {
         };
         for (let cell = 0; cell < n; cell++) {
             if (state[cell] !== RED) continue;
-            for (const k of this.byStone[cell]) {
+            for (const k of this.library.byStone[cell]) {
                 // Every stone red, and no blue cell in the carrier.
                 let missing = 0;
                 for (let w = 0, o = 2 * words * k; w < words; w++) missing |= masks[o + w] & ~red[w] | masks[o + words + w] & blue[w];
-                if (!missing) add(this.instances[k]);
+                if (!missing) add(this.library.instances[k]);
             }
         }
         for (const instance of this.lemmaInstances) {
             if (instance.red.some(i => state[i] !== RED) || instance.helpers.some(i => state[i] !== RED)) continue;
             if (!instance.carrier.some(i => state[i] === BLUE)) add(instance);
         }
-        result.push(...this.pivotLinks(state, group, red, blue), ...this.ladderLinks(state, group));
+        result.push(...this.pivotLinks(state, group, red, blue), ...this.escapeLinks(state, group));
         if (!this.orRule) return result;
         const doubles = doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
@@ -607,16 +627,16 @@ export class Solver {
             const sorted = list.sort((x, y) => x.length - y.length);
             for (const first of sorted) {
                 let common = first;
-                const carrier = new Set(first);
+                const chosen = [first];
                 for (const other of sorted) {
                     const fewer = common.filter(c => other.includes(c));
                     if (fewer.length === common.length) continue;
                     common = fewer;
-                    other.forEach(c => carrier.add(c));
+                    chosen.push(other);
                     if (!common.length) break;
                 }
                 if (!common.length) {
-                    result.push({ groups: key.split(',').map(Number), carrier: [...carrier], pattern: 'or' });
+                    result.push({ groups: key.split(',').map(Number), carrier: [...new Set(chosen.flat())], pattern: 'or', threats: chosen });
                     break;
                 }
             }
@@ -631,19 +651,19 @@ export class Solver {
      */
     private attachments(m: number, state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array) {
         const n = this.region.size;
-        const { words, masks } = this;
+        const { words, masks } = this.library;
         const touching = new Set<number>();
         for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
         if (this.region.onEdge[m]) touching.add(n);
         const result = [{ groups: [...touching], carrier: [] as number[], helper: false }];
-        for (const { other, ks } of this.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
+        for (const { other, ks } of this.library.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
             let lacking = 0;
             for (let w = 0, o = 2 * words * k; w < words; w++) {
                 const missing = masks[o + w] & ~red[w];
                 lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w];
             }
             if (lacking) continue;
-            const instance = this.instances[k];
+            const instance = this.library.instances[k];
             const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
             if (instance.edge) groups.add(this.side(instance, group));
             result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), helper: !instance.red.includes(m) });
@@ -659,8 +679,8 @@ export class Solver {
     private pivotLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        for (const pivot of this.pivots) {
-            const b = pivot.pivot!;
+        for (const pivot of this.library.pivots) {
+            const b = pivot.pivot;
             const a = group[pivot.red[0]];
             const side = this.side(pivot, group);
             if (state[pivot.red[0]] !== RED || a === side || pivot.helpers.some(i => state[i] !== RED)) continue;
@@ -681,34 +701,32 @@ export class Solver {
     /**
      * A ladder joins its stone's group to the edge if the ladder runs, through empty cells, into
      * an escape: see ladders.ts for why. Each column the ladder crosses needs its cells on the
-     * ladder's row and below; a ladder also needs the cells of `behind` in the columns behind its
-     * stone.
+     * ladder's row and below, and the ladder stone needs L_k.
      */
-    private ladderLinks(state: Uint8Array, group: Int32Array): Link[] {
+    private escapeLinks(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
-        const at = (h: Hex, k: number, v: Hex) => this.region.at({ c: h.c + k * v.c, r: h.r + k * v.r }) ?? -1;
-        for (const escape of this.ladders) {
-            const { row, step, down, behind, reach } = escape.ladder!;
+        for (const escape of this.library.escapes) {
+            const { row, step, down } = escape.ladder;
             const side = this.side(escape, group);
-            if (escape.helpers.some(i => state[i] !== RED) || escape.grounded!.some(i => group[i] !== side)) continue;
-            // The cells of the column of cell i, on the ladder's row, from `from` cells down.
-            const column = (i: number, from: number) => {
+            if (escape.helpers.some(i => state[i] !== RED) || escape.grounded.some(i => group[i] !== side)) continue;
+            const anchor = this.region.hexes[escape.red[0]];
+            // The cells of the column m columns before the escape's ladder stone, from `from` cells under the ladder's row down.
+            const column = (m: number, from: number) => {
                 const cells: number[] = [];
-                for (let k = from; k < row && i !== -1; k++) cells.push(at(this.region.hexes[i], k, down));
-                return i === -1 ? [-1] : cells;
+                for (let k = from; k < row; k++) cells.push(this.region.at({ c: anchor.c + m * step.c + k * down.c, r: anchor.r + m * step.r + k * down.r }) ?? -1);
+                return cells;
             };
             const cells = [escape.red[0], ...escape.carrier];
             if (cells.some(i => state[i] === BLUE)) continue;
-            for (let m = 0; m <= reach; m++) {
-                const stone = at(this.region.hexes[escape.red[0]], m, step);
+            for (let m = 0; ; m++) {
+                const [stone] = column(m, 0);
                 if (stone === -1 || state[stone] === BLUE) break;
                 if (state[stone] === EMPTY) {
-                    cells.push(...column(stone, 0));
+                    cells.push(...column(m, 0));
                     continue;
                 }
-                cells.push(...column(stone, 1));
-                behind.forEach((count, b) => cells.push(...column(at(this.region.hexes[stone], b + 1, step), row - count)));
+                L_K[row].forEach((count, b) => cells.push(...column(m + b, row - count)));
                 if (group[stone] !== side && cells.every(i => i !== -1 && state[i] !== BLUE)) {
                     result.push({ groups: [group[stone], side], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
@@ -734,10 +752,69 @@ export class Solver {
         return result;
     }
 
-    private findChain(state: Uint8Array, maxLinks: number): Chain | null {
+    /** For `threat`: the links of the last position asked about, and of a stone on each of its cells. */
+    private moveLinks = { key: '', before: [] as Link[], after: new Map<number, { group: Int32Array; old: Link[]; added: Link[] }>() };
+
+    /**
+     * The links Red has, and those a stone on the empty cell m would add, the stone being a group
+     * of its own: it joins each group and edge it touches by a `direct` link.
+     */
+    private linksAfter(state: Uint8Array, m: number) {
+        this.placeLemmas();
+        const key = keyOf(state);
+        if (this.moveLinks.key !== key) this.moveLinks = { key, before: this.links(state, redGroups(this.region, state)), after: new Map() };
+        const cached = this.moveLinks.after.get(m);
+        if (cached) return cached;
         const group = redGroups(this.region, state);
-        const links = this.links(state, group);
-        for (const { nodes, clear } of this.alternatives) {
+        group[m] = m;
+        const after = state.slice();
+        after[m] = RED;
+        const keyOfLink = (link: Link) => `${link.pattern}|${link.groups}|${link.carrier.filter(i => i !== m)}`;
+        const old = new Set(this.moveLinks.before.map(keyOfLink));
+        const touched = new Set(this.region.graph[m].filter(j => j === this.region.size || state[j] === RED).map(j => group[j]));
+        const result = {
+            group,
+            old: this.moveLinks.before.map(link => ({ ...link, carrier: link.carrier.filter(i => i !== m) })),
+            added: [
+                ...[...touched].map(g => ({ groups: [m, g], carrier: [], pattern: 'direct' })),
+                ...this.links(after, group).filter(link => !old.has(keyOfLink(link))),
+            ],
+        };
+        this.moveLinks.after.set(m, result);
+        return result;
+    }
+
+    /**
+     * How a Red stone on the empty cell m would connect Red with the links Red has and those of
+     * the stone whose pattern `adds` accepts; null if it would not.
+     */
+    threat(state: Uint8Array, m: number, adds: (pattern: string) => boolean): Chain | null {
+        const { group, old, added } = this.linksAfter(state, m);
+        const after = state.slice();
+        after[m] = RED;
+        return this.chainOf(this.chainPath(after, 6, group, [...old, ...added.filter(link => adds(link.pattern))]));
+    }
+
+    /** The patterns of the links a Red stone on the empty cell m would add. */
+    addedPatterns(state: Uint8Array, m: number): string[] {
+        return [...new Set(this.linksAfter(state, m).added.map(link => link.pattern))];
+    }
+
+    private findChain(state: Uint8Array, maxLinks: number): Chain | null {
+        return this.chainOf(this.chainPath(state, maxLinks));
+    }
+
+    private chainOf(found: ReturnType<Solver['chainPath']>): Chain | null {
+        return found && {
+            carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
+            links: [...found.path.map(({ pattern, carrier, threats }) => ({ pattern, carrier, threats })), ...ladderLinks(found.open)],
+        };
+    }
+
+    /** The chain's links, the alternative they reach, and its empty clear cells. */
+    private chainPath(state: Uint8Array, maxLinks: number, group = redGroups(this.region, state), links = this.links(state, group)) {
+        for (const alternative of this.alternatives) {
+            const { nodes, clear } = alternative;
             if (clear.some(i => state[i] === BLUE)) continue;
             // Blue may take an empty clear cell: it is part of the carrier, and no link may use it.
             const open = clear.filter(i => state[i] === EMPTY);
@@ -745,12 +822,7 @@ export class Solver {
             if (targets.some(t => t === -1)) continue;
             const usable = open.length ? links.filter(link => !link.carrier.some(i => open.includes(i))) : links;
             const path = linkPath(usable, this.region.size + 1, maxLinks, [targets[0]], reached => targets.every(t => reached[t]));
-            if (path) {
-                return {
-                    carrier: [...path.flatMap(link => link.carrier), ...open],
-                    links: [...path.map(link => ({ pattern: link.pattern, carrier: link.carrier })), ...ladderLinks(open)],
-                };
-            }
+            if (path) return { path, alternative, open };
         }
         return null;
     }
@@ -785,14 +857,11 @@ export class Solver {
             const key = keyOf(s) + mover;
             if (seen.has(key)) return;
             seen.add(key);
-            const moves = this.expand(s, mover);
+            const moves = this.evaluate(s, mover);
             if (typeof moves === 'boolean') return;
             const other = mover === RED ? BLUE : RED;
             if (mover !== winner) return moves.forEach(m => walk(this.child(s, m, mover), other));
-            const m = moves.find(m => {
-                const entry = this.table.get(keyOf(this.child(s, m, mover)) + other);
-                return entry?.[winner === RED ? 'proof' : 'disproof'] === 0;
-            })!;
+            const m = this.provenMove(s, moves, mover, winner)!;
             proof[diffKey(state, s)] = m;
             walk(this.child(s, m, mover), other);
         };
@@ -800,35 +869,143 @@ export class Solver {
         return proof;
     }
 
+    /** Among `moves` from the filled position s, one the search has proven wins for `winner`. */
+    private provenMove(s: Uint8Array, moves: number[], mover: Colour, winner: Colour) {
+        const other = mover === RED ? BLUE : RED;
+        return moves.find(m => this.table.get(keyOf(this.child(s, m, mover)) + other)?.[winner === RED ? 'proof' : 'disproof'] === 0);
+    }
+
     /**
-     * Whether `proof` shows that `winner` wins, without searching: the winner plays the stored
-     * moves, the other player tries every move the mustplay leaves, and each line ends in a
-     * position whose outcome the chain finder or Blue's cut rules settle.
+     * Whether `proof` shows that `winner` wins, checked by plain play rather than by the rules that
+     * built it. The winner plays the stored moves, the loser tries every empty cell, dead ones
+     * included. Where the proof has no move, the winner plays one after which `settled` holds, or
+     * else the search's. A line ends where Red is connected or cut, or where `settled` holds: the
+     * static rules find a win, and a plain minimax confirms it on the cells it needs.
      */
     checkProof(state: Uint8Array, toMove: Colour, winner: Colour, proof: Proof): boolean {
-        const memo = new Map<string, boolean>();
+        const memo = new Map<string, boolean>(), plain = new Map<string, boolean>();
+        const red = winner === RED;
+        const settled = (s: Uint8Array) => {
+            const key = `settled${keyOf(s)}`;
+            if (!plain.has(key)) plain.set(key, red ? this.redSettled(s, plain) : this.blueSettled(s, plain));
+            return plain.get(key)!;
+        };
         const holds = (s: Uint8Array, mover: Colour): boolean => {
+            if (this.connected(s)) return red;
+            if (this.cut(s)) return !red;
             const key = keyOf(s) + mover;
             if (!memo.has(key)) {
-                const moves = this.expand(s, mover);
                 const other = mover === RED ? BLUE : RED;
-                const m = proof[diffKey(state, s)];
-                memo.set(key, typeof moves === 'boolean' ? moves === (winner === RED)
-                    : mover === winner ? s[m] === EMPTY && holds(this.child(s, m, mover), other)
-                        : moves.every(m => holds(this.child(s, m, mover), other)));
+                const child = (m: number) => {
+                    const c = s.slice();
+                    c[m] = mover;
+                    return c;
+                };
+                const empties = [...s.keys()].filter(i => s[i] === EMPTY);
+                const f = mover === winner ? this.filled(s) : s;
+                const stored = mover === winner ? proof[diffKey(state, f)] : undefined;
+                let result: boolean;
+                if (stored !== undefined) result = s[stored] === EMPTY && holds(child(stored), other);
+                else if (settled(s)) result = true;
+                else if (mover !== winner) result = empties.every(m => holds(child(m), other));
+                else {
+                    const searched = () => {
+                        if (this.redWins(f, mover) !== red) return undefined;
+                        const moves = this.evaluate(f, mover);
+                        return typeof moves === 'boolean' ? undefined : this.provenMove(f, moves, mover, winner);
+                    };
+                    const m = empties.find(m => settled(child(m))) ?? searched();
+                    result = m !== undefined && holds(child(m), other);
+                }
+                memo.set(key, result);
             }
             return memo.get(key)!;
         };
-        return holds(this.filled(state), toMove);
+        return holds(state, toMove);
     }
 
-    private filled(state: Uint8Array) {
+    /**
+     * Whether Red has won with Blue to move, by the AND rule: the chain finder's links have carriers
+     * apart from each other and from the empty clear cells, join the alternative's terminals, and
+     * each holds alone, every other empty cell Blue's, by a plain minimax. A link of more than
+     * `PLAIN_CELLS` cells is taken as the chain finder says.
+     */
+    private redSettled(s: Uint8Array, memo: Map<string, boolean>): boolean {
+        const f = this.filled(s);
+        const found = this.chain(f) && this.chainPath(f, 4);
+        if (!found) return false;
+        const n = this.region.size;
+        const used = new Set(found.open);
+        const root = Array.from({ length: n + 1 }, (_, i) => i);
+        const find = (i: number): number => root[i] === i ? i : root[i] = find(root[i]);
+        const group = redGroups(this.region, s);
+        for (const { groups, carrier } of found.path) {
+            if (carrier.some(i => used.has(i) || s[i] !== EMPTY)) return false;
+            carrier.forEach(i => used.add(i));
+            if (carrier.length <= PLAIN_CELLS && !this.plainWins(s, BLUE, carrier, BLUE, groups, memo)) return false;
+            for (const g of groups) root[find(g)] = find(groups[0]);
+        }
+        const ends = found.alternative.nodes.map(node => group[node]);
+        return ends.every(g => g !== -1 && find(g) === find(ends[0]));
+    }
+
+    /**
+     * Whether Blue has won with Red to move: Blue's bridges or wall, by a plain minimax on their
+     * cells, every other empty cell Red's. More than `PLAIN_CELLS` cells are taken as the rules say.
+     */
+    private blueSettled(s: Uint8Array, memo: Map<string, boolean>): boolean {
+        const f = this.filled(s);
+        const cells = this.bridgeCut(f) ?? this.blueChain(f);
+        return cells !== null && (cells.length > PLAIN_CELLS || !this.plainWins(s, RED, cells.filter(i => s[i] === EMPTY), RED, null, memo));
+    }
+
+    /**
+     * Whether Red wins by plain play on `cells`, every other empty cell `rest`'s: joining the
+     * nodes `ends` if given, else reaching the goal.
+     */
+    private plainWins(s: Uint8Array, toMove: Colour, cells: number[], rest: Colour, ends: number[] | null, memo: Map<string, boolean>): boolean {
+        const t = s.map((c, i) => c === EMPTY && !cells.includes(i) ? rest : c);
+        const joins = (ends: number[], pass: (i: number) => boolean) => {
+            const n = this.region.size;
+            const seen = new Uint8Array(n + 1);
+            const stack = [ends[0]];
+            seen[ends[0]] = 1;
+            while (stack.length) {
+                for (const o of this.region.graph[stack.pop()!]) {
+                    if (seen[o] || (o !== n && !pass(o))) continue;
+                    seen[o] = 1;
+                    stack.push(o);
+                }
+            }
+            return ends.every(node => seen[node]);
+        };
+        const play = (mover: Colour): boolean => {
+            if (ends ? joins(ends, i => t[i] === RED) : this.connected(t)) return true;
+            if (ends ? !joins(ends, i => t[i] !== BLUE) : this.cut(t)) return false;
+            const key = `${ends}|${keyOf(t)}${mover}`;
+            if (!memo.has(key)) {
+                const other = mover === RED ? BLUE : RED;
+                memo.set(key, cells.filter(i => t[i] === EMPTY)[mover === RED ? 'some' : 'every'](i => {
+                    t[i] = mover;
+                    const wins = play(other);
+                    t[i] = EMPTY;
+                    return wins;
+                }));
+            }
+            return memo.get(key)!;
+        };
+        return play(toMove);
+    }
+
+    /** The position with its dead cells filled with Blue, as the search sees it. */
+    filled(state: Uint8Array) {
         const s = state.slice();
         this.fillDead(s);
         return s;
     }
 
-    private child(s: Uint8Array, m: number, mover: Colour) {
+    /** The position after `mover` plays m, dead cells filled. */
+    child(s: Uint8Array, m: number, mover: Colour) {
         const child = s.slice();
         child[m] = mover;
         this.fillDead(child);
@@ -836,10 +1013,10 @@ export class Solver {
     }
 
     /**
-     * A position's outcome if it is plain, or the moves worth trying there, best first: the
-     * player's mustplay, which leaves out moves that lose to a threat outright.
+     * A filled position's outcome if it is plain (whether Red wins), or the moves worth trying
+     * there, best first: the player's mustplay, which leaves out moves that lose to a threat outright.
      */
-    private expand(s: Uint8Array, toMove: Colour): boolean | number[] {
+    evaluate(s: Uint8Array, toMove: Colour): boolean | number[] {
         if (this.connected(s)) return true;
         if (this.cut(s) || this.bridgeCut(s) || this.blueChain(s)) return false;
         if (this.chain(s)) return true;
@@ -850,7 +1027,7 @@ export class Solver {
         if (toMove === RED) {
             for (const m of empties) {
                 s[m] = RED;
-                const wins = this.connected(s) || this.chain(s) !== null;
+                const wins = this.connection(s) !== null;
                 s[m] = EMPTY;
                 if (wins) return true;
             }
@@ -881,7 +1058,7 @@ export class Solver {
         const hits = new Map<number, number>();
         for (const m of empties) {
             s[m] = RED;
-            const threat = this.connected(s) ? this.exposed(s) : this.chain(s)?.carrier;
+            const threat = this.connection(s)?.carrier;
             s[m] = EMPTY;
             if (threat === undefined) continue;
             const area = new Set([m, ...threat]);
@@ -907,7 +1084,7 @@ export class Solver {
         if (!entry) {
             this.nodes++;
             if (--this.budget < 0) throw new OutOfBudget();
-            const expanded = this.expand(s, toMove);
+            const expanded = this.evaluate(s, toMove);
             entry = typeof expanded === 'boolean'
                 ? (expanded ? { proof: 0, disproof: INFINITY } : { proof: INFINITY, disproof: 0 })
                 : { proof: 1, disproof: 1, moves: expanded };
@@ -1048,18 +1225,5 @@ export class Solver {
             }
         }
         return Math.max(...nodes.map(node => dist[node]));
-    }
-
-    /** The cells where `mover` can play and win. */
-    winningMoves(state: Uint8Array, mover: typeof RED | typeof BLUE): number[] {
-        const result: number[] = [];
-        for (let i = 0; i < state.length; i++) {
-            if (state[i] !== EMPTY) continue;
-            const s = state.slice();
-            s[i] = mover;
-            const redWins = this.redWins(s, mover === RED ? BLUE : RED);
-            if (redWins === (mover === RED)) result.push(i);
-        }
-        return result;
     }
 }

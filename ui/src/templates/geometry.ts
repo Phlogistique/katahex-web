@@ -9,6 +9,9 @@ export interface Hex {
     r: number;
 }
 
+/** A board edge other than Red's bottom one: Red's top edge, or one of Blue's. */
+export type Side = 'top' | 'left' | 'right';
+
 export const hexKey = (h: Hex) => `${h.c},${h.r}`;
 
 export const NEIGHBOURS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];

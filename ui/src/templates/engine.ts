@@ -3,11 +3,11 @@
  * now connected by templates the player knows, and where Blue intrudes next. Runs in a worker.
  */
 
-import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from './cards.js';
+import { type Card, CARDS, cardById, problemById, PROVEN_OFFLINE } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
-import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
+import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
 import { escapeOf } from './ladders.js';
-import { goalOf, laddersOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
+import { goalOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -19,15 +19,9 @@ export interface Setup {
     goal: Goal;
 }
 
-/** Stones A and B of an edge template that connects either one to the edge, at Red's choice. */
-const choiceOf = (card: Card, position: Position): Hex[] | null => {
-    const stones = ['A', 'B'].map(label => position.red.find(h => position.labels.get(hexKey(h)) === label));
-    return card.category === 'Edge templates' && stones.every(Boolean) ? stones as Hex[] : null;
-};
-
-/** `side`: which ladder of a ladder creation template Red gets, when Red picks the side (`sidesOf`). */
-export const setupOf = (card: Card, side = 0): Setup => {
-    const position = positionFromHexboard(card.hexboard);
+/** `claim`: which of the card's claims, when it has several. */
+export const setupOf = (card: Card, claim = 0): Setup => {
+    const position = positionOf(card, claim);
     // A sequence plays out on the whole diagram, its numbered stones not yet placed.
     if (card.kind === 'sequence') {
         const numbered = new Set([...position.labels].filter(([, label]) => /^\d+$/.test(label)).map(([k]) => k));
@@ -38,19 +32,14 @@ export const setupOf = (card: Card, side = 0): Setup => {
     const start = new Uint8Array(region.size);
     for (const h of position.red) start[region.at(h)!] = RED;
     for (const h of position.blue) start[region.at(h)!] = BLUE;
-    const labelled = (label: string) => region.hexes.findIndex(h => position.labels.get(hexKey(h)) === label);
-    const choice = choiceOf(card, position);
-    const goal: Goal = card.kind === 'pivot' ? [[labelled('A'), EDGE], [labelled('B'), EDGE]]
-        : choice ? [[region.at(choice[0])!, EDGE]] : goalOf(position, region, side);
-    return { position, region, start, goal };
+    return { position, region, start, goal: goalOf(position, region) };
 };
 
 /**
  * The position a defence starts from: one of the card's proof positions (`arrival`, an index into
- * its arrivals). For a ladder creation template, that picks the ladder Red gets. For a ladder
- * escape, it is where the ladder arrives, with the ladder's earlier stones. In the proof a cell of
- * the region that the arrival does not use is Blue's, even on the ladder's row: here Red owns it,
- * as in a game.
+ * its arrivals). For a template, that picks its claim. For a ladder escape, it is where the ladder
+ * arrives, with the ladder's earlier stones. In the proof a cell of the region that the arrival
+ * does not use is Blue's, even on the ladder's row: here Red owns it, as in a game.
  */
 export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     const escape = card.kind === 'escape' ? escapeOf(card) : null;
@@ -76,29 +65,22 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     return { position, region, start, goal };
 };
 
-/**
- * Every template, pivot and proven ladder escape card, as patterns for the chain finder. A
- * template that connects any one of several stones is no link between them, so it is left out.
- */
-const patternsOf = (cards: Card[]): Pattern[] => cards
-    .filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id))
-    .map(lemmaOf).filter(p => p !== null);
+/** Every template, pivot and ladder escape card, as patterns for the chain finder. */
+const patternsOf = (cards: Card[]): Pattern[] => cards.map(lemmaOf).filter(p => p !== null);
+let full: Pattern[] | undefined;
 /** What the full solver knows: templates proven only offline have no card, but are lemmas too. */
-export const allPatterns = () => patternsOf([...CARDS, ...SILENT_ESCAPES, ...[...PROVEN_OFFLINE].map(id => problemById.get(id)!)]);
+export const allPatterns = () => full ??= patternsOf([...CARDS, ...[...PROVEN_OFFLINE].map(id => problemById.get(id)!)]);
 
-/** A card as a pattern for the chain finder, if it is a pivot, a ladder escape or a template that connects all its stones, not stones joined outside it. */
+/**
+ * A card as a pattern for the chain finder, from its first claim, if it is a pivot, a ladder
+ * escape or a template that connects its stones, not stones joined outside it.
+ */
 export const lemmaOf = (card: Card): Pattern | null => {
     const escape = escapeOf(card);
     if (escape) return escape.pattern;
-    const position = positionFromHexboard(card.hexboard);
-    if (card.kind === 'pivot') {
-        const labelled = (label: string) => position.region.find(h => position.labels.get(hexKey(h)) === label)!;
-        const a = labelled('A');
-        return { ...patternOf(card.id, position), red: [a], helpers: position.red.filter(h => hexKey(h) !== hexKey(a)), pivot: labelled('B') };
-    }
-    const choice = choiceOf(card, position);
-    if (card.kind === 'template' && choice) return { ...patternOf(card.id, position), red: [choice[0]], helpers: [choice[1]] };
-    return card.kind === 'template' && position.up.length < 2 && position.down.length < 2 && !laddersOf(position).length ? patternOf(card.id, position) : null;
+    const position = positionOf(card);
+    if (card.kind === 'pivot') return patternOf(card.id, position);
+    return card.kind === 'template' && position.joined.every(group => group.length < 2) && !position.ladders.length ? patternOf(card.id, position) : null;
 };
 
 /**
@@ -108,10 +90,8 @@ export const lemmaOf = (card: Card): Pattern | null => {
 export const proofSetupOf = (card: Card): { region: Region; arrivals: { start: Uint8Array; goal: Goal }[]; cells: number[]; paths?: Map<number, number[]> } => {
     const escape = escapeOf(card);
     if (escape) return { region: escape.region, arrivals: escape.arrivals, cells: escape.own, paths: escape.paths };
-    const { position, region, start, goal } = setupOf(card);
-    const sides = Array.from({ length: sidesOf(position) }, (_, side) => side ? setupOf(card, side).goal : goal);
-    const goals = choiceOf(card, position)?.map(h => [[region.at(h)!, EDGE]] as Goal) ?? sides;
-    return { region, arrivals: goals.map(goal => ({ start, goal })), cells: [...start.keys()] };
+    const { region, start } = setupOf(card);
+    return { region, arrivals: card.claims.map((_, claim) => ({ start, goal: setupOf(card, claim).goal })), cells: [...start.keys()] };
 };
 
 /**
@@ -151,8 +131,8 @@ export interface Known {
      */
     mustplay: number[];
     /**
-     * Once the player knows forks of direct connections: two cells that each connect Red at
-     * once, so Blue cannot stop both. Forks of threats that need templates are left to the player.
+     * Cells that each connect Red at once by adding only fluent links, with no cell that Blue could
+     * play to stop them all.
      */
     fork: { move: number; chain: Chain }[] | null;
     /**
@@ -191,6 +171,19 @@ const isStep = (step: Omit<Lemma, 'number'>, lemma: Omit<Lemma, 'number'>): bool
         && lemma.stones.every(i => step.stones.includes(i)) && step.carrier.every(i => cells.has(i));
 };
 
+/** Enough of these threats, smallest first, that the cells they all need are those every one needs. */
+const cover = <T extends { area: number[] }>(threats: T[]): T[] => {
+    const sorted = [...threats].sort((a, b) => a.area.length - b.area.length);
+    if (!sorted.length) return [];
+    const chosen = [sorted[0]];
+    let left = sorted[0].area;
+    for (let next; (next = sorted.find(t => left.some(c => !t.area.includes(c))));) {
+        chosen.push(next);
+        left = left.filter(c => next.area.includes(c));
+    }
+    return chosen;
+};
+
 const areaOf = (known: Known): number[] => known.chain?.carrier
     ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
     ?? known.split!.flatMap(areaOf);
@@ -199,7 +192,11 @@ export class CardEngine {
     readonly setup: Setup;
     private full: Solver;
     private known: Solver;
-    private forks: boolean;
+    /**
+     * The patterns the player connects with at a glance, `direct` for a stone touching what it
+     * joins: Blue does not play where Red has a move that adds only links of these.
+     */
+    fluent = new Set<string>();
     private knownPatterns: Pattern[];
     /** Solvers for the links of a split, by goal and by what they know. */
     private links = new Map<string, Solver>();
@@ -229,7 +226,6 @@ export class CardEngine {
         this.knownPatterns = patternsOf(known);
         this.known = new Solver(region, goal, this.knownPatterns, false);
         this.known.lemmas = book.patterns;
-        this.forks = known.some(card => card.id === 'direct-fork');
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
@@ -260,8 +256,8 @@ export class CardEngine {
         this.full.fillDead(alive);
         if (alive[move] !== EMPTY) return 'dead';
         const { region, goal } = this.setup;
-        // A pivot's B: the goal wants a stone on this very cell.
-        if (goal.some(terminals => terminals.includes(move))) return null;
+        // A pivot's B wants a stone on this very cell, and a ladder's clear cell wants it not Blue's.
+        if (goal.some(terminals => terminals.includes(move) || terminals.includes(clear(move)))) return null;
         const group = redGroups(region, before);
         const touches = (cell: number) => new Set([
             ...region.nbrs[cell].filter(j => before[j] !== BLUE).map(j => before[j] === RED ? `g${group[j]}` : `${j}`),
@@ -288,7 +284,7 @@ export class CardEngine {
         const { region } = this.setup;
         const group = redGroups(region, after);
         const edgeGroups = new Set(region.hexes.map((_, i) => i).filter(i => region.onEdge[i] && after[i] === RED).map(i => group[i]));
-        return this.known.instances.filter(instance => {
+        return this.known.library.instances.filter(instance => {
             if (instance.pattern === 'bridge' || instance.pattern === 'edge-ii') return false;
             const stones = [...instance.red, ...instance.helpers];
             if (!stones.includes(move) || stones.some(i => after[i] !== RED)) return false;
@@ -383,17 +379,17 @@ export class CardEngine {
     }
 
     /**
-     * A link through a red group that the player's templates and lemmas already settle, its area,
-     * and the other link, which Red still wins outside that area; null if none.
+     * A link through a red group that the player's templates and lemmas already settle, how, its
+     * area, and the other link, which Red still wins outside that area; null if none.
      */
-    settledLink(state: Uint8Array): { area: number[]; other: Goal } | null {
+    settledLink(state: Uint8Array): { known: Known; area: number[]; other: Goal } | null {
         for (const pair of this.links2(this.setup.goal, state)) {
             for (const [one, other] of [pair, [pair[1], pair[0]]]) {
                 const known = this.statusOf(one, state, 1);
                 if (!known.chain && !known.fork && !known.split) continue;
                 const area = areaOf(known).filter(i => state[i] === EMPTY);
                 const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { area, other };
+                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
             }
         }
         return null;
@@ -422,7 +418,7 @@ export class CardEngine {
         const record = (lemma: Omit<Lemma, 'number'>) => {
             const canonical = this.canonical(lemma.stones, lemma.carrier);
             const known = this.knownSolver([lemma.ends]);
-            const isKnown = () => known.connected(canonical) || known.chain(canonical) !== null;
+            const isKnown = () => known.connection(canonical) !== null;
             if (isKnown()) return;
             for (const [one, two] of splits-- > 0 ? this.cuts(lemma) : []) {
                 record(one);
@@ -502,6 +498,7 @@ export class CardEngine {
         const ends = lemma.ends.filter(t => t !== EDGE);
         return {
             id: `lemma-${lemma.number}`,
+            kind: 'template',
             red: ends.map(i => hexes[i]),
             helpers: lemma.stones.filter(i => !ends.includes(i)).map(i => hexes[i]),
             carrier: lemma.carrier.map(i => hexes[i]),
@@ -511,19 +508,25 @@ export class CardEngine {
     }
 
     /**
-     * The cells of enough of Red's known threats that, wherever Blue plays outside the cells
+     * The cells of enough of Red's threats (`threatsOf`) that, wherever Blue plays outside the cells
      * they all need, one of them stays.
      */
     threatCover(state: Uint8Array): number[] {
-        const areas = this.threatsOf(this.known, state).map(t => [t.move, ...t.chain.carrier]).sort((a, b) => a.length - b.length);
-        if (!areas.length) return [];
-        const chosen = [areas[0]];
-        let left = areas[0];
-        for (let next; (next = areas.find(area => left.some(c => !area.includes(c))));) {
-            chosen.push(next);
-            left = left.filter(c => next.includes(c));
-        }
-        return [...new Set(chosen.flat())];
+        return [...new Set(cover(this.threatsOf(this.known, state)).flatMap(t => t.area))];
+    }
+
+    /**
+     * If Red's move connects at once by adding links of fluent patterns and of at most one other:
+     * the fluent ones it needs, and that other one, the first in the order the cards are taught.
+     */
+    practised(before: Uint8Array, move: number): { fluent: string[]; lesson: string | null } | null {
+        const added = this.known.addedPatterns(before, move);
+        const works = (patterns: string[]) => this.known.threat(before, move, p => patterns.includes(p)) !== null;
+        let fluent = added.filter(p => this.fluent.has(p));
+        const lesson = works(fluent) ? null : ['direct', ...CARDS.map(card => card.id)].find(p => added.includes(p) && !this.fluent.has(p) && works([...fluent, p]));
+        if (lesson === undefined) return null;
+        for (const p of [...fluent]) if (works([...fluent.filter(q => q !== p), ...lesson ? [lesson] : []])) fluent = fluent.filter(q => q !== p);
+        return { fluent, lesson };
     }
 
     private fullSolver(goal: Goal): Solver {
@@ -544,33 +547,30 @@ export class CardEngine {
     }
 
     private settled(known: Solver, state: Uint8Array): Known {
-        if (known.connected(state)) return { chain: known.reachedChain(state), mustplay: [], fork: null, split: null };
-        const chain = known.chain(state);
+        const chain = known.connection(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats = this.threatsOf(known, state);
-        const direct = threats.filter(t => !t.chain.links.length);
-        if (this.forks && direct.length > 1) return { chain: null, mustplay: [], fork: direct.slice(0, 2), split: null };
-        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
-        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
+        const must = [...state.keys()].filter(i => state[i] === EMPTY && threats.every(t => t.area.includes(i)));
+        if (threats.length && !must.length) return { chain: null, mustplay: [], fork: cover(threats), split: null };
+        return { chain: null, mustplay: must, fork: null, split: null };
     }
 
-    private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain }[] {
-        const threats: { move: number; chain: Chain }[] = [];
+    /** Red's moves that connect at once by adding only fluent links, each with the cells it needs. */
+    private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain; area: number[] }[] {
+        const threats: { move: number; chain: Chain; area: number[] }[] = [];
+        if (!this.fluent.size) return threats;
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
-            const s = state.slice();
-            s[m] = RED;
-            const threat = known.connected(s) ? known.reachedChain(s) : known.chain(s);
-            if (threat) threats.push({ move: m, chain: threat });
+            const chain = known.threat(state, m, p => this.fluent.has(p));
+            if (chain) threats.push({ move: m, chain, area: [m, ...chain.carrier] });
         }
         return threats;
     }
 
     /**
      * Blue's next intrusions, one per line the player must defend: every live cell inside the
-     * mustplay of Red's known threats, one per set of cells the position's symmetries swap.
-     * With no known threat, one live cell at random.
+     * mustplay of Red's threats (`threatsOf`), one per set of cells the position's symmetries swap.
+     * With an empty mustplay, one live cell at random.
      */
     blueMoves(state: Uint8Array, mustplay: number[]): number[] {
         const alive = state.slice();
@@ -586,14 +586,23 @@ export class CardEngine {
     }
 
     /**
-     * The first intrusions to drill: every empty cell of the template that is not dead, one per
-     * set of cells the template's symmetries swap.
+     * The first intrusions to drill: the empty cells that are not dead and that every threat of
+     * Red needs, a threat being a move that connects at once by adding only fluent links.
+     * Elsewhere one of them stays. If every cell leaves one, the cells of the smallest threat, so
+     * that the card keeps a check. One per set of cells the template's symmetries swap.
      */
     intrusions(): number[] {
-        const alive = this.setup.start.slice();
+        const { start } = this.setup;
+        // A ladder creation template (a) is a ladder already: Red has nothing left to defend.
+        if (this.full.connected(start)) return [];
+        const alive = start.slice();
         this.full.fillDead(alive);
-        const symmetries = this.symmetries(this.setup.start);
-        return [...alive.keys()].filter(i => alive[i] === EMPTY && symmetries.every(map => map[i] >= i));
+        const threats = cover(this.threatsOf(this.known, start));
+        const cells = [...alive.keys()].filter(i => alive[i] === EMPTY);
+        const hard = cells.filter(i => threats.every(t => t.area.includes(i)));
+        const pool = hard.length || !threats.length ? hard : cells.filter(i => threats[0].area.includes(i));
+        const symmetries = this.symmetries(start);
+        return pool.filter(i => symmetries.every(map => map[i] >= i));
     }
 
     /** The maps of cells to cells that leave a position and the goal as they are. */
@@ -662,18 +671,17 @@ export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact 
  * stones and arrowed cells: the two sides its arrows mark, or else every stone.
  */
 export const drawingWins = (card: Card, stones: Hex[], carrier: Hex[], marks: Sides): boolean | undefined => {
-    const diagram = positionFromHexboard(card.hexboard);
-    const red = new Set(diagram.red.map(hexKey));
-    const labels = new Map([...diagram.labels].filter(([k]) => !red.has(k)));
-    marks.up.forEach(h => labels.set(hexKey(h), '↑'));
-    marks.down.forEach(h => labels.set(hexKey(h), '↓'));
+    const diagram = positionOf(card);
+    const region = [...stones, ...carrier, ...diagram.blue];
+    const drawn = new Set(region.map(hexKey));
     const position: Position = {
         ...diagram,
-        region: [...stones, ...carrier, ...diagram.blue],
+        region,
         red: stones,
-        labels,
         ...marks,
         terminals: markCount(marks) ? [...marks.up, ...marks.down] : stones,
+        joined: [marks.up, marks.down],
+        ladders: diagram.ladders.map(({ arrow, cells }) => ({ arrow, cells: cells.filter(h => drawn.has(hexKey(h))) })).filter(ladder => ladder.cells.length),
     };
     const problem = problemOf(position);
     return new Solver(problem.region, problem.goal, allPatterns()).tryRedWins(problem.state, BLUE, BUDGET);

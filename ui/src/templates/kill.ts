@@ -9,24 +9,26 @@
  *
  * The search runs in scripts/prove-kills.ts, which stores its proofs; the trainer only reads them.
  */
+import type { Card } from './cards.js';
 import type { Setup } from './engine.js';
-import { fromDiagram, hexKey } from './geometry.js';
+import { fromDiagram } from './geometry.js';
 import { parseHexboard } from './hexboard.js';
 import { BLUE, EMPTY, RED } from './solver.js';
+import { hexOf } from './template.js';
 
 type Node = string;
 
-/** The cells a cells card asks for: marked * or shaded red. */
-export const targetsOf = ({ position, region }: Setup) => [...region.hexes.keys()].filter(i => {
-    const k = hexKey(region.hexes[i]);
-    return position.labels.get(k) === '*' || position.shades.get(k) === 'red';
-});
+/** The cells a cells card asks for, from its claim. */
+export const targetsOf = (card: Card, { position, region }: Setup): number[] => {
+    const [claim] = card.claims;
+    return claim && 'find' in claim ? claim.find.map(name => region.at(hexOf(position, name))!) : [];
+};
 
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
 
-export const killerOf = (hexboard: string, setup: Setup) => {
-    const targets = targetsOf(setup);
-    const diagram = parseHexboard(hexboard);
+export const killerOf = (card: Card, setup: Setup) => {
+    const targets = targetsOf(card, setup);
+    const diagram = parseHexboard(card.hexboard);
     const { region } = setup;
     const indexOf = (x: number, y: number) => region.at(fromDiagram(x, y, diagram.rows));
     const side = (x: number, y: number) =>

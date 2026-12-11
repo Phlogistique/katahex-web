@@ -11,7 +11,7 @@ import { killerOf, type Proof } from '../src/templates/kill.js';
 
 const kills: Record<string, Proof> = {};
 for (const card of [...problemById.values()].filter(card => card.kind === 'cells')) {
-    const killer = killerOf(card.hexboard, setupOf(card));
+    const killer = killerOf(card, setupOf(card));
     const proof = killer.proof();
     // Cells already dead need no answer: nothing to teach.
     if (!proof || Object.values(proof['']).every(answers => answers.includes('-'))) continue;

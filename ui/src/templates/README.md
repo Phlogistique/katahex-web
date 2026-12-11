@@ -28,26 +28,46 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   template it is, or "not minimal" if it holds the card's template or another one with spare cells,
   or else asks the solver whether Red connects in it, and the player tries again.
 - **Defend (templates, pivots and ladder escapes).** Blue intrudes and the player answers, until
-  Red is connected by templates the player already knows. Each first intrusion is its own item.
+  Red is connected by templates the player already knows. Blue does not play where Red has an
+  easy answer: a stone that connects Red at once by adding only links of patterns the player uses
+  fluently (see "Fluency" below), the links already on the board doing the rest. Each first
+  intrusion is its own item, but only those that every easy answer needs (`intrusions` in
+  `engine.ts`); later Blue moves follow the same rule. When no Blue move stops every easy answer,
+  the line is over, and the trainer shows them with a + each.
+  Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
+  a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
+  Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
   In a ladder creation template, a ladder along the arrowed cells also ends the line.
-  A ladder escape is defended from its proof positions (see `ladders.ts`) with the longest ladder:
-  on the 2nd row the ladder stone in the column before the + cells, on the 3rd row a ladder stone
-  one column further back and a 2nd row ladder, on the 4th and 5th rows a ladder stone two
-  columns further back. Blue dropping the ladder to a lower row is one of the first intrusions.
-  Red's earlier ladder stones and Blue's blocks are drawn behind the ladder stone.
+  A ladder escape is defended from two of its proof positions (see `ladders.ts`), in this
+  order: the ladder stone on the top + cell, where every other cell outside the ladder's is
+  Blue's, then the longest ladder on its row, one column before it on the 3rd row, six on the
+  4th row, two on the 5th row (more for escapes 6 and 7). On the 2nd row they are the same. The
+  lemmas the player proves on the first settle the second's lines that reach it after Blue blocks
+  and Red pushes, so only the lines that differ are asked again. Blue dropping the
+  ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
+  blocks are drawn behind the ladder stone.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
   ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
-- **Sequence.** The player replays a numbered line.
-- **Cells.** The player finds the cells the diagram marks with `*` (dead, captured or dominated
-  cells, or the cells of a fork).
+- **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
+  the right one, ringed in green, and the line goes on.
+- **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
+  `*` or shades red (dead, captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
+  "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,
+  those missed in orange, the wrong ones in red. A card whose marked cells are all its empty cells
+  (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
   the carrier; given the carrier, the player places the stones and marks ↓ the ones already
   connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
-  ringed in green and extra cells in red.
-- **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells and the player
+  ringed in green and extra cells in red. Stones on the right cells with the wrong marks are
+  ringed in orange instead, and the player tries again.
+  Selinger's ladders L2 to L5 (see "Ladder creation templates") have only this exercise: given the
+  ladder stone, the player paints the cells L_k needs empty. There is nothing to defend: Blue
+  blocks or yields, and Red pushes. The card's note, Selinger's definition, is not shown during the
+  exercise, since it describes the answer.
+- **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells, shaded red, and the player
   answers so that Blue's stone is dead, until no Blue move there needs an answer.
 
 ### Grades
@@ -62,6 +82,31 @@ card they are learning for the first time, the card goes back among the cards to
 are deleted, the session stops, and "Learn" starts it again from the introduction. A card already
 learned, seen in a review, is not affected.
 
+**Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
+once the player passes one of its exercises. Reading the introduction and leaving does not count.
+
+### Fluency
+
+The owner's rule: Blue should not play a silly move after which Red just connects, but what is
+silly depends on the player. A pattern, "direct" (a stone touching what it joins) included, is
+practised by a correct answer that connects Red at once by adding links of fluent patterns and of
+that one pattern (`practised` in `engine.ts`; the first such pattern in the order cards are
+taught). After 10 such answers the pattern is fluent (`fluency.ts`, stored in localStorage under
+`hex-templates-fluency`): at the start Blue plays even where Red then connects directly; once
+"direct" is fluent, Blue stops playing there, then once bridges are fluent, where Red connects with
+a new bridge, and so on. Links of the chain already on the board never count. The change applies
+at once: to the line being played, and to the card's first intrusions still waiting, which are
+dropped when Blue no longer plays them.
+
+A fluent pattern is reviewed by spaced repetition, like an item: while it is due, it counts as not
+fluent, so Blue plays the moves whose answer needs it, and the next answer that practises it
+reviews it, graded by its time. A failure ("Show me" included) takes fluency away from every pattern
+that a winning answer connecting at once needs, and its count goes back to 5 at most. The menu's
+"Statistics" lists, per pattern, its own exercises and its use inside other templates.
+
+**Introduction.** Under the card's note, the introduction says what the diagram's colours mean:
+beige for the pattern's empty cells, grey for cells outside it, the red band for Red's edge.
+
 ## Files
 
 All under `ui/src/templates/` unless noted.
@@ -69,8 +114,8 @@ All under `ui/src/templates/` unless noted.
 - **`hexboard.ts`** parses HexWiki's `<hexboard>` tags (size, edges, visible, contents with
   `R`/`B`/`E`/`S` modes, labels, arrows, `area()` polygons, lines and set operators).
 - **`geometry.ts`** has the hex grid, mirrors and rotations.
-- **`template.ts`** turns a diagram into a `Position` (region, red and blue stones, terminals,
-  labels, shades) and a goal (`goalOf`).
+- **`template.ts`** turns a diagram and a card's claim into a `Position` (region, red and blue
+  stones, terminals, labels, shades) and a goal (`goalOf`).
 - **`solver.ts`** is the exact solver: proof-number search, chain finder, mustplay, stored proofs
   (`proofOf`, `checkProof`).
 - **`walls.ts`** finds Blue's cutting walls with Red's templates swapped to Blue.
@@ -82,17 +127,20 @@ All under `ui/src/templates/` unless noted.
 - **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
   keeps each card's lemmas for the session.
 - **`kill.ts`** judges the kill exercise from stored strategies.
-- **`cards.ts`** holds the hand-written cards (`WRITTEN`), turns catalogue entries into cards
+- **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and prepends the goal sentence to every template note
   (`goalText`).
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
+- **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
+  shows it next to each card's own items.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   introductions, every exercise, the defence loop.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
   sortable by how often each is needed or attacked in real games, and by how often it is part of
-  the first static proof of a won game (see "Templates in real games").
+  the first static proof of a won game (see "Templates in real games"). Cells patterns show no
+  rates: they connect nothing.
 - **`ProofApp.vue`** is the proof page (see "Proof page"); `catalogue.ts` mounts it for
   `catalogue.html#proof/<id>`. **`explained.ts`** loads its data. `page.css` holds the styles the
   three pages share.
@@ -112,17 +160,59 @@ few others). Those diagrams were rewritten in the catalogue so that grey means "
 entry. The owner asked for this explicitly: the ambiguity must be resolved in the data, not with a
 side flag that every reader has to apply.
 
-The board only draws the bottom edge. Diagrams with a right, top or left edge are drawn without it
-(open item).
+The board draws the diagram's edges where its visible cells touch them: Red's at the bottom and top
+in red, Blue's at the left and right in blue. Only the bottom one matters to the solver; the others
+are drawn so that corner patterns read right.
 
 ## Catalogue
 
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
-an id, name, category, source, a `hexboard`, a `meaning` text and prerequisites, and `suspect`
-when we think the entry is wrong, saying why. It has 387 entries
-today: 114 edge templates, 23 interior, 19 pivoting, 27 ladder creation, 77 ladder escape, 34
-switchbacks, 4 foldbacks, 56 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
+an id, name, category, source, a `hexboard`, `claims`, a `meaning` text and prerequisites, and
+`suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
+the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
+foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
+cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
+ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
+17 corner and 9 flank templates.
+
+23 entries, the core patterns from the bridge to the C4 foldback, were written by hand before the
+rest of the catalogue was built. The entries are in teaching order (see "Card order").
+
+**Ladder escapes are named like edge templates** (asked by the owner): the row of the ladder they
+escape, a dash, the height of the diagram in Roman numerals, the number of red stones, and a letter.
+2nd row escape 3 on HexWiki is "Ladder escape 2-III1a": it escapes 2nd row ladders, is 3 rows high
+and has 1 stone. The letters follow HexWiki's numbers, and the ids keep them
+(`ladder-escape-2nd-row-3`). A stone marked ↓ counts as a stone.
+
+**The claims are what an entry states; the diagram is only its drawing.** The solver, the prover
+and the trainer read an entry's meaning from its claims alone (`Claim` in `cards.ts`), with cells
+named as in the diagram:
+
+- `{ "connect": [["f1"], "edge"] }`: Blue moves first and Red joins f1 to the edge. Each group
+  lists stones joined outside the diagram; red stones in no group are helpers. Without "edge", Red
+  joins the groups to each other. `toMove: "red"` makes it a puzzle.
+- `"pivot": "e1"` (with `connect`): or Red plays e1 and joins it to the edge.
+- `"ladders"` (with `connect`): or Red gets a ladder along these cells; with two ladders in one
+  claim, Red gets both (see "Ladder creation templates").
+- `{ "escape": ["d5", "d4", "d3", "d2"] }`: the + cells, edge first: a 4th row ladder arriving
+  from the left at any distance connects, its stone reaching d2 at the latest (Selinger's
+  convention, see `ladders.ts`). `grounded` lists stones joined to the edge outside the diagram;
+  `"shift": 1` says the 5th row escape is proven by Selinger's theorem 11 with that shift (5th
+  row escapes 6 and 7).
+- `{ "find": ["b5", "c5"] }`: the answer of a cells card.
+
+Several claims are stated each on its own: Red connects either stone at its choice (two stones on
+the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
+so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
+in which an ↑ marks the claim's stone. An entry without claims states nothing the
+solver can check: numbered lines, corner and whole-board diagrams, flank and bolstered templates,
+the inferior cells with no marked cells, and the four ladder escape templates transcribed from
+HexWiki's "Ladder escape template" page, which mark no + cells.
+
+The claims were written from what the code read in the diagrams until then (the rules under
+"Goals" below), so every stored proof still holds. In the file, each entry's claims sit on one
+line.
 
 Decisions about the data:
 
@@ -149,8 +239,8 @@ Decisions about the data:
   that check-proofs.ts accepts.
 - **Arrows are written in HexWiki's syntax**, `arrow(12):c1`, in every diagram: 35 diagrams wrote
   them as the symbol, `↑:c1` or `→:(b1 b2)`.
-- **Duplicates of hand-written cards were removed** (21 entries) and their prerequisites point at
-  the written ids. The three `fillin-*` entries stay: they are different exercises on the same
+- **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
+  the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
 - **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
   too.
@@ -167,34 +257,29 @@ Decisions about the data:
 
 `cardOf` in `cards.ts`:
 
-- numbered diagrams get no card, since nothing checks the line they show;
-- inferior cell diagrams with `*` or red shading become cells cards if `kills.json` has a strategy
-  for them (see "Kill strategies" below);
-- ladder escapes listed in `proved.json` become escape cards, with a carrier item if their diagram
-  marks a region;
-- pivots with A and B labels become pivot cards if proven; a switchback pivot card also gets a
-  carrier item;
-- other templates become template cards if `proved.json` lists them;
+- an entry with an `exercise` gets that card;
+- a `find` claim makes a cells card if `kills.json` has a strategy for it (see "Kill strategies"
+  below);
+- an `escape` claim listed in `proved.json` makes an escape card, with a carrier item if its
+  diagram marks a region;
+- a `connect` claim with a `pivot` makes a pivot card if proven; a switchback pivot card also gets
+  a carrier item;
+- another `connect` claim makes a template card if `proved.json` lists it;
 - every other entry gets no card: the trainer shows nothing the solver has not proven. Templates
   and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
-  solver uses them, but they get no card, since the trainer could not answer a defence in time;
-- diagrams with an edge other than the bottom one (whole boards, Red to move) get no card, since
-  the solver knows only the bottom edge.
+  solver uses them, but they get no card, since the trainer could not answer a defence in time.
 
-A `*` cell does not make a puzzle: in edge templates III2c, III2e and III2f it only marks cells
-outside the template. Reading `*` as "puzzle" had kept those three from ever being proven.
-
-Today the trainer has 241 cards: 141 templates (25 of them ladder creation templates), 18 pivots,
-57 ladder escapes, 2 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 247 cards: 142 templates (25 of them ladder creation templates), 18 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
 
-The goal is what the solver checks, and what the template's note says first (`goalText`):
-
-A template proves a connection between two opposite sides. An arrow on a red stone says which side
-that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘,
-↙) the other one. The stones of one side are one group: `regionOf` joins them in the solver's
-region. The goal is to connect the two sides.
+The goal is what the solver checks, and what the template's note says first (`goalText`). It
+comes from the claim's groups: `regionOf` joins the stones of each group in the solver's region.
+The claims were written from the diagrams by these rules, which the drawing exercise still uses
+to read the player's arrows. An arrow on a red stone says which side that stone is connected to
+outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
+stones of one side are one group, and the goal is to connect the two sides.
 
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
   edge." The owner decided this reading for multi-stone templates without an arrow.
@@ -205,16 +290,18 @@ region. The goal is to connect the two sides.
   "Connect the stone marked ↑ to the stone marked ↓" (King's bridge templates), "the stone marked
   ↖ to the stone marked ↘" (the hammock).
 - **Pivot:** A reaches the edge, or B does after Red plays there: `[[A, EDGE], [B, EDGE]]`.
+- **Either stone:** an edge template with red stones A and B connects either one, at Red's
+  choice: one claim each.
 - **Ladder creation:** the stones reach the edge, or Red gets a ladder along the arrowed cells
   (next section).
 
 If an answer loses but keeps one stone connected, the trainer says it is a failure because only
 one of the stones is connected.
 
-Templates with several stones on one side are left out of the chain finder's library: they join
+Templates with a group of several stones are left out of the chain finder's library: they join
 those stones to the other side only if the stones are already one group, which a pattern cannot
 say. A stone marked ↓ in an edge diagram is already connected to the edge: only ladder escapes have
-one, and `escapeOf` (`ladders.ts`) grounds it.
+one, their claim lists it as `grounded`, and `escapeOf` (`ladders.ts`) grounds it.
 
 ## Ladder creation templates
 
@@ -228,42 +315,82 @@ ladder stone may stand:
 
 - on an arrowed cell;
 - just before an arrowed cell of its row, with that cell and the arrowed cells below it clear too.
-  The diagrams marked (a) are such a ladder already, so they have no defence exercise;
-- on an arrowed cell, one push away from a ladder just outside the diagram: Red threatens to
-  connect by the cell under the stone on the far side from the ladder, and once Blue answers,
-  pushes to the next cell. This is how Red still gets the ladder when Blue blocks under the stone
-  first (4th row (a), against d3).
+  The diagrams marked (a) are such a ladder already, so they have no defence exercise.
+
+The goal is a pattern: Red has won the moment such a ladder is on the board (see
+`ladders-notes.md`).
 
 The ladder stone may be joined by templates, as long as their carriers avoid the clear cells.
+Joined otherwise, it is a ladder all the same, but the solver misses it: Blue takes a clear cell
+before Red's stones touch. In 5th row (f), with Red on b3, d3 and d4 and Blue on e2, b4 and c5,
+Red joins d3 to the template's stones by d2, or else by c3 and b3's bridge, which no template
+shows.
 
-With a ladder on each side, HexWiki's shading says who decides (`bothLadders`):
+With a ladder on each side, HexWiki's shading says who decides, and the claims say it too:
 
 - **Shaded alike: Red gets both.** Red ends with a ladder on one side and, on the other, a ladder
-  too or one red move away from one, the two needing different cells (`bothGoals`). One proof, one
-  exercise.
-- **Shaded differently: Red picks the side.** Each side is a separate proof and a separate
-  exercise.
+  in hand: an empty cell next to a red stone joined to the template's stones, where a red stone
+  would be a ladder (or a ladder there already). The two need different cells (`bothGoals`). One
+  claim with both ladders: one proof, one exercise.
+- **Shaded differently: Red picks the side.** One claim per side: each is a separate proof and a
+  separate exercise.
 
 Not proven: 4th row (e) (see its `suspect` field), and 6th row (c), which exceeds the trainer's
 budget. `ladders-notes.md` has the background.
 
 ## Card order
 
-Each card comes after its prerequisites. Beyond that, `ordered` in `cards.ts` uses stages: the
-hand-written cards and the catalogue first, then ladder creation, ladder escapes, pivoting
-templates, switchbacks and foldbacks, in that order (the owner asked for switchbacks, foldbacks and
-pivots after ladder creation and escapes).
+Each card comes after its prerequisites, otherwise in the catalogue's order.
+`notes/quality-campaign/order.py` sorts the catalogue; rerun it with `--write` from this folder
+after the statistics or the learnability measure change. The order is:
+
+- **The cards the owner asked for first:** the bridge, edge template II, the fork, the ziggurat,
+  IV1a, IV2a, IV2b and IV2d.
+- **The 2nd row ladder escapes** that a player can learn. The owner finds them easy and wants them
+  before most 4th row templates. In `data/occurrence.json` they are rare (0.1% to 1% of games),
+  because a ladder must arrive at them, so the score below would put them later.
+- **Selinger's ladder L_k** comes before the ladder escapes of its row, since they are defined
+  from it. Its effort is 1, like a cells card's.
+- **Every other card a player can learn,** by value per effort. The value is the percentage of
+  PlayHex games where the opponent attacks the pattern while it is needed (`attacked` in
+  `data/occurrence.json`), plus one per other card whose stored proof uses it
+  (`data/see-also.json`). The effort is 1 plus the answers a player must memorise (M in
+  `notes/quality-campaign/learnability-cards.txt`, for a player who reads forks).
+- **Last, the cards a player cannot learn** (tier 3 of the learnability measure) and the cards
+  that were not measured, by value. The owner's rule: a template is not worth learning if its
+  defence needs many non-obvious answers. An undecided card (tier 3?) is judged by its proof page
+  instead, with the tier 2 bounds: at most 12 answers, at most 3 in a row.
+
+A card also comes after the cards that make its first intrusions easy.
+`notes/quality-campaign/alternatives.json` lists, for each first intrusion that the naive player
+of the learnability measure answers when it knows every other card, the smallest sets of cards
+that let it answer (`scripts/alternatives.ts`). When `order.py` places a card, for each of these
+intrusions that no set placed so far answers, it first places the set of learnable cards that is
+cheapest to learn (the sum of their efforts). If every set holds a card nobody can learn, the
+intrusion stays hard, and `order.py` says so.
+
+The learnability measure depends on the order, since a player knows the cards before the current
+one. Rerunning the measure and `order.py` does not converge: the order alternates between two
+(see "Card order" in `notes/quality-campaign/learnability.md`). The numbers used were measured on
+the other order of the pair.
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
-localStorage under `hex-templates-in-order`).
+localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The
+page counts the cards learned and, after a session, the exercises passed in it.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
 carrier, so a topological order exists; the proving script uses it (smallest first). The possible
-exception is templates about theorems on templates. Only 17 cards come before Tom's move, 13 of
-them templates, so the order does not pile obscure templates in front of the puzzles.
+exception is templates about theorems on templates. 52 cards come before Tom's move, 33 of
+them templates.
 
 Notable prerequisites:
+
+- **The ziggurat by default.** An edge, ladder creation, ladder escape or pivoting template with
+  no prerequisites comes after the ziggurat (`AFTER_ZIGGURAT` in `cards.ts`), unless the ziggurat
+  needs it (edge template II).
+  Otherwise 139 cards were open on the first day, while the ziggurat was not, and a defence could
+  end on edge template III2b before the player had learned the ziggurat.
 
 - **Fork of direct connections** (`direct-fork`) comes after the bridge and edge template II: on a
   3x4 board the player finds every cell where one stone connects at once (a2, b2, c2). Two of them
@@ -283,18 +410,18 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - **Dead cells** are filled with Blue first.
 - **Chain finder:** Red is connected if template instances with disjoint carriers chain the goal's
   ends (the AND rule of virtual connections), plus "double links" (two common empty neighbours).
-- **OR rule** (full solver only): two groups are joined if two Red moves would each join them,
-  through cells that do not overlap. A move joins them by touching them, or through templates
-  whose carriers do not overlap.
+- **OR rule** (full solver only): two groups are joined if some Red moves would each join them,
+  through cells with none common to all of them. A move joins them by touching them, or through
+  templates whose carriers do not overlap.
 - **Pivots as links:** a proven pivot joins its stone A's group to the edge if a Red stone on B
   would join that group too (by touching it, or through one template), through cells outside the
   pivot's. Blue moves first; Red either connects A, or plays B, connects B to the edge, and B
   joins A's group. Pivots are never Blue walls. The known solver uses the pivots the player
   learned.
 - **Ladders as links:** a red stone on rows 2 to 5 joins the edge if a ladder from it runs
-  through empty columns into a proven ladder escape. The ladder may have any length
-  (`ladders.ts` explains why), except into 5th row escapes 6 and 7: there it must start at most 2
-  columns before the escape's ladder stone. The known solver uses the escapes the player learned.
+  through empty columns into a proven ladder escape, or stands on its top + cell. The ladder may
+  have any length (`ladders.ts` explains why). The known solver uses the escapes the player
+  learned.
 - **Edge templates inland:** each edge template (not pivots or ladders) is also placed anywhere
   in the region, in all 12 symmetries, where a row of red stones stands under its first row and
   plays the edge. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
@@ -311,9 +438,14 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   templates, swapped to Blue, chain those walls. Placements are indexed by their first stone.
   A stone joined to another outside the region gets no wall: cutting it alone cuts nothing.
 - **Stored proofs:** `proofOf` gives the winner's move in every position the proof reaches, keyed
-  by the difference from the start position. `checkProof` replays it: the winner plays the stored
-  moves, the loser tries every move the static mustplay leaves open, and leaves are settled by the
-  static rules (known templates, dead cells, cuts), with no search.
+  by the difference from the start position. `checkProof` checks it by plain play, so that a
+  wrong static rule cannot pass its own proofs: the winner plays the stored moves, the loser tries
+  every empty cell, dead cells included. A line ends where Red is connected or cut, or where the
+  static rules find a win that a plain minimax confirms: each link of Red's chain alone on its own
+  cells, every other empty cell Blue's (the AND rule), or Blue's bridges or wall on their cells.
+  A link or a wall of more than 12 cells is taken as the rules say. After a loser move the search
+  never looked at, the winner plays a move after which such a win is confirmed, or else the
+  search's move.
 
 ### What was tried and removed
 
@@ -342,12 +474,29 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - The solver agrees with a naive exhaustive search on every small card, on 4,352 positions from
   catalogue diagrams up to 16 empty cells with random added stones.
 - The walls agree with the plain cut test on 12,000 random positions.
-- `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,184 positions up to
+- `solver.test.ts`, part of `npm test`, compares the solver with a plain minimax search on 1,800
+  positions in random regions of 12 to 27 cells, in a few seconds. With double links allowed one
+  common cell instead of two, it reports 351 failures.
+- `scripts/check-proofs.ts` checks the stored proofs by plain play (see "Stored proofs" above), so
+  a proof built on a wrong static rule fails. With a bridge that needs one of its two cells only,
+  the search proves 28 positions of 7 small templates that Blue wins; the plain check rejects all
+  28, where the replay it replaced accepted them. It still takes from the static rules the links
+  and walls of more than 12 cells: on 156 templates, 16% of Red's links and 0.2% of Blue's cuts.
+- `scripts/test-solver.ts` keeps the comparison with a plain minimax search (2,712 positions up to
   12 empty cells). It found that edge templates were placed on the bottom row of diagrams without
   an edge, so two stones that each reached that row counted as connected; edge templates now apply
   only where there is an edge. The stored proofs still checked after the fix.
+  For a ladder goal, the minimax counts the ladder stone as joined to the stones when Red wins that
+  connection with the empty clear cells Blue's, so it does not use the solver's templates. It
+  agrees with the solver on the start of 4th row (b) and four other ladder creation cards that
+  Blue wins if the stones must touch. So on a ladder goal the solver must win at least where the
+  minimax with touching stones wins, and at most where this one does; between the two it misses a
+  ladder (see "Ladder creation templates").
 - A dominated answer always lost nothing: across 222 winning answers, 31 are flagged as dominated
-  and every dominating cell also wins.
+  and every dominating cell also wins. A ladder's clear cell is never flagged: the cell that
+  touches more leaves it to Blue, who may break the ladder there. This is a precaution: on the
+  ladder creation cards of up to 10 empty cells, with every way of adding up to 4 stones, the 1,631
+  clear cells it would have flagged all lost nothing.
 
 **The walls bug.** The walls picked the wrong side for outside cells when the outer edge runs
 slanted under the stone (irregular diagrams like "long span at the edge"), and reported a cut with
@@ -377,6 +526,9 @@ solver already does; it missed a threat built on a larger template.
   answer the trainer says so at once, and rings the right answers when the warm-up ends.
 - A thin bar at the bottom of the page shows the solver working: the warm-up's progress, or a
   sliding segment for other calls. It appears only after 0.3 s, so quick calls do not flash it.
+- Listing a session's exercises takes the solver up to 5 s (David King a6-10): a banner says
+  "Preparing the exercises..." meanwhile. A defence or puzzle shows its instruction at once, and
+  takes answers once the solver has loaded the card (2.6 s on Tom's move).
 - IV1a: worst answer under 0.5 s. IV1b: about 0.6 s. Tom's move: every first move decided in 4 to
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
@@ -388,15 +540,15 @@ solver already does; it missed a threat built on a larger template.
   (V1d) to 20 minutes (6th row pivot b): IV1c, IV2n, V1d, V2n, VI2a, two stones on the fifth
   row, 5th row pivots a and b, 6th row pivots b, e, g and h, the two weak pivots, and switchbacks
   2-to-4 (6) and 3-to-5 (1). V2m then proves in 0.6 s, with those as lemmas. 5th row pivot c, 6th
-  row pivots a, c, d and f, and V2o are not proven within 2,000,000 positions (an hour to four
-  hours each). A 7x7 whole-board position ("Tom's
+  row pivots a, c, d and f, IV1e, IV1f, VI1a and V2o are not proven within 2,000,000 positions (an
+  hour to five hours each). A 7x7 whole-board position ("Tom's
   move: bridge-first position") was still running after 15 minutes.
 
 ## How the trainer judges and shortens a defence
 
 The defence loop is in `TrainerApp.vue`. After each Red answer:
 
-1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed.
+1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed, except inferior ones (next step).
 2. **Inferior answers.** If the answer wins but is dead, captured or dominated (every neighbour of
    it, except the better cell, is a neighbour of the better cell), or if another answer keeps more
    stones connected, the trainer says so, rings the better cells and caps the grade at 3. The owner
@@ -408,7 +560,7 @@ The defence loop is in `TrainerApp.vue`. After each Red answer:
    colours each template's cells, names them in the legend, and the line ends.
 5. **Otherwise Blue intrudes again**, inside the known mustplay. Blue's other sensible tries wait
    on a stack; the player defends each later, from the position where Blue had the choice ("Blue
-   tries another move").
+   tries another move (N waiting)").
 
 A defence stops after 30 answers (`MAX_ANSWERS`).
 
@@ -420,8 +572,8 @@ Using every template would shorten the defences a lot but teach less; that desig
 
 ### Forks
 
-- **Only direct forks end a line:** two empty cells that each connect Red at once, and only once
-  the player knows "Fork of direct connections". A fork whose threats go through templates is
+- **Only forks of easy answers end a line:** empty cells that each connect Red at once by adding
+  only fluent links, with no cell common to them all. A fork whose answers add other templates is
   played out. The owner's reasoning: before the trainer credits a fork that completes templates,
   the player must have shown they can complete those templates.
 - Two groups sharing two empty cells end a line only if they form a real bridge.
@@ -431,12 +583,14 @@ Using every template would shorten the defences a lot but teach less; that desig
 - **Symmetries.** Blue tries one intrusion per symmetry class of the position (the wheel has 2
   instead of 4, IV1b 11 instead of 22).
 - **Template ✓ (`settleOthers`).** When an answer settles the line by known templates, the cells
-  outside their carriers get a ✓: "This answer also works wherever else Blue intrudes, outside the
-  coloured cells". Waiting tries there are dropped, and pending items on those cells get the same
-  grade. On the ziggurat, 8 intrusions take 3 answers.
+  outside their carriers get a ✓. Waiting tries there are dropped, and pending items on those cells
+  get the same grade. On the ziggurat, 8 intrusions take 3 answers.
 - **Solver ✓ (`settleTries`).** After a correct answer, the solver checks whether the same Red
   move also beats each of Blue's other tries from the same position. Those tries are dropped and
   marked ✓. This is the trainer's definition of "equivalent" tries.
+
+Both ✓ mean the same, and one sentence explains them: "This answer would also have worked had Blue
+played at a ✓".
 
 ### Splitting the connection
 
@@ -555,7 +709,9 @@ patterns for the solver, so III2e has no see-also. Such links would have to be w
 
 The list of templates links each proven template to `catalogue.html#proof/<id>`, which shows the
 validity proof from `data/explained/<id>.json`, written by `ui/scripts/explain-proofs.ts` from the
-stored proof. The page shows one position at a time, with Blue to move:
+stored proof. The page shows one position at a time, with Blue to move. The first one says what
+Red connects; boards show the diagram's arrows and capital letters, and ring a ladder escape's
+ladder stone.
 
 - Blue's moves that need an answer are lettered. Moves beaten by the same strategy share a letter
   (the script checks it by replaying the strategy with the other move's stone added).
@@ -563,17 +719,18 @@ stored proof. The page shows one position at a time, with Blue to move:
   complete (shaded). Blue must play in the shaded cells of all of them at once.
 - Choosing a letter shows the next position, the moves since the last one numbered, Blue first,
   through the moves where Blue has a single sensible answer. = marks Blue's other moves that get
-  the same answer, × the dead cells filled for Blue.
+  the same answer, × the dead cells filled for Blue; the text explains only the marks shown.
 - A leaf colours the templates that connect Red.
 - Positions are numbered in the order a breadth-first walk from the start finds them. A position
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
   back.
 
-210 templates have a page (1.7 MB, about 6 minutes to write). The script skips the templates in
+210 templates have a page (1.7 MB, about 13 CPU hours to write: V1a, V2j, V2n and 5th row (c) take over 30 minutes each). The script skips the templates in
 `proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
-finder proves at once, like the ziggurat (by the OR rule), show a single position with the
-templates that connect it, which explains little.
+finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
+threats, or, if the script finds no threats that leave Blue no cell, with the templates that
+connect Red.
 
 ## Ladders and 3-terminal positions
 
@@ -581,27 +738,22 @@ templates that connect it, which explains little.
   switchback and an escape) connects. The prover should handle "this template gives a ladder in
   this direction with this carrier" and "this template is an escape with this carrier" as concepts,
   not by enumerating every creation, escape and distance.
-- **What was found.** The `+` column (escape) and `→` column (creation) mark the next column the
-  ladder enters; the ladder stone sits on row k in the previous column with Blue to move, and Blue
-  must block in its column at row k-1. Rows behind the stone must be empty for threats on rows 3
-  and up. With two empty rows behind the stone, ladder plus escape proves on rows 2 to 4. Composing
-  creation and escape as fixed templates hit the budget in all 91 cases tried, so ladders became
-  their own kind of link in the solver.
-- **A 3rd row escape must also stop a dropped ladder:** Blue can drop a 3rd row ladder to the 2nd
-  row by playing on the 1st row under the block. A first version proved each 3rd row escape
-  against a 2nd row ladder arriving in its own column; 7 of the 21 (11, 12, 13, 17, 19, 20 and 21)
-  failed. They are not wrong: when Blue drops the ladder 1 to 6 columns before escapes 11, 13 and
-  19, Red still wins, and one of Red's winning moves climbs back to the 3rd row. So each 3rd row
-  escape is now proven with a 3rd row ladder stone in its ladder stone's column and in the column
-  before, and with a 2nd row ladder stone in the column before, with the 3rd row above it empty.
-  All 21 hold.
-- **Higher rows:** on the 4th and 5th rows Blue can drop the ladder on any row below the block.
-  Selinger's theorems 8 and 9 reduce a ladder of any length to a few proof positions
-  (`ladders.ts`). All 15 4th row escapes hold. 5th row escapes 1 to 5 hold in theorem 9's 7
-  positions. Escapes 6 and 7 hold for 5th row ladders starting 0 to 2 columns before, but Blue
-  wins when the ladder drops to the 2nd row (escape 6), or to any lower row (escape 7). Starting
-  the dropped ladders further back (theorem 11) does not change a 2nd row ladder, so they are
-  links for those 3 lengths only. 5th row escape 8 is not proven within 200,000 positions.
+- **Escapes follow Selinger's convention.** The top `+` cell is where the ladder stone stands
+  when the ladder reaches the escape (Selinger's L_k + P); the other `+` cells are the cells under
+  it. The proofs first put the ladder stone one column further back, which proved Selinger's
+  1 + P instead: sound, but the solver then missed every ladder that had reached its escape, and
+  the minimality proofs found the `+` cells spare. Composing creation and escape as fixed
+  templates hit the budget in all 91 cases tried, so ladders became their own kind of link in the
+  solver.
+- **Selinger's theorems give the proof positions** (`ladders.ts`): theorem 1 for the 2nd row, 5
+  for the 3rd, 8 for the 4th and 11 for the 5th, where Blue can drop the ladder to any lower row.
+  They cover Blue dropping a 3rd row ladder to the 2nd row, which an earlier version proved with a
+  position of its own. 5th row escapes 6 and 7 fail theorem 9 (a dropped 2nd row ladder at
+  distance 0 wins for Blue) but pass theorem 11 with a shift of 1 and 2, as Selinger's page says,
+  so they escape ladders of any length. An earlier attempt at theorem 11 had made the columns
+  between a dropped ladder and the escape only as high as the dropped ladder, and kept the escape's
+  `+` cells above it Blue's, both stricter than the theorem. All 21 3rd row escapes and all 15
+  4th row escapes hold; 5th row escape 8 is not proven within 200,000 positions.
 - **Selinger's L_5** needs empty, behind the ladder stone, rows 1 to 3 of the first two columns,
   rows 1 and 2 of the third and row 1 of the fourth. With row 3 of the third column instead of
   row 1 of the fourth, Blue wins when a ladder arrives at 5th row escape 8.
@@ -615,7 +767,7 @@ templates that connect it, which explains little.
   - A pivot can be used as a link when both A and B already have full connections to one Red group
     (this would also cover parallel escapes). A sente pivot (their Proposition 6.5) lets B need only
     a one-move connection, and adding one cell between A and B makes any pivot sente (6.6).
-  - `pivots.ts` checks their pivoting (Definition 6.1) and sente pivoting (6.4) directly, with a
+  - `scripts/pivots.ts` checks their pivoting (Definition 6.1) and sente pivoting (6.4) directly, with a
     search of its own; `scripts/check-pivots.ts` runs it on every stored pivot (150 s each).
     Every pivot it decides is pivoting in their sense, so the weak goal hides no wrong card:
     pivot II, pivot III (a), 3rd row (b), 4th row (a), (b) and (c), the pivoting ladder creation
@@ -636,9 +788,16 @@ templates that connect it, which explains little.
 
 ## Scripts and generated data
 
-Run from `ui/`. Each script is bundled with esbuild and run with node.
+Run from `ui/`. Each script is bundled with esbuild and run with node; `npm run script -- <name> [args]`
+does both.
 
-- **Prove the templates** (about an hour). Proves written and catalogue templates smallest first,
+`npm run check` runs the fast checks: the typecheck, the unit tests (`*.test.ts`, with vitest) and
+the regeneration of `kills.json` and `see-also.json`, which must come out unchanged. CI runs it on
+every push, and `node scripts/smoke.ts` on the built pages. `.github/workflows/template-checks.yml`
+runs the slow ones weekly: test-solver.ts, check-proofs.ts, and regenerating the proof pages and the
+proofs.
+
+- **Prove the templates** (about an hour). Proves the catalogue's templates smallest first,
   each with a library of the proven templates strictly smaller than itself, and writes
   `data/proved.json` (the proven catalogue ids) and `data/proofs/`, one file per template (a validity
   proof, and for each carrier cell or helper stone a proof that Blue wins once
@@ -651,11 +810,11 @@ Run from `ui/`. Each script is bundled with esbuild and run with node.
   `--offline` retries every template that fails with that budget (hours). `--add=id,id` proves
   only those templates and adds them to the stored results, so a long search need not be redone.
 
-- **Check the stored proofs** (about 100 s, no search):
+- **Check the stored proofs** (hours: IV1c alone takes 17 minutes of CPU), see "Stored proofs":
 
       npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
 
-- **Test the solver** (about 2 minutes): agreement with a plain minimax search on small positions,
+- **Test the solver** (15 minutes of CPU, 46 on a busy 4-CPU machine): agreement with a plain minimax search on small positions,
   and a golden file (`scripts/solver-golden.json`) of results, positions searched and proofs. Rerun
   after any change to the solver; `--update` rewrites the golden file after a change to what the
   solver knows.
@@ -710,6 +869,10 @@ games (export of 2026-11-15, 94% of them against a bot) show each pattern, for e
 - **attacked:** the opponent played in the carrier while the pattern was needed. This is the
   trainer's defence exercise, happening in a real game. The file is sorted by it.
 
+Selinger's ladder L_k is needed while no template connects its stone. It makes no other pattern
+unneeded: almost every stone on rows 2 to 5 has one, so it would hide every pivot and ladder
+creation template.
+
 The script does not replay the games. Stones are never removed, so a placement is present from
 the move that completes its stones until the first move in its carrier: it reads which move
 filled each cell, and checks each placement once.
@@ -734,7 +897,8 @@ edge as a row of red stones; Blue's games are transposed. A position is a static
 winner is connected, or has a chain of templates (see "Solver"), or, with the winner to move,
 some move makes one, or, with the loser to move, the loser's mustplay is empty. The script
 walks each game back from its end while the position stays a static win, and records the
-templates of the earliest one's proof (for an empty mustplay, the threats that emptied it).
+templates of the earliest one's proof (for an empty mustplay, the threats that emptied it). A
+ladder link also counts as a use of Selinger's ladder L_k of its row.
 The edge templates are also used inland, against a wall of the winner's stones, and the edge
 pivots and ladders against the top edge too.
 
@@ -760,10 +924,8 @@ Map over V2j's cells.
 
 - **Undecided cells** (budget exceeded on the minimality check): V2j (cell 0; its 3 other
   undecided cells were settled with 2,000,000 positions). It is proven valid, not proven minimal. V1a, IV1d, King a5-8 and King a6-7 are proven minimal.
-- **Spare cells in ladder escapes**, once the proof positions hold the cells the ladder itself
-  needs: 3rd row escape 6 (1 cell), 3rd row escape 18 (the 5th row cell left of its two stones)
-  and 4th row escape 10 (its four `+` cells: its grounded stone touches the ladder stone, so the
-  escape needs no empty cell). These escapes are valid; their carriers hold cells they do not need.
+- **Spare cells in ladder escapes:** 3rd row escape 18 (the 5th row cell left of its two
+  stones). The `+` cells are the ladder's, not the escape's, so the minimality proofs skip them.
 - **Two stones on the fifth row** promises to connect the stone Red chooses, not both. Its proof
   positions are one per stone, and the solver uses it as "A connects, helped by B".
 - **The pivoting ladder creation template** has 4 spare cells: minimality is measured with the
@@ -794,8 +956,6 @@ Map over V2j's cells.
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
 - **Ladders as links in the solver**, and pivots as links (above).
-- **Edges other than the bottom are not drawn** (some foldbacks and escapes, the b2 corner kill
-  card).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.
 - **Precompute the proofs of slow puzzles** (Tom's move, 7 s), and an ordering of Blue's tries.

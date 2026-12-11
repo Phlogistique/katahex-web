@@ -31,7 +31,7 @@ type CellSet = Set<string>;
 /** Cell centres in a skewed integer frame, where polygon and segment tests are exact. */
 const centre = (x: number, y: number): [number, number] => [2 * x + y, y];
 
-const parseCellName = (name: string): [number, number] => {
+export const parseCellName = (name: string): [number, number] => {
     const match = /^([a-z])(\d+)$/.exec(name);
     if (!match) throw new Error(`not a cell: ${name}`);
     return [match[1].charCodeAt(0) - 96, Number(match[2])];

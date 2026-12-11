@@ -11,7 +11,10 @@
  *     ladder stone and two earlier ones, with Blue's blocks (ladders.ts).
  *   - needed: present at a moment when no simpler template connects the same stones. A template
  *     is simpler if it has a smaller carrier, or a stronger goal: connecting beats a pivot or a
- *     ladder. Ladder escapes and inferior cells are always needed when present.
+ *     ladder. Ladder escapes and inferior cells are always needed when present. Selinger's
+ *     ladder L_k is needed while no template connects its stone, and makes no other pattern
+ *     unneeded: almost every stone on rows 2 to 5 has one, which would hide every pivot and ladder
+ *     creation template.
  *   - attacked: the opponent played in its carrier while it was needed.
  *
  * Stones are never removed in Hex, so a placement is present from the move that completes its
@@ -23,7 +26,7 @@ import { gunzipSync } from 'zlib';
 import { type Card, problemById } from '../src/templates/cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from '../src/templates/geometry.js';
 import { escapeOf } from '../src/templates/ladders.js';
-import { laddersOf, positionFromHexboard } from '../src/templates/template.js';
+import { positionOf } from '../src/templates/template.js';
 
 const NEVER = 1 << 30;
 const OWN = 1;
@@ -46,12 +49,14 @@ interface Pattern {
     anchor: number;
     /** Which patterns can make this one unneeded: those of higher rank. Null if none can. */
     rank: number | null;
+    /** Selinger's ladder L_k: it makes no other pattern unneeded. */
+    ladder: boolean;
     variants: Variant[];
 }
 
 /** The stones and empty cells a card's pattern needs, the stones it connects, and its rank. */
 const shapeOf = (card: Card) => {
-    const position = positionFromHexboard(card.hexboard);
+    const position = positionOf(card);
     const escape = escapeOf(card);
     if (escape) {
         const { ladder } = escape.arrivals[0];
@@ -60,10 +65,12 @@ const shapeOf = (card: Card) => {
     }
     const stones = new Set([...position.red, ...position.blue].map(hexKey));
     const carrier = position.region.filter(h => !stones.has(hexKey(h)));
-    const weak = card.kind === 'pivot' || laddersOf(position).length > 0;
+    const weak = card.kind === 'pivot' || position.ladders.length > 0;
     const strength = card.kind === 'template' && !weak ? 2 : weak ? 1 : 0;
-    const rank = strength ? strength * 1000 - carrier.length : null;
-    return { position, own: position.red, opponent: position.blue, carrier, terminals: position.terminals, rank };
+    // L_k ranks above the weak patterns and below the templates.
+    const ladder = card.category === 'Ladders';
+    const rank = ladder ? 1000 : strength ? strength * 1000 - carrier.length : null;
+    return { position, own: position.red, opponent: position.blue, carrier, terminals: ladder ? position.red : position.terminals, rank };
 };
 
 const patterns: Pattern[] = [];
@@ -84,7 +91,7 @@ for (const card of problemById.values()) {
         if (!seen.has(key)) variants.push(variant);
         seen.add(key);
     }
-    patterns.push({ id: card.id, edge: position.edge, anchor, rank, variants });
+    patterns.push({ id: card.id, edge: position.edge, anchor, rank, ladder: card.category === 'Ladders', variants });
 }
 
 interface Game {
@@ -105,7 +112,7 @@ const replay = (game: Game) => {
     moves.forEach((move, i) => {
         if (move === 'swap-pieces') {
             // Red's first stone becomes Blue's, mirrored across the long diagonal.
-            const cell = owner.findIndex(o => o);
+            const cell = owner.findIndex(o => o !== 0);
             const x = cell % n;
             const y = Math.floor(cell / n);
             owner[cell] = 0;
@@ -219,7 +226,7 @@ const occurrences = (game: Game): Uint8Array => {
     const found = new Uint8Array(patterns.length);
     for (const group of groups.values()) for (const placement of group) {
         const { rank, first, last } = placement;
-        const simpler = rank === null ? [] : group.filter(other => other.rank !== null && other.rank > rank);
+        const simpler = rank === null ? [] : group.filter(other => other.rank !== null && other.rank > rank && !patterns[other.pattern].ladder);
         found[placement.pattern] |= PRESENT;
         if (!covered(simpler, first, last)) found[placement.pattern] |= NEEDED;
         if (placement.intruded && !covered(simpler, last, last)) found[placement.pattern] |= ATTACKED;
@@ -241,5 +248,5 @@ games.forEach((game, g) => {
     });
 });
 
-const byId = Object.fromEntries(patterns.map((pattern, p) => [pattern.id, counts[p]]).sort((a, b) => b[1].attacked - a[1].attacked));
+const byId = Object.fromEntries(patterns.map((pattern, p) => [pattern.id, counts[p]] as const).sort((a, b) => b[1].attacked - a[1].attacked));
 writeFileSync(`src/templates/data/occurrence${humans ? '-humans' : ''}.json`, `${JSON.stringify({ source: source.split('/').pop(), games: games.length, patterns: byId }, null, 1)}\n`);

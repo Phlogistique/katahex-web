@@ -1,5 +1,5 @@
 /*
- * Proves every template, written or from the catalogue, and stores the proofs:
+ * Proves every template of the catalogue, and stores the proofs:
  *   - src/templates/data/proved.json: the catalogue's templates the solver proves within the
  *     trainer's budget, with Blue to move. Only those get a defence exercise. Also the ladder
  *     escapes proven in each of their positions (ladders.ts), with a larger budget: the solver
@@ -40,10 +40,8 @@ const after = process.argv.find(arg => arg.startsWith('--after='))?.slice('--aft
 const resumed = !!(added || after);
 const retried = (id: string) => process.argv.includes('--offline') || PROVEN_OFFLINE.has(id) || !!added?.includes(id);
 const entries = catalogue as Entry[];
-const fromCatalogue = new Set(entries.map(entry => entry.id));
 const isTemplate = (card: Card | null): card is Card => card?.kind === 'template' || card?.kind === 'pivot';
 const candidates = [
-    ...CARDS.filter(card => !fromCatalogue.has(card.id) && isTemplate(card)),
     ...entries.map(entry => cardOf(entry, () => true)).filter(isTemplate),
     ...[...CARDS, ...SILENT_ESCAPES].filter(card => escapeOf(card)),
 ].map(card => ({ card, size: proofSetupOf(card).region.size })).sort((a, b) => a.size - b.size);

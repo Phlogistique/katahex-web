@@ -1,6 +1,6 @@
 /*
- * Checks the proofs in src/templates/data/proofs/ (see prove-catalogue.ts) without searching: each template
- * with the templates its proofs name. Run from ui/:
+ * Checks the proofs in src/templates/data/proofs/ (see prove-catalogue.ts) by plain play, as
+ * `Solver.checkProof` says: each template with the templates its proofs name. Run from ui/:
  *   npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
  */
 import { problemById } from '../src/templates/cards.js';
@@ -28,3 +28,4 @@ for (const [id, record] of Object.entries(proofs)) {
     failures += wrong.length;
 }
 console.log(Object.keys(proofs).length, 'templates,', failures, 'failures');
+process.exit(failures ? 1 : 0);
