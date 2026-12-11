@@ -261,6 +261,15 @@ const reach = (region: Region, from: number, pass: (i: number) => boolean, block
 
 const terminalNode = (region: Region, terminal: number) => terminal === EDGE ? region.edgeNode : terminal;
 
+/** A red stone of each group that holds none of the goal terminals `ends`, in the order of the cells. */
+export const middleStones = (region: Region, state: Uint8Array, ends: number[]): number[] => {
+    const group = redGroups(region, state);
+    const endGroups = new Set(ends.filter(t => t >= EDGE).map(t => group[terminalNode(region, t)]));
+    const middles = new Map<number, number>();
+    state.forEach((c, i) => c === RED && !endGroups.has(group[i]) && !middles.has(group[i]) && middles.set(group[i], i));
+    return [...middles.values()];
+};
+
 /** A goal alternative: the nodes to join in one red group, and the cells that must not be Blue's. */
 interface Alternative { nodes: number[]; clear: number[] }
 const alternativeOf = (region: Region, terminals: number[]): Alternative => ({

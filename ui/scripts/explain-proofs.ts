@@ -29,7 +29,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
 import offline from '../src/templates/data/proved-offline.json';
 import { lemmaOf, proofSetupOf } from '../src/templates/engine.js';
-import { BLUE, type Chain, type Colour, diffKey, EDGE, EMPTY, emptyCells, type Goal, RED, redGroups, Solver, withStone } from '../src/templates/solver.js';
+import { BLUE, type Chain, type Colour, diffKey, EDGE, EMPTY, emptyCells, type Goal, middleStones, RED, Solver, withStone } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
 const MAX_STORED = 600;
@@ -165,13 +165,8 @@ const explain = (id: string, library: string[], stored: Record<string, number>) 
     /** Ways to cut part p's goal at a red group x that is not one of its ends: [link, rest]. */
     const cuts = (p: number, s: Uint8Array): [Goal, Goal][] => {
         const g = parts[p].goal;
-        const group = redGroups(region, s);
-        const node = (t: number) => t === EDGE ? region.edgeNode : t;
-        const ends = new Set(g.flat().filter(t => t >= EDGE).map(t => group[node(t)]));
-        const middles = new Map<number, number>();
-        s.forEach((c, i) => c === RED && !ends.has(group[i]) && !middles.has(group[i]) && middles.set(group[i], i));
         const result: [Goal, Goal][] = [];
-        for (const x of middles.values()) {
+        for (const x of middleStones(region, s, g.flat())) {
             if (g.length > 1 && g.every(alt => alt.includes(EDGE))) result.push([[[x, EDGE]], g.map(alt => alt.map(t => t === EDGE ? x : t))]);
             g.forEach(([first, ...rest], j) => {
                 if (first === EDGE) return;

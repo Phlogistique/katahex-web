@@ -5,7 +5,7 @@
 
 import { type Card, CARDS, cardById, problemById, PROVEN_OFFLINE } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
-import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, emptyCells, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver, withStone } from './solver.js';
+import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, emptyCells, type Goal, middleStones, type Pattern, type Proof, RED, redGroups, Region, Solver, withStone } from './solver.js';
 import { escapeOf } from './ladders.js';
 import { goalOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
 
@@ -188,6 +188,9 @@ const cover = <T extends { area: number[] }>(threats: T[]): T[] => {
     return chosen;
 };
 
+/** Whether what the player knows connects Red: by a chain, a fork or a split. */
+export const settles = (known: Known) => !!(known.chain || known.fork || known.split);
+
 const areaOf = (known: Known): number[] => known.chain?.carrier
     ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
     ?? known.split!.flatMap(areaOf);
@@ -325,9 +328,9 @@ export class CardEngine {
         if (whole.chain || whole.fork || !splits || goal.length !== 1) return whole;
         for (const [one, other] of this.links2(goal, state)) {
             const a = this.statusOf(one, state, splits - 1);
-            if (!a.chain && !a.fork && !a.split) continue;
+            if (!settles(a)) continue;
             const b = this.statusOf(other, state, splits - 1);
-            if (!b.chain && !b.fork && !b.split) continue;
+            if (!settles(b)) continue;
             const area = new Set(areaOf(a));
             if (areaOf(b).some(i => area.has(i))) continue;
             return { chain: null, mustplay: [], fork: null, split: [a, b] };
@@ -338,13 +341,8 @@ export class CardEngine {
     /** Ways to split a goal in two links, through each red group that is not one of its ends. */
     private links2(goal: Goal, state: Uint8Array): [Goal, Goal][] {
         if (goal.length !== 1) return [];
-        const { region } = this.setup;
         const [[first, ...rest]] = goal;
-        const group = redGroups(region, state);
-        const ends = new Set(goal[0].map(t => group[t === EDGE ? region.edgeNode : t]));
-        const middles = new Map<number, number>();
-        state.forEach((c, i) => c === RED && !ends.has(group[i]) && !middles.has(group[i]) && middles.set(group[i], i));
-        return [...middles.values()].map(x => [[[first, x]], [[x, ...rest]]]);
+        return middleStones(this.setup.region, state, goal[0]).map(x => [[[first, x]], [[x, ...rest]]]);
     }
 
     /**
@@ -379,7 +377,7 @@ export class CardEngine {
         for (const pair of this.links2(this.setup.goal, state)) {
             for (const [one, other] of [pair, [pair[1], pair[0]]]) {
                 const known = this.statusOf(one, state, 1);
-                if (!known.chain && !known.fork && !known.split) continue;
+                if (!settles(known)) continue;
                 const area = areaOf(known).filter(i => state[i] === EMPTY);
                 const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
                 if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
