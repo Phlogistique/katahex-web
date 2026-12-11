@@ -4,7 +4,7 @@
  *   npm run script check-proofs
  */
 import { problemById } from '../src/templates/cards.js';
-import { proofSetupOf, withoutCell } from '../src/templates/engine.js';
+import { proofSetupOf, robustSetupOf, withoutCell } from '../src/templates/engine.js';
 import { BLUE, RED, Solver } from '../src/templates/solver.js';
 import { libraryOf, readProofs } from './proofs.js';
 
@@ -23,6 +23,10 @@ for (const [id, record] of Object.entries(proofs)) {
         const { start } = arrivals[k];
         const without = withoutCell(start, +cell, paths);
         if (!solverOf(k).checkProof(without, BLUE, BLUE, proof)) wrong.push(`cell ${cell}`);
+    }
+    for (const { proof, ...side } of record.robust ?? []) {
+        const { region, start, goal } = robustSetupOf(problemById.get(id)!, side);
+        if (!new Solver(region, goal, library).checkProof(start, BLUE, RED, proof)) wrong.push(`pass-robust ${side.claim}.${side.ladder} row ${side.row}`);
     }
     if (wrong.length) console.log(id, 'does not check:', wrong.join(', '));
     failures += wrong.length;

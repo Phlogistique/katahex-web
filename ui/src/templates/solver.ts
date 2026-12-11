@@ -65,6 +65,9 @@ export interface Ladder { row: number; step: Hex; down: Hex }
  *     empty cell B (`pivot`) and connects B to the edge.
  *   - A ladder escape: its stone (`red`) is the ladder stone, and `grounded` are red stones that
  *     must already touch the edge, through red stones.
+ *   - A ladder creation template, as a link: for each of `ladders`, Red connects its stones to the
+ *     edge if a ladder from the arrowed cell `stone` runs into an escape of its row (see
+ *     `escapeLinks`).
  */
 export type Pattern = {
     id: string;
@@ -77,7 +80,8 @@ export type Pattern = {
     edge: boolean;
     /** Placed like an edge template, at the same distance from the edge, without joining it. */
     nearEdge?: boolean;
-} & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] });
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] }
+    | { kind: 'creation'; ladders: (Ladder & { stone: Hex })[] });
 
 export class Region {
     readonly index = new Map<string, number>();
@@ -148,7 +152,8 @@ export type Instance = {
     edge: boolean;
     /** Placed upside down: its edge is the region's top row. */
     top?: boolean;
-} & ({ kind: 'template' } | { kind: 'pivot'; pivot: number } | { kind: 'escape'; ladder: Ladder; grounded: number[] });
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: number } | { kind: 'escape'; ladder: Ladder; grounded: number[] }
+    | { kind: 'creation'; ladders: (Ladder & { stone: number })[] });
 
 /** A half turn, which takes an edge pattern to the top edge. */
 const halfTurn = (h: Hex): Hex => ({ c: -h.c, r: -h.r });
@@ -193,10 +198,15 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                 else {
                     const origin = move({ c: 0, r: 0 });
                     const vector = (v: Hex) => ({ c: move(v).c - origin.c, r: move(v).r - origin.r });
-                    const grounded = place(pattern.grounded);
-                    if (grounded.includes(undefined)) continue;
-                    const ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
-                    instance = { ...shape, kind: 'escape', ladder, grounded: grounded as number[] };
+                    const turned = (ladder: Ladder) => ({ ...ladder, step: vector(ladder.step), down: vector(ladder.down) });
+                    if (pattern.kind === 'creation') {
+                        const ladders = pattern.ladders.map(ladder => ({ ...turned(ladder), stone: region.at(move(ladder.stone))! }));
+                        instance = { ...shape, kind: 'creation', ladders };
+                    } else {
+                        const grounded = place(pattern.grounded);
+                        if (grounded.includes(undefined)) continue;
+                        instance = { ...shape, kind: 'escape', ladder: turned(pattern.ladder), grounded: grounded as number[] };
+                    }
                 }
                 const id = `${pattern.id}|${top}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
                 if (seen.has(id)) continue;
@@ -275,11 +285,13 @@ interface Link {
     pattern: string;
     /** An OR link's threats, each a move and the cells it needs, with no cell common to all. */
     threats?: number[][];
+    /** A ladder link's creation template, if the ladder starts from one. */
+    creation?: string;
 }
 
 export interface Chain {
     carrier: number[];
-    links: { pattern: string; carrier: number[]; threats?: number[][] }[];
+    links: { pattern: string; carrier: number[]; threats?: number[][]; creation?: string }[];
 }
 
 /** The link `ladder`: the empty cells Red's ladder still needs. */
@@ -411,6 +423,9 @@ const placeLibrary = (region: Region, patterns: Pattern[]) => {
             byCell[i].get(other)!.push(k);
         }
     });
+    /** Ladder creation templates, by the cell each of their ladders starts from. */
+    const creations: { instance: Instance; ladder: Ladder & { stone: number } }[][] = region.hexes.map(() => []);
+    for (const instance of placed) if (instance.kind === 'creation') for (const ladder of instance.ladders) creations[ladder.stone].push({ instance, ladder });
     /** Bitsets of `words` words per instance: the stones it needs, then its carrier. */
     const words = (region.size >> 5) + 1;
     const masks = new Int32Array(instances.length * 2 * words);
@@ -422,6 +437,7 @@ const placeLibrary = (region: Region, patterns: Pattern[]) => {
         instances,
         pivots: placed.filter(i => i.kind === 'pivot'),
         escapes: placed.filter(i => i.kind === 'escape'),
+        creations,
         byStone,
         byCell: byCell.map(map => [...map].map(([other, ks]) => ({ other, ks }))),
         words,
@@ -718,6 +734,12 @@ export class Solver {
      * A ladder joins its stone's group to the edge if the ladder runs, through empty cells, into
      * an escape: see ladders.ts for why. Each column the ladder crosses needs its cells on the
      * ladder's row and below, and the ladder stone needs L_k.
+     *
+     * The ladder may also start from the arrowed cell of a ladder creation template T whose
+     * ladder is pass-robust (see `robustSetupOf` in engine.ts): T + n + P then joins T's stones to
+     * the edge. Red plays T's strategy and treats a Blue move outside T as a pass: with no pass, T
+     * ends in a ladder with the columns and the escape intact, which the escape connects; after
+     * one, T ends connected. T's cells may meet the escape and the columns only on the ladder's.
      */
     private escapeLinks(state: Uint8Array, group: Int32Array): Link[] {
         const result: Link[] = [];
@@ -737,6 +759,17 @@ export class Solver {
             for (let m = 0; ; m++) {
                 const [stone] = column(m, 0);
                 if (stone === -1 || state[stone] === BLUE) break;
+                for (const { instance, ladder } of this.library.creations[stone]) {
+                    if (ladder.row !== row || ladder.step.c !== step.c || ladder.step.r !== step.r || !instance.top !== !escape.top) continue;
+                    if ([...instance.red, ...instance.helpers].some(i => state[i] !== RED)) continue;
+                    const ladderCells = [...column(m, 0), ...L_K[row].flatMap((count, b) => column(m + b, row - count))];
+                    if ([...instance.red, ...instance.helpers, ...instance.carrier].some(i => !ladderCells.includes(i) && cells.includes(i))) continue;
+                    const all = [...cells, ...ladderCells, ...instance.carrier];
+                    const groups = new Set([...instance.red.map(i => group[i]), side]);
+                    if (groups.size > 1 && all.every(i => i !== -1 && state[i] !== BLUE)) {
+                        result.push({ groups: [...groups], carrier: [...new Set(all.filter(i => state[i] === EMPTY))], pattern: escape.pattern, creation: instance.pattern });
+                    }
+                }
                 if (state[stone] === EMPTY) {
                     cells.push(...column(m, 0));
                     continue;
@@ -819,7 +852,7 @@ export class Solver {
     private chainOf(found: ReturnType<Solver['chainPath']>): Chain | null {
         return found && {
             carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
-            links: [...found.path.map(({ pattern, carrier, threats }) => ({ pattern, carrier, threats })), ...ladderLinks(found.open)],
+            links: [...found.path.map(({ pattern, carrier, threats, creation }) => ({ pattern, carrier, threats, creation })), ...ladderLinks(found.open)],
         };
     }
 

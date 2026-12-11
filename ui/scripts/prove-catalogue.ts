@@ -15,7 +15,11 @@
  *     results are saved after each template, so a run that stops can resume.
  *   - src/templates/data/proofs/<id>.json: for each proven template, Red's moves that win (validity),
  *     and for each empty cell, Blue's moves that win once Blue owns it (minimality); a red stone
- *     that is not a terminal is removed instead. scripts/check-proofs.ts checks them.
+ *     that is not a terminal is removed instead. For a ladder creation template, also Red's moves
+ *     that win with each of its ladders on each row, pass-robust (`robustSetupOf` in engine.ts).
+ *     scripts/check-proofs.ts checks them.
+ *   - src/templates/data/creations.json: those pass-robust ladders, which make the template a
+ *     lemma.
  * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json: every
  * position there takes the solver too long. Run from ui/ (it takes about an hour):
  *   npm run script prove-catalogue
@@ -26,9 +30,10 @@
 import { mkdirSync, rmSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
 import { type Card, cardOf, CARDS, type Entry, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from '../src/templates/cards.js';
-import { BUDGET, lemmaOf, proofSetupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
+import { BUDGET, lemmaWith, proofSetupOf, robustSetupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import { escapeOf } from '../src/templates/ladders.js';
 import { BLUE, EMPTY, type Goal, type Pattern, RED, Solver } from '../src/templates/solver.js';
+import { positionOf } from '../src/templates/template.js';
 import { PROOFS, readProofs } from './proofs.js';
 
 const MAX_EMPTY = 40;
@@ -52,7 +57,7 @@ const proofs: Record<string, TemplateProofs> = resumed ? readProofs() : {};
 if (!resumed) rmSync(PROOFS, { recursive: true, force: true });
 mkdirSync(PROOFS, { recursive: true });
 const lemmas: { size: number; id: string; pattern: Pattern }[] = resumed
-    ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaOf(card)! })).filter(l => l.pattern)
+    ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaWith(card, proofs[card.id].robust ?? [])! })).filter(l => l.pattern)
     : [];
 // Saved after each proof, so that an interrupted run can go on with --after.
 const save = (id: string) => {
@@ -60,6 +65,9 @@ const save = (id: string) => {
     const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
     writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
     writeFileSync('src/templates/data/proved-offline.json', list(offline));
+    const robust = entries.filter(entry => proofs[entry.id]?.robust?.length)
+        .map(entry => [entry.id, proofs[entry.id].robust!.map(({ claim, ladder, row }) => ({ claim, ladder, row }))]);
+    writeFileSync('src/templates/data/creations.json', `${JSON.stringify(Object.fromEntries(robust))}\n`);
 };
 const start = after ? candidates.findIndex(({ card }) => card.id === after) + 1 : 0;
 for (const { card, size } of candidates.slice(start).filter(({ card }) => !added || added.includes(card.id))) {
@@ -115,8 +123,17 @@ for (const { card, size } of candidates.slice(start).filter(({ card }) => !added
         if (!(i in record.minimal)) (undecided ? record.undecided : record.spare).push(i);
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);
+    // Each ladder of each claim, on each of its rows.
+    const sides = card.claims.flatMap((_, claim) => positionOf(card, claim).ladders.flatMap(({ cells }, ladder) =>
+        [...new Set(cells.map(h => h.r))].filter(row => row >= 2 && row <= 5).map(row => ({ claim, ladder, row }))));
+    for (const side of sides) {
+        const { region, start, goal } = robustSetupOf(card, side);
+        const solver = new Solver(region, goal, library.map(l => l.pattern));
+        if (goal.length > 1 && solver.tryRedWins(start, BLUE, MINIMALITY_BUDGET)) (record.robust ??= []).push({ ...side, proof: solver.proofOf(start, BLUE) });
+    }
+    if (sides.length) console.log('  pass-robust', record.robust?.map(({ claim, ladder, row }) => `${claim}.${ladder} row ${row}`));
     proofs[card.id] = record;
     save(card.id);
-    const pattern = lemmaOf(card);
+    const pattern = lemmaWith(card, record.robust ?? []);
     if (pattern) lemmas.push({ size, id: card.id, pattern });
 }

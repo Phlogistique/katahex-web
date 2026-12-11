@@ -1,1 +1,1 @@
-{"library":["edge-ii","bridge","seymour-f-2","pivot-ii"],"valid":{},"minimal":{},"spare":[],"undecided":[]}
+{"library":["edge-ii","bridge","ladder-creation-template-2nd-row-a","ladder-creation-template-2nd-row-b","seymour-f-2","ladder-escape-2nd-row-2","ladder-escape-2nd-row-1","pivot-ii","ladder-escape-2nd-row-13"],"valid":{},"minimal":{},"spare":[],"undecided":[],"robust":[{"claim":0,"ladder":0,"row":2,"proof":{}},{"claim":0,"ladder":1,"row":2,"proof":{}}]}

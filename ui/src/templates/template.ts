@@ -122,14 +122,14 @@ const ladderPattern = (row: number): Hex[] => {
  * Red's goal alternatives that end in a ladder on one side: `stones` joined to a ladder stone, with
  * Blue to move and the cells of L_k under it not Blue's. The ladder stone stands on an arrowed cell
  * of row k, or just before one, with that cell and the arrowed cells below it not Blue's either
- * (the diagrams marked (a) are L_k, followed by an empty column).
+ * (the diagrams marked (a) are L_k, followed by an empty column). `row`: only ladders on that row.
  */
-const ladderGoals = (region: Region, cells: Hex[], arrow: string, stones: number[]): Goal => {
+const ladderGoals = (region: Region, cells: Hex[], arrow: string, stones: number[], row?: number): Goal => {
     const turn = arrow === '→' ? (h: Hex) => h : mirror;
     const at = (h: Hex, d: Hex) => ({ c: h.c + turn(d).c, r: h.r + turn(d).r });
     const inside = (hexes: Hex[]) => hexes.every(h => region.at(h) !== undefined);
     const goal: Goal = [];
-    for (const a of cells.filter(h => h.r >= 2 && h.r <= 5)) {
+    for (const a of cells.filter(h => row === undefined ? h.r >= 2 && h.r <= 5 : h.r === row)) {
         const pattern = ladderPattern(a.r);
         const column = Array.from({ length: a.r }, (_, d) => at(a, { c: d, r: -d }));
         for (const [stone, ahead] of [[a, []], [at(a, { c: -1, r: 0 }), column]] as [Hex, Hex[]][]) {
@@ -160,15 +160,15 @@ const bothGoals = (region: Region, stones: number[], sides: Goal[]): Goal => {
 /**
  * What Red has to connect, as the solver's goal over a region of the position. A pivot's cell
  * will do instead; in a ladder creation template a ladder will (see `ladderGoals`), or both
- * ladders (see `bothGoals`).
+ * ladders (see `bothGoals`). `row`: only ladders on that row.
  */
-export const goalOf = (position: Position, region: Region): Goal => {
+export const goalOf = (position: Position, region: Region, row?: number): Goal => {
     const terminals = position.terminals.map(h => region.at(h)!);
     if (!position.edge) return [terminals];
     if (position.pivot) return [[...terminals, EDGE], [region.at(position.pivot)!, EDGE]];
     const { ladders } = position;
     if (!ladders.length) return [[...terminals, EDGE]];
-    const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(region, cells, arrow, terminals);
+    const ladderGoal = ({ cells, arrow }: { cells: Hex[]; arrow: string }) => ladderGoals(region, cells, arrow, terminals, row);
     const goal = [[...terminals, EDGE], ...ladders.length > 1 ? bothGoals(region, terminals, ladders.map(ladderGoal)) : ladderGoal(ladders[0])];
     return [...new Map(goal.map(alternative => [[...alternative].sort((a, b) => a - b).join(), alternative])).values()];
 };

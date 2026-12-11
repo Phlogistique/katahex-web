@@ -20,6 +20,8 @@ export interface ProofLink {
     carrier: string[];
     move?: string;
     threats?: string[][];
+    /** A ladder link's creation template, if the ladder starts from one. */
+    creation?: string;
 }
 
 /**
@@ -116,8 +118,8 @@ export const staticProof = (n: number, moves: string[], player: 'red' | 'blue') 
         }
         // Move k is Red's if k is even.
         const links = proof(solver, s, empties, k % 2 === (blue ? 1 : 0));
-        return links && links.map(({ pattern, carrier, move, threats }) => ({
-            pattern, carrier: names(carrier),
+        return links && links.map(({ pattern, carrier, move, threats, creation }) => ({
+            pattern, carrier: names(carrier), ...creation ? { creation } : {},
             ...move === undefined ? {} : { move: names([move])[0] },
             ...threats ? { threats: threats.map(names) } : {},
         }));

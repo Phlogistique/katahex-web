@@ -14,7 +14,8 @@
  * this way by the winner (or, after a loss on time, by the loser), the script goes back over the
  * positions after the winner's moves, and the final one, to the first of the last run of positions
  * won this way. There the proof is the winner's chain, or threats the loser cannot all stop. It
- * counts the links of the proof there, and the ladder L_k of each ladder link.
+ * counts the links of the proof there, the ladder L_k of each ladder link, and the ladder creation
+ * template it starts from, if any.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
@@ -62,7 +63,7 @@ const firstWin = (game: Game, player: 'red' | 'blue'): Line | null => {
     return {
         id: game.id, outcome: game.outcome, before: moves.length - k, player,
         hexplorer: `${game.boardsize}c1,${hash(moves.slice(0, k))}${k < moves.length ? `,${hash(moves.slice(k))}` : ''}`,
-        patterns: [...new Set(links.map(link => link.pattern))],
+        patterns: [...new Set(links.flatMap(link => link.creation ? [link.pattern, link.creation] : [link.pattern]))],
     };
 };
 

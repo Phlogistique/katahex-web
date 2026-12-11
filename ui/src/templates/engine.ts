@@ -4,7 +4,8 @@
  */
 
 import { type Card, CARDS, cardById, problemById, PROVEN_OFFLINE } from './cards.js';
-import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, placements } from './geometry.js';
+import creations from './data/creations.json';
+import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, mirror, placements } from './geometry.js';
 import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, emptyCells, type Goal, middleStones, type Pattern, type Proof, RED, redGroups, Region, Solver, withStone } from './solver.js';
 import { escapeOf } from './ladders.js';
 import { goalOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
@@ -75,16 +76,48 @@ let ladders: Map<string, string> | undefined;
 /** A ladder into an escape is also Selinger's ladder L_k of the escape's row, the catalogue's `ladder-row-k`. */
 export const ladderOf = (id: string) => (ladders ??= new Map(allPatterns().flatMap(p => p.kind === 'escape' ? [[p.id, `ladder-row-${p.ladder.row}`]] : []))).get(id);
 
+/** One ladder of a ladder creation template's claims, on one row. */
+export interface CreationSide { claim: number; ladder: number; row: number }
+
 /**
  * A card as a pattern for the chain finder, from its first claim, if it is a pivot, a ladder
- * escape or a template that connects its stones, not stones joined outside it.
+ * escape or a template that connects its stones, not stones joined outside it. A ladder creation
+ * template is one through its `sides`, those proven pass-robust (data/creations.json).
  */
-export const lemmaOf = (card: Card): Pattern | null => {
+export const lemmaOf = (card: Card): Pattern | null => lemmaWith(card, (creations as Record<string, CreationSide[]>)[card.id] ?? []);
+export const lemmaWith = (card: Card, sides: CreationSide[]): Pattern | null => {
     const escape = escapeOf(card);
     if (escape) return escape.pattern;
     const position = positionOf(card);
     if (card.kind === 'pivot') return patternOf(card.id, position);
-    return card.kind === 'template' && position.joined.every(group => group.length < 2) && !position.ladders.length ? patternOf(card.id, position) : null;
+    if (card.kind !== 'template' || position.joined.some(group => group.length > 1)) return null;
+    if (!position.ladders.length) return patternOf(card.id, position);
+    if (!sides.length) return null;
+    const { id, red, helpers, carrier, edge } = patternOf(card.id, position);
+    const ladders = sides.map(({ claim, ladder, row }) => {
+        const { arrow, cells } = positionOf(card, claim).ladders[ladder];
+        const turn = arrow === '→' ? (h: Hex) => h : mirror;
+        return { row, stone: cells.find(h => h.r === row)!, step: turn({ c: -1, r: 0 }), down: turn({ c: 1, r: -1 }) };
+    });
+    return { id, red, helpers, carrier, edge, kind: 'creation', ladders };
+};
+
+/** A cell next to no other, where Blue passes: see `robustSetupOf`. */
+const PASS: Hex = { c: 1000, r: 1000 };
+
+/**
+ * The position that checks one ladder of a ladder creation template pass-robust on one row: the
+ * claim with that ladder alone, on that row alone, and a cell PASS that every ladder alternative
+ * needs clear. Blue playing PASS stands for Blue playing outside the template, after which Red
+ * must connect. If Red wins, the template followed by any number of empty columns and an escape
+ * of that row connects (see `Solver.escapeLinks`); one PASS is enough, since Blue's later moves
+ * outside are passes, which never help Blue to cut.
+ */
+export const robustSetupOf = (card: Card, { claim, ladder, row }: CreationSide): Setup => {
+    const { position, start } = setupOf(card, claim);
+    const region = new Region([...position.region, PASS], true, position.joined);
+    const [connect, ...ladders] = goalOf({ ...position, ladders: [position.ladders[ladder]] }, region, row);
+    return { position, region, start: Uint8Array.of(...start, EMPTY), goal: [connect, ...ladders.map(a => [...a, clear(region.size - 1)])] };
 };
 
 /**
@@ -124,6 +157,8 @@ export interface TemplateProofs {
     spare: number[];
     /** Cells the solver could not settle within its budget. */
     undecided: number[];
+    /** For a ladder creation template: its pass-robust ladders (`robustSetupOf`), with Red's proofs. */
+    robust?: (CreationSide & { proof: Proof })[];
 }
 
 export interface Known {

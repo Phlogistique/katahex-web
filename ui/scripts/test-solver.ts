@@ -185,6 +185,42 @@ for (const escape of escapes) {
 }
 console.log(`ladders: ${laddered} positions joined by a ladder link`);
 
+// The same from the arrowed cell of a ladder creation template, 0 to 2 columns before the escape.
+let created = 0;
+for (const escape of escapes) for (const creation of library) {
+    if (creation.kind !== 'creation') continue;
+    const { row, step, down } = escape.pattern.ladder;
+    const anchor = escape.pattern.red[0];
+    for (const ladder of creation.ladders.filter(l => l.row === row && l.step.c === step.c && l.step.r === step.r)) for (let m = 0; m <= 2; m++) {
+        const at = add(anchor, m, step);
+        const move = (h: Hex) => ({ c: h.c + at.c - ladder.stone.c, r: h.r + at.r - ladder.stone.r });
+        const red = [...creation.red, ...creation.helpers ?? []].map(move);
+        const empty = [...creation.carrier.map(move), ...Array.from({ length: m * row }, (_, k) => add(add(anchor, Math.floor(k / row), step), k % row, down))];
+        for (let b = 1; b <= row - 2; b++) for (let d = 2; d < row; d++) empty.push(add(add(at, b, step), d, down));
+        const hexes = [...escape.region.hexes, ...[...red, ...empty].filter(h => escape.region.at(h) === undefined)];
+        const region = new Region([...new Map(hexes.map(h => [`${h.c},${h.r}`, h])).values()], true);
+        const start = new Uint8Array(region.size);
+        start.set(escape.arrivals[0].start);
+        start[region.at(anchor)!] = EMPTY;
+        if ([...red, ...empty].some(h => start[region.at(h)!] !== EMPTY)) continue;
+        for (const h of red) start[region.at(h)!] = RED;
+        const solver = new Solver(region, [[...creation.red.map(h => region.at(move(h))!), EDGE]], library);
+        const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+        for (let trial = 0; trial < 6; trial++) {
+            const s = start.slice();
+            const order = [...empties].sort(() => random() - 0.5);
+            for (const i of order.slice(0, Math.max(empties.length - MAX_EMPTY - 2, Math.floor(random() * 4)))) s[i] = random() < 0.4 ? RED : BLUE;
+            if (solver.connected(s) || !solver.chain(s)?.links.some(link => link.creation === creation.id)) continue;
+            created++;
+            if (!minimax(solver, s, BLUE, new Map())) {
+                failures++;
+                console.log(`ladders: ${creation.id} into ${escape.pattern.id}, ${m} columns ${s.join('')}: a creation link joins a position Blue wins`);
+            }
+        }
+    }
+}
+console.log(`ladders: ${created} positions joined by a ladder from a creation template`);
+
 // The engine replaces a lemma by a more general one in the shared list: a solver that already
 // placed the old list sees the new one.
 const strip = new Region([{ c: 0, r: 3 }, { c: 1, r: 3 }, { c: 2, r: 3 }, { c: 1, r: 4 }], false);
