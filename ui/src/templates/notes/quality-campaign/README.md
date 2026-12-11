@@ -151,13 +151,14 @@ point to the judges' scratch scripts, which are not kept.
   templates and pivots; about half are still easy, since the solver gives one chain per threat
   and another chain may avoid the intrusion. This is the first step of "drill only the hard
   intrusions" above.
-- **A line ends when no Blue move stops all of Red's known threats.** The owner's rule: a
+- **A line ending on any fork of known threats was tried and withdrawn.** The owner's rule: a
   position where Red has an answer that connects by known templates, or by a fork whose templates
-  do not overlap, is not hard. The measure's naive player N1 already used it, the trainer did
-  not: it ended a line only on a fork of two cells that each touch both ends. `settled` now ends
-  it when no empty cell is in every threat's area, and shows the fewest threats that need no
-  common cell. Simulated with the solver's answers, the trainer's questions on 10 cards went from
-  136 to 64 (pivoting template 4th row second: 86 to 22, first: 29 to 21). The owner's second
+  do not overlap, is not hard. The measure's naive player N1 uses it. Commit 558f1a2 made the
+  trainer end a line when no empty cell is in every known threat's area: simulated with the
+  solver's answers, the questions on 10 cards went from 136 to 64 (pivoting template 4th row
+  second: 86 to 22, first: 29 to 21). The owner then said this skips too much, above all a fork
+  between two lines of templates, and that the trainer should only skip a Blue move after which Red
+  connects by a stone that adds no template or fork to the chain already there. The owner's second
   rule, a Red answer forced because Blue's static cuts leave a single cell, changes little: on
   pivoting template 4th row first, the measure goes from 42 to 34 answers to memorise with depth
   5 either way, and 1 trainer question in 21 is forced; Blue's static cuts usually leave 5 to 15
