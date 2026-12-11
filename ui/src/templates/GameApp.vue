@@ -105,7 +105,7 @@ const colour = (player?: string) => player === 'red' ? 'Red' : 'Blue';
                 After {{ shown.k }} moves<template v-if="shown.swapped">, Blue having swapped at move 2</template>,
                 {{ shown.k % 2 ? 'Blue' : 'Red' }} to move. The last move is ringed.
             </p>
-            <HexBoard :hexes="drawn.hexes" :look="lookChain(drawn.cellOf)" :edge="true" :sides="drawn.sides" @tap="() => {}" />
+            <HexBoard :hexes="drawn.hexes" :look="lookChain(drawn.cellOf)" :edge="true" :sides="drawn.sides" />
             <ProofLinks :player="colour(shown.line.player)" :chain="shown.chain" :threats="shown.threats" :board="threatBoard" :strong="uses">
                 {{ shown.k % 2 ? 'Blue' : 'Red' }} cannot stop them all.</ProofLinks>
             <p>

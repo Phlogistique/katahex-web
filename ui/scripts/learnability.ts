@@ -36,7 +36,7 @@ class OutOfWork extends Error {}
 const hash = (text: string) => createHash('sha1').update(text).digest('hex').slice(0, 12);
 
 const analyse = (card: Card, arrival: number, known: Card[], out: any) => {
-    const engine = new CardEngine(card, known.map(c => c.id), undefined, { lemmas: [], patterns: [] }, arrival);
+    const engine = new CardEngine(card, known.map(c => c.id), { arrival });
     const full = (engine as any).full as Solver;
     const { region, goal, start } = engine.setup;
     const patterns = known.map(lemmaOf).filter((p): p is Pattern => p !== null);

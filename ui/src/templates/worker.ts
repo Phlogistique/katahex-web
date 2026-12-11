@@ -6,7 +6,7 @@
 import { cardById } from './cards.js';
 import { CardEngine, drawingWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
-import { BLUE, EMPTY, type Goal, RED } from './solver.js';
+import { BLUE, EMPTY, type Goal } from './solver.js';
 
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved during this session, by card. */
@@ -33,12 +33,9 @@ interface Answers {
 let answers: Answers | undefined;
 
 const judgeNext = (job: Answers) => {
-    const cell = job.cells[job.done++];
-    const s = job.state.slice();
-    s[cell] = RED;
-    const result = job.engine.redWins(s, BLUE);
-    if (result === true) job.wins.push(cell);
-    if (result === undefined) job.unknown.push(cell);
+    const { wins, unknown } = job.engine.redAnswers(job.state, [job.cells[job.done++]]);
+    job.wins.push(...wins);
+    job.unknown.push(...unknown);
     if (job.done === job.cells.length) {
         job.waiting.forEach(resolve => resolve({ wins: job.wins, unknown: job.unknown }));
         job.waiting = [];
@@ -70,7 +67,7 @@ const startAnswers = (state: Uint8Array): Answers => {
 const engine = (cardId: string, known: string[], arrival: number, fluent: string[], link?: Goal) => {
     const key = `${cardId}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
     if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
-    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, link, books.get(cardId), arrival));
+    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, { link, book: books.get(cardId), arrival }));
     const result = engines.get(key)!;
     result.fluent = new Set(fluent);
     return result;

@@ -209,8 +209,11 @@ export class CardEngine {
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
     private anyStone?: Solver;
 
-    /** `link`: a goal in place of the card's, for one link of a split. */
-    constructor(readonly card: Card, knownIds: string[], link?: Goal, readonly book: LemmaBook = { lemmas: [], patterns: [] }, arrival = 0) {
+    readonly book: LemmaBook;
+
+    /** `link`: a goal in place of the card's, for one link of a split. `arrival`: see `defenceSetupOf`. */
+    constructor(readonly card: Card, knownIds: string[], { link, book = { lemmas: [], patterns: [] }, arrival = 0 }: { link?: Goal; book?: LemmaBook; arrival?: number } = {}) {
+        this.book = book;
         const setup = defenceSetupOf(card, arrival);
         this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
@@ -236,11 +239,10 @@ export class CardEngine {
         return this.full.tryRedWins(state, toMove, BUDGET);
     }
 
-    /** Red's moves that win, and those the solver could not decide. */
-    redAnswers(state: Uint8Array): { wins: number[]; unknown: number[] } {
+    /** Red's moves among `cells` that win, and those the solver could not decide. */
+    redAnswers(state: Uint8Array, cells = [...state.keys()].filter(i => state[i] === EMPTY)): { wins: number[]; unknown: number[] } {
         const wins: number[] = [], unknown: number[] = [];
-        for (let i = 0; i < state.length; i++) {
-            if (state[i] !== EMPTY) continue;
+        for (const i of cells) {
             const s = state.slice();
             s[i] = RED;
             const result = this.redWins(s, BLUE);

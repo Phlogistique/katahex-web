@@ -25,7 +25,7 @@ let stopped = 0;
 
 /** The alternatives of each first intrusion of one defence position, null where the player cannot answer. */
 const alternativesOf = (card: Card, arrival: number): (string[][] | null)[] => {
-    const engine = new CardEngine(card, [], undefined, undefined, arrival);
+    const engine = new CardEngine(card, [], { arrival });
     const full = (engine as any).full as Solver;
     const { region, goal, start } = engine.setup;
     const child = (s: Uint8Array, m: number, c: number) => { const t = s.slice(); t[m] = c; full.fillDead(t); return t; };
