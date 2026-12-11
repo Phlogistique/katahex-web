@@ -13,7 +13,7 @@ import { ladderOf } from './engine.js';
 import { type Hex } from './geometry.js';
 import ProofLinks from './ProofLinks.vue';
 import { COLOURS, nameOf } from './proofLegend.js';
-import { type ProofLink, staticProof } from './staticWin.js';
+import { cellName, type ProofLink, replay, staticProof } from './staticWin.js';
 
 const props = defineProps<{ pattern: string; game?: string }>();
 
@@ -32,18 +32,11 @@ const show = (id?: string) => {
     history.replaceState(null, '', `#game/${props.pattern}/${line.id}`);
     const { size: n, moves, cursorMoveCount } = parseHexworldString(line.hexplorer!);
     const k = cursorMoveCount ?? moves.length;
-    const stones = new Map<string, 'red' | 'blue'>();
-    let last: string | undefined;
-    moves.slice(0, k).forEach((move, i) => {
-        if (move === 'swap-pieces') {
-            // Red's first stone becomes Blue's, mirrored across the long diagonal.
-            const [[cell]] = stones;
-            stones.delete(cell);
-            const [, letters, row] = /^([a-z]+)(\d+)$/.exec(cell)!;
-            last = cellName(Number(row), column(letters));
-            stones.set(last, 'blue');
-        } else if (move !== 'pass') stones.set(last = move, i % 2 ? 'blue' : 'red');
-    });
+    const { owner, time } = replay(n, moves.slice(0, k));
+    // In the order they were played: the last one is ringed.
+    const filled = [...owner.keys()].filter(c => owner[c]).sort((a, b) => time[a] - time[b]);
+    const stones = new Map(filled.map(c => [cellName(c % n + 1, Math.floor(c / n) + 1), owner[c] === 1 ? 'red' : 'blue'] as const));
+    const last = [...stones.keys()].at(-1);
     const links = staticProof(n, moves, line.player!)(k)!;
     const threats = new Map<string, ProofLink[]>();
     for (const link of links) if (link.move) threats.set(link.move, [...threats.get(link.move) ?? [], link]);
@@ -59,13 +52,6 @@ fetch(new URL('./data/static-wins-humans-games.jsonl', import.meta.url))
         using = text.split('\n').filter(Boolean).map(t => JSON.parse(t) as Line).filter(l => l.patterns?.some(uses));
         show(props.game);
     });
-
-const column = (letters: string) => [...letters].reduce((value, letter) => value * 26 + letter.charCodeAt(0) - 96, 0);
-const cellName = (x: number, y: number) => {
-    let letters = '';
-    for (let c = x; c > 0; c = Math.floor((c - 1) / 26)) letters = String.fromCharCode(97 + (c - 1) % 26) + letters;
-    return `${letters}${y}`;
-};
 
 /** The board as PlayHex shows it, Red's rows 1 and n at the top and bottom: x + y, n - y + 1 in the trainer's coordinates. */
 const board = (n: number) => {

@@ -40,24 +40,27 @@ const boardOf = (n: number) => {
     return boards.get(n)!;
 };
 
-const column = (letters: string) => [...letters].reduce((value, letter) => value * 26 + letter.charCodeAt(0) - 96, 0);
-
-const name = (x: number, y: number) => {
+/** PlayHex's cell names: column letters from a, then the row from 1. */
+export const column = (letters: string) => [...letters].reduce((value, letter) => value * 26 + letter.charCodeAt(0) - 96, 0);
+export const cellName = (x: number, y: number) => {
     let letters = '';
     for (let c = x; c > 0; c = Math.floor((c - 1) / 26)) letters = String.fromCharCode(97 + (c - 1) % 26) + letters;
     return `${letters}${y}`;
 };
 
-/** The board after each number of moves: who owns each cell (1 Red, 2 Blue), and from which move on. */
-const replay = (n: number, moves: string[]) => {
+export const NEVER = 1 << 30;
+
+/** For each cell (x + y * n, from 0): who owns it after the moves (1 Red, 2 Blue), and the move that filled it, NEVER if none. */
+export const replay = (n: number, moves: string[]) => {
     const owner = new Uint8Array(n * n);
-    const time = new Int32Array(n * n);
+    const time = new Int32Array(n * n).fill(NEVER);
     moves.forEach((move, i) => {
         if (move === 'swap-pieces') {
             // Red's first stone becomes Blue's, mirrored across the long diagonal.
             const cell = owner.findIndex(o => o !== 0);
             const [x, y] = [cell % n, Math.floor(cell / n)];
             owner[cell] = 0;
+            time[cell] = NEVER;
             owner[y + x * n] = 2;
             time[y + x * n] = i;
             return;
@@ -101,7 +104,7 @@ export const staticProof = (n: number, moves: string[], player: 'red' | 'blue') 
     const { solver, cell } = boardOf(n);
     const blue = player === 'blue';
     const names = (cells: number[]) => cells.filter(i => i < n * n)
-        .map(i => blue ? name(Math.floor(i / n) + 1, i % n + 1) : name(i % n + 1, Math.floor(i / n) + 1));
+        .map(i => blue ? cellName(Math.floor(i / n) + 1, i % n + 1) : cellName(i % n + 1, Math.floor(i / n) + 1));
     const s = new Uint8Array(solver.region.size).fill(RED);
     return (k: number): ProofLink[] | null => {
         const empties: number[] = [];

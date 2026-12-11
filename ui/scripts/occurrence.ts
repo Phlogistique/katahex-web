@@ -26,9 +26,9 @@ import { gunzipSync } from 'zlib';
 import { type Card, problemById } from '../src/templates/cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from '../src/templates/geometry.js';
 import { escapeOf } from '../src/templates/ladders.js';
+import { NEVER, replay as replayMoves } from '../src/templates/staticWin.js';
 import { positionOf } from '../src/templates/template.js';
 
-const NEVER = 1 << 30;
 const OWN = 1;
 const OPPONENT = 2;
 
@@ -101,33 +101,9 @@ interface Game {
     playerBlueType: string;
 }
 
-const column = (letters: string) => [...letters].reduce((value, letter) => value * 26 + letter.charCodeAt(0) - 96, 0);
-
-/** For each cell (x + y * n, from 0), the move that filled it and who owns it: 1 Red, 2 Blue. */
 const replay = (game: Game) => {
-    const n = game.boardsize;
-    const time = new Int32Array(n * n).fill(NEVER);
-    const owner = new Uint8Array(n * n);
     const moves = game.moves.split(' ');
-    moves.forEach((move, i) => {
-        if (move === 'swap-pieces') {
-            // Red's first stone becomes Blue's, mirrored across the long diagonal.
-            const cell = owner.findIndex(o => o !== 0);
-            const x = cell % n;
-            const y = Math.floor(cell / n);
-            owner[cell] = 0;
-            time[cell] = NEVER;
-            owner[y + x * n] = 2;
-            time[y + x * n] = i;
-            return;
-        }
-        const match = /^([a-z]+)(\d+)$/.exec(move);
-        if (!match) return;
-        const cell = column(match[1]) - 1 + (Number(match[2]) - 1) * n;
-        time[cell] = i;
-        owner[cell] = i % 2 ? 2 : 1;
-    });
-    return { n, time, owner, length: moves.length };
+    return { n: game.boardsize, length: moves.length, ...replayMoves(game.boardsize, moves) };
 };
 
 /**
