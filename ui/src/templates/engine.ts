@@ -71,6 +71,10 @@ let full: Pattern[] | undefined;
 /** What the full solver knows: templates proven only offline have no card, but are lemmas too. */
 export const allPatterns = () => full ??= patternsOf([...CARDS, ...[...PROVEN_OFFLINE].map(id => problemById.get(id)!)]);
 
+let ladders: Map<string, string> | undefined;
+/** A ladder into an escape is also Selinger's ladder L_k of the escape's row, the catalogue's `ladder-row-k`. */
+export const ladderOf = (id: string) => (ladders ??= new Map(allPatterns().flatMap(p => p.kind === 'escape' ? [[p.id, `ladder-row-${p.ladder.row}`]] : []))).get(id);
+
 /**
  * A card as a pattern for the chain finder, from its first claim, if it is a pivot, a ladder
  * escape or a template that connects its stones, not stones joined outside it.
