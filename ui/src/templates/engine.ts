@@ -619,6 +619,28 @@ export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact 
     });
 };
 
+/** Another ladder escape of the card's row that the drawing shows, its + cells on the card's, its other cells all drawn; none if the drawing is the card's. */
+export const otherEscape = (card: Card, stones: Hex[], carrier: Hex[]) => {
+    const drawn = new Set(carrier.map(hexKey));
+    const placed = new Set(stones.map(hexKey));
+    const plusOf = (other: Card) => {
+        const position = positionOf(other);
+        const plus = position.region.filter(h => position.labels.get(hexKey(h)) === '+');
+        return { position, plus, low: plus.reduce((a, h) => h.r < a.r ? h : a) };
+    };
+    const mine = plusOf(card);
+    const found = [card, ...CARDS].find(other => {
+        if (other.kind !== 'escape') return false;
+        const { position, plus, low } = plusOf(other);
+        if (plus.length !== mine.plus.length) return false;
+        const at = (h: Hex) => hexKey({ c: h.c + mine.low.c - low.c, r: h.r + mine.low.r - low.r });
+        const red = new Set(position.red.map(at));
+        return red.size === placed.size && [...red].every(k => placed.has(k))
+            && position.region.every(h => red.has(at(h)) || drawn.has(at(h)) || position.labels.has(hexKey(h)));
+    });
+    return found === card ? undefined : found;
+};
+
 /**
  * Whether Red, Blue to move, connects a drawing's stones in its cells, with the card's Blue
  * stones and arrowed cells: the two sides its arrows mark, or else every stone.

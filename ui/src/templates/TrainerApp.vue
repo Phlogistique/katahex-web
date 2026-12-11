@@ -11,7 +11,7 @@ import { type Card, CARDS, cardById, CATEGORY_ORDER, goalText } from './cards.js
 import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { defenceSetupOf, drawingMatches, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
+import { defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
 import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
@@ -831,6 +831,11 @@ const checkDrawing = async () => {
     // Only the stones exercise asks for marks; elsewhere the stones are given with theirs, or the template has none.
     const side = (s: Drawn) => cells.filter(([, v]) => v === s).map(([k]) => parse(k));
     const marks = t.kind === 'stones' ? { up: side('up'), down: side('down') } : undefined;
+    const escape = t.kind === 'stones' && t.card.kind === 'escape' ? otherEscape(t.card, stones, carrier) : undefined;
+    if (escape) {
+        message.value = `That is ${escape.name}, a valid escape too, but not ${t.card.name}. Try again.`;
+        return;
+    }
     if (t.kind !== 'draw' && t.card.kind !== 'template') return checkCarrier(took);
     if (drawingMatches(t.card, stones, carrier, true, marks)) {
         message.value = 'Correct.';
