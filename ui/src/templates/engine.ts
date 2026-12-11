@@ -131,8 +131,8 @@ export interface Known {
      */
     mustplay: number[];
     /**
-     * Once the player knows forks of direct connections: two cells that each connect Red at
-     * once, so Blue cannot stop both. Forks of threats that need templates are left to the player.
+     * Cells that each connect Red at once by adding only fluent links, with no cell that Blue could
+     * play to stop them all.
      */
     fork: { move: number; chain: Chain }[] | null;
     /**
@@ -171,6 +171,19 @@ const isStep = (step: Omit<Lemma, 'number'>, lemma: Omit<Lemma, 'number'>): bool
         && lemma.stones.every(i => step.stones.includes(i)) && step.carrier.every(i => cells.has(i));
 };
 
+/** Enough of these threats, smallest first, that the cells they all need are those every one needs. */
+const cover = <T extends { area: number[] }>(threats: T[]): T[] => {
+    const sorted = [...threats].sort((a, b) => a.area.length - b.area.length);
+    if (!sorted.length) return [];
+    const chosen = [sorted[0]];
+    let left = sorted[0].area;
+    for (let next; (next = sorted.find(t => left.some(c => !t.area.includes(c))));) {
+        chosen.push(next);
+        left = left.filter(c => next.area.includes(c));
+    }
+    return chosen;
+};
+
 const areaOf = (known: Known): number[] => known.chain?.carrier
     ?? known.fork?.flatMap(t => [t.move, ...t.chain.carrier])
     ?? known.split!.flatMap(areaOf);
@@ -179,7 +192,11 @@ export class CardEngine {
     readonly setup: Setup;
     private full: Solver;
     private known: Solver;
-    private forks: boolean;
+    /**
+     * The patterns the player connects with at a glance, `direct` for a stone touching what it
+     * joins: Blue does not play where Red has a move that adds only links of these.
+     */
+    fluent = new Set<string>();
     private knownPatterns: Pattern[];
     /** Solvers for the links of a split, by goal and by what they know. */
     private links = new Map<string, Solver>();
@@ -209,7 +226,6 @@ export class CardEngine {
         this.knownPatterns = patternsOf(known);
         this.known = new Solver(region, goal, this.knownPatterns, false);
         this.known.lemmas = book.patterns;
-        this.forks = known.some(card => card.id === 'direct-fork');
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
@@ -492,19 +508,25 @@ export class CardEngine {
     }
 
     /**
-     * The cells of enough of Red's known threats that, wherever Blue plays outside the cells
+     * The cells of enough of Red's threats (`threatsOf`) that, wherever Blue plays outside the cells
      * they all need, one of them stays.
      */
     threatCover(state: Uint8Array): number[] {
-        const areas = this.threatsOf(this.known, state).map(t => [t.move, ...t.chain.carrier]).sort((a, b) => a.length - b.length);
-        if (!areas.length) return [];
-        const chosen = [areas[0]];
-        let left = areas[0];
-        for (let next; (next = areas.find(area => left.some(c => !area.includes(c))));) {
-            chosen.push(next);
-            left = left.filter(c => next.includes(c));
-        }
-        return [...new Set(chosen.flat())];
+        return [...new Set(cover(this.threatsOf(this.known, state)).flatMap(t => t.area))];
+    }
+
+    /**
+     * If Red's move connects at once by adding links of fluent patterns and of at most one other:
+     * the fluent ones it needs, and that other one, the first in the order the cards are taught.
+     */
+    practised(before: Uint8Array, move: number): { fluent: string[]; lesson: string | null } | null {
+        const added = this.known.addedPatterns(before, move);
+        const works = (patterns: string[]) => this.known.threat(before, move, p => patterns.includes(p)) !== null;
+        let fluent = added.filter(p => this.fluent.has(p));
+        const lesson = works(fluent) ? null : ['direct', ...CARDS.map(card => card.id)].find(p => added.includes(p) && !this.fluent.has(p) && works([...fluent, p]));
+        if (lesson === undefined) return null;
+        for (const p of [...fluent]) if (works([...fluent.filter(q => q !== p), ...lesson ? [lesson] : []])) fluent = fluent.filter(q => q !== p);
+        return { fluent, lesson };
     }
 
     private fullSolver(goal: Goal): Solver {
@@ -528,29 +550,27 @@ export class CardEngine {
         const chain = known.connection(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats = this.threatsOf(known, state);
-        const direct = threats.filter(t => !t.chain.links.length);
-        if (this.forks && direct.length > 1) return { chain: null, mustplay: [], fork: direct.slice(0, 2), split: null };
-        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
-        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
+        const must = [...state.keys()].filter(i => state[i] === EMPTY && threats.every(t => t.area.includes(i)));
+        if (threats.length && !must.length) return { chain: null, mustplay: [], fork: cover(threats), split: null };
+        return { chain: null, mustplay: must, fork: null, split: null };
     }
 
-    private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain }[] {
-        const threats: { move: number; chain: Chain }[] = [];
+    /** Red's moves that connect at once by adding only fluent links, each with the cells it needs. */
+    private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain; area: number[] }[] {
+        const threats: { move: number; chain: Chain; area: number[] }[] = [];
+        if (!this.fluent.size) return threats;
         for (let m = 0; m < state.length; m++) {
             if (state[m] !== EMPTY) continue;
-            const s = state.slice();
-            s[m] = RED;
-            const threat = known.connection(s);
-            if (threat) threats.push({ move: m, chain: threat });
+            const chain = known.threat(state, m, p => this.fluent.has(p));
+            if (chain) threats.push({ move: m, chain, area: [m, ...chain.carrier] });
         }
         return threats;
     }
 
     /**
      * Blue's next intrusions, one per line the player must defend: every live cell inside the
-     * mustplay of Red's known threats, one per set of cells the position's symmetries swap.
-     * With no known threat, one live cell at random.
+     * mustplay of Red's threats (`threatsOf`), one per set of cells the position's symmetries swap.
+     * With an empty mustplay, one live cell at random.
      */
     blueMoves(state: Uint8Array, mustplay: number[]): number[] {
         const alive = state.slice();
@@ -566,20 +586,19 @@ export class CardEngine {
     }
 
     /**
-     * The first intrusions to drill: the empty cells that are not dead and that every known threat
-     * of Red needs. Elsewhere one of them stays, and Red connects in one move by templates the
-     * player knows, for example by pushing a ladder Blue did not block. If every cell leaves one,
-     * the cells of the smallest threat, so that the card keeps a check. One per set of cells the
-     * template's symmetries swap.
+     * The first intrusions to drill: the empty cells that are not dead and that every threat of
+     * Red needs, a threat being a move that connects at once by adding only fluent links.
+     * Elsewhere one of them stays. If every cell leaves one, the cells of the smallest threat, so
+     * that the card keeps a check. One per set of cells the template's symmetries swap.
      */
     intrusions(): number[] {
         const { start } = this.setup;
         const alive = start.slice();
         this.full.fillDead(alive);
-        const areas = this.threatsOf(this.known, start).map(t => [t.move, ...t.chain.carrier]).sort((a, b) => a.length - b.length);
+        const threats = cover(this.threatsOf(this.known, start));
         const cells = [...alive.keys()].filter(i => alive[i] === EMPTY);
-        const hard = cells.filter(i => areas.every(area => area.includes(i)));
-        const pool = !areas.length ? cells : hard.length ? hard : cells.filter(i => areas[0].includes(i));
+        const hard = cells.filter(i => threats.every(t => t.area.includes(i)));
+        const pool = hard.length || !threats.length ? hard : cells.filter(i => threats[0].area.includes(i));
         const symmetries = this.symmetries(start);
         return pool.filter(i => symmetries.every(map => map[i] >= i));
     }

@@ -457,6 +457,7 @@ export class Solver {
         this.lemmasPlaced = [...this.lemmas];
         this.lemmaInstances = placePatterns(this.region, this.lemmasPlaced);
         this.chains.clear();
+        this.moveLinks.key = '';
     }
 
     /** A wall of Blue templates that cuts some stone off: its carrier, or null. */
@@ -752,8 +753,59 @@ export class Solver {
         return result;
     }
 
+    /** For `threat`: the links of the last position asked about, and of a stone on each of its cells. */
+    private moveLinks = { key: '', before: [] as Link[], after: new Map<number, { group: Int32Array; old: Link[]; added: Link[] }>() };
+
+    /**
+     * The links Red has, and those a stone on the empty cell m would add, the stone being a group
+     * of its own: it joins each group and edge it touches by a `direct` link.
+     */
+    private linksAfter(state: Uint8Array, m: number) {
+        this.placeLemmas();
+        const key = keyOf(state);
+        if (this.moveLinks.key !== key) this.moveLinks = { key, before: this.links(state, redGroups(this.region, state)), after: new Map() };
+        const cached = this.moveLinks.after.get(m);
+        if (cached) return cached;
+        const group = redGroups(this.region, state);
+        group[m] = m;
+        const after = state.slice();
+        after[m] = RED;
+        const keyOfLink = (link: Link) => `${link.pattern}|${link.groups}|${link.carrier.filter(i => i !== m)}`;
+        const old = new Set(this.moveLinks.before.map(keyOfLink));
+        const touched = new Set(this.region.graph[m].filter(j => j === this.region.size || state[j] === RED).map(j => group[j]));
+        const result = {
+            group,
+            old: this.moveLinks.before.map(link => ({ ...link, carrier: link.carrier.filter(i => i !== m) })),
+            added: [
+                ...[...touched].map(g => ({ groups: [m, g], carrier: [], pattern: 'direct' })),
+                ...this.links(after, group).filter(link => !old.has(keyOfLink(link))),
+            ],
+        };
+        this.moveLinks.after.set(m, result);
+        return result;
+    }
+
+    /**
+     * How a Red stone on the empty cell m would connect Red with the links Red has and those of
+     * the stone whose pattern `adds` accepts; null if it would not.
+     */
+    threat(state: Uint8Array, m: number, adds: (pattern: string) => boolean): Chain | null {
+        const { group, old, added } = this.linksAfter(state, m);
+        const after = state.slice();
+        after[m] = RED;
+        return this.chainOf(this.chainPath(after, 6, group, [...old, ...added.filter(link => adds(link.pattern))]));
+    }
+
+    /** The patterns of the links a Red stone on the empty cell m would add. */
+    addedPatterns(state: Uint8Array, m: number): string[] {
+        return [...new Set(this.linksAfter(state, m).added.map(link => link.pattern))];
+    }
+
     private findChain(state: Uint8Array, maxLinks: number): Chain | null {
-        const found = this.chainPath(state, maxLinks);
+        return this.chainOf(this.chainPath(state, maxLinks));
+    }
+
+    private chainOf(found: ReturnType<Solver['chainPath']>): Chain | null {
         return found && {
             carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
             links: [...found.path.map(({ pattern, carrier, threats }) => ({ pattern, carrier, threats })), ...ladderLinks(found.open)],
@@ -761,9 +813,7 @@ export class Solver {
     }
 
     /** The chain's links, the alternative they reach, and its empty clear cells. */
-    private chainPath(state: Uint8Array, maxLinks: number) {
-        const group = redGroups(this.region, state);
-        const links = this.links(state, group);
+    private chainPath(state: Uint8Array, maxLinks: number, group = redGroups(this.region, state), links = this.links(state, group)) {
         for (const alternative of this.alternatives) {
             const { nodes, clear } = alternative;
             if (clear.some(i => state[i] === BLUE)) continue;

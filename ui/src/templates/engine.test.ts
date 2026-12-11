@@ -65,6 +65,7 @@ const cases = CARDS.filter(card => card.kind === 'template').flatMap(card => {
     const empties = [...start.keys()].filter(i => start[i] === EMPTY);
     if (empties.length > MAX_EMPTY + 4 || goal.flat().some(t => t < EDGE)) return [];
     const engine = new CardEngine(card, all);
+    engine.fluent = new Set(['direct', 'bridge']);
     return Array.from({ length: 4 }, () => {
         const s = start.slice();
         const extra = Math.max(empties.length - MAX_EMPTY, Math.floor(random() * 4));
