@@ -11,6 +11,7 @@
     "isolatedModules": true,
     "types": ["node", "unplugin-icons/types/vue", "vite/client"],
     "lib": ["ES2022", "DOM"],
+    "noUnusedLocals": true,
 
     // The vendored code is PlayHex's, so it is checked with PlayHex's own settings.
     "noImplicitAny": true,

@@ -703,7 +703,6 @@ export class Solver {
      * connects it to the edge, and B joins A's group.
      */
     private pivotLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
-        const n = this.region.size;
         const result: Link[] = [];
         for (const pivot of this.library.pivots) {
             const b = pivot.pivot;
@@ -730,7 +729,6 @@ export class Solver {
      * ladder's row and below, and the ladder stone needs L_k.
      */
     private escapeLinks(state: Uint8Array, group: Int32Array): Link[] {
-        const n = this.region.size;
         const result: Link[] = [];
         for (const escape of this.library.escapes) {
             const { row, step, down } = escape.ladder;

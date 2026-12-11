@@ -55,7 +55,6 @@ provide(hexplorerKey, hexplorer);
 
 const {
     whiteWin,
-    state,
     analysisLoading,
     aiEnabled,
     currentAnalyzer,
