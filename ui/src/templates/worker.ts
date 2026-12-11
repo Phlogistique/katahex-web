@@ -91,6 +91,12 @@ const methods = {
         current = engine(cardId, known, arrival, fluent);
         outside = [];
     },
+    /** The player's fluent patterns changed: the first intrusions of the card opened, under them. */
+    setFluent(fluent: string[]) {
+        opened!.fluent = fluent;
+        for (const e of engines.values()) e.fluent = new Set(fluent);
+        return engine(opened!.cardId, opened!.known, opened!.arrival, fluent).intrusions();
+    },
     /** Judge one link of a split, or with `link` null, the whole card again. */
     focus(link: Goal | null, cells: number[]) {
         current = engine(opened!.cardId, opened!.known, opened!.arrival, opened!.fluent, link ?? undefined);

@@ -201,8 +201,10 @@ point to the judges' scratch scripts, which are not kept.
     lemma is never a pattern to learn, but a lemma already on the board is part of the chain. The
     10th answer makes the pattern fluent and schedules its first review from that answer's time
     grade. While due, the pattern counts as not fluent, so Blue plays the moves it would skip, and
-    the next answer that practises it reviews it; the set is read when an exercise starts, so an
-    exercise may ask more than one such move. A failure ("Show me" included) takes fluency away
+    the next answer that practises it reviews it, and the set changes at once, so the next move
+    that needs it is asked again only once it is due again. The owner asked that a card get
+    shorter while it is played: a first intrusion still waiting is dropped once Blue no longer
+    plays it. A failure ("Show me" included) takes fluency away
     from every pattern that a winning answer needs, among the winning answers that connect at once
     with fluent patterns and at most one other; their count goes back to 5 at most, not 0, since
     the player had shown them before. Counts live in localStorage (`hex-templates-fluency`) and

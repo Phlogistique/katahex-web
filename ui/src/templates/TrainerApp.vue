@@ -47,9 +47,13 @@ const items = ref<Record<string, ItemState>>((() => {
     return saved;
 })());
 const fluency = ref(loadFluency());
-const setFluency = (next: Record<string, Fluency>) => {
+/** Also drops the card's waiting first intrusions that Blue no longer plays. */
+const setFluency = async (next: Record<string, Fluency>) => {
     fluency.value = next;
     saveFluency(next);
+    const t = task.value!;
+    const asked: number[] = await call('setFluent', fluentNow(next));
+    queue.value = queue.value.filter(q => q.card.id !== t.card.id || q.kind !== 'defend' || q.arrival !== t.arrival || asked.includes(q.intrusion!));
 };
 const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
 
@@ -547,7 +551,7 @@ const redMove = async (i: number) => {
     }
     seconds.push(took);
     const lesson = (await call('practised', before, i))?.lesson;
-    if (lesson) setFluency(practisePattern(fluency.value, lesson, gradeOf(0, took, 2)));
+    if (lesson) await setFluency(practisePattern(fluency.value, lesson, gradeOf(0, took, 2)));
     const beaten = await settleTries(before, i);
     const better = await call('betterAnswers', before, i);
     const inferior = better.length ? null : await call('inferior', before, i);
@@ -620,7 +624,7 @@ const missPatterns = async (before: Uint8Array, wins: number[]) => {
         const p = await call('practised', before, w);
         if (p) needed.push(...p.fluent, ...p.lesson ? [p.lesson] : []);
     }
-    if (needed.length) setFluency(miss(fluency.value, needed));
+    if (needed.length) await setFluency(miss(fluency.value, needed));
 };
 
 /** In a defence or a puzzle: the player gives up, and sees the answers. */

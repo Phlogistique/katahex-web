@@ -87,7 +87,9 @@ that one pattern (`practised` in `engine.ts`; the first such pattern in the orde
 taught). After 10 such answers the pattern is fluent (`fluency.ts`, stored in localStorage under
 `hex-templates-fluency`): at the start Blue plays even where Red then connects directly; once
 "direct" is fluent, Blue stops playing there, then once bridges are fluent, where Red connects with
-a new bridge, and so on. Links of the chain already on the board never count.
+a new bridge, and so on. Links of the chain already on the board never count. The change applies
+at once: to the line being played, and to the card's first intrusions still waiting, which are
+dropped when Blue no longer plays them.
 
 A fluent pattern is reviewed by spaced repetition, like an item: while it is due, it counts as not
 fluent, so Blue plays the moves whose answer needs it, and the next answer that practises it
