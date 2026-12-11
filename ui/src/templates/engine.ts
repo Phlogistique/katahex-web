@@ -6,7 +6,7 @@
 import { type Card, CARDS, cardById, problemById, PROVEN, PROVEN_OFFLINE, SILENT_ESCAPES } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
 import { BLUE, type Chain, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
-import { escapeOf, switchbackOf } from './ladders.js';
+import { escapeOf } from './ladders.js';
 import { goalOf, laddersOf, outcomesOf, patternOf, type Position, positionFromHexboard, problemOf, regionOf, sidesOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
@@ -79,10 +79,9 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
  * Every template, pivot and proven ladder escape card, as patterns for the chain finder. A
  * template that connects any one of several stones is no link between them, so it is left out.
  */
-const patternsOf = (cards: Card[]): Pattern[] => [
-    ...cards.filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id)).map(lemmaOf).filter(p => p !== null),
-    ...cards.map(card => switchbackOf(card)?.pattern).filter(p => p !== undefined),
-];
+const patternsOf = (cards: Card[]): Pattern[] => cards
+    .filter(card => card.category !== 'Ladder escapes' || PROVEN.has(card.id))
+    .map(lemmaOf).filter(p => p !== null);
 /** What the full solver knows: templates proven only offline have no card, but are lemmas too. */
 export const allPatterns = () => patternsOf([...CARDS, ...SILENT_ESCAPES, ...[...PROVEN_OFFLINE].map(id => problemById.get(id)!)]);
 

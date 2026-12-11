@@ -7,8 +7,7 @@
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
  * - Ladders: the local fact ladders.ts relies on for 3rd row ladders, and positions joined by a
- *   ladder link into a proven escape are won by Red according to the minimax search. Switchbacks
- *   as escapes have no stored proofs: their proof positions are solved here.
+ *   ladder link into a proven escape are won by Red according to the minimax search.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -20,7 +19,7 @@ import catalogue from '../src/templates/data/catalogue.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
 import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
-import { type Escape, escapeOf, switchbackOf } from '../src/templates/ladders.js';
+import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, clear, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
 import { goalOf, positionFromHexboard } from '../src/templates/template.js';
 import { readProofs } from './proofs.js';
@@ -169,17 +168,7 @@ for (let z = 3; z < ladder.length; z++) {
 
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.
-const switchbacks = [...problemById.values()].map(switchbackOf).filter(e => e !== null) as Escape[];
-for (const escape of switchbacks) {
-    const others = library.filter(p => !(p.ladder && p.id === escape.pattern.id));
-    escape.arrivals.forEach(({ start, goal }, k) => {
-        if (new Solver(escape.region, goal, others).redWins(start, BLUE)) return;
-        failures++;
-        console.log(`ladders: ${escape.pattern.id}, proof position ${k}: Blue wins`);
-    });
-}
 const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && library.some(p => p.id === e.pattern.id)) as Escape[];
-escapes.push(...switchbacks);
 const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 let laddered = 0;
 for (const escape of escapes) {

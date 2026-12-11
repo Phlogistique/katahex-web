@@ -61,24 +61,8 @@ export const escapeOf = (card: Card): Escape | null => {
     const plus = position.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
     const row = plus.length;
     if (!ROWS.includes(row) || plus.some(h => h.c + h.r !== plus[0].c + plus[0].r || h.r > row)) return null;
-    return ladderEnd(card, position, add(plus.find(h => h.r === row)!, 1, STEP), row);
-};
-
-/**
- * A switchback card as a ladder escape: a ladder of any length that reaches its A, on row 2 or 3,
- * escapes there. The arrival positions leave Red room behind A, so Red connects A itself.
- */
-export const switchbackOf = (card: Card): Escape | null => {
-    if (card.category !== 'Switchbacks' || card.kind !== 'pivot') return null;
-    const position = positionFromHexboard(card.hexboard);
-    const stone = position.hexes.find(h => position.labels.get(hexKey(h)) === 'A')!;
-    return [2, 3].includes(stone.r) && !position.blue.length ? ladderEnd(card, position, stone, stone.r) : null;
-};
-
-const STEP = { c: -1, r: 0 }, DOWN = { c: 1, r: -1 };
-
-const ladderEnd = (card: Card, position: ReturnType<typeof positionFromHexboard>, stone: Hex, row: number): Escape | null => {
-    const step = STEP, down = DOWN;
+    const step = { c: -1, r: 0 }, down = { c: 1, r: -1 };
+    const stone = add(plus.find(h => h.r === row)!, 1, step);
     // Cell (m, r): row r, m columns before the escape's ladder stone.
     const cell = (m: number, r: number) => add(add(stone, m, step), row - r, down);
     const rows = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
@@ -99,9 +83,7 @@ const ladderEnd = (card: Card, position: ReturnType<typeof positionFromHexboard>
     const outside = new Set([...position.hexes, ...window].map(hexKey));
     const grounded = position.red.filter(h => position.labels.get(hexKey(h)) === '↓');
     const paths = grounded.map(h => pathDown(h, outside, stone.c + stone.r));
-    // An escape's ladder arrives from outside its diagram; a switchback's arrives on it.
-    const onDiagram = window.some(h => position.hexes.some(o => hexKey(o) === hexKey(h)));
-    if (paths.some(path => path === null) || onDiagram && card.category === 'Ladder escapes') return null;
+    if (paths.some(path => path === null) || window.some(h => position.hexes.some(o => hexKey(o) === hexKey(h)))) return null;
     const ground = paths.flat() as Hex[];
     const region = new Region([...position.region, ...window, ...ground], true);
     const at = (h: Hex) => region.at(h)!;
@@ -128,7 +110,7 @@ const ladderEnd = (card: Card, position: ReturnType<typeof positionFromHexboard>
         pattern: {
             id: card.id,
             red: [stone],
-            helpers: position.red.filter(h => hexKey(h) !== hexKey(stone)),
+            helpers: position.red,
             carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
             edge: true,
             ladder: { row, step, down, reach: row === 5 ? REACH : Infinity },

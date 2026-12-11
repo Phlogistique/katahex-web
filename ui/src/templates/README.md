@@ -292,13 +292,9 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   Red follows the creation strategy; outside it Red connects inside the template, because Red
   connects whenever Blue plays elsewhere before Red has a ladder (`scripts/test-solver.ts` checks
   this on every creation lemma, with an extra cell only Blue may take). The known solver uses
-  the creation templates the player learned.
-- **Switchbacks as escapes:** a 2nd or 3rd row ladder of any length that reaches a switchback's
-  A escapes there (`switchbackOf` in `ladders.ts`). The proof positions are an escape's: the
-  ladder arriving in A's column, in the column before, and, for a 3rd row ladder, dropped to the
-  2nd row. In each, Red connects A itself to the edge: the switchback's B is not needed.
-  `scripts/test-solver.ts` solves these positions. In the two stones on the 5th
-  row, the ladder that creation (b) gives Red escapes at the other stone this way, at any gap.
+  the creation templates the player learned. Two stones on the 5th row is still not decided in
+  the budget: no known pattern carries on the 2nd row ladders of creation (b), and one Blue
+  intrusion between the stones leaves Red no 3rd row ladder inside creation (b).
 - **Blue's mustplay:** after each Red move that would connect outright, Blue must answer inside
   that threat's area (the move plus its carrier). The intersection of all those areas is Blue's
   mustplay; if it is empty, Red wins.
