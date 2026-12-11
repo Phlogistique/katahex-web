@@ -132,9 +132,10 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
             await call('open', card.id, knownIds(), arrival, fluentNow(fluency.value));
             const s = defenceSetupOf(card, arrival);
             const cells = await call('intrusions');
-            defend.push(...cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${arrival}/${hexKey(s.region.hexes[i])}` })));
+            defend.push(...shuffle(cells.map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${arrival}/${hexKey(s.region.hexes[i])}` }))));
         }
-        return [...space, ...shuffle(defend)];
+        // The shortest ladder first: the lemmas its lines prove settle the longer ladder's lines that reach it.
+        return [...space, ...defend];
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const kill = card.id in KILLS ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];

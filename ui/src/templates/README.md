@@ -38,9 +38,12 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
   In a ladder creation template, a ladder along the arrowed cells also ends the line.
-  A ladder escape is defended from its proof position with the longest ladder on its row (see
-  `ladders.ts`): the ladder stone on the top + cell on the 2nd row, one column before it on the
-  3rd row, six on the 4th row, two on the 5th row (more for escapes 6 and 7). Blue dropping the
+  A ladder escape is defended from two of its proof positions (see `ladders.ts`), in this
+  order: the ladder stone on the top + cell, where every other cell outside the ladder's is
+  Blue's, then the longest ladder on its row, one column before it on the 3rd row, six on the
+  4th row, two on the 5th row (more for escapes 6 and 7). On the 2nd row they are the same. The
+  lemmas the player proves on the first settle the second's lines that reach it after Blue blocks
+  and Red pushes, so only the lines that differ are asked again. Blue dropping the
   ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
   blocks are drawn behind the ladder stone.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a

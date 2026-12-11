@@ -31,7 +31,7 @@ export interface Escape {
     region: Region;
     /** The proof positions: Blue to move, Red connects the ladder stone. `ladder`: the ladder's earlier stones. */
     arrivals: { start: Uint8Array; goal: Goal; ladder: { red: Hex[]; blue: Hex[] } }[];
-    /** The arrivals the player defends: the longest ladder on the escape's row. */
+    /** The arrivals the player defends, in order: the ladder stone on the top + cell, then the longest ladder on the escape's row. */
     drills: number[];
     /** The diagram's own cells but the + cells, which are the ladder's: those the minimality proofs test. */
     own: number[];
@@ -94,7 +94,7 @@ export const escapeOf = (card: Card): Escape | null => {
     return {
         region,
         arrivals,
-        drills: [ladders.length - 1],
+        drills: [...new Set([0, ladders.length - 1])],
         own: position.region.filter(h => h.c + h.r !== stone.c + stone.r).map(at),
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),
         pattern: {
