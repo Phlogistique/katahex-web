@@ -67,11 +67,6 @@ export interface Pattern {
     grounded?: Hex[];
     /** For a ladder creation template: the ladders Blue can leave Red instead of a connection. */
     creation?: Outcome[];
-    /**
-     * For a ladder that turns (ladders.ts, turnOf): the cells where it turns. Red connects the
-     * ladder stone, or one of these cells, from which a ladder runs back over the first one.
-     */
-    turn?: Hex[];
 }
 
 export class Region {
@@ -133,7 +128,6 @@ export interface Instance {
     ladder?: { row: number; step: Hex; down: Hex; reach: number };
     grounded?: number[];
     creation?: { stone: number; clear: number[]; next?: number }[];
-    turn?: number[];
 }
 
 export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] => {
@@ -178,11 +172,6 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                     instance.ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
                     instance.grounded = grounded as number[];
                 }
-                if (pattern.turn) {
-                    const turn = pattern.turn.map(transform).map(place);
-                    if (turn.includes(undefined)) continue;
-                    instance.turn = turn as number[];
-                }
                 const id = `${pattern.id}|${[...instance.red].sort()}|${[...instance.carrier].sort()}`;
                 if (seen.has(id)) continue;
                 seen.add(id);
@@ -214,54 +203,6 @@ export const redGroups = (region: Region, state: Uint8Array): Int32Array => {
     flood(n, n);
     for (let i = 0; i < n; i++) if (state[i] === RED && group[i] === -1) flood(i, i);
     return group;
-};
-
-/**
- * A ladder turned at `b` runs back toward the ladder stone's group `g`, as a 2nd row ladder
- * whose edge is that group: the ladder's stones, which Red will have played, and `g`'s. Each
- * cell it reaches must be empty, and so must the cell below it where Red threatens to join
- * the group: Blue blocks there, or Red joins. It ends, joined, on a cell next to a stone of
- * `g`, or with two such threats. A group that shares two empty cells with `g` counts as `g`,
- * those cells joining it. Returns its cells, or null if it runs off the board, into Blue, or
- * over no edge.
- */
-export const wayBack = (region: Region, state: Uint8Array, group: Int32Array, g: number, b: number, step: Hex, down: Hex, ladder: Set<number>): number[] | null => {
-    const { hexes, nbrs } = region;
-    const at = (i: number, v: Hex) => region.at({ c: hexes[i].c + v.c, r: hexes[i].r + v.r }) ?? -1;
-    const below = { c: down.c + step.c, r: down.r + step.r };
-    const edge = (i: number) => i !== -1 && (ladder.has(i) || state[i] === RED && group[i] === g);
-    const shared = new Map<number, number[]>();
-    for (let i = 0; i < state.length; i++) {
-        if (state[i] !== EMPTY || !nbrs[i].some(j => state[j] === RED && group[j] === g)) continue;
-        for (const h of new Set(nbrs[i].filter(j => state[j] === RED && group[j] !== g).map(j => group[j]))) shared.set(h, [...shared.get(h) ?? [], i]);
-    }
-    // The cells that join to `g` the group a stone next to cell i is in, if any.
-    const joining = (i: number): number[] | null => {
-        let best: number[] | null = null;
-        for (const j of nbrs[i]) {
-            if (state[j] !== RED) continue;
-            if (group[j] === g) return [];
-            const cells = shared.get(group[j]);
-            if (cells && cells.length >= 2) best = cells.slice(0, 2);
-        }
-        return best;
-    };
-    const land = (cells: number[], ends: number[]) => {
-        const all = [...cells, ...ends.flatMap(i => joining(i)!)];
-        return new Set(all).size === all.length && !all.some(i => ladder.has(i)) ? all : null;
-    };
-    const cells: number[] = [];
-    for (let u = b; u !== -1 && state[u] !== BLUE; u = at(u, step)) {
-        cells.push(u);
-        if (joining(u)) return land(cells, [u]);
-        const threat = at(u, below);
-        const floored = threat !== -1 && state[threat] === EMPTY && [at(threat, down), at(threat, below)].some(edge);
-        const threats = [...new Set([...floored ? [threat] : [], ...nbrs[u].filter(i => state[i] === EMPTY && joining(i) && !cells.includes(i))])];
-        if (threats.length >= 2) return land([...cells, ...threats.slice(0, 2)], threats.slice(0, 2).filter(i => i !== threat || !floored));
-        if (!floored) return null;
-        cells.push(threat);
-    }
-    return null;
 };
 
 const terminalNode = (region: Region, terminal: number) => terminal === EDGE ? region.edgeNode : terminal;
@@ -403,8 +344,6 @@ export class Solver {
     nodes = 0;
     /** Positions the current call may still search before it gives up with OutOfBudget. */
     private budget = Infinity;
-    /** Cells Red never plays: a pass cell that stands for Blue's moves off the board. */
-    blueOnly = new Set<number>();
 
     constructor(
         readonly region: Region,
@@ -739,25 +678,16 @@ export class Solver {
             };
             const cells = [escape.red[0], ...escape.carrier];
             if (cells.some(i => state[i] === BLUE)) continue;
-            // The cells the ladder's stones and Blue's blocks will fill.
-            const ladder = new Set([escape.red[0]]);
             for (let m = 0; m <= reach; m++) {
                 const stone = at(this.region.hexes[escape.red[0]], m, step);
                 if (stone === -1 || state[stone] === BLUE) break;
                 if (state[stone] === EMPTY) {
                     cells.push(...column(stone, 0));
-                    column(stone, 0).forEach(i => ladder.add(i));
                     continue;
                 }
                 cells.push(...column(stone, 1));
                 for (let b = 1; b <= row - 2; b++) cells.push(...column(at(this.region.hexes[stone], b, step), row === 4 ? 1 + b : 2));
-                const back = escape.turn?.map(b => wayBack(this.region, state, group, group[stone], b, step, down, ladder));
-                // Past its first cell and threat, the way back must leave the turn's cells, where
-                // Blue may have played while the ladder turned.
-                const turned = new Set(escape.carrier);
-                if (back?.some(way => way === null || way.slice(2).some(i => turned.has(i)))) break;
                 if (group[stone] !== n && cells.every(i => i !== -1 && state[i] !== BLUE)) {
-                    cells.push(...(back ?? []).flat() as number[]);
                     result.push({ groups: [group[stone], n], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
                 break;
@@ -945,7 +875,7 @@ export class Solver {
             }
             // Red's mustplay: wherever Blue would cut, cut with bridges, or leave two cells that
             // cut, Red has to play there or in what that relies on.
-            let must = new Set(empties.filter(m => !this.blueOnly.has(m)));
+            let must = new Set(empties);
             for (const b of empties) {
                 s[b] = BLUE;
                 const bridges = this.cut(s) ? [] : this.bridgeCut(s) ?? this.blueChain(s);

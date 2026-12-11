@@ -7,9 +7,8 @@
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
  * - Ladders: the local fact ladders.ts relies on for 3rd row ladders, and positions joined by a
- *   ladder link into a proven escape are won by Red according to the minimax search.
- * - Turns: each switchback's proof positions as the end of a ladder (ladders.ts, turnOf), and
- *   on random positions, every way back that the solver accepts is won by Red by minimax.
+ *   ladder link into a proven escape are won by Red according to the minimax search. Switchbacks
+ *   as escapes have no stored proofs: their proof positions are solved here.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -21,8 +20,8 @@ import catalogue from '../src/templates/data/catalogue.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
 import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
-import { type Escape, escapeOf, PASS, turnOf } from '../src/templates/ladders.js';
-import { BLUE, clear, type Colour, EDGE, EMPTY, type Pattern, RED, Region, redGroups, Solver, wayBack } from '../src/templates/solver.js';
+import { type Escape, escapeOf, switchbackOf } from '../src/templates/ladders.js';
+import { BLUE, clear, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
 import { goalOf, positionFromHexboard } from '../src/templates/template.js';
 import { readProofs } from './proofs.js';
 
@@ -170,7 +169,17 @@ for (let z = 3; z < ladder.length; z++) {
 
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.
+const switchbacks = [...problemById.values()].map(switchbackOf).filter(e => e !== null) as Escape[];
+for (const escape of switchbacks) {
+    const others = library.filter(p => !(p.ladder && p.id === escape.pattern.id));
+    escape.arrivals.forEach(({ start, goal }, k) => {
+        if (new Solver(escape.region, goal, others).redWins(start, BLUE)) return;
+        failures++;
+        console.log(`ladders: ${escape.pattern.id}, proof position ${k}: Blue wins`);
+    });
+}
 const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && library.some(p => p.id === e.pattern.id)) as Escape[];
+escapes.push(...switchbacks);
 const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 let laddered = 0;
 for (const escape of escapes) {
@@ -203,44 +212,6 @@ for (const escape of escapes) {
     }
 }
 console.log(`ladders: ${laddered} positions joined by a ladder link`);
-
-const turns = [...problemById.values()].map(turnOf).filter(t => t !== null) as Escape[];
-for (const turn of turns) {
-    turn.arrivals.forEach(({ start, goal }, k) => {
-        const solver = new Solver(turn.region, goal, library.filter(p => !p.turn));
-        solver.blueOnly.add(turn.region.at(PASS)!);
-        if (!solver.redWins(start, BLUE)) {
-            failures++;
-            console.log(`turns: ${turn.pattern.id}, proof position ${k}: Blue wins`);
-        }
-    });
-}
-// A way back from P, on row 5, to Q's group: a red line on row 3 from a random column, with gaps,
-// a stone L on row 5 joined to it or bridged, and random blue stones on rows 4 and 5.
-let ways = 0;
-{
-    const width = 7;
-    const region = new Region([5, 4, 3, 2, 1].flatMap(r => Array.from({ length: width }, (_, c) => ({ c, r }))), true);
-    const at = (c: number, r: number) => region.at({ c, r })!;
-    const [p, q] = [at(width - 1, 5), at(width - 2, 3)];
-    const solver = new Solver(region, [[p, q]], [], false);
-    for (let trial = 0; trial < 2000; trial++) {
-        const s = new Uint8Array(region.size);
-        for (let c = Math.floor(random() * 3); c < width; c++) if (random() < 0.85) s[at(c, 3)] = RED;
-        for (const i of [p, q, at(0, 5), ...random() < 0.5 ? [at(0, 4), at(0, 3)] : []]) s[i] = RED;
-        for (let c = 1; c < width - 1; c++) for (const r of [4, 5]) if (random() < 0.15) s[at(c, r)] = BLUE;
-        const group = redGroups(region, s);
-        const way = group[p] === group[q] ? null : wayBack(region, s, group, group[q], p, { c: -1, r: 0 }, { c: 1, r: -1 }, new Set());
-        if (!way) continue;
-        ways++;
-        for (let i = 0; i < s.length; i++) if (s[i] === EMPTY && !way.includes(i)) s[i] = BLUE;
-        if (!minimax(solver, s, BLUE, new Map())) {
-            failures++;
-            console.log(`turns: way back ${s.join('')}: Blue wins`);
-        }
-    }
-}
-console.log(`turns: ${turns.length} switchbacks, ${ways} ways back`);
 
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
