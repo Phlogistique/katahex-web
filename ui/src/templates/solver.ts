@@ -23,6 +23,17 @@ export const RED = 1;
 export const BLUE = 2;
 export type Colour = typeof EMPTY | typeof RED | typeof BLUE;
 
+export const opponent = (colour: Colour): Colour => colour === RED ? BLUE : RED;
+
+/** The position after `colour` plays on the cell i. */
+export const withStone = (s: Uint8Array, i: number, colour: Colour) => {
+    const t = s.slice();
+    t[i] = colour;
+    return t;
+};
+
+export const emptyCells = (s: Uint8Array) => [...s.keys()].filter(i => s[i] === EMPTY);
+
 /** A goal terminal: a cell index, or Red's edge. */
 export const EDGE = -1;
 /**
@@ -337,7 +348,7 @@ class OutOfBudget extends Error {}
 /** The winner's move by position, a position named by the cells changed since the start ("3B 7R"). */
 export type Proof = Record<string, number>;
 
-const diffKey = (start: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => s[i] !== start[i])
+export const diffKey = (start: Uint8Array, s: Uint8Array) => [...s.keys()].filter(i => s[i] !== start[i])
     .map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
 
 const INFINITY = 1e9;
@@ -767,8 +778,7 @@ export class Solver {
         if (cached) return cached;
         const group = redGroups(this.region, state);
         group[m] = m;
-        const after = state.slice();
-        after[m] = RED;
+        const after = withStone(state, m, RED);
         const keyOfLink = (link: Link) => `${link.pattern}|${link.groups}|${link.carrier.filter(i => i !== m)}`;
         const old = new Set(this.moveLinks.before.map(keyOfLink));
         const touched = new Set(this.region.graph[m].filter(j => j === this.region.size || state[j] === RED).map(j => group[j]));
@@ -790,9 +800,7 @@ export class Solver {
      */
     threat(state: Uint8Array, m: number, adds: (pattern: string) => boolean): Chain | null {
         const { group, old, added } = this.linksAfter(state, m);
-        const after = state.slice();
-        after[m] = RED;
-        return this.chainOf(this.chainPath(after, 6, group, [...old, ...added.filter(link => adds(link.pattern))]));
+        return this.chainOf(this.chainPath(withStone(state, m, RED), 6, group, [...old, ...added.filter(link => adds(link.pattern))]));
     }
 
     /** The patterns of the links a Red stone on the empty cell m would add. */
@@ -859,11 +867,10 @@ export class Solver {
             seen.add(key);
             const moves = this.evaluate(s, mover);
             if (typeof moves === 'boolean') return;
-            const other = mover === RED ? BLUE : RED;
-            if (mover !== winner) return moves.forEach(m => walk(this.child(s, m, mover), other));
+            if (mover !== winner) return moves.forEach(m => walk(this.child(s, m, mover), opponent(mover)));
             const m = this.provenMove(s, moves, mover, winner)!;
             proof[diffKey(state, s)] = m;
-            walk(this.child(s, m, mover), other);
+            walk(this.child(s, m, mover), opponent(mover));
         };
         walk(this.filled(state), toMove);
         return proof;
@@ -871,8 +878,7 @@ export class Solver {
 
     /** Among `moves` from the filled position s, one the search has proven wins for `winner`. */
     private provenMove(s: Uint8Array, moves: number[], mover: Colour, winner: Colour) {
-        const other = mover === RED ? BLUE : RED;
-        return moves.find(m => this.table.get(keyOf(this.child(s, m, mover)) + other)?.[winner === RED ? 'proof' : 'disproof'] === 0);
+        return moves.find(m => this.table.get(keyOf(this.child(s, m, mover)) + opponent(mover))?.[winner === RED ? 'proof' : 'disproof'] === 0);
     }
 
     /**
@@ -895,13 +901,9 @@ export class Solver {
             if (this.cut(s)) return !red;
             const key = keyOf(s) + mover;
             if (!memo.has(key)) {
-                const other = mover === RED ? BLUE : RED;
-                const child = (m: number) => {
-                    const c = s.slice();
-                    c[m] = mover;
-                    return c;
-                };
-                const empties = [...s.keys()].filter(i => s[i] === EMPTY);
+                const other = opponent(mover);
+                const child = (m: number) => withStone(s, m, mover);
+                const empties = emptyCells(s);
                 const f = mover === winner ? this.filled(s) : s;
                 const stored = mover === winner ? proof[diffKey(state, f)] : undefined;
                 let result: boolean;
@@ -984,10 +986,9 @@ export class Solver {
             if (ends ? !joins(ends, i => t[i] !== BLUE) : this.cut(t)) return false;
             const key = `${ends}|${keyOf(t)}${mover}`;
             if (!memo.has(key)) {
-                const other = mover === RED ? BLUE : RED;
                 memo.set(key, cells.filter(i => t[i] === EMPTY)[mover === RED ? 'some' : 'every'](i => {
                     t[i] = mover;
-                    const wins = play(other);
+                    const wins = play(opponent(mover));
                     t[i] = EMPTY;
                     return wins;
                 }));
@@ -1006,8 +1007,7 @@ export class Solver {
 
     /** The position after `mover` plays m, dead cells filled. */
     child(s: Uint8Array, m: number, mover: Colour) {
-        const child = s.slice();
-        child[m] = mover;
+        const child = withStone(s, m, mover);
         this.fillDead(child);
         return child;
     }
@@ -1021,8 +1021,7 @@ export class Solver {
         if (this.cut(s) || this.bridgeCut(s) || this.blueChain(s)) return false;
         if (this.chain(s)) return true;
 
-        const empties: number[] = [];
-        for (let i = 0; i < s.length; i++) if (s[i] === EMPTY) empties.push(i);
+        const empties = emptyCells(s);
 
         if (toMove === RED) {
             for (const m of empties) {
@@ -1092,7 +1091,7 @@ export class Solver {
         }
         const moves = entry.moves;
         if (!moves) return entry;
-        const other = toMove === RED ? BLUE : RED;
+        const other = opponent(toMove);
         // Red needs one move that wins (an OR node), Blue needs one that cuts.
         const [mine, theirs] = toMove === RED ? ['proof', 'disproof'] as const : ['disproof', 'proof'] as const;
         const limit = { proof, disproof };
@@ -1155,7 +1154,7 @@ export class Solver {
             visit(root);
             const alreadyCut = nodes.some(node => disc[node] === -1) || clear.some(i => s[i] === BLUE);
             const cells = alreadyCut
-                ? [...s.keys()].filter(i => s[i] === EMPTY)
+                ? emptyCells(s)
                 : [...separators, ...clear.filter(i => s[i] === EMPTY)];
             result = result === null ? cells : result.filter(i => cells.includes(i));
         }

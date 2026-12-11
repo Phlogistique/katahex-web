@@ -20,7 +20,7 @@ import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templa
 import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
-import { BLUE, type Colour, EDGE, EMPTY, type Pattern, RED, Region, Solver } from '../src/templates/solver.js';
+import { BLUE, type Colour, EDGE, EMPTY, emptyCells, opponent, type Pattern, RED, Region, Solver, withStone } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
 const GOLDEN = 'scripts/solver-golden.json';
@@ -58,12 +58,11 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     const key = s.join('') + toMove;
     const known = memo.get(key);
     if (known !== undefined) return known;
-    const other = toMove === RED ? BLUE : RED;
     let result = toMove !== RED;
     for (let i = 0; i < s.length; i++) {
         if (s[i] !== EMPTY) continue;
         s[i] = toMove;
-        const redWins = minimax(solver, s, other, memo, ladders);
+        const redWins = minimax(solver, s, opponent(toMove), memo, ladders);
         s[i] = EMPTY;
         if (redWins === (toMove === RED)) {
             result = redWins;
@@ -102,7 +101,7 @@ let missed = 0;
 const exhaustiveStart = performance.now();
 for (const card of diagrams) {
     const { region, start, goal } = setupOf(card);
-    const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+    const empties = emptyCells(start);
     if (empties.length > 20) continue;
     const solver = new Solver(region, goal, library);
     for (let trial = 0; trial < 6; trial++) {
@@ -133,7 +132,7 @@ const pivots = new Set(library.filter(p => p.kind === 'pivot').map(p => p.id));
 let linked = 0;
 for (const card of diagrams) {
     const { region, start, goal } = setupOf(card);
-    const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+    const empties = emptyCells(start);
     if (empties.length > 26) continue;
     const solver = new Solver(region, goal, library);
     for (let trial = 0; trial < 100; trial++) {
@@ -171,7 +170,7 @@ for (const escape of escapes) {
         for (const h of [anchor, ...extra]) start[region.at(h)!] = EMPTY;
         start[region.at(stone)!] = RED;
         const solver = new Solver(region, [[region.at(stone)!, EDGE]], library);
-        const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+        const empties = emptyCells(start);
         for (let trial = 0; trial < 12; trial++) {
             const s = start.slice();
             const order = [...empties].sort(() => random() - 0.5);
@@ -216,13 +215,7 @@ const fingerprint = (id: string, record: TemplateProofs) => {
     });
     // The known solver's chains, as the trainer shows them: after each Red move, and each Blue move.
     const known = new Solver(region, goal, patterns, false);
-    const chains = [...start.keys()].filter(i => start[i] === EMPTY).map(i => {
-        const s = start.slice();
-        s[i] = RED;
-        const red = known.chain(s);
-        s[i] = BLUE;
-        return [i, red, solver.blueChain(s)];
-    });
+    const chains = emptyCells(start).map(i => [i, known.chain(withStone(start, i, RED)), solver.blueChain(withStone(start, i, BLUE))]);
     return { valid, nodes: validNodes, proof: hash(solver.proofOf(start, BLUE)), minimal, chains: hash(chains) };
 };
 

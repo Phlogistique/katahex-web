@@ -5,7 +5,7 @@
 
 import { type Card, CARDS, cardById, problemById, PROVEN_OFFLINE } from './cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
-import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver } from './solver.js';
+import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, emptyCells, type Goal, type Pattern, type Proof, RED, redGroups, Region, Solver, withStone } from './solver.js';
 import { escapeOf } from './ladders.js';
 import { goalOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
 
@@ -239,11 +239,8 @@ export class CardEngine {
     /** Red's moves that win, and those the solver could not decide. */
     redAnswers(state: Uint8Array): { wins: number[]; unknown: number[] } {
         const wins: number[] = [], unknown: number[] = [];
-        for (let i = 0; i < state.length; i++) {
-            if (state[i] !== EMPTY) continue;
-            const s = state.slice();
-            s[i] = RED;
-            const result = this.redWins(s, BLUE);
+        for (const i of emptyCells(state)) {
+            const result = this.redWins(withStone(state, i, RED), BLUE);
             if (result === true) wins.push(i);
             if (result === undefined) unknown.push(i);
         }
@@ -283,8 +280,7 @@ export class CardEngine {
      * template II, which nearly every move makes, are left out.
      */
     completed(before: Uint8Array, move: number): { pattern: string; carrier: number[] }[] {
-        const after = before.slice();
-        after[move] = RED;
+        const after = withStone(before, move, RED);
         const { region } = this.setup;
         const group = redGroups(region, after);
         const edgeGroups = new Set(region.hexes.map((_, i) => i).filter(i => region.onEdge[i] && after[i] === RED).map(i => group[i]));
@@ -311,15 +307,8 @@ export class CardEngine {
     betterAnswers(before: Uint8Array, move: number): number[] {
         const solver = this.allStones;
         if (!solver) return [];
-        const after = before.slice();
-        after[move] = RED;
-        if (solver.tryRedWins(after, BLUE, BUDGET) !== false) return [];
-        return [...before.keys()].filter(i => {
-            if (before[i] !== EMPTY) return false;
-            const s = before.slice();
-            s[i] = RED;
-            return solver.tryRedWins(s, BLUE, BUDGET) === true;
-        });
+        if (solver.tryRedWins(withStone(before, move, RED), BLUE, BUDGET) !== false) return [];
+        return emptyCells(before).filter(i => solver.tryRedWins(withStone(before, i, RED), BLUE, BUDGET) === true);
     }
 
     /**
@@ -374,7 +363,7 @@ export class CardEngine {
                     without[i] = BLUE;
                     if (solver.tryRedWins(without, BLUE, BUDGET) !== true) without[i] = EMPTY;
                 }
-                const area = [...without.keys()].filter(i => without[i] === EMPTY);
+                const area = emptyCells(without);
                 const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
                 if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { links: [one, other], area };
             }
@@ -554,7 +543,7 @@ export class CardEngine {
         const chain = known.connection(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats = this.threatsOf(known, state);
-        const must = [...state.keys()].filter(i => state[i] === EMPTY && threats.every(t => t.area.includes(i)));
+        const must = emptyCells(state).filter(i => threats.every(t => t.area.includes(i)));
         if (threats.length && !must.length) return { chain: null, mustplay: [], fork: cover(threats), split: null };
         return { chain: null, mustplay: must, fork: null, split: null };
     }
@@ -563,8 +552,7 @@ export class CardEngine {
     private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain; area: number[] }[] {
         const threats: { move: number; chain: Chain; area: number[] }[] = [];
         if (!this.fluent.size) return threats;
-        for (let m = 0; m < state.length; m++) {
-            if (state[m] !== EMPTY) continue;
+        for (const m of emptyCells(state)) {
             const chain = known.threat(state, m, p => this.fluent.has(p));
             if (chain) threats.push({ move: m, chain, area: [m, ...chain.carrier] });
         }
@@ -602,7 +590,7 @@ export class CardEngine {
         const alive = start.slice();
         this.full.fillDead(alive);
         const threats = cover(this.threatsOf(this.known, start));
-        const cells = [...alive.keys()].filter(i => alive[i] === EMPTY);
+        const cells = emptyCells(alive);
         const hard = cells.filter(i => threats.every(t => t.area.includes(i)));
         const pool = hard.length || !threats.length ? hard : cells.filter(i => threats[0].area.includes(i));
         const symmetries = this.symmetries(start);

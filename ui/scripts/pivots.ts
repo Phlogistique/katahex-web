@@ -24,7 +24,7 @@
  * a Blue move outside t and those templates' cells lets Red play t and win at once. It is
  * exponential; `budget` caps the number of positions it settles.
  */
-import { BLUE, EDGE, EMPTY, type Pattern, RED, type Region, Solver } from '../src/templates/solver.js';
+import { BLUE, EDGE, EMPTY, emptyCells, type Pattern, RED, type Region, Solver, withStone } from '../src/templates/solver.js';
 
 export type Verdict = boolean | undefined;
 
@@ -93,13 +93,10 @@ export class PivotChecker {
 
     /** Whether one of Red's answers after Blue's move passes `test`: only those that still win the weak goal are tried. */
     private anyAnswer(s: Uint8Array, test: (t: Uint8Array) => boolean): boolean {
-        for (let r = 0; r < s.length; r++) {
-            if (s[r] !== EMPTY) continue;
-            const t = s.slice();
-            t[r] = RED;
-            if (this.wins(this.either, t, BLUE) && test(t)) return true;
-        }
-        return false;
+        return emptyCells(s).some(r => {
+            const t = withStone(s, r, RED);
+            return this.wins(this.either, t, BLUE) && test(t);
+        });
     }
 
     /**
@@ -107,22 +104,14 @@ export class PivotChecker {
      * connects A by templates, and for pivoting, of Red playing B and connecting it by templates.
      */
     private blueMoves(s: Uint8Array, withB: boolean): Uint8Array[] {
-        const result: Uint8Array[] = [];
-        let must = new Set([...s.keys()].filter(m => s[m] === EMPTY));
+        let must = new Set(emptyCells(s));
         const narrow = (solver: Solver, t: number) => {
-            const u = s.slice();
-            u[t] = RED;
-            const area = solver.connection(u)?.carrier;
+            const area = solver.connection(withStone(s, t, RED))?.carrier;
             if (area) must = new Set([...must].filter(m => m === t || area.includes(m)));
         };
         for (const t of [...must]) narrow(this.onA, t);
         if (withB && s[this.b] === EMPTY) narrow(this.onB, this.b);
-        for (const m of must) {
-            const t = s.slice();
-            t[m] = BLUE;
-            result.push(t);
-        }
-        return result;
+        return [...must].map(m => withStone(s, m, BLUE));
     }
 
     private pivoting(s: Uint8Array): boolean {

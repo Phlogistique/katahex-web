@@ -5,7 +5,7 @@
 import { expect, test } from 'vitest';
 import { CARDS } from './cards.js';
 import { CardEngine, setupOf } from './engine.js';
-import { BLUE, type Colour, EDGE, EMPTY, type Goal, RED, type Region } from './solver.js';
+import { BLUE, type Colour, EDGE, EMPTY, emptyCells, type Goal, opponent, RED, type Region } from './solver.js';
 
 const MAX_EMPTY = 10;
 /** Each test below takes about 10 s. */
@@ -40,7 +40,7 @@ const minimax = (region: Region, goal: Goal, s: Uint8Array, toMove: Colour, memo
         for (let i = 0; i < s.length && result === (toMove === BLUE); i++) {
             if (s[i] !== EMPTY) continue;
             s[i] = toMove;
-            result = minimax(region, goal, s, toMove === RED ? BLUE : RED, memo);
+            result = minimax(region, goal, s, opponent(toMove), memo);
             s[i] = EMPTY;
         }
     }
@@ -62,7 +62,7 @@ const all = CARDS.map(card => card.id);
 /** Small template cards whose goal is plain terminals, with random positions from each. */
 const cases = CARDS.filter(card => card.kind === 'template').flatMap(card => {
     const { start, goal } = setupOf(card);
-    const empties = [...start.keys()].filter(i => start[i] === EMPTY);
+    const empties = emptyCells(start);
     if (empties.length > MAX_EMPTY + 4 || goal.flat().some(t => t < EDGE)) return [];
     const engine = new CardEngine(card, all);
     engine.fluent = new Set(['direct', 'bridge']);

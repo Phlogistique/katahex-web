@@ -6,7 +6,7 @@
 import { cardById } from './cards.js';
 import { CardEngine, drawingWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
-import { BLUE, EMPTY, type Goal, RED } from './solver.js';
+import { BLUE, EMPTY, emptyCells, type Goal, RED, withStone } from './solver.js';
 
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved during this session, by card. */
@@ -34,9 +34,7 @@ let answers: Answers | undefined;
 
 const judgeNext = (job: Answers) => {
     const cell = job.cells[job.done++];
-    const s = job.state.slice();
-    s[cell] = RED;
-    const result = job.engine.redWins(s, BLUE);
+    const result = job.engine.redWins(withStone(job.state, cell, RED), BLUE);
     if (result === true) job.wins.push(cell);
     if (result === undefined) job.unknown.push(cell);
     if (job.done === job.cells.length) {
@@ -60,7 +58,7 @@ const startAnswers = (state: Uint8Array): Answers => {
     // Someone still waiting for the previous position's answers gets them first.
     const previous = answers;
     while (previous?.waiting.length) judgeNext(previous);
-    answers = { engine: current!, state: s, cells: [...s.keys()].filter(i => s[i] === EMPTY), done: 0, wins: [], unknown: [], waiting: [] };
+    answers = { engine: current!, state: s, cells: emptyCells(s), done: 0, wins: [], unknown: [], waiting: [] };
     if (!answers.cells.length) return answers;
     self.postMessage({ progress: { done: 0, total: answers.cells.length } });
     tick.port2.postMessage(null);

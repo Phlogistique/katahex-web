@@ -10,7 +10,7 @@
 import { writeFileSync } from 'fs';
 import { CARDS, cardById, problemById } from '../src/templates/cards.js';
 import { lemmaOf, setupOf } from '../src/templates/engine.js';
-import { BLUE, type Chain, type Colour, EMPTY, RED, Solver } from '../src/templates/solver.js';
+import { BLUE, type Chain, type Colour, diffKey, EMPTY, emptyCells, RED, Solver, withStone } from '../src/templates/solver.js';
 import { readProofs } from './proofs.js';
 
 /** Two common empty neighbours, and templates of at most two empty cells. */
@@ -26,11 +26,7 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
     const solver = new Solver(region, goal, library.map(other => lemmaOf(problemById.get(other)!)!));
     const used = new Map<string, number>();
     const add = (chain: Chain | null) => chain?.links.forEach(link => used.set(link.pattern, (used.get(link.pattern) ?? 0) + 1));
-    const threat = (s: Uint8Array, m: number) => {
-        const t = s.slice();
-        t[m] = RED;
-        return solver.connection(t);
-    };
+    const threat = (s: Uint8Array, m: number) => solver.connection(withStone(s, m, RED));
     const seen = new Set<string>();
     const walk = (s: Uint8Array, mover: Colour) => {
         const key = [...s].join('') + mover;
@@ -40,15 +36,14 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
         if (moves === true) {
             const chain = solver.connection(s);
             if (chain) return add(chain);
-            const threats = [...s.keys()].filter(m => s[m] === EMPTY).map(m => ({ m, chain: threat(s, m) })).filter(t => t.chain);
+            const threats = emptyCells(s).map(m => ({ m, chain: threat(s, m) })).filter(t => t.chain);
             if (mover === RED) return add(threats[0].chain);
             used.set('fork', (used.get('fork') ?? 0) + 1);
             threats.forEach(t => add(t.chain));
             return;
         }
         if (moves === false) throw new Error(`${id}: the proof loses`);
-        const diff = [...s.keys()].filter(i => s[i] !== start[i]).map(i => `${i}${s[i] === RED ? 'R' : 'B'}`).join(' ');
-        if (mover === RED) walk(solver.child(s, valid[diff], RED), BLUE);
+        if (mover === RED) walk(solver.child(s, valid[diffKey(start, s)], RED), BLUE);
         else moves.forEach((m: number) => walk(solver.child(s, m, BLUE), RED));
     };
     walk(solver.filled(start), BLUE);

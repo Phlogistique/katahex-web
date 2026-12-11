@@ -7,7 +7,7 @@
 import { expect, test } from 'vitest';
 import { allPatterns } from './engine.js';
 import type { Hex } from './geometry.js';
-import { BLUE, type Colour, EDGE, EMPTY, type Goal, RED, Region, Solver } from './solver.js';
+import { BLUE, type Colour, EDGE, EMPTY, emptyCells, type Goal, opponent, RED, Region, Solver } from './solver.js';
 
 const REGIONS = 15;
 const MAX_EMPTY = 10;
@@ -26,11 +26,10 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     if (solver.cut(s)) return false;
     const key = String.fromCharCode(...s, toMove);
     if (!memo.has(key)) {
-        const other = toMove === RED ? BLUE : RED;
-        const moves = [...s.keys()].filter(i => s[i] === EMPTY);
+        const moves = emptyCells(s);
         memo.set(key, moves[toMove === RED ? 'some' : 'every'](i => {
             s[i] = toMove;
-            const wins = minimax(solver, s, other, memo);
+            const wins = minimax(solver, s, opponent(toMove), memo);
             s[i] = EMPTY;
             return wins;
         }));
@@ -65,7 +64,7 @@ test('the solver agrees with a plain minimax search on random regions', () => {
         for (let trial = 0; trial < 30; trial++) {
             const s = new Uint8Array(region.size);
             for (const t of goal.length === 1 ? goal[0] : [a]) if (t !== EDGE) s[t] = RED;
-            const empties = [...s.keys()].filter(i => s[i] === EMPTY).sort(() => random() - 0.5);
+            const empties = emptyCells(s).sort(() => random() - 0.5);
             for (const i of empties.slice(0, Math.max(empties.length - MAX_EMPTY, Math.floor(random() * 4)))) s[i] = random() < 0.45 ? RED : BLUE;
             const memo = new Map<string, boolean>();
             const expected = { [RED]: minimax(solvers[0], s.slice(), RED, memo), [BLUE]: minimax(solvers[0], s.slice(), BLUE, memo) };
