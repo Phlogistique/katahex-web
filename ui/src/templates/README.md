@@ -379,9 +379,14 @@ one. Rerunning the measure and `order.py` does not converge: the order alternate
 (see "Card order" in `notes/quality-campaign/learnability.md`). The numbers used were measured on
 the other order of the pair.
 
-The home page shows the cards by category, or in the order they are taught (a switch, stored in
-localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The
-page counts the cards learned and, after a session, the exercises passed in it.
+The home page shows the cards by category, or in the order they are taught (a switch, in the URL
+as `?order=taught`). A locked card says which cards it comes after. The page counts the cards
+learned and, after a session, the exercises passed in it.
+
+Every view has a URL and a history entry, so the browser's back and forward buttons move between
+them: the trainer's list and a session (`#session`, which a reload turns back into the list), the
+catalogue's choices (`?games=`, `?category=`, `?sort=`), a proof page and each position in it
+(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`).
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the

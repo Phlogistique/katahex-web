@@ -4,7 +4,7 @@
  * games (data/occurrence*.json, scripts/occurrence.ts), how often the first static proof of a won
  * game uses it (data/static-wins*.json, scripts/static-wins.ts), and a link to its proof.
  */
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import HexBoard, { diagramLook } from './HexBoard.vue';
 import { CATEGORY_ORDER, problemById } from './cards.js';
 import allGames from './data/occurrence.json';
@@ -13,6 +13,7 @@ import allWins from './data/static-wins.json';
 import humanWins from './data/static-wins-humans.json';
 import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
+import { useQueryParam } from './queryParam.js';
 import { positionFromHexboard } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
@@ -29,9 +30,10 @@ const COLUMNS = {
 } as const;
 type Column = keyof typeof COLUMNS;
 
-const population = ref('all');
-const sort = ref<Column | 'name'>('needed');
-const category = ref('');
+// The list's choices are in the URL (?games=humans&category=...&sort=...).
+const population = useQueryParam('games', 'all');
+const sort = useQueryParam<Column | 'name'>('sort', 'needed');
+const category = useQueryParam('category', '');
 
 /** A share of games, or undefined where it was not measured. */
 const rate = (count: number | undefined, total: number | undefined) => count === undefined || !total ? undefined : count / total;

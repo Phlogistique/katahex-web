@@ -6,7 +6,7 @@
  * with + on its move. The game is the hash's (#game/<pattern>/<game id>), or a random one, then
  * written into the hash.
  */
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { parseHexworldString } from '../shared/app/hexworld.js';
 import HexBoard, { type CellLook } from './HexBoard.vue';
 import { ladderOf } from './engine.js';
@@ -27,9 +27,10 @@ const shown = shallowRef<{
 } | null>(null);
 
 let using: Line[] = [];
-const show = (id?: string) => {
+/** Shows the game `id`, or a random one, which then gets a URL of its own: a new history entry if `push`. */
+const show = (id?: string, push = false) => {
     const line = using.find(l => l.id === id) ?? using[Math.floor(Math.random() * using.length)];
-    history.replaceState(null, '', `#game/${props.pattern}/${line.id}`);
+    history[push ? 'pushState' : 'replaceState'](null, '', `#game/${props.pattern}/${line.id}`);
     const { size: n, moves, cursorMoveCount } = parseHexworldString(line.hexplorer!);
     const k = cursorMoveCount ?? moves.length;
     const { owner, time } = replay(n, moves.slice(0, k));
@@ -52,6 +53,8 @@ fetch(new URL('./data/static-wins-humans-games.jsonl', import.meta.url))
         using = text.split('\n').filter(Boolean).map(t => JSON.parse(t) as Line).filter(l => l.patterns?.some(uses));
         show(props.game);
     });
+// Back and forward between games of the pattern.
+watch(() => props.game, id => using.length && id !== shown.value?.line.id && show(id));
 
 /** The board as PlayHex shows it, Red's rows 1 and n at the top and bottom: x + y, n - y + 1 in the trainer's coordinates. */
 const board = (n: number) => {
@@ -97,7 +100,7 @@ const colour = (player?: string) => player === 'red' ? 'Red' : 'Blue';
 <template>
     <main class="trainer proof">
         <header class="task-head">
-            <a class="small" href="catalogue.html">← templates</a>
+            <a class="small" href="#">← templates</a>
             <span>A human game won with: {{ name }}</span>
         </header>
         <template v-if="shown && drawn && threatBoard">
@@ -110,7 +113,7 @@ const colour = (player?: string) => player === 'red' ? 'Red' : 'Blue';
                 {{ shown.k % 2 ? 'Blue' : 'Red' }} cannot stop them all.</ProofLinks>
             <p>
                 <a :href="`index.html#${shown.line.hexplorer}`" target="_blank">Open the game in Hexplorer</a>
-                · <button class="link" @click="show()">another game</button>
+                · <button class="link" @click="show(undefined, true)">another game</button>
             </p>
         </template>
         <p v-else>Loading…</p>

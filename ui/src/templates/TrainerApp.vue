@@ -4,7 +4,7 @@
  * several items, each scheduled on its own: drawing it, and defending it against each first
  * intrusion. Grades come from mistakes and from how long each answer took.
  */
-import { useLocalStorage } from '@vueuse/core';
+import { useEventListener, useLocalStorage } from '@vueuse/core';
 import { computed, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER, goalText } from './cards.js';
@@ -20,6 +20,7 @@ import { type Fluency, fluentNow, miss, practise as practisePattern } from './fl
 import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, review } from './srs.js';
 import StatsView from './StatsView.vue';
 import { nameOf } from './proofLegend.js';
+import { useQueryParam } from './queryParam.js';
 import { positionFromHexboard, positionOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'stones' | 'cells' | 'kill';
@@ -61,7 +62,8 @@ const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
 /** The card list: by category, or all in the order they are taught, each after its prerequisites. */
-const inOrder = useLocalStorage('hex-templates-in-order', false);
+const order = useQueryParam<'category' | 'taught'>('order', 'category');
+const inOrder = computed({ get: () => order.value === 'taught', set: taught => order.value = taught ? 'taught' : 'category' });
 const sections = computed(() => inOrder.value
     ? new Map([['In the order they are taught', CARDS]])
     : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)] as const).filter(([, cards]) => cards.length)));
@@ -140,9 +142,14 @@ const sessionSize = ref(0);
 /** By card: its defences in the session, one for each of Blue's first moves. */
 let firstMoves = new Map<string, number>();
 
+// A session is a history entry (#session): the browser's back button leaves it for the list.
+if (location.hash === '#session') history.replaceState(null, '', location.pathname + location.search);
+useEventListener('popstate', () => location.hash !== '#session' && quit());
+
 const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     if (preparing.value) return;
     preparing.value = true;
+    history.pushState(null, '', `${location.search}#session`);
     learning = card;
     graded.value = { done: 0, passed: 0 };
     await call('forget');
@@ -151,6 +158,8 @@ const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     firstMoves = new Map();
     for (const q of queue.value) if (q.kind === 'defend') firstMoves.set(q.card.id, (firstMoves.get(q.card.id) ?? 0) + 1);
     preparing.value = false;
+    // The player went back to the list meanwhile.
+    if (location.hash !== '#session') return quit();
     advance();
 };
 
@@ -175,8 +184,10 @@ const advance = () => {
     const next = queue.value.shift();
     task.value = next;
     if (next) void start(next);
-    else now.value = Date.now();
+    else history.back();
 };
+
+const leave = () => history.back();
 
 const quit = () => {
     queue.value = [];
@@ -1080,7 +1091,7 @@ const diagramKey = (s: Setup) => [
 
         <template v-else-if="setup">
             <header class="task-head">
-                <button class="link" @click="quit">← cards</button>
+                <button class="link" @click="leave">← cards</button>
                 <span>{{ task.card.name }}</span>
                 <span class="left">exercise {{ sessionSize - queue.length }} of {{ sessionSize }}</span>
             </header>

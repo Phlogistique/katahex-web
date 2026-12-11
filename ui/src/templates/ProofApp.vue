@@ -8,6 +8,7 @@
  * another one shows points there. A position where Red's connection goes through a red group in two
  * links whose cells do not overlap is split: each link has its own positions.
  */
+import { useEventListener } from '@vueuse/core';
 import { computed, ref, shallowRef, watch } from 'vue';
 import HexBoard, { type CellLook, fillOf, shownLabel } from './HexBoard.vue';
 import { cardById, goalText, problemById } from './cards.js';
@@ -80,8 +81,7 @@ const readHash = () => {
     }
     path.value = steps;
 };
-// Another template's hash reloads the page (catalogue.ts).
-addEventListener('popstate', () => graph.value && location.hash.split('/')[1] === props.id && readHash());
+useEventListener('popstate', () => graph.value && location.hash.split('/')[1] === props.id && readHash());
 watch(path, steps => {
     const groups = steps.slice(1).map(s => s.group).join('.');
     const hash = `#proof/${props.id}${groups ? `/${groups}` : ''}`;
@@ -182,7 +182,7 @@ const reachedOtherwise = computed(() => {
 <template>
     <main class="trainer proof">
         <header class="task-head">
-            <a class="small" href="catalogue.html">← templates</a>
+            <a class="small" href="#">← templates</a>
             <span>Proof: {{ card ? (cardById.get(id) ?? card).name : id }}</span>
         </header>
         <p v-if="missing">No proof is shown for this template.</p>
