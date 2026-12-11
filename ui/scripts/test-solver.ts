@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
 import { allPatterns, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
-import type { Hex } from '../src/templates/geometry.js';
+import { add, type Hex } from '../src/templates/geometry.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, type Colour, EDGE, EMPTY, emptyCells, opponent, type Pattern, RED, Region, Solver, withStone } from '../src/templates/solver.js';
 import { libraryOf, readProofs } from './proofs.js';
@@ -153,7 +153,6 @@ console.log(`links: ${linked} positions joined by a pivot`);
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.
 const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && library.some(p => p.id === e.pattern.id)) as Escape[];
-const add = (h: Hex, k: number, v: Hex) => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 let laddered = 0;
 for (const escape of escapes) {
     const { row, step, down } = escape.pattern.ladder;

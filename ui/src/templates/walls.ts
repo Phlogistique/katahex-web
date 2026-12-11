@@ -10,7 +10,7 @@
  * any row of Blue cells in one group.
  */
 
-import { ALL_SYMMETRIES, type Hex, hexKey, neighbours } from './geometry.js';
+import { ALL_SYMMETRIES, type Hex, hexKey, neighbours, placements } from './geometry.js';
 import { BLUE, doubleLinks, EMPTY, linkPath, type Pattern, RED, type Region } from './solver.js';
 
 interface Link {
@@ -113,25 +113,17 @@ export class Walls {
                 ? [...new Map(pattern.red.concat(pattern.carrier).filter(h => h.r === 1)
                     .flatMap(h => neighbours(h).filter(o => o.r === 0)).map(h => [hexKey(h), h])).values()]
                 : [];
-            for (const transform of ALL_SYMMETRIES) {
-                const stones = pattern.red.map(transform);
-                const carrier = pattern.carrier.map(transform);
-                const edge = rowZero.map(transform);
-                for (const target of this.hexes) {
-                    const dc = target.c - stones[0].c, dr = target.r - stones[0].r;
-                    const moved = (list: Hex[]) => list.map(h => ({ c: h.c + dc, r: h.r + dr }));
-                    const all = [...moved(stones), ...moved(carrier), ...moved(edge)];
-                    const sides = new Set(all.filter(above).map(h => Math.sign(x(h))));
-                    if (sides.has(0) || sides.size > 1) continue;
-                    const at = (list: Hex[]) => moved(list).map(h => this.index.get(hexKey(h)));
-                    const placed = { stones: at(stones), carrier: at(carrier), edge: at(edge) };
-                    if ([...placed.stones, ...placed.carrier, ...placed.edge].includes(undefined)) continue;
-                    if (placed.carrier.some(i => i! >= this.n || this.banned[i!])) continue;
-                    const id = [placed.stones, placed.carrier, placed.edge].map(l => [...l].sort()).join('|');
-                    if (seen.has(id)) continue;
-                    seen.add(id);
-                    this.placements[placed.stones[0]!].push(placed as Placement);
-                }
+            for (const move of placements(pattern.red[0], this.hexes, ALL_SYMMETRIES)) {
+                const sides = new Set([...pattern.red, ...pattern.carrier, ...rowZero].map(move).filter(above).map(h => Math.sign(x(h))));
+                if (sides.has(0) || sides.size > 1) continue;
+                const at = (list: Hex[]) => list.map(h => this.index.get(hexKey(move(h))));
+                const placed = { stones: at(pattern.red), carrier: at(pattern.carrier), edge: at(rowZero) };
+                if ([...placed.stones, ...placed.carrier, ...placed.edge].includes(undefined)) continue;
+                if (placed.carrier.some(i => i! >= this.n || this.banned[i!])) continue;
+                const id = [placed.stones, placed.carrier, placed.edge].map(l => [...l].sort()).join('|');
+                if (seen.has(id)) continue;
+                seen.add(id);
+                this.placements[placed.stones[0]!].push(placed as Placement);
             }
         }
         const words = this.words = (this.n >> 5) + 1;

@@ -21,7 +21,7 @@
  */
 
 import type { Card } from './cards.js';
-import { type Hex, hexKey } from './geometry.js';
+import { add, type Hex, hexKey } from './geometry.js';
 import { BLUE, EDGE, EMPTY, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
 import { hexOf, positionFromHexboard } from './template.js';
 
@@ -39,8 +39,6 @@ export interface Escape {
     paths: Map<number, number[]>;
     pattern: Extract<Pattern, { kind: 'escape' }>;
 }
-
-const add = (h: Hex, k: number, v: Hex): Hex => ({ c: h.c + k * v.c, r: h.r + k * v.r });
 
 /** A ladder escape card's proof positions and pattern, or null if it is not one the solver uses. */
 export const escapeOf = (card: Card): Escape | null => {
@@ -111,11 +109,16 @@ export const escapeOf = (card: Card): Escape | null => {
 };
 
 /**
+ * The obvious thing is geometry.ts's `neighbours`, but their order differs, and the order decides
+ * which shortest path `pathDown` returns: the stored proofs of escapes with stones marked ↓ use it.
+ */
+const neighbours = (h: Hex): Hex[] => [[0, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1]].map(([dc, dr]) => ({ c: h.c + dc, r: h.r + dr }));
+
+/**
  * The shortest way from a stone to the 1st row, if any: through cells next to no cell in `taken`
  * that the stone is not next to, so that the proof gains no red neighbour, and ahead of the column
  * `after`, whose cells a longer ladder may need.
  */
-const neighbours = (h: Hex): Hex[] => [[0, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1]].map(([dc, dr]) => ({ c: h.c + dc, r: h.r + dr }));
 const pathDown = (from: Hex, taken: Set<string>, after: number): Hex[] | null => {
     const previous = new Map<string, Hex | null>([[hexKey(from), null]]);
     const touched = new Set([from, ...neighbours(from)].map(hexKey));

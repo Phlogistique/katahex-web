@@ -4,7 +4,7 @@
  */
 
 import { type Card, CARDS, cardById, problemById, PROVEN_OFFLINE } from './cards.js';
-import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey } from './geometry.js';
+import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, placements } from './geometry.js';
 import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, emptyCells, type Goal, middleStones, type Pattern, type Proof, RED, redGroups, Region, Solver, withStone } from './solver.js';
 import { escapeOf } from './ladders.js';
 import { goalOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
@@ -599,19 +599,10 @@ export class CardEngine {
     symmetries(state: Uint8Array): number[][] {
         const { position, region, goal } = this.setup;
         const terminals = new Set(goal.flat().map(t => t < EDGE ? -2 - t : t));
-        const result: number[][] = [];
-        for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
-            const moved = region.hexes.map(transform);
-            for (const target of region.hexes) {
-                const dc = target.c - moved[0].c, dr = target.r - moved[0].r;
-                if (position.edge && dr !== 0) continue;
-                const map = moved.map(h => region.at({ c: h.c + dc, r: h.r + dr }));
-                const same = (j: number | undefined, i: number) =>
-                    j !== undefined && state[j] === state[i] && terminals.has(j) === terminals.has(i);
-                if (map.every(same)) result.push(map as number[]);
-            }
-        }
-        return result;
+        const same = (j: number | undefined, i: number) => j !== undefined && state[j] === state[i] && terminals.has(j) === terminals.has(i);
+        const maps = [...placements(region.hexes[0], region.hexes, position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES, position.edge ? 0 : undefined)]
+            .map(move => region.hexes.map(h => region.at(move(h))));
+        return maps.filter(map => map.every(same)) as number[][];
     }
 }
 
@@ -642,18 +633,11 @@ export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact 
         ...(marks?.up ?? []).map(h => `U${hexKey(h)}`), ...(marks?.down ?? []).map(h => `D${hexKey(h)}`),
     ]);
     const sides = !marks ? [] : position.edge ? [['U', 'D']] : [['U', 'D'], ['D', 'U']];
-    for (const transform of position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
-        const s = wantedStones.map(transform), c = wantedCarrier.map(transform);
-        const u = wantedMarks.up.map(transform), d = wantedMarks.down.map(transform);
-        for (const target of stones) {
-            const dc = target.c - s[0].c, dr = position.edge ? 0 : target.r - s[0].r;
-            if (position.edge && target.r !== s[0].r) continue;
-            const moved = (h: Hex) => hexKey({ c: h.c + dc, r: h.r + dr });
-            const markedAlike = ([up, down]: string[]) => u.every(h => drawn.has(`${up}${moved(h)}`)) && d.every(h => drawn.has(`${down}${moved(h)}`));
-            if (s.every(h => drawn.has(`R${moved(h)}`)) && c.every(h => drawn.has(`C${moved(h)}`)) && (!marks || sides.some(markedAlike))) return true;
-        }
-    }
-    return false;
+    return [...placements(wantedStones[0], stones, position.edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES, position.edge ? 0 : undefined)].some(move => {
+        const has = (kind: string, list: Hex[]) => list.every(h => drawn.has(`${kind}${hexKey(move(h))}`));
+        const markedAlike = ([up, down]: string[]) => has(up, wantedMarks.up) && has(down, wantedMarks.down);
+        return has('R', wantedStones) && has('C', wantedCarrier) && (!marks || sides.some(markedAlike));
+    });
 };
 
 /**

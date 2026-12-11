@@ -15,7 +15,7 @@
  * they already know.
  */
 
-import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, neighbours } from './geometry.js';
+import { add, ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, neighbours, placements } from './geometry.js';
 import { Walls } from './walls.js';
 
 export const EMPTY = 0;
@@ -173,20 +173,11 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
         const anchored = pattern.edge || pattern.nearEdge;
         // Edge templates reach the top edge inland; pivots and ladders need it as an edge.
         const flips = anchored && !plain(pattern) && region.topRow !== undefined ? [false, true] : [false];
-        for (const top of flips) for (const symmetry of anchored ? EDGE_SYMMETRIES : ALL_SYMMETRIES) {
-            const transform = top ? (h: Hex) => halfTurn(symmetry(h)) : symmetry;
-            const lift = top ? region.topRow! : 0;
-            const red = pattern.red.map(transform);
-            const carrier = pattern.carrier.map(transform);
-            const anchor = red[0];
-            for (const target of region.hexes) {
-                const dc = target.c - anchor.c;
-                const dr = anchored ? lift : target.r - anchor.r;
-                if (anchored && target.r !== anchor.r + lift) continue;
-                const place = (h: Hex) => region.at({ c: h.c + dc, r: h.r + dr });
-                const redCells = red.map(place);
-                const carrierCells = carrier.map(place);
-                const helperCells = (pattern.helpers ?? []).map(transform).map(place);
+        for (const top of flips) {
+            const symmetries = (anchored ? EDGE_SYMMETRIES : ALL_SYMMETRIES).map(s => top ? (h: Hex) => halfTurn(s(h)) : s);
+            for (const move of placements(pattern.red[0], region.hexes, symmetries, anchored ? (top ? region.topRow : 0) : undefined)) {
+                const place = (list: Hex[]) => list.map(h => region.at(move(h)));
+                const [redCells, carrierCells, helperCells] = [place(pattern.red), place(pattern.carrier), place(pattern.helpers ?? [])];
                 if ([...redCells, ...carrierCells, ...helperCells].includes(undefined)) continue;
                 const shape = {
                     pattern: pattern.id,
@@ -198,11 +189,11 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                 };
                 let instance: Instance;
                 if (pattern.kind === 'template') instance = { ...shape, kind: 'template' };
-                else if (pattern.kind === 'pivot') instance = { ...shape, kind: 'pivot', pivot: place(transform(pattern.pivot))! };
+                else if (pattern.kind === 'pivot') instance = { ...shape, kind: 'pivot', pivot: region.at(move(pattern.pivot))! };
                 else {
-                    const origin = transform({ c: 0, r: 0 });
-                    const vector = (v: Hex) => ({ c: transform(v).c - origin.c, r: transform(v).r - origin.r });
-                    const grounded = pattern.grounded.map(transform).map(place);
+                    const origin = move({ c: 0, r: 0 });
+                    const vector = (v: Hex) => ({ c: move(v).c - origin.c, r: move(v).r - origin.r });
+                    const grounded = place(pattern.grounded);
                     if (grounded.includes(undefined)) continue;
                     const ladder = { ...pattern.ladder, step: vector(pattern.ladder.step), down: vector(pattern.ladder.down) };
                     instance = { ...shape, kind: 'escape', ladder, grounded: grounded as number[] };
@@ -738,7 +729,7 @@ export class Solver {
             // The cells of the column m columns before the escape's ladder stone, from `from` cells under the ladder's row down.
             const column = (m: number, from: number) => {
                 const cells: number[] = [];
-                for (let k = from; k < row; k++) cells.push(this.region.at({ c: anchor.c + m * step.c + k * down.c, r: anchor.r + m * step.r + k * down.r }) ?? -1);
+                for (let k = from; k < row; k++) cells.push(this.region.at(add(add(anchor, m, step), k, down)) ?? -1);
                 return cells;
             };
             const cells = [escape.red[0], ...escape.carrier];
