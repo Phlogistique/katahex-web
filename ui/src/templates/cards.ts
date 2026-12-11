@@ -78,6 +78,8 @@ export interface Entry {
     suspect?: string;
     /** An exercise chosen by hand, given whatever the proofs say. */
     exercise?: CardKind;
+    /** The card that drills the same thing: the entry gets no card of its own. */
+    drilledBy?: string;
 }
 
 /** The catalogue's categories the trainer has exercises for, in the order its card list shows them. */
@@ -152,6 +154,7 @@ export const PROVEN_OFFLINE = new Set<string>(offlineIds);
 
 const fromCatalogue = (): Card[] => {
     const cards = (catalogue as Entry[])
+        .filter(entry => !entry.drilledBy)
         .map(entry => cardOf(entry, id => PROVEN.has(id) || id in kills))
         .filter((card): card is Card => card !== null);
     const ids = new Set(cards.map(card => card.id));

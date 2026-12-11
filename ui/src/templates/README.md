@@ -268,8 +268,9 @@ Decisions about the data:
 - every other entry gets no card: the trainer shows nothing the solver has not proven. Templates
   and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
+- an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 247 cards: 142 templates (25 of them ladder creation templates), 18 pivots,
+Today the trainer has 243 cards: 138 templates (21 of them ladder creation templates), 18 pivots,
 58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
@@ -315,7 +316,8 @@ ladder stone may stand:
 
 - on an arrowed cell;
 - just before an arrowed cell of its row, with that cell and the arrowed cells below it clear too.
-  The diagrams marked (a) are such a ladder already, so they have no defence exercise.
+  The diagrams marked (a) are such a ladder already: they get no card, since Selinger's L_k cards
+  drill the same cells.
 
 The goal is a pattern: Red has won the moment such a ladder is on the board (see
 `ladders-notes.md`).

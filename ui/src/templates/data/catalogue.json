@@ -247,7 +247,7 @@
    "edges": "bottom",
    "contents": "R a1"
   },
-  "meaning": "Selinger's 2nd row ladder, L2: a red ladder stone on the 2nd row, Blue to move, and the cell under it, on the ladder's side, empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. Blue must block each push there, and Red decides how long to push. When a stone is about to land on this cell, think about what happens to the ladder.",
+  "meaning": "Selinger's 2nd row ladder, L2: a red ladder stone on the 2nd row, Blue to move, and the cell under it, on the ladder's side, empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. Blue must block each push there, and Red decides how long to push. When a stone is about to land on this cell, think about what happens to the ladder. With its arrowed column, HexWiki calls it the ladder creation template on the 2nd row (a).",
   "prerequisites": [],
   "exercise": "carrier"
  },
@@ -442,7 +442,8 @@
   },
   "claims": [{"connect": [["e1"], "edge"], "ladders": [{"arrow": "→", "cells": ["f1", "f2", "f3", "f4", "f5"]}]}],
   "meaning": "",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-row-5"
  },
  {
   "id": "ladder-creation-template-4th-row-b",
@@ -472,7 +473,8 @@
   },
   "claims": [{"connect": [["c1"], "edge"], "ladders": [{"arrow": "→", "cells": ["d1", "d2", "d3", "d4"]}]}],
   "meaning": "",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-row-4"
  },
  {
   "id": "ladder-creation-template-3rd-row-a",
@@ -487,7 +489,8 @@
   },
   "claims": [{"connect": [["b1"], "edge"], "ladders": [{"arrow": "→", "cells": ["c1", "c2", "c3"]}]}],
   "meaning": "",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-row-3"
  },
  {
   "id": "ladder-creation-template-3rd-row-b",
@@ -531,7 +534,8 @@
   },
   "claims": [{"connect": [["a1"], "edge"], "ladders": [{"arrow": "→", "cells": ["b1", "b2"]}]}],
   "meaning": "",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-row-2"
  },
  {
   "id": "ladder-creation-template-2nd-row-b",
@@ -856,7 +860,7 @@
    "visible": "-a1 a2",
    "contents": "R b1"
   },
-  "meaning": "Selinger's 3rd row ladder, L3: a red ladder stone on the 3rd row, Blue to move, and the triangle of three cells under it empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. A blue stone on any of the three can let Blue stop the ladder. Blue stones on the 1st row behind the ladder do not matter: they never help Blue. When a stone is about to land on one of these cells, think about what happens to the ladder.",
+  "meaning": "Selinger's 3rd row ladder, L3: a red ladder stone on the 3rd row, Blue to move, and the triangle of three cells under it empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. A blue stone on any of the three can let Blue stop the ladder. Blue stones on the 1st row behind the ladder do not matter: they never help Blue. When a stone is about to land on one of these cells, think about what happens to the ladder. With its arrowed column, HexWiki calls it the ladder creation template on the 3rd row (a).",
   "prerequisites": [],
   "exercise": "carrier"
  },
@@ -1329,7 +1333,7 @@
    "visible": "-a1--a3 b1 b2",
    "contents": "R c1"
   },
-  "meaning": "Selinger's 4th row ladder, L4: a red ladder stone on the 4th row, Blue to move, and the triangle of six cells under it empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. A blue stone on any of the six, even the triangle's bottom left corner, can let Blue stop the ladder. When a stone is about to land on one of these cells, think about what happens to the ladder.",
+  "meaning": "Selinger's 4th row ladder, L4: a red ladder stone on the 4th row, Blue to move, and the triangle of six cells under it empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. A blue stone on any of the six, even the triangle's bottom left corner, can let Blue stop the ladder. When a stone is about to land on one of these cells, think about what happens to the ladder. With its arrowed column, HexWiki calls it the ladder creation template on the 4th row (a).",
   "prerequisites": [],
   "exercise": "carrier"
  },
@@ -4255,7 +4259,7 @@
    "visible": "-area(d1,a1,a4)-d2",
    "contents": "R e1"
   },
-  "meaning": "Selinger's 5th row ladder, L5: a red ladder stone on the 5th row, Blue to move, and the triangle of ten cells under it empty, and three more cells to its left: thirteen in all. Red wants to connect the ladder stone to the edge; here the ladder goes right. The triangle alone is not enough: a blue stone on one of the three extra cells can let Blue stop the ladder, in lines where Blue plays Tom's move upside down. On the 6th row and above there is no such ladder: the switchback from the 2nd to the 6th row stops Red from pushing on. When a stone is about to land on one of these cells, think about what happens to the ladder.",
+  "meaning": "Selinger's 5th row ladder, L5: a red ladder stone on the 5th row, Blue to move, and the triangle of ten cells under it empty, and three more cells to its left: thirteen in all. Red wants to connect the ladder stone to the edge; here the ladder goes right. The triangle alone is not enough: a blue stone on one of the three extra cells can let Blue stop the ladder, in lines where Blue plays Tom's move upside down. On the 6th row and above there is no such ladder: the switchback from the 2nd to the 6th row stops Red from pushing on. When a stone is about to land on one of these cells, think about what happens to the ladder. With its arrowed column, HexWiki calls it the ladder creation template on the 5th row (a).",
   "prerequisites": [],
   "exercise": "carrier"
  },

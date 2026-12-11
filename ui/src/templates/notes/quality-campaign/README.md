@@ -247,6 +247,21 @@ point to the judges' scratch scripts, which are not kept.
   owner.
 - **Respect decisions the README records as the owner's.** Fixers report conflicts instead of
   overriding them.
+- **Proof pages try more chains per threat (2026-12-11).** The owner saw IV1d's page miss Red's
+  threat "bridge to the right, then the ziggurat": the solver gives each Red move its chain with
+  the fewest links, here a single wider template. The page now also tries, per threat, the chains
+  that avoid one cell of the first, and keeps cutting while a threat rules out a cell. Blue's
+  moves that a threat rules out get no letter: Red answers by that threat. IV1d's root goes from
+  4 lettered moves to 1. Tightening each threat's area to the cells after which Red has no chain
+  left was tried first: sound, but it drew areas no single chain explains, and changed nothing.
+- **The (a) ladder creation templates are no cards (2026-12-11).** Their start already meets the
+  goal, yet the trainer drilled every intrusion, and on the 5th row (a) 5 of them leave Red lost
+  ("Red had already lost here", seen by the owner). No defence is drilled when the start meets
+  the goal, and the (a) entries are `drilledBy` Selinger's L_k cards, which drill the same cells.
+- **Selinger's L2 to L5 are carrier cards (2026-12-11),** at the owner's request: no defence,
+  the definition as the note. In the statistics an L_k is needed while no template connects its
+  stone, and never makes another pattern unneeded, or it would hide every pivot and creation
+  template.
 
 ## Insights
 
