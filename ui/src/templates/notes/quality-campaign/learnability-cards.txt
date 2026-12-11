@@ -2,216 +2,216 @@ Interior t bridge                                     n=  1 | or H= 0 C= 0 D=0 M
 Edge templ edge-ii                                    n=  1 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
 Edge templ ziggurat                                   n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
 Edge templ iii-1b                                     n=  5 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ iii-2a                                     n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Interior t wheel                                      n=  2 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Interior t trapezoid                                  n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Interior t crescent                                   n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
 Edge templ iv-1a                                      n= 19 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ iv-2a                                      n= 10 | or H= 2 C= 2 D=1 M= 2 T1  | and H= 2 C= 2 D=3 M=11 T2  | proof page depth=1 answers=2
-Edge templ iv-2b                                      n= 13 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
-Edge templ iv-2d                                      n=  8 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=2 M= 3 T1  | proof page depth=1 answers=1
-Edge templ iv-1b                                      n= 11 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iii2b                        n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iii2c                        n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iii2d                        n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iii2e                        n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
-Edge templ edge-template-iii2f                        n= 11 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=2
-Edge templ edge-template-iii2g                        n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Edge templ edge-template-iv1d                         n= 31 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=1 answers=3
-Edge templ edge-template-iv2c                         n=  9 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=4 M= 5 T3  | proof page depth=1 answers=1
-Edge templ edge-template-iv2e                         n= 10 | or H= 3 C= 1 D=1 M= 1 T1  | and H= 3 C= 1 D=2 M= 6 T2  | proof page depth=1 answers=1
-Edge templ edge-template-iv2f                         n= 12 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=3
-Edge templ edge-template-iv2g                         n= 11 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=2
-Edge templ edge-template-iv2h                         n= 12 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iv2i                         n= 10 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=1 answers=2
-Edge templ edge-template-iv2j                         n= 10 | or H= 2 C= 1 D=1 M= 1 T1  | and H= 2 C= 1 D=3 M=13 T3  | proof page depth=1 answers=2
-Edge templ edge-template-iv2k                         n= 14 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
-Edge templ edge-template-iv2l                         n=  9 | or H= 3 C= 2 D=3 M=19 T3  | and H= 4 C= 2 D=1+ M= 2 T3? | proof page depth=1 answers=3
-Edge templ edge-template-iv2m                         n= 18 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=2 answers=4
-Edge templ edge-template-iv2o                         n= 15 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iv2p                         n= 14 | or H= 1 C= 1 D=3 M=15 T3  | and H= 2 C= 2 D=1+ M= 2 T3? | proof page depth=2 answers=4
-Edge templ edge-template-iv2q                         n= 21 | or H= 3 C= 2 D=1+ M= 2 T3? | and H= 6 C= 2 D=4 M=15 T3  | proof page depth=6 answers=31
-Edge templ edge-template-iv2r                         n= 25 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=2 answers=3
-Edge templ edge-template-iv3a                         n= 10 | or H= 2 C= 1 D=3 M= 5 T2  | and H= 2 C= 1 D=3 M=17 T3  | proof page depth=1 answers=2
-Edge templ edge-template-iv3b                         n= 12 | or H= 3 C= 1 D=2 M= 3 T1  | and H= 5 C= 1 D=4 M=14 T3  | proof page depth=1 answers=2
-Edge templ edge-template-iv3c                         n= 12 | or H= 1 C= 1 D=3 M= 3 T2  | and H= 1 C= 1 D=3 M= 3 T2  | proof page depth=1 answers=2
-Edge templ edge-template-v1a                          n= 34 | or H= 3 C= 2 D=1+ M= 2 T3? | and H= 3 C= 2 D=1+ M= 2 T3? | proof page depth=3 answers=14
-Edge templ edge-template-v2a                          n= 18 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=4 M= 5 T3  | proof page depth=0 answers=0
-Edge templ edge-template-v2b                          n= 21 | or H= 2 C= 2 D=3 M= 4 T2  | and H= 2 C= 2 D=1+ M= 2 T3? | proof page depth=1 answers=3
-Edge templ edge-template-v2c                          n= 16 | or H= 2 C= 1 D=3 M=11 T2  | and H= 2 C= 1 D=1+ M= 1 T3? | proof page depth=4 answers=9
-Edge templ edge-template-v2d                          n= 20 | or H= 5 C= 1 D=1+ M= 1 T3? | and H= 5 C= 1 D=1+ M= 1 T3? | proof page depth=3 answers=11
-Edge templ edge-template-v2e                          n= 16 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=3
-Edge templ edge-template-v2f                          n= 21 | or H= 3 C= 2 D=2+ M= 6 T3? | and H= 3 C= 2 D=4+ M=22 T3  | proof page depth=2 answers=6
-Edge templ edge-template-v2g                          n= 28 | or H= 3 C= 2 D=1+ M= 2 T3? | and H= 3 C= 2 D=1+ M= 2 T3? | proof page depth=7 answers=58
-Edge templ edge-template-v2h                          n= 26 | or H= 6 C= 6? D=1+ M= 1 T3  | and H= 6 C= 3 D=1+ M= 3 T3? | proof page depth=6 answers=55
-Edge templ edge-template-v2i                          n= 25 | or H= 2 C= 2 D=1+ M= 2 T3? | and H= 2 C= 1 D=1+ M= 1 T3? | proof page depth=5 answers=27
-Edge templ edge-template-v2j                          n= 36 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 6 C= 3 D=1+ M= 3 T3? | proof page depth=3 answers=14
-Edge templ edge-template-v2k                          n= 12 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
-Edge templ edge-template-v2l                          n= 23 | or H= 2 C= 1 D=2 M= 4 T1  | and H= 2 C= 1 D=4+ M=39 T3  | proof page depth=0 answers=0
-Edge templ edge-template-v2m                          n= 37 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 6 C= 6 D=1+ M= 1 T3  | proof page depth=0 answers=0
-Edge templ edge-template-v-bridge                     n= 18 | or H= 2 C= 2 D=4+ M=11 T3  | and H= 2 C= 2 D=4+ M=46 T3  | proof page depth=4 answers=11
-Edge templ ziggurat-corner-clipped                    n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
-Edge templ edge-template-iv2a-corner-clipped          n=  8 | or H= 3 C= 1 D=2 M= 6 T2  | and H= 4 C= 2 D=3 M=31 T3  | proof page depth=3 answers=8
-Edge templ edge-template-iv1a-large-clipped-left      n= 17 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ edge-template-iv1a-large-clipped-right     n= 17 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ ziggurat-bent-right                        n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
-Edge templ ziggurat-bent-left                         n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=2 answers=2
-Edge templ ziggurat-bent-both                         n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 2 C= 2 D=2 M= 4 T1  | proof page depth=0 answers=0
-Edge templ edge-template-iv2a-crescented              n= 12 | or H= 2 C= 1 D=3 M= 4 T2  | and H= 2 C= 1 D=4+ M=20 T3  | proof page depth=3 answers=6
-Edge templ edge-template-iv2a-crescented-twice        n= 14 | or H= 2 C= 1 D=3 M= 4 T2  | and H= 4 C= 2 D=4+ M=61 T3  | proof page depth=3 answers=6
-Edge templ overlap-edge-template-ii                   n=  7 | or H= 2 C= 1 D=4+ M= 9 T3  | and H= 2 C= 1 D=4+ M=78 T3  | proof page depth=4 answers=16
-Edge templ toms-move-alternative-connection-up        n= 23 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 6 C= 2 D=4+ M=918 T3  | proof page depth=2 answers=5
-Edge templ toms-move-tall-variant                     n= 23 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 6 C= 2 D=1+ M= 2 T3? | proof page depth=6 answers=24
-Edge templ king-a4-8                                  n= 10 | or H= 2 C= 1 D=3 M= 5 T2  | and H= 5 C= 2 D=3 M=27 T3  | proof page depth=2 answers=6
-Edge templ king-a4-11                                 n= 12 | or H= 3 C= 1 D=2 M= 3 T1  | and H= 5 C= 1 D=4+ M=12 T3  | proof page depth=2 answers=3
-Edge templ king-a5-2                                  n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ king-a5-7                                  n= 14 | or H= 2 C= 2 D=3 M= 6 T2  | and H= 2 C= 2 D=3 M= 6 T2  | proof page depth=2 answers=6
-Edge templ king-a5-8                                  n= 27 | or H= 4 C= 1 D=1+ M= 1 T3? | and H= 4 C= 1 D=1+ M= 1 T3? | proof page depth=2 answers=4
-Edge templ king-a5-9                                  n= 12 | or H= 2 C= 2 D=3 M= 5 T2  | and H= 5 C= 2 D=4+ M=41 T3  | proof page depth=3 answers=6
-Edge templ king-a5-10                                 n= 14 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=1 answers=1
-Edge templ king-a5-12                                 n= 23 | or H= 2 C= 1 D=1+ M= 1 T3? | and H= 2 C= 1 D=1+ M= 1 T3? | proof page depth=4 answers=16
-Edge templ king-a5-13                                 n= 18 | or H= 2 C= 2 D=4+ M= 8 T3  | and H= 2 C= 2 D=4+ M= 8 T3  | proof page depth=2 answers=5
-Edge templ king-a5-14                                 n= 12 | or H= 2 C= 1 D=2 M= 2 T1  | and H= 2 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=1
-Edge templ king-a5-15                                 n= 19 | or H= 3 C= 2 D=3+ M=14 T3  | and H= 3 C= 2 D=4+ M=32 T3  | proof page depth=4 answers=13
-Edge templ king-a5-16                                 n= 20 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=3 M= 6 T2  | proof page depth=2 answers=5
-Edge templ king-a5-17                                 n= 27 | or H=27 C=27? D=1+ M= 1 T3  | and H=27 C= 4 D=1+ M= 4 T3? | proof page depth=3 answers=23
-Edge templ king-a5-18                                 n= 20 | or H= 2 C= 2 D=4+ M=29 T3  | and H= 3 C= 2 D=4+ M=40 T3  | proof page depth=5 answers=19
-Edge templ king-a5-19                                 n= 22 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 2 C= 2 D=4+ M=26 T3  | proof page depth=5 answers=18
-Edge templ king-a5-21                                 n= 22 | or H= 3 C= 1 D=4+ M=19 T3  | and H= 3 C= 1 D=4+ M=67 T3  | proof page depth=2 answers=9
-Edge templ king-a5-22                                 n= 25 | or H= 3 C= 1 D=1+ M= 1 T3? | and H= 3 C= 1 D=1+ M= 1 T3? | proof page depth=4 answers=8
-Edge templ king-a5-24                                 n=  9 | or H= 1 C= 1 D=3 M= 8 T2  | and H= 4 C= 3 D=4+ M=74 T3  | proof page depth=3 answers=15
-Edge templ king-a5-27                                 n= 11 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=4+ M=11 T3  | proof page depth=2 answers=2
-Edge templ king-a6-1                                  n= 18 | or H= 6 C= 4 D=4+ M=29 T3  | and H= 6 C= 4 D=4+ M=99 T3  | proof page depth=4 answers=24
-Edge templ king-a6-2                                  n= 25 | or H= 4 C= 2 D=1+ M= 2 T3? | and H= 4 C= 2 D=1+ M= 2 T3? | proof page depth=5 answers=31
-Edge templ king-a6-3                                  n= 25 | or H= 2 C= 1 D=1+ M= 1 T3? | and H= 2 C= 1 D=1+ M= 1 T3? | proof page depth=5 answers=15
-Edge templ king-a6-4                                  n= 16 | or H= 3 C= 1 D=2 M= 7 T2  | and H= 3 C= 1 D=3 M=22 T3  | proof page depth=2 answers=3
-Edge templ king-a6-5                                  n= 21 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=4+ M=24 T3  | proof page depth=5 answers=52
-Edge templ king-a6-6                                  n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=3
-Edge templ king-a6-7                                  n= 27 | or H= 5 C= 4 D=1+ M= 4 T3? | and H= 6 C= 4 D=1+ M= 4 T3? | proof page depth=6 answers=45
-Edge templ king-a6-9                                  n= 21 | or H= 9 C= 2 D=1+ M= 2 T3? | and H= 9 C= 2 D=4+ M= 5 T3  | proof page depth=4 answers=22
-Edge templ king-a6-10                                 n= 23 | or H= 3 C= 1 D=1+ M= 1 T3? | and H= 3 C= 1 D=1+ M= 1 T3? | proof page depth=2 answers=6
-Edge templ seymour-f-2                                n=  2 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Edge templ seymour-k-6                                n= 28 | or H=10 C=10? D=1+ M= 1 T3  | and H=11 C= 4 D=1+ M= 4 T3? | proof page depth=6 answers=121
-Interior t span                                       n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Interior t parallelogram                              n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Interior t box                                        n=  3 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
-Interior t diamond                                    n=  2 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Interior t shopping-cart                              n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Interior t scooter                                    n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=3
-Interior t bicycle                                    n=  8 | or H= 2 C= 1 D=2 M= 5 T2  | and H= 2 C= 1 D=3 M=16 T3  | proof page depth=1 answers=4
-Interior t hammock                                    n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
-Interior t wide-parallelogram                         n=  5 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Interior t long-crescent                              n= 10 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=1
-Interior t long-trapezoid                             n= 10 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=3 M= 7 T2  | proof page depth=2 answers=3
-Interior t long-trapezoid-2                           n= 10 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=3 M= 7 T2  | proof page depth=3 answers=5
-Interior t long-span                                  n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
-Interior t long-span-edge                             n= 14 | or H= 1 C= 1 D=2 M= 3 T1  | and H= 2 C= 2 D=2 M= 6 T2  | proof page depth=2 answers=5
-Interior t trapezoid-extension                        n=  6 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=2 M= 5 T2  | proof page depth=1 answers=2
-Interior t trapezoid-extension-long                   n= 12 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=4+ M=39 T3  | proof page depth=2 answers=8
-Interior t interior-ziggurat                          n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Interior t interior-ziggurat-2                        n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
-Interior t interior-iv2a-trapezoid                    n= 14 | or H= 6 C= 1 D=4+ M=147 T3  | and H= 6 C= 1 D=4+ M=709 T3  | proof page depth=5 answers=81
-Interior t king-br3                                   n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
-Interior t king-br5                                   n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
-Interior t king-br6                                   n=  8 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Interior t king-br7                                   n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=1
-Ladder cre ladder-creation-template-2nd-row-a         n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ladder-creation-template-2nd-row-b         n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ladder-creation-template-3rd-row-a         n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ladder-creation-template-3rd-row-b         n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=2
-Ladder cre ladder-creation-template-3rd-row-c         n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ladder-creation-template-3rd-row-d         n=  9 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=2 answers=4
-Ladder cre ladder-creation-template-4th-row-a         n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ladder-creation-template-4th-row-b         n=  5 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=3
-Ladder cre ladder-creation-template-4th-row-c         n= 13 | or H= 3 C= 2 D=3 M=11 T2  | and H= 3 C= 2 D=3 M=11 T2  | proof page depth=3 answers=8
-Ladder cre ladder-creation-template-4th-row-d         n= 16 | or H= 1 C= 1 D=3 M= 3 T2  | and H= 1 C= 1 D=3 M= 3 T2  | proof page depth=1 answers=3
-Ladder cre ladder-creation-template-5th-row-a         n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ladder-creation-template-5th-row-b         n= 19 | or H= 7 C= 3 D=4+ M=12 T3  | and H= 7 C= 3 D=4+ M=30 T3  | proof page depth=3 answers=26
-Ladder cre ladder-creation-template-5th-row-c         n= 26 | or H= 6 C= 6? D=1+ M= 1 T3  | and H= 6 C= 6 D=1+ M= 1 T3  | proof page depth=5 answers=78
-Ladder cre ladder-creation-template-5th-row-d         n= 13 | or H= 3 C= 2 D=3 M= 8 T2  | and H= 3 C= 2 D=3 M= 8 T2  | proof page depth=3 answers=7
-Ladder cre ladder-creation-template-5th-row-e         n= 18 | or H= 2 C= 2 D=4+ M=13 T3  | and H= 2 C= 2 D=4+ M=34 T3  | proof page depth=5 answers=24
-Ladder cre ladder-creation-template-5th-row-f         n= 14 | or H= 5 C= 2 D=4+ M=20 T3  | and H=11 C= 4 D=4+ M=100 T3  | proof page depth=None answers=None
-Ladder cre ladder-creation-template-6th-row-a         n= 50 | or H=10 C= 4 D=1+ M= 4 T3? | and H=10 C= 4 D=1+ M= 4 T3? | proof page depth=6 answers=82
-Ladder cre ladder-creation-template-6th-row-b         n= 50 | or H=42 C=42? D=1+ M= 2 T3  | and H=42 C=42 D=1+ M= 2 T3  | proof page depth=9 answers=415
-Ladder cre ladder-creation-template-6th-row-d         n= 38 | or H=18 C= 7 D=1+ M= 7 T3  | and H=18 C= 7 D=4+ M=41 T3  | proof page depth=6 answers=62
-Ladder cre ladder-creation-template-6th-row-e         n= 23 | or H= 9 C= 4 D=1+ M= 4 T3? | and H= 9 C= 4 D=1+ M= 4 T3? | proof page depth=8 answers=135
-Ladder cre ladder-creation-template-6th-row-f         n= 30 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 6 C= 2 D=1+ M= 2 T3? | proof page depth=7 answers=43
-Ladder cre ziggurat-ladder-right                      n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre ziggurat-ladder-right-2                    n=  9 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=2 answers=4
-Ladder cre ziggurat-ladder-left                       n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder cre iii1b-ladder-left                          n=  9 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-1                    n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder esc ladder-escape-2nd-row-2                    n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-3                    n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder esc ladder-escape-2nd-row-4                    n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder esc ladder-escape-2nd-row-5                    n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-6                    n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder esc ladder-escape-2nd-row-7                    n= 19 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-8                    n= 19 | or H= 1 C= 1 D=3 M= 3 T2  | and H= 1 C= 1 D=4+ M= 7 T3  | proof page depth=2 answers=4
-Ladder esc ladder-escape-2nd-row-9                    n= 14 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-10                   n= 38 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=5 answers=11
-Ladder esc ladder-escape-2nd-row-11                   n= 20 | or H= 1 C= 1 D=3 M= 3 T2  | and H= 1 C= 1 D=4+ M=25 T3  | proof page depth=2 answers=3
-Ladder esc ladder-escape-2nd-row-12                   n= 36 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=8 answers=41
-Ladder esc ladder-escape-2nd-row-13                   n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-14                   n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-2nd-row-15                   n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-3rd-row-1                    n= 21 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
-Ladder esc ladder-escape-3rd-row-2                    n= 27 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
-Ladder esc ladder-escape-3rd-row-3                    n= 19 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 3 C= 3 D=2 M= 8 T2  | proof page depth=1 answers=1
-Ladder esc ladder-escape-3rd-row-4                    n= 23 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 3 C= 3 D=2 M= 8 T2  | proof page depth=1 answers=1
-Ladder esc ladder-escape-3rd-row-5                    n= 37 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
-Ladder esc ladder-escape-3rd-row-6                    n= 65 | or H= 1 C= 1 D=4+ M= 6 T3  | and H= 1 C= 1 D=4+ M= 6 T3  | proof page depth=3 answers=5
-Ladder esc ladder-escape-3rd-row-7                    n= 53 | or H= 1 C= 1 D=4+ M= 7 T3  | and H= 1 C= 1 D=4+ M= 7 T3  | proof page depth=3 answers=5
-Ladder esc ladder-escape-3rd-row-8                    n= 33 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=2 answers=6
-Ladder esc ladder-escape-3rd-row-9                    n= 29 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
-Ladder esc ladder-escape-3rd-row-10                   n= 67 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 2 C= 2 D=1+ M= 2 T3? | proof page depth=2 answers=3
-Ladder esc ladder-escape-3rd-row-11                   n= 39 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=1 M= 2 T1  | proof page depth=1 answers=6
-Ladder esc ladder-escape-3rd-row-12                   n= 39 | or H= 3 C= 3 D=3 M= 7 T2  | and H= 3 C= 3 D=4+ M=17 T3  | proof page depth=2 answers=5
-Ladder esc ladder-escape-3rd-row-13                   n= 35 | or H= 3 C= 3 D=4+ M=14 T3  | and H= 3 C= 3 D=4+ M=25 T3  | proof page depth=0 answers=0
-Ladder esc ladder-escape-3rd-row-14                   n= 25 | or H= 2 C= 2 D=2 M= 3 T1  | and H= 3 C= 3 D=3 M=11 T2  | proof page depth=1 answers=1
-Ladder esc ladder-escape-3rd-row-15                   n= 21 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 3 C= 3 D=3 M= 8 T2  | proof page depth=0 answers=0
-Ladder esc ladder-escape-3rd-row-16                   n= 43 | or H= 3 C= 3 D=4+ M=33 T3  | and H= 3 C= 3 D=4+ M=42 T3  | proof page depth=2 answers=7
-Ladder esc ladder-escape-3rd-row-18                   n= 45 | or H= 3 C= 3 D=4+ M=17 T3  | and H= 3 C= 3 D=4+ M=29 T3  | proof page depth=1 answers=3
-Ladder esc ladder-escape-3rd-row-19                   n= 41 | or H= 3 C= 3 D=4+ M=15 T3  | and H= 3 C= 3 D=4+ M=26 T3  | proof page depth=0 answers=0
-Ladder esc ladder-escape-3rd-row-20                   n= 49 | or H= 3 C= 3 D=4+ M=14 T3  | and H= 3 C= 3 D=4+ M=23 T3  | proof page depth=3 answers=5
-Ladder esc ladder-escape-3rd-row-21                   n= 49 | or H= 3 C= 3 D=4+ M=14 T3  | and H= 3 C= 3 D=4+ M=30 T3  | proof page depth=2 answers=4
-Ladder esc ladder-escape-4th-row-1                    n= 36 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=1 answers=3
-Ladder esc ladder-escape-4th-row-2                    n= 40 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=6
-Ladder esc ladder-escape-4th-row-3                    n= 38 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=5
-Ladder esc ladder-escape-4th-row-4                    n= 46 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=4
-Ladder esc ladder-escape-4th-row-5                    n= 55 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=10
-Ladder esc ladder-escape-4th-row-6                    n= 38 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=1 answers=2
-Ladder esc ladder-escape-4th-row-7                    n= 38 | or H= 7 C= 3 D=1+ M= 3 T3? | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=6
-Ladder esc ladder-escape-4th-row-8                    n= 42 | or H= 7 C= 7? D=1+ M= 1 T3  | and H= 7 C= 7 D=1+ M= 1 T3  | proof page depth=2 answers=10
-Ladder esc ladder-escape-4th-row-9                    n= 42 | or H= 7 C= 3 D=1+ M= 3 T3? | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=15
-Ladder esc ladder-escape-4th-row-10                   n= 34 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=0 answers=0
-Ladder esc ladder-escape-4th-row-11                   n= 46 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=5
-Ladder esc ladder-escape-4th-row-12                   n= 46 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=5
-Ladder esc ladder-escape-4th-row-13                   n= 54 | or H= 7 C= 7? D=1+ M= 1 T3  | and H= 7 C= 7 D=1+ M= 1 T3  | proof page depth=5 answers=33
-Ladder esc ladder-escape-4th-row-14                   n= 54 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=5 answers=31
-Ladder esc ladder-escape-4th-row-15                   n= 59 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=6 answers=63
-Ladder esc ladder-escape-5th-row-1                    n= 31 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14 D=1+ M= 1 T3  | proof page depth=3 answers=7
-Ladder esc ladder-escape-5th-row-2                    n= 36 | or H=17 C=17? D=1+ M= 1 T3  | and H=17 C=17 D=1+ M= 1 T3  | proof page depth=4 answers=18
-Ladder esc ladder-escape-5th-row-3                    n= 34 | or H=17 C=17? D=1+ M= 1 T3  | and H=17 C=17 D=1+ M= 1 T3  | proof page depth=4 answers=22
-Ladder esc ladder-escape-5th-row-4                    n= 34 | or H=17 C=17? D=1+ M= 1 T3  | and H=17 C=17 D=1+ M= 1 T3  | proof page depth=3 answers=10
-Ladder esc ladder-escape-5th-row-5                    n= 41 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14 D=1+ M= 1 T3  | proof page depth=5 answers=21
-Ladder esc ladder-escape-5th-row-6                    n= 34 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14 D=1+ M= 1 T3  | proof page depth=3 answers=16
-Ladder esc ladder-escape-5th-row-7                    n= 38 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14 D=1+ M= 1 T3  | proof page depth=1 answers=2
 Pivoting t pivot-ii                                   n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
 Pivoting t pivot-iii-a                                n=  8 | or H= 1 C= 1 D=2 M= 3 T1  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
+Edge templ iv-2a                                      n= 10 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M=10 T2  | proof page depth=1 answers=2
+Interior t crescent                                   n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ iv-2b                                      n= 13 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
+Edge templ edge-template-iii2e                        n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
+Edge templ iv-2d                                      n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-2                    n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-1                    n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder esc ladder-escape-2nd-row-3                    n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iii2g                        n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-4                    n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder esc ladder-escape-2nd-row-13                   n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-15                   n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-7                    n= 19 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-14                   n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-8                    n= 19 | or H= 1 C= 1 D=4+ M= 8 T3  | and H= 1 C= 1 D=4+ M= 8 T3  | proof page depth=2 answers=4
+Ladder esc ladder-escape-2nd-row-5                    n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-6                    n= 10 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=0 answers=0
+Ladder esc ladder-escape-2nd-row-9                    n= 14 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=1 answers=1
+Ladder esc ladder-escape-2nd-row-11                   n= 20 | or H= 1 C= 1 D=4+ M=20 T3  | and H= 1 C= 1 D=4+ M=27 T3  | proof page depth=2 answers=3
+Ladder cre ladder-creation-template-5th-row-a         n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder cre ladder-creation-template-4th-row-b         n=  5 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=3
+Ladder cre ladder-creation-template-4th-row-a         n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder cre ladder-creation-template-3rd-row-a         n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder cre ladder-creation-template-3rd-row-b         n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=2
+Edge templ edge-template-iii2c                        n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder cre ladder-creation-template-2nd-row-a         n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder cre ladder-creation-template-2nd-row-b         n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iii2d                        n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iii2b                        n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Interior t wheel                                      n=  2 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Edge templ edge-template-iv2i                         n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=2
+Edge templ iii-2a                                     n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Interior t trapezoid                                  n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=2
+Edge templ edge-template-iv2j                         n= 10 | or H= 2 C= 1 D=1 M= 1 T1  | and H= 2 C= 1 D=3 M=13 T3  | proof page depth=1 answers=2
+Edge templ king-a5-10                                 n= 14 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=1 answers=1
+Edge templ edge-template-v2a                          n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ ziggurat-bent-left                         n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=2 answers=2
+Edge templ edge-template-iv1d                         n= 31 | or H= 1 C= 1 D=4+ M= 4 T3  | and H= 1 C= 1 D=4+ M= 4 T3  | proof page depth=1 answers=3
+Edge templ edge-template-v2k                          n= 12 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
+Interior t interior-ziggurat                          n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iii2f                        n= 11 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=2
+Edge templ edge-template-iv2e                         n= 10 | or H= 3 C= 1 D=1 M= 1 T1  | and H= 3 C= 1 D=2 M= 6 T2  | proof page depth=1 answers=1
+Ladder cre ziggurat-ladder-left                       n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ iv-1b                                      n= 11 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Ladder esc ladder-escape-3rd-row-1                    n= 21 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Interior t shopping-cart                              n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
 Pivoting t pivoting-template-3rd-row-b                n= 11 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=1 answers=1
-Pivoting t pivoting-template-4th-row-a                n= 16 | or H= 3 C= 1 D=4+ M=34 T3  | and H= 3 C= 1 D=4+ M=35 T3  | proof page depth=2 answers=5
-Pivoting t pivoting-template-4th-row-b                n= 21 | or H= 4 C= 1 D=4+ M=14 T3  | and H= 4 C= 1 D=4+ M=18 T3  | proof page depth=3 answers=16
+Edge templ seymour-f-2                                n=  2 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iv1a-large-clipped-left      n= 17 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Interior t parallelogram                              n=  3 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iv2g                         n= 11 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=2
+Edge templ king-a5-9                                  n= 12 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 4 C= 1 D=4+ M=24 T3  | proof page depth=3 answers=7
+Edge templ edge-template-iv2o                         n= 15 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Interior t span                                       n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ king-a4-8                                  n= 10 | or H= 2 C= 1 D=2 M= 2 T1  | and H= 5 C= 2 D=3 M=18 T3  | proof page depth=1 answers=2
+Edge templ edge-template-iv2h                         n= 12 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iv2k                         n= 28 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=2
+Edge templ edge-template-v2e                          n= 32 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=3
+Ladder cre ladder-creation-template-3rd-row-c         n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Interior t scooter                                    n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=3
+Ladder cre ziggurat-ladder-right                      n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iv3c                         n= 24 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=2
+Edge templ edge-template-iv2c                         n=  9 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=4+ M= 5 T3  | proof page depth=1 answers=1
+Edge templ edge-template-iv1a-large-clipped-right     n= 17 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iv2f                         n= 12 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=3
+Ladder esc ladder-escape-3rd-row-2                    n= 27 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ edge-template-iv3b                         n= 12 | or H= 2 C= 1 D=2 M= 3 T1  | and H= 2 C= 1 D=4+ M= 7 T3  | proof page depth=1 answers=2
+Edge templ edge-template-iv3a                         n= 10 | or H= 2 C= 1 D=2 M= 2 T1  | and H= 2 C= 1 D=3 M= 9 T2  | proof page depth=1 answers=2
+Edge templ edge-template-v2b                          n= 21 | or H= 2 C= 2 D=2 M= 3 T1  | and H= 2 C= 2 D=4+ M=29 T3  | proof page depth=1 answers=3
+Edge templ edge-template-iv2r                         n= 25 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=3 answers=6
+Edge templ ziggurat-bent-right                        n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-4th-row-10                   n= 34 | or H= 7 C= 3 D=1+ M= 3 T3? | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=0 answers=0
+Edge templ king-a5-24                                 n=  9 | or H= 1 C= 1 D=3 M= 8 T2  | and H= 4 C= 3 D=4+ M=20 T3  | proof page depth=3 answers=15
+Interior t hammock                                    n=  7 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
+Interior t diamond                                    n=  2 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Edge templ king-a5-2                                  n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Edge templ king-a4-11                                 n= 12 | or H= 2 C= 1 D=2 M= 3 T1  | and H= 2 C= 1 D=4+ M= 7 T3  | proof page depth=1 answers=2
+Ladder cre ladder-creation-template-5th-row-d         n= 13 | or H= 3 C= 2 D=3 M= 8 T2  | and H= 3 C= 2 D=3 M= 8 T2  | proof page depth=3 answers=7
+Edge templ edge-template-iv2a-crescented              n= 12 | or H= 2 C= 1 D=3 M= 4 T2  | and H= 2 C= 1 D=3 M=11 T2  | proof page depth=3 answers=6
+Edge templ king-a6-10                                 n= 23 | or H= 3 C= 1 D=1+ M= 1 T3? | and H= 3 C= 1 D=1+ M= 1 T3? | proof page depth=2 answers=6
+Edge templ king-a5-16                                 n= 20 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=2 M= 5 T2  | proof page depth=2 answers=5
+Edge templ ziggurat-corner-clipped                    n=  4 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
+Interior t bicycle                                    n=  8 | or H= 2 C= 1 D=2 M= 5 T2  | and H= 2 C= 1 D=3 M=16 T3  | proof page depth=1 answers=4
+Edge templ king-a5-7                                  n= 14 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=2 M= 5 T2  | proof page depth=2 answers=6
+Edge templ edge-template-v2l                          n= 23 | or H= 2 C= 1 D=2 M= 3 T1  | and H= 2 C= 1 D=4+ M=14 T3  | proof page depth=0 answers=0
+Ladder esc ladder-escape-3rd-row-15                   n= 21 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 3 C= 3 D=3 M= 8 T2  | proof page depth=0 answers=0
+Ladder esc ladder-escape-3rd-row-3                    n= 19 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 3 C= 3 D=2 M= 8 T2  | proof page depth=1 answers=1
+Ladder esc ladder-escape-3rd-row-4                    n= 23 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 3 C= 3 D=2 M= 8 T2  | proof page depth=1 answers=1
+Edge templ edge-template-v2f                          n= 42 | or H= 2 C= 1 D=3 M= 9 T2  | and H= 2 C= 1 D=4+ M=11 T3  | proof page depth=2 answers=6
+Interior t box                                        n=  3 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
+Edge templ king-a5-13                                 n= 18 | or H= 2 C= 2 D=2 M= 5 T2  | and H= 2 C= 2 D=2 M= 5 T2  | proof page depth=2 answers=5
+Interior t interior-ziggurat-2                        n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
+Edge templ edge-template-v2c                          n= 16 | or H= 2 C= 1 D=3 M= 8 T2  | and H= 2 C= 1 D=4+ M=50 T3  | proof page depth=4 answers=9
+Interior t king-br3                                   n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
+Interior t long-crescent                              n= 10 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=1
+Edge templ king-a6-4                                  n= 16 | or H= 3 C= 1 D=2 M= 7 T2  | and H= 3 C= 1 D=3 M=17 T3  | proof page depth=2 answers=3
+Interior t wide-parallelogram                         n=  5 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=0 answers=0
+Interior t king-br7                                   n=  6 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-3rd-row-14                   n= 25 | or H= 2 C= 2 D=2 M= 3 T1  | and H= 3 C= 3 D=3 M=11 T2  | proof page depth=1 answers=1
+Ladder esc ladder-escape-3rd-row-11                   n= 39 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=1 M= 2 T1  | proof page depth=1 answers=6
+Edge templ king-a6-6                                  n= 18 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 0 C= 0 D=0 M= 0 T0  | proof page depth=1 answers=3
+Edge templ toms-move-alternative-connection-up        n= 23 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 5 C= 2 D=4+ M=76 T3  | proof page depth=2 answers=5
+Interior t king-br6                                   n=  8 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Edge templ edge-template-iv2a-corner-clipped          n=  8 | or H= 3 C= 1 D=2 M= 5 T2  | and H= 3 C= 1 D=3 M=16 T3  | proof page depth=3 answers=8
+Interior t king-br5                                   n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=2
+Interior t trapezoid-extension                        n=  6 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=2 M= 5 T2  | proof page depth=1 answers=2
+Interior t long-span                                  n= 10 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 1 C= 1 D=2 M= 3 T1  | proof page depth=1 answers=1
+Edge templ king-a5-8                                  n= 27 | or H= 4 C= 4? D=1+ M= 1 T3? | and H= 4 C= 4? D=1+ M= 1 T3? | proof page depth=2 answers=4
+Edge templ edge-template-iv2a-crescented-twice        n= 14 | or H= 2 C= 1 D=3 M= 4 T2  | and H= 4 C= 2 D=3 M=17 T3  | proof page depth=3 answers=6
+Interior t long-span-edge                             n= 14 | or H= 1 C= 1 D=2 M= 3 T1  | and H= 2 C= 2 D=2 M= 6 T2  | proof page depth=2 answers=5
+Edge templ king-a5-14                                 n= 12 | or H= 2 C= 1 D=1 M= 1 T1  | and H= 2 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Ladder esc ladder-escape-3rd-row-12                   n= 39 | or H= 3 C= 3 D=3 M= 7 T2  | and H= 3 C= 3 D=4+ M=17 T3  | proof page depth=2 answers=5
+Ladder esc ladder-escape-3rd-row-9                    n= 29 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
+Edge templ ziggurat-bent-both                         n=  8 | or H= 0 C= 0 D=0 M= 0 T0  | and H= 2 C= 2 D=2 M= 4 T1  | proof page depth=0 answers=0
+Ladder esc ladder-escape-3rd-row-19                   n= 41 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=0 answers=0
+Ladder esc ladder-escape-4th-row-2                    n= 40 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=6
+Ladder esc ladder-escape-3rd-row-10                   n= 67 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 2 C= 2 D=4+ M= 5 T3  | proof page depth=2 answers=3
+Edge templ king-a5-18                                 n= 20 | or H= 2 C= 2 D=3 M=12 T2  | and H= 3 C= 2 D=3 M=15 T3  | proof page depth=5 answers=19
+Interior t long-trapezoid                             n= 10 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=3 M= 7 T2  | proof page depth=2 answers=3
+Ladder esc ladder-escape-3rd-row-13                   n= 35 | or H= 2 C= 2 D=1 M= 2 T1  | and H= 2 C= 2 D=1 M= 2 T1  | proof page depth=0 answers=0
+Ladder esc ladder-escape-3rd-row-8                    n= 33 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=2 answers=6
+Ladder esc ladder-escape-4th-row-1                    n= 36 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=4+ M= 8 T3  | proof page depth=1 answers=3
+Ladder esc ladder-escape-4th-row-3                    n= 38 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=4+ M= 6 T3  | proof page depth=2 answers=5
+Interior t trapezoid-extension-long                   n= 12 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 2 C= 2 D=4+ M=37 T3  | proof page depth=2 answers=8
+Ladder esc ladder-escape-4th-row-6                    n= 38 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=4+ M= 6 T3  | proof page depth=2 answers=4
+Ladder esc ladder-escape-4th-row-5                    n= 55 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=10
+Ladder esc ladder-escape-4th-row-12                   n= 46 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=5
+Ladder esc ladder-escape-3rd-row-18                   n= 45 | or H= 2 C= 2 D=2 M= 3 T1  | and H= 2 C= 2 D=4+ M= 5 T3  | proof page depth=1 answers=3
+Ladder esc ladder-escape-4th-row-8                    n= 42 | or H= 7 C= 3 D=2+ M= 4 T3? | and H= 7 C= 3 D=2+ M= 4 T3? | proof page depth=2 answers=10
+Interior t long-trapezoid-2                           n= 10 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 2 C= 2 D=3 M= 7 T2  | proof page depth=3 answers=5
+Ladder esc ladder-escape-4th-row-7                    n= 38 | or H= 7 C= 3 D=1+ M= 3 T3? | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=8
+Ladder esc ladder-escape-3rd-row-5                    n= 37 | or H= 1 C= 1 D=2 M= 2 T1  | and H= 1 C= 1 D=2 M= 2 T1  | proof page depth=1 answers=2
+Ladder esc ladder-escape-4th-row-11                   n= 46 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=8
+Ladder esc ladder-escape-4th-row-4                    n= 46 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=4
+Ladder cre ladder-creation-template-3rd-row-d         n=  9 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=2 answers=4
+Ladder cre ladder-creation-template-4th-row-c         n= 13 | or H= 3 C= 2 D=3 M=11 T2  | and H= 3 C= 2 D=3 M=11 T2  | proof page depth=3 answers=8
+Ladder cre ladder-creation-template-4th-row-d         n= 16 | or H= 1 C= 1 D=3 M= 3 T2  | and H= 1 C= 1 D=3 M= 3 T2  | proof page depth=1 answers=3
+Ladder cre ziggurat-ladder-right-2                    n=  9 | or H= 1 C= 1 D=3 M= 4 T2  | and H= 1 C= 1 D=3 M= 4 T2  | proof page depth=2 answers=4
+Ladder cre iii1b-ladder-left                          n=  9 | or H= 1 C= 1 D=1 M= 1 T1  | and H= 1 C= 1 D=1 M= 1 T1  | proof page depth=1 answers=1
+Pivoting t pivoting-template-4th-row-b                n= 21 | or H= 4 C= 1 D=3+ M= 8 T3? | and H= 4 C= 1 D=4+ M= 9 T3  | proof page depth=3 answers=16
+Edge templ edge-template-iv2p                         n= 14 | or H= 1 C= 1 D=3 M=15 T3  | and H= 1 C= 1 D=4+ M=70 T3  | proof page depth=2 answers=4
+Edge templ edge-template-v1a                          n= 34 | or H= 3 C= 3? D=1+ M= 1 T3? | and H= 3 C= 3? D=1+ M= 1 T3? | proof page depth=4 answers=16
+Ladder cre ladder-creation-template-6th-row-d         n= 38 | or H=18 C= 7 D=4+ M=53 T3  | and H=18 C= 7 D=4+ M=69 T3  | proof page depth=6 answers=62
 Pivoting t pivoting-template-4th-row-c                n= 10 | or H= 2 C= 1 D=4+ M=17 T3  | and H= 2 C= 1 D=4+ M=17 T3  | proof page depth=1 answers=2
-Pivoting t pivoting-template-5th-row-d                n= 26 | or H= 6 C= 3 D=1+ M= 3 T3? | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=5 answers=22
+Edge templ edge-template-v2d                          n= 20 | or H= 5 C= 1 D=4+ M=14 T3  | and H= 5 C= 1 D=4+ M=26 T3  | proof page depth=3 answers=11
+Ladder cre ladder-creation-template-6th-row-a         n= 50 | or H=10 C=10? D=1+ M= 2 T3  | and H=10 C=10? D=1+ M= 2 T3  | proof page depth=6 answers=82
+Pivoting t pivoting-template-4th-row-a                n= 16 | or H= 3 C= 1 D=4+ M=34 T3  | and H= 3 C= 1 D=4+ M=35 T3  | proof page depth=3 answers=9
+Ladder cre ladder-creation-template-6th-row-b         n= 50 | or H=42 C=42? D=1+ M= 2 T3  | and H=42 C=42? D=1+ M= 2 T3  | proof page depth=9 answers=415
+Edge templ king-a5-21                                 n= 22 | or H= 3 C= 1 D=4+ M=11 T3  | and H= 3 C= 1 D=4+ M=31 T3  | proof page depth=2 answers=9
 Pivoting t pivoting-ladder-creation-template          n= 16 | or H= 5 C= 1 D=4+ M=50 T3  | and H= 5 C= 1 D=4+ M=54 T3  | proof page depth=3 answers=8
-Switchback switchback-template-2-to-4-1               n= 14 | or H= 1 C= 1 D=4+ M=12 T3  | and H= 1 C= 1 D=4+ M=12 T3  | proof page depth=4 answers=7
+Edge templ king-a5-17                                 n= 27 | or H=27 C=27? D=1+ M= 1 T3  | and H=27 C=27? D=1+ M= 1 T3  | proof page depth=3 answers=23
+Ladder cre ladder-creation-template-5th-row-f         n= 14 | or H= 5 C= 2 D=4+ M=18 T3  | and H=11 C= 4 D=4+ M=99 T3  | proof page depth=None answers=None
+Pivoting t pivoting-template-5th-row-d                n= 26 | or H= 6 C= 6? D=1+ M= 1 T3  | and H= 7 C= 7? D=1+ M= 1 T3  | proof page depth=5 answers=22
+Edge templ edge-template-iv2m                         n= 18 | or H= 1 C= 1 D=4+ M= 4 T3  | and H= 1 C= 1 D=4+ M= 4 T3  | proof page depth=2 answers=4
 Switchback switchback-template-2-to-4-2               n= 14 | or H= 1 C= 1 D=4+ M=12 T3  | and H= 1 C= 1 D=4+ M=12 T3  | proof page depth=4 answers=7
-Switchback switchback-template-2-to-4-3               n= 22 | or H= 1 C= 1 D=4+ M=23 T3  | and H= 1 C= 1 D=4+ M=23 T3  | proof page depth=None answers=None
+Edge templ edge-template-v2h                          n= 26 | or H= 6 C= 6? D=1+ M= 1 T3  | and H= 6 C= 6? D=1+ M= 1 T3  | proof page depth=6 answers=55
 Switchback switchback-template-2-to-4-4               n= 22 | or H= 1 C= 1 D=4+ M=20 T3  | and H= 1 C= 1 D=4+ M=20 T3  | proof page depth=None answers=None
-Switchback switchback-template-2-to-4-5               n= 20 | or H= 1 C= 1 D=4+ M=18 T3  | and H= 1 C= 1 D=4+ M=18 T3  | proof page depth=3 answers=7
-Switchback switchback-template-2-to-4-7               n= 20 | or H= 1 C= 1 D=4+ M=18 T3  | and H= 1 C= 1 D=4+ M=18 T3  | proof page depth=None answers=None
-Switchback switchback-template-2-to-4-8               n= 24 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=4+ M=50 T3  | proof page depth=None answers=None
-Switchback switchback-template-3-to-5-2               n= 22 | or H= 2 C= 2 D=1+ M= 2 T3? | and H= 2 C= 2 D=4+ M=20 T3  | proof page depth=None answers=None
+Edge templ king-a5-12                                 n= 23 | or H= 2 C= 1 D=1+ M= 1 T3? | and H= 2 C= 1 D=1+ M= 1 T3? | proof page depth=4 answers=16
+Edge templ king-a6-3                                  n= 25 | or H= 2 C= 1 D=3 M=14 T3  | and H= 2 C= 1 D=4+ M=28 T3  | proof page depth=5 answers=15
+Edge templ king-a5-19                                 n= 22 | or H= 1 C= 1 D=4+ M=11 T3  | and H= 2 C= 2 D=4+ M=18 T3  | proof page depth=5 answers=18
+Edge templ edge-template-v2i                          n= 50 | or H= 2 C= 2 D=1+ M= 2 T3? | and H= 2 C= 2 D=4+ M=12 T3  | proof page depth=5 answers=27
+Edge templ king-a5-22                                 n= 25 | or H= 3 C= 1 D=1+ M= 1 T3? | and H= 3 C= 1 D=1+ M= 1 T3? | proof page depth=4 answers=8
+Edge templ edge-template-v2m                          n= 37 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 6 C= 6? D=1+ M= 1 T3  | proof page depth=0 answers=0
 Switchback switchback-template-3-to-5-3               n= 22 | or H= 2 C= 2 D=4+ M=54 T3  | and H= 2 C= 2 D=4+ M=57 T3  | proof page depth=5 answers=19
-Switchback switchback-template-3-to-5-4               n= 20 | or H= 2 C= 2 D=4+ M=19 T3  | and H= 2 C= 2 D=4+ M=24 T3  | proof page depth=3 answers=9
+Switchback switchback-template-2-to-4-3               n= 22 | or H= 1 C= 1 D=4+ M=23 T3  | and H= 1 C= 1 D=4+ M=23 T3  | proof page depth=None answers=None
+Edge templ edge-template-v2g                          n= 56 | or H= 3 C= 3? D=1+ M= 1 T3? | and H= 3 C= 3? D=1+ M= 1 T3? | proof page depth=7 answers=63
+Edge templ king-a6-2                                  n= 25 | or H= 4 C= 4? D=1+ M= 1 T3? | and H= 4 C= 2 D=1+ M= 2 T3? | proof page depth=5 answers=31
+Switchback switchback-template-2-to-4-1               n= 14 | or H= 1 C= 1 D=4+ M=12 T3  | and H= 1 C= 1 D=4+ M=12 T3  | proof page depth=4 answers=7
+Edge templ king-a6-1                                  n= 18 | or H= 6 C= 4 D=4+ M=25 T3  | and H= 6 C= 4 D=4+ M=36 T3  | proof page depth=4 answers=24
+Switchback switchback-template-3-to-5-2               n= 22 | or H= 2 C= 2 D=4+ M=15 T3  | and H= 2 C= 2 D=4+ M=17 T3  | proof page depth=None answers=None
+Edge templ king-a5-15                                 n= 19 | or H= 3 C= 2 D=4+ M=24 T3  | and H= 3 C= 2 D=4+ M=26 T3  | proof page depth=4 answers=13
+Edge templ seymour-k-6                                n= 28 | or H=10 C=10? D=1+ M= 1 T3  | and H=11 C=11? D=1+ M= 1 T3  | proof page depth=6 answers=121
+Edge templ edge-template-v2j                          n= 36 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 6 C= 6? D=1+ M= 1 T3  | proof page depth=3 answers=14
+Edge templ king-a6-5                                  n= 21 | or H= 5 C= 3 D=3+ M=11 T3? | and H= 5 C= 3 D=3+ M=13 T3  | proof page depth=5 answers=51
+Edge templ king-a6-7                                  n= 27 | or H= 3 C= 3? D=1+ M= 1 T3? | and H= 3 C= 2 D=1+ M= 2 T3? | proof page depth=6 answers=44
+Ladder cre ladder-creation-template-5th-row-e         n= 18 | or H= 1 C= 1 D=4+ M=10 T3  | and H= 1 C= 1 D=4+ M=23 T3  | proof page depth=5 answers=24
+Ladder esc ladder-escape-3rd-row-16                   n= 43 | or H= 3 C= 3 D=4+ M=33 T3  | and H= 3 C= 3 D=4+ M=42 T3  | proof page depth=2 answers=7
+Edge templ king-a5-27                                 n= 11 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=4+ M=11 T3  | proof page depth=4 answers=7
+Switchback switchback-template-2-to-4-5               n= 20 | or H= 1 C= 1 D=4+ M=18 T3  | and H= 1 C= 1 D=4+ M=18 T3  | proof page depth=3 answers=7
+Edge templ edge-template-iv2l                         n=  9 | or H= 2 C= 1 D=3 M=16 T3  | and H= 3 C= 2 D=4+ M=81 T3  | proof page depth=1 answers=3
+Edge templ overlap-edge-template-ii                   n=  7 | or H= 2 C= 1 D=4+ M= 9 T3  | and H= 2 C= 1 D=4+ M=72 T3  | proof page depth=4 answers=16
+Switchback switchback-template-3-to-5-4               n= 20 | or H= 2 C= 2 D=4+ M=19 T3  | and H= 2 C= 2 D=4+ M=19 T3  | proof page depth=3 answers=9
+Ladder esc ladder-escape-3rd-row-21                   n= 49 | or H= 2 C= 2 D=3 M= 4 T2  | and H= 2 C= 2 D=4+ M= 5 T3  | proof page depth=2 answers=4
+Switchback switchback-template-2-to-4-7               n= 20 | or H= 1 C= 1 D=4+ M=18 T3  | and H= 1 C= 1 D=4+ M=18 T3  | proof page depth=None answers=None
+Edge templ king-a6-9                                  n= 21 | or H= 9 C= 2 D=4+ M=13 T3  | and H= 9 C= 2 D=4+ M=36 T3  | proof page depth=4 answers=22
+Ladder esc ladder-escape-4th-row-9                    n= 42 | or H= 7 C= 3 D=1+ M= 3 T3? | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=2 answers=15
+Ladder esc ladder-escape-3rd-row-20                   n= 49 | or H= 2 C= 2 D=4+ M= 5 T3  | and H= 2 C= 2 D=4+ M= 6 T3  | proof page depth=3 answers=5
+Ladder esc ladder-escape-4th-row-14                   n= 54 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=5 answers=31
+Ladder esc ladder-escape-2nd-row-10                   n= 38 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=5 answers=11
+Ladder esc ladder-escape-5th-row-7                    n= 38 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14? D=1+ M= 1 T3  | proof page depth=1 answers=2
+Ladder esc ladder-escape-5th-row-3                    n= 34 | or H=17 C=17? D=1+ M= 1 T3  | and H=17 C=17? D=1+ M= 1 T3  | proof page depth=4 answers=25
+Edge templ toms-move-tall-variant                     n= 23 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 5 C= 2 D=1+ M= 2 T3? | proof page depth=6 answers=24
+Ladder esc ladder-escape-5th-row-6                    n= 34 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14? D=1+ M= 1 T3  | proof page depth=3 answers=16
+Ladder esc ladder-escape-5th-row-2                    n= 36 | or H=17 C=17? D=1+ M= 1 T3  | and H=17 C=17? D=1+ M= 1 T3  | proof page depth=4 answers=18
+Ladder esc ladder-escape-5th-row-1                    n= 31 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14? D=1+ M= 1 T3  | proof page depth=3 answers=7
+Ladder esc ladder-escape-4th-row-13                   n= 54 | or H= 7 C= 7? D=1+ M= 1 T3  | and H= 7 C= 3 D=1+ M= 3 T3? | proof page depth=5 answers=33
+Ladder esc ladder-escape-2nd-row-12                   n= 36 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=8 answers=41
+Ladder esc ladder-escape-3rd-row-7                    n= 53 | or H= 1 C= 1 D=4+ M= 7 T3  | and H= 1 C= 1 D=4+ M= 7 T3  | proof page depth=3 answers=5
+Ladder esc ladder-escape-4th-row-15                   n= 59 | or H= 5 C= 3 D=1+ M= 3 T3? | and H= 5 C= 3 D=1+ M= 3 T3? | proof page depth=6 answers=63
+Interior t interior-iv2a-trapezoid                    n= 14 | or H= 6 C= 1 D=4+ M=65 T3  | and H= 6 C= 1 D=4+ M=165 T3  | proof page depth=5 answers=81
+Ladder esc ladder-escape-5th-row-4                    n= 34 | or H=17 C=17? D=1+ M= 1 T3  | and H=17 C=17? D=1+ M= 1 T3  | proof page depth=3 answers=10
+Ladder esc ladder-escape-5th-row-5                    n= 41 | or H=14 C=14? D=1+ M= 1 T3  | and H=14 C=14? D=1+ M= 1 T3  | proof page depth=5 answers=21
+Ladder esc ladder-escape-3rd-row-6                    n= 65 | or H= 1 C= 1 D=4+ M= 6 T3  | and H= 1 C= 1 D=4+ M= 6 T3  | proof page depth=3 answers=5
+Edge templ edge-template-iv2q                         n= 21 | or H= 2 C= 1 D=3+ M= 6 T3? | and H= 4 C= 2 D=4+ M=10 T3  | proof page depth=6 answers=30
+Edge templ edge-template-v-bridge                     n= 18 | or H= 1 C= 1 D=4+ M= 8 T3  | and H= 1 C= 1 D=4+ M=12 T3  | proof page depth=4 answers=11
+Ladder cre ladder-creation-template-5th-row-b         n= 19 | or H= 7 C= 3 D=4+ M=12 T3  | and H= 7 C= 3 D=4+ M=21 T3  | proof page depth=3 answers=26
+Ladder cre ladder-creation-template-5th-row-c         n= 26 | or H= 6 C= 6? D=1+ M= 1 T3  | and H= 6 C= 6? D=1+ M= 1 T3  | proof page depth=6 answers=74
+Ladder cre ladder-creation-template-6th-row-e         n= 23 | or H= 9 C= 9? D=1+ M= 1 T3  | and H= 9 C= 4 D=1+ M= 4 T3? | proof page depth=8 answers=144
+Ladder cre ladder-creation-template-6th-row-f         n= 30 | or H= 5 C= 5? D=1+ M= 1 T3  | and H= 6 C= 6? D=1+ M= 1 T3  | proof page depth=7 answers=43
+Switchback switchback-template-2-to-4-8               n= 24 | or H= 1 C= 1 D=1+ M= 1 T3? | and H= 1 C= 1 D=1+ M= 1 T3? | proof page depth=None answers=None
