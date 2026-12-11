@@ -1,7 +1,7 @@
 /*
  * Writes src/templates/data/occurrence.json: in how many real games each pattern occurs, from a
  * PlayHex export (https://playhex.org/export-data/, a .json.gz file). Run from ui/ (about half an hour):
- *   npx esbuild scripts/occurrence.ts --bundle --platform=node --outfile=/tmp/occurrence.cjs && node /tmp/occurrence.cjs <export.json.gz>
+ *   npm run script occurrence -- <export.json.gz>
  * With --humans, only games between two humans, written to data/occurrence-humans.json (about two minutes).
  *
  * For each pattern, the number of games where, for either player, with the pattern's edge on one

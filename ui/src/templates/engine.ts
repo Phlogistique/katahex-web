@@ -197,7 +197,7 @@ const areaOf = (known: Known): number[] => known.chain?.carrier
 
 export class CardEngine {
     readonly setup: Setup;
-    private full: Solver;
+    readonly full: Solver;
     private known: Solver;
     /**
      * The patterns the player connects with at a glance, `direct` for a stone touching what it
@@ -596,7 +596,7 @@ export class CardEngine {
     }
 
     /** The maps of cells to cells that leave a position and the goal as they are. */
-    private symmetries(state: Uint8Array): number[][] {
+    symmetries(state: Uint8Array): number[][] {
         const { position, region, goal } = this.setup;
         const terminals = new Set(goal.flat().map(t => t < EDGE ? -2 - t : t));
         const result: number[][] = [];

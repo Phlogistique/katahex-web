@@ -790,7 +790,7 @@ connect Red.
 
 ## Scripts and generated data
 
-Run from `ui/`. Each script is bundled with esbuild and run with node; `npm run script -- <name> [args]`
+Run from `ui/`. Each script is bundled with esbuild and run with node; `npm run script <name> -- [args]`
 does both.
 
 `npm run check` runs the fast checks: the typecheck, the unit tests (`*.test.ts`, with vitest) and
@@ -806,7 +806,7 @@ proofs.
   that cell is Blue's, which is the minimality proof). Rerun after a change to the catalogue or the
   solver.
 
-      npx esbuild scripts/prove-catalogue.ts --bundle --platform=node --outfile=/tmp/prove.cjs && node /tmp/prove.cjs
+      npm run script prove-catalogue
 
   Templates in `data/proved-offline.json` get 2,000,000 positions instead of the trainer's 20,000.
   `--offline` retries every template that fails with that budget (hours). `--add=id,id` proves
@@ -814,40 +814,40 @@ proofs.
 
 - **Check the stored proofs** (hours: IV1c alone takes 17 minutes of CPU), see "Stored proofs":
 
-      npx esbuild scripts/check-proofs.ts --bundle --platform=node --outfile=/tmp/check.cjs && node /tmp/check.cjs
+      npm run script check-proofs
 
 - **Test the solver** (15 minutes of CPU, 46 on a busy 4-CPU machine): agreement with a plain minimax search on small positions,
   and a golden file (`scripts/solver-golden.json`) of results, positions searched and proofs. Rerun
   after any change to the solver; `--update` rewrites the golden file after a change to what the
   solver knows.
 
-      npx esbuild scripts/test-solver.ts --bundle --platform=node --outfile=/tmp/test.cjs && node /tmp/test.cjs
+      npm run script test-solver
 
 - **Time the solver** (about 40 s): the trainer's warm-up on five cards, and seven template proofs.
 
-      npx esbuild scripts/bench-solver.ts --bundle --platform=node --outfile=/tmp/bench.cjs && node /tmp/bench.cjs
+      npm run script bench-solver
 
 - **Kill strategies.** Writes `data/kills.json` (about 27 KB): for each position, Red's correct
   answers to each Blue move, or "no answer needed". A Blue chain counts as dead when all its
   non-red neighbours touch each other, directly or through another Blue group; cells the diagram
   does not show count as empty, which makes the test stricter. Rerun after a change to cells cards.
 
-      npx esbuild scripts/prove-kills.ts --bundle --platform=node --outfile=/tmp/kills.cjs && node /tmp/kills.cjs
+      npm run script prove-kills
 
 - **See also.** Writes `data/see-also.json` from `data/proofs/`. Rerun after regenerating the
   proofs.
 
-      npx esbuild scripts/see-also.ts --bundle --platform=node --outfile=/tmp/see.cjs && node /tmp/see.cjs
+      npm run script see-also
 
 - **Proof pages.** Writes `data/explained/` from `data/proofs/` (see "Proof page"). Rerun after
   regenerating the proofs.
 
-      npx esbuild scripts/explain-proofs.ts --bundle --platform=node --outfile=/tmp/explain.cjs && node /tmp/explain.cjs --write
+      npm run script explain-proofs -- --write
 
 - **Templates in real games** (about 20 minutes). Writes `data/occurrence.json` from a PlayHex
   export (https://playhex.org/export-data/), see "Templates in real games".
 
-      npx esbuild scripts/occurrence.ts --bundle --platform=node --outfile=/tmp/occurrence.cjs && node /tmp/occurrence.cjs playhex-games-2026-11-15.json.gz
+      npm run script occurrence -- playhex-games-2026-11-15.json.gz
 
   `--humans` keeps only games between two humans and writes `data/occurrence-humans.json` (about a
   minute).
@@ -855,7 +855,7 @@ proofs.
   `data/static-wins.json`, see "Static wins". `--sample=N` checks every k-th game, N in all;
   `--humans` as above (about 75 minutes for 15,000 games).
 
-      npx esbuild scripts/static-wins.ts --bundle --platform=node --outfile=/tmp/static-wins.cjs && node /tmp/static-wins.cjs playhex-games-2026-11-15.json.gz --sample=20000
+      npm run script static-wins -- playhex-games-2026-11-15.json.gz --sample=20000
 
 ## Templates in real games
 

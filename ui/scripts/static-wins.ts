@@ -1,7 +1,7 @@
 /*
  * Writes src/templates/data/static-wins.json: how many PlayHex games end in a win the solver's
  * static rules prove, and which templates those proofs use. Run from ui/:
- *   npx esbuild scripts/static-wins.ts --bundle --platform=node --outfile=/tmp/static.cjs && node /tmp/static.cjs <export.json.gz> [--humans]
+ *   npm run script static-wins -- <export.json.gz> [--humans]
  * --humans keeps only games between two humans and writes static-wins-humans.json. --sample=N
  * takes N games spread evenly over the export. A game takes about a second on one core.
  *

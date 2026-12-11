@@ -1,7 +1,7 @@
 /*
  * Turns stored validity proofs (data/proofs/, from prove-catalogue.ts) into a graph a person can
  * read, and prints how much smaller it is than the stored proof unfolded as a tree. Run from ui/:
- *   npx esbuild scripts/explain-proofs.ts --bundle --platform=node --outfile=/tmp/explain.cjs && node /tmp/explain.cjs [--write] [id...]
+ *   npm run script explain-proofs -- [--write] [id...]
  * With --write, it writes src/templates/data/explained/<id>.json, which the proof page
  * (ProofApp.vue) shows. Without ids, it takes every template but those in proved-offline.json and
  * those whose stored proof has more than MAX_STORED positions, which take minutes each.
@@ -28,10 +28,10 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
 import offline from '../src/templates/data/proved-offline.json';
-import { lemmaOf, proofSetupOf } from '../src/templates/engine.js';
+import { proofSetupOf } from '../src/templates/engine.js';
 import type { ExplainedNode } from '../src/templates/explained.js';
-import { BLUE, type Chain, type Colour, diffKey, EDGE, EMPTY, emptyCells, type Goal, middleStones, RED, Solver, withStone } from '../src/templates/solver.js';
-import { readProofs } from './proofs.js';
+import { BLUE, type Chain, type Colour, diffKey, EDGE, EMPTY, emptyCells, type Goal, middleStones, type Pattern, RED, Solver, withStone } from '../src/templates/solver.js';
+import { libraryOf, readProofs } from './proofs.js';
 
 const MAX_STORED = 600;
 /** For the searches a split's links and positions no strategy knows need. */
@@ -48,9 +48,8 @@ interface Threat { move: number; area: number[]; patterns: string[] }
 interface Strategy { base: Uint8Array; proof: Record<string, number>; from?: { state: Uint8Array; move: number } }
 interface Group { blue: number[]; line: number[]; next: string }
 
-const explain = (id: string, library: string[], stored: Record<string, number>) => {
+const explain = (id: string, patterns: Pattern[], stored: Record<string, number>) => {
     const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
-    const patterns = library.map(l => lemmaOf(problemById.get(l)!)!);
     const key = (s: Uint8Array) => s.join('');
 
     /** A goal the graph proves: the template's own (0), or a link of a split. */
@@ -430,7 +429,7 @@ if (write) mkdirSync('src/templates/data/explained', { recursive: true });
 for (const [id, record] of Object.entries(proofs)) {
     if (ids.length ? !ids.includes(id) : offline.includes(id) || Object.keys(record.valid).length > MAX_STORED) continue;
     const t0 = Date.now();
-    const { root, nodes, goals } = explain(id, record.library, record.valid);
+    const { root, nodes, goals } = explain(id, libraryOf(record), record.valid);
     if (write) writeFileSync(`src/templates/data/explained/${id}.json`, JSON.stringify({ root, goals, nodes: Object.fromEntries(nodes) }));
     const groups = [...nodes.values()].reduce((t, n) => t + n.groups.length, 0);
     const threats = [...nodes.values()].filter(n => n.groups.length).map(n => n.threats.length);

@@ -37,7 +37,7 @@ const hash = (text: string) => createHash('sha1').update(text).digest('hex').sli
 
 const analyse = (card: Card, arrival: number, known: Card[], out: any) => {
     const engine = new CardEngine(card, known.map(c => c.id), undefined, { lemmas: [], patterns: [] }, arrival);
-    const full = (engine as any).full as Solver;
+    const { full } = engine;
     const { region, goal, start } = engine.setup;
     const patterns = known.map(lemmaOf).filter((p): p is Pattern => p !== null);
     const naiveSolvers = { and: new Solver(region, goal, patterns, false), or: new Solver(region, goal, patterns, true) };
@@ -141,7 +141,7 @@ const analyse = (card: Card, arrival: number, known: Card[], out: any) => {
 
     const s0 = filled(start);
     // Every first intrusion: each live cell, one per set of cells the symmetries swap. The trainer drills fewer.
-    const symmetries: number[][] = (engine as any).symmetries(start);
+    const symmetries = engine.symmetries(start);
     const rootMoves = empties(s0).filter(i => symmetries.every(map => map[i] >= i));
     const own = escapeOf(card)?.own;
     out.intrusions = rootMoves.length;

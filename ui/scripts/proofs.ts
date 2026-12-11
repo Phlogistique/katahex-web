@@ -4,7 +4,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
-import type { TemplateProofs } from '../src/templates/engine.js';
+import { lemmaOf, type TemplateProofs } from '../src/templates/engine.js';
 
 export const PROOFS = 'src/templates/data/proofs';
 
@@ -14,3 +14,6 @@ export const readProofs = (): Record<string, TemplateProofs> => {
     return Object.fromEntries([...problemById.keys()].filter(id => stored.has(id))
         .map(id => [id, JSON.parse(readFileSync(`${PROOFS}/${id}.json`, 'utf8')) as TemplateProofs]));
 };
+
+/** The templates a record's proofs rely on, as patterns for the solver. */
+export const libraryOf = (record: TemplateProofs) => record.library.map(id => lemmaOf(problemById.get(id)!)!);

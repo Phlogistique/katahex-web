@@ -371,7 +371,7 @@ export const linkPath = <L extends { groups: number[]; carrier: number[] }>(link
     return null;
 };
 
-class OutOfBudget extends Error {}
+export class OutOfBudget extends Error {}
 
 /** The winner's move by position, a position named by the cells changed since the start ("3B 7R"). */
 export type Proof = Record<string, number>;

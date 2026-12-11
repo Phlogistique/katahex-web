@@ -2,7 +2,7 @@
  * Writes src/templates/data/kills.json: for each cells card whose cells Red can kill, Red's
  * answers to Blue's moves there (see kill.ts). The trainer reads them, and this script checks
  * each one position by position before writing it. Run from ui/:
- *   npx esbuild scripts/prove-kills.ts --bundle --platform=node --outfile=/tmp/kills.cjs && node /tmp/kills.cjs
+ *   npm run script prove-kills
  */
 import { writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';

@@ -5,13 +5,13 @@
  * mustplay leaves, and each line ends where templates whose carriers do not overlap connect Red,
  * or where Red has two such threats that do not overlap. Templates of at most two empty cells,
  * like the bridge, end nearly every line, so they are left out. Run from ui/:
- *   npx esbuild scripts/see-also.ts --bundle --platform=node --outfile=/tmp/see-also.cjs && node /tmp/see-also.cjs
+ *   npm run script see-also
  */
 import { writeFileSync } from 'fs';
-import { CARDS, cardById, problemById } from '../src/templates/cards.js';
-import { lemmaOf, setupOf } from '../src/templates/engine.js';
+import { CARDS, cardById } from '../src/templates/cards.js';
+import { setupOf } from '../src/templates/engine.js';
 import { BLUE, type Chain, type Colour, diffKey, EMPTY, emptyCells, RED, Solver, withStone } from '../src/templates/solver.js';
-import { readProofs } from './proofs.js';
+import { libraryOf, readProofs } from './proofs.js';
 
 /** Two common empty neighbours, and templates of at most two empty cells. */
 const common = (id: string) => {
@@ -19,11 +19,11 @@ const common = (id: string) => {
     return !card || card.kind === 'template' && setupOf(card).start.filter(c => c === EMPTY).length <= 2;
 };
 const seeAlso: Record<string, string[]> = {};
-for (const [id, { library, valid }] of Object.entries(readProofs())) {
+for (const [id, record] of Object.entries(readProofs())) {
     const card = cardById.get(id);
     if (!card || card.kind !== 'template') continue;
     const { region, start, goal } = setupOf(card);
-    const solver = new Solver(region, goal, library.map(other => lemmaOf(problemById.get(other)!)!));
+    const solver = new Solver(region, goal, libraryOf(record));
     const used = new Map<string, number>();
     const add = (chain: Chain | null) => chain?.links.forEach(link => used.set(link.pattern, (used.get(link.pattern) ?? 0) + 1));
     const threat = (s: Uint8Array, m: number) => solver.connection(withStone(s, m, RED));
@@ -43,7 +43,7 @@ for (const [id, { library, valid }] of Object.entries(readProofs())) {
             return;
         }
         if (moves === false) throw new Error(`${id}: the proof loses`);
-        if (mover === RED) walk(solver.child(s, valid[diffKey(start, s)], RED), BLUE);
+        if (mover === RED) walk(solver.child(s, record.valid[diffKey(start, s)], RED), BLUE);
         else moves.forEach((m: number) => walk(solver.child(s, m, BLUE), RED));
     };
     walk(solver.filled(start), BLUE);

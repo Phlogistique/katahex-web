@@ -1,6 +1,6 @@
 /*
  * Tests the solver. Run from ui/:
- *   npx esbuild scripts/test-solver.ts --bundle --platform=node --outfile=/tmp/test.cjs && node /tmp/test.cjs
+ *   npm run script test-solver
  *
  * - Exhaustive: on small positions (catalogue diagrams with random stones added), redWins agrees
  *   with a plain minimax search that knows no templates.
@@ -11,17 +11,17 @@
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
- *   them; a change to what it knows does not, and then `node /tmp/test.cjs --update` rewrites the
- *   file, once the exhaustive test and check-proofs.ts pass.
+ *   them; a change to what it knows does not, and then `npm run script test-solver -- --update`
+ *   rewrites the file, once the exhaustive test and check-proofs.ts pass.
  */
 import { readFileSync, writeFileSync } from 'fs';
 import catalogue from '../src/templates/data/catalogue.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
-import { allPatterns, lemmaOf, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
+import { allPatterns, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import type { Hex } from '../src/templates/geometry.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, type Colour, EDGE, EMPTY, emptyCells, opponent, type Pattern, RED, Region, Solver, withStone } from '../src/templates/solver.js';
-import { readProofs } from './proofs.js';
+import { libraryOf, readProofs } from './proofs.js';
 
 const GOLDEN = 'scripts/solver-golden.json';
 /** Positions a golden template's validity proof may take, for the template to be in the file. */
@@ -202,7 +202,7 @@ if (!lemmaSolver.chain(bridged)) {
 /** A template's fingerprint: what the solver answers about it, and how many positions it reads. */
 const fingerprint = (id: string, record: TemplateProofs) => {
     const { region, arrivals: [{ start, goal }], paths } = proofSetupOf(problemById.get(id)!);
-    const patterns = record.library.map(l => lemmaOf(problemById.get(l)!)!);
+    const patterns = libraryOf(record);
     const solver = new Solver(region, goal, patterns);
     const valid = solver.tryRedWins(start, BLUE, GOLDEN_NODES);
     if (valid === undefined) return null;

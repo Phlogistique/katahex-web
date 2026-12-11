@@ -26,7 +26,7 @@ let stopped = 0;
 /** The alternatives of each first intrusion of one defence position, null where the player cannot answer. */
 const alternativesOf = (card: Card, arrival: number): (string[][] | null)[] => {
     const engine = new CardEngine(card, [], undefined, undefined, arrival);
-    const full = (engine as any).full as Solver;
+    const { full } = engine;
     const { region, goal, start } = engine.setup;
     const child = (s: Uint8Array, m: number, c: number) => { const t = s.slice(); t[m] = c; full.fillDead(t); return t; };
     const root = start.slice();
@@ -63,7 +63,7 @@ const alternativesOf = (card: Card, arrival: number): (string[][] | null)[] => {
         return null;
     };
     // Every first intrusion: each live cell, one per set of cells the symmetries swap. The trainer drills fewer.
-    const symmetries: number[][] = (engine as any).symmetries(start);
+    const symmetries = engine.symmetries(start);
     return [...root.keys()].filter(i => root[i] === EMPTY && symmetries.every(map => map[i] >= i)).map(b => {
         const t = child(root, b, BLUE);
         // Before Blue moves, after, or after one of Red's answers. Knowing less, no other position connects.

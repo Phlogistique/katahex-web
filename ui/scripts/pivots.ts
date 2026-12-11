@@ -24,11 +24,9 @@
  * a Blue move outside t and those templates' cells lets Red play t and win at once. It is
  * exponential; `budget` caps the number of positions it settles.
  */
-import { BLUE, EDGE, EMPTY, emptyCells, type Pattern, RED, type Region, Solver, withStone } from '../src/templates/solver.js';
+import { BLUE, EDGE, EMPTY, emptyCells, OutOfBudget, type Pattern, RED, type Region, Solver, withStone } from '../src/templates/solver.js';
 
 export type Verdict = boolean | undefined;
-
-class OutOfBudget extends Error {}
 
 export class PivotChecker {
     private readonly onA: Solver;

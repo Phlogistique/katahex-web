@@ -1,6 +1,6 @@
 /*
  * Times the solver. Run from ui/:
- *   npx esbuild scripts/bench-solver.ts --bundle --platform=node --outfile=/tmp/bench.cjs && node /tmp/bench.cjs
+ *   npm run script bench-solver
  *
  * - Warm-up: what the trainer does when a defence starts. It opens the card with every earlier
  *   card known, places Blue's first intrusion, and finds all of Red's winning answers. The worker
@@ -9,10 +9,10 @@
  *   stored proof names.
  * A proof also prints the positions it searched: if they change, the search changed, not just its speed.
  */
-import { cardById, CARDS, problemById } from '../src/templates/cards.js';
-import { CardEngine, lemmaOf, setupOf } from '../src/templates/engine.js';
+import { cardById, CARDS } from '../src/templates/cards.js';
+import { CardEngine, setupOf } from '../src/templates/engine.js';
 import { BLUE, Solver } from '../src/templates/solver.js';
-import { readProofs } from './proofs.js';
+import { libraryOf, readProofs } from './proofs.js';
 
 const proofs = readProofs();
 
@@ -41,7 +41,7 @@ for (const id of WARM_UP) {
 for (const id of PROOFS) {
     const record = proofs[id];
     const { region, start, goal } = setupOf(cardById.get(id)!);
-    const solver = new Solver(region, goal, record.library.map(l => lemmaOf(problemById.get(l)!)!));
+    const solver = new Solver(region, goal, libraryOf(record));
     const begin = performance.now();
     const result = solver.tryRedWins(start, BLUE, Infinity);
     const time = ms(begin);

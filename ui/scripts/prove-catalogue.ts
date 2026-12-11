@@ -18,7 +18,7 @@
  *     that is not a terminal is removed instead. scripts/check-proofs.ts checks them.
  * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json: every
  * position there takes the solver too long. Run from ui/ (it takes about an hour):
- *   npx esbuild scripts/prove-catalogue.ts --bundle --platform=node --outfile=/tmp/prove.cjs && node /tmp/prove.cjs
+ *   npm run script prove-catalogue
  *
  * Templates are proved from the smallest up, each with the proven templates of fewer cells: a
  * template that fits inside another is smaller, so no proof relies on itself.
