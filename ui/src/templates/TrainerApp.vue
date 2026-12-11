@@ -4,6 +4,7 @@
  * several items, each scheduled on its own: drawing it, and defending it against each first
  * intrusion. Grades come from mistakes and from how long each answer took.
  */
+import { useLocalStorage } from '@vueuse/core';
 import { computed, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER, goalText } from './cards.js';
@@ -15,8 +16,8 @@ import { type Hex, hexKey } from './geometry.js';
 import { killerOf, type Proof, targetsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
-import { type Fluency, fluentNow, loadFluency, miss, practise as practisePattern, saveFluency } from './fluency.js';
-import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
+import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
+import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, review } from './srs.js';
 import StatsView from './StatsView.vue';
 import { nameOf } from './proofLegend.js';
 import { positionFromHexboard, positionOf } from './template.js';
@@ -35,28 +36,23 @@ interface Task {
 
 /** Templates whose name says their shape: the player draws them whole. Others are drawn half given: the stones, or the carrier. */
 const DRAWN_WHOLE = new Set(['bridge', 'edge-ii', 'ziggurat', 'wheel', 'crescent', 'trapezoid']);
-const INTRODUCED = 'hex-templates-introduced';
+const items = useLocalStorage<Record<string, ItemState>>('hex-templates-srs', {});
 /** A template's carrier and stones items, which older versions saved, become its draw item: the one due first. */
-const items = ref<Record<string, ItemState>>((() => {
-    const saved = loadItems();
-    for (const [id, item] of Object.entries(saved)) {
-        const [card, kind, ...rest] = id.split('/');
-        if (cardById.get(card)?.kind !== 'template' || !['carrier', 'stones'].includes(kind) || rest.length) continue;
-        delete saved[id];
-        if (!saved[`${card}/draw`] || item.due < saved[`${card}/draw`].due) saved[`${card}/draw`] = item;
-    }
-    return saved;
-})());
-const fluency = ref(loadFluency());
+for (const [id, item] of Object.entries(items.value)) {
+    const [card, kind, ...rest] = id.split('/');
+    if (cardById.get(card)?.kind !== 'template' || !['carrier', 'stones'].includes(kind) || rest.length) continue;
+    delete items.value[id];
+    if (!items.value[`${card}/draw`] || item.due < items.value[`${card}/draw`].due) items.value[`${card}/draw`] = item;
+}
+const fluency = useLocalStorage<Record<string, Fluency>>('hex-templates-fluency', {});
 /** Also drops the card's waiting first intrusions that Blue no longer plays. */
 const setFluency = async (next: Record<string, Fluency>) => {
     fluency.value = next;
-    saveFluency(next);
     const t = task.value!;
     const asked: number[] = await call('setFluent', fluentNow(next));
     queue.value = queue.value.filter(q => q.card.id !== t.card.id || q.kind !== 'defend' || q.arrival !== t.arrival || asked.includes(q.intrusion!));
 };
-const introduced = ref<Set<string>>(new Set(JSON.parse(localStorage.getItem(INTRODUCED) ?? '[]')));
+const introduced = useLocalStorage('hex-templates-introduced', new Set<string>());
 
 const now = ref(Date.now());
 const isUnlocked = (card: Card) => card.prerequisites.every(id => introduced.value.has(id));
@@ -65,20 +61,10 @@ const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
 /** The card list: by category, or all in the order they are taught, each after its prerequisites. */
-const ORDER = 'hex-templates-in-order';
-const inOrder = ref(localStorage.getItem(ORDER) === 'yes');
-const toggleOrder = () => {
-    inOrder.value = !inOrder.value;
-    localStorage.setItem(ORDER, inOrder.value ? 'yes' : 'no');
-};
+const inOrder = useLocalStorage('hex-templates-in-order', false);
 /** Experimental: once the player's answers settle one link of a defence with known templates, Blue attacks only the other one. */
 type SplitMode = 'off' | 'answers';
-const SPLIT_LINKS = 'hex-templates-split-links';
-const splitMode = ref((localStorage.getItem(SPLIT_LINKS) ?? 'off') as SplitMode);
-const setSplitMode = (event: Event) => {
-    splitMode.value = (event.target as HTMLSelectElement).value as SplitMode;
-    localStorage.setItem(SPLIT_LINKS, splitMode.value);
-};
+const splitMode = useLocalStorage<SplitMode>('hex-templates-split-links', 'off');
 const sections = computed(() => inOrder.value
     ? new Map([['In the order they are taught', CARDS]])
     : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)] as const).filter(([, cards]) => cards.length)));
@@ -194,7 +180,6 @@ const reviewDue = () => prepare(null, async () => {
     // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
     const reviewed = new Set(tasks.map(t => t.item));
     items.value = Object.fromEntries(Object.entries(items.value).filter(([id]) => !due.has(id) || reviewed.has(id)));
-    saveItems(items.value);
     return tasks;
 });
 
@@ -446,16 +431,13 @@ const finish = (grade: Grade | null) => {
         const next = { ...items.value };
         for (const item of [t.item, ...alsoSettled]) next[item] = review(next[item], grade);
         items.value = next;
-        saveItems(items.value);
     }
     if (grade === null || learning?.id !== t.card.id) return;
     const after = afterLearning(introduced.value, items.value, learning.id, grade);
     introduced.value = after.introduced;
-    localStorage.setItem(INTRODUCED, JSON.stringify([...introduced.value]));
     if (!after.sentBack) return;
     learning = null;
     items.value = after.items;
-    saveItems(items.value);
     queue.value = [];
     sentBack.value = true;
 };
@@ -1089,9 +1071,9 @@ const diagramKey = (s: Setup) => [
             <p class="actions">
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
                 <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
-                <button class="link" @click="toggleOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
+                <button class="link" @click="inOrder = !inOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
                 <label class="setting">Split defences into parts (experimental):
-                    <select :value="splitMode" @change="setSplitMode">
+                    <select v-model="splitMode">
                         <option value="off">no</option>
                         <option value="answers">once your answers settle one part</option>
                     </select>
