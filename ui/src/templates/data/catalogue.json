@@ -120,6 +120,41 @@
   ]
  },
  {
+  "id": "pivot-ii",
+  "name": "Pivoting template, 2nd row",
+  "category": "pivoting-templates",
+  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
+  "hexboard": {
+   "size": "2x3",
+   "edges": "bottom",
+   "visible": "-b1",
+   "contents": "R A:a1 E B:c1"
+  },
+  "claims": [{"connect": [["a1"], "edge"], "pivot": "c1"}],
+  "meaning": "Red connects A to the edge, or plays B and connects B.",
+  "prerequisites": [
+   "edge-ii"
+  ]
+ },
+ {
+  "id": "pivot-iii-a",
+  "name": "Pivoting template, 3rd row",
+  "category": "pivoting-templates",
+  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
+  "hexboard": {
+   "size": "3x5",
+   "edges": "bottom",
+   "visible": "area(c1,a3,d3,e1)-d1",
+   "contents": "R A:c1 E B:e1"
+  },
+  "claims": [{"connect": [["c1"], "edge"], "pivot": "e1"}],
+  "meaning": "Red connects A to the edge, or plays B and connects B.",
+  "prerequisites": [
+   "ziggurat",
+   "pivot-ii"
+  ]
+ },
+ {
   "id": "iv-2a",
   "name": "Edge template IV2a",
   "category": "edge-templates",
@@ -134,6 +169,23 @@
   "meaning": "",
   "prerequisites": [
    "ziggurat"
+  ]
+ },
+ {
+  "id": "crescent",
+  "name": "Crescent",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Crescent",
+  "hexboard": {
+   "size": "3x3",
+   "edges": "none",
+   "visible": "-c3",
+   "contents": "R a1 a3 b3 c2"
+  },
+  "claims": [{"connect": [["a1"], ["c2"], ["a3"], ["b3"]]}],
+  "meaning": "",
+  "prerequisites": [
+   "bridge"
   ]
  },
  {
@@ -152,6 +204,21 @@
   "prerequisites": [
    "ziggurat"
   ]
+ },
+ {
+  "id": "edge-template-iii2e",
+  "name": "Edge template III2e",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
+  "hexboard": {
+   "size": "3x4",
+   "edges": "bottom",
+   "visible": "-a1 b1 c1 a2",
+   "contents": "E *:a1 E *:b1 E *:c1 R d1 E *:a2 R b2"
+  },
+  "claims": [{"connect": [["d1"], ["b2"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template G-3.",
+  "prerequisites": []
  },
  {
   "id": "iv-2d",
@@ -211,6 +278,21 @@
   },
   "claims": [{"escape": ["a3", "a2"]}],
   "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
+  "id": "edge-template-iii2g",
+  "name": "Edge template III2g",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
+  "hexboard": {
+   "size": "3x3",
+   "edges": "bottom",
+   "visible": "-a1",
+   "contents": "R a2 c1"
+  },
+  "claims": [{"connect": [["c1"], ["a2"], "edge"]}],
+  "meaning": "",
   "prerequisites": []
  },
  {
@@ -289,15 +371,15 @@
   "prerequisites": []
  },
  {
-  "id": "ladder-escape-2nd-row-8",
-  "name": "Ladder escape 2-IV1b",
+  "id": "ladder-escape-2nd-row-5",
+  "name": "Ladder escape 2-IV2a",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x6",
+   "size": "4x4",
    "edges": "bottom",
-   "visible": "-a1 b1 c1 f1 a2",
-   "contents": "E *:a1 E *:b1 E *:c1 R e1 E *:f1 E *:a2 E +:a3 E +:a4"
+   "visible": "-a1 a2 b1 d3 d4",
+   "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E *:b1 R d1 R d2 E *:d3 E *:d4"
   },
   "claims": [{"escape": ["a4", "a3"]}],
   "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
@@ -319,21 +401,6 @@
   "prerequisites": []
  },
  {
-  "id": "ladder-escape-2nd-row-5",
-  "name": "Ladder escape 2-IV2a",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom",
-   "visible": "-a1 a2 b1 d3 d4",
-   "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E *:b1 R d1 R d2 E *:d3 E *:d4"
-  },
-  "claims": [{"escape": ["a4", "a3"]}],
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
-  "prerequisites": []
- },
- {
   "id": "ladder-escape-2nd-row-9",
   "name": "Ladder escape 2-V2a",
   "category": "ladder-escape-templates",
@@ -343,21 +410,6 @@
    "edges": "bottom",
    "visible": "-a1 a2 b1 d4 d5",
    "contents": "E *:a1 *:a2 *:b1 *:d4 *:d5 +:a4 +:a5 R c1 R d2"
-  },
-  "claims": [{"escape": ["a5", "a4"]}],
-  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
-  "prerequisites": []
- },
- {
-  "id": "ladder-escape-2nd-row-11",
-  "name": "Ladder escape 2-V2b",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "-a1--a3 b1",
-   "contents": "E +:(a4 a5) R c1 d1"
   },
   "claims": [{"escape": ["a5", "a4"]}],
   "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
@@ -439,23 +491,6 @@
   "prerequisites": []
  },
  {
-  "id": "pivot-ii",
-  "name": "Pivoting template, 2nd row",
-  "category": "pivoting-templates",
-  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
-  "hexboard": {
-   "size": "2x3",
-   "edges": "bottom",
-   "visible": "-b1",
-   "contents": "R A:a1 E B:c1"
-  },
-  "claims": [{"connect": [["a1"], "edge"], "pivot": "c1"}],
-  "meaning": "Red connects A to the edge, or plays B and connects B.",
-  "prerequisites": [
-   "edge-ii"
-  ]
- },
- {
   "id": "edge-template-iii2c",
   "name": "Edge template III2c",
   "category": "edge-templates",
@@ -530,23 +565,6 @@
   "prerequisites": []
  },
  {
-  "id": "crescent",
-  "name": "Crescent",
-  "category": "interior-templates",
-  "source": "https://www.hexwiki.net/index.php/Crescent",
-  "hexboard": {
-   "size": "3x3",
-   "edges": "none",
-   "visible": "-c3",
-   "contents": "R a1 a3 b3 c2"
-  },
-  "claims": [{"connect": [["a1"], ["c2"], ["a3"], ["b3"]]}],
-  "meaning": "",
-  "prerequisites": [
-   "bridge"
-  ]
- },
- {
   "id": "captured-ii",
   "name": "Captured cells of template II",
   "category": "inferior-cells",
@@ -564,34 +582,39 @@
   ]
  },
  {
-  "id": "edge-template-iii2e",
-  "name": "Edge template III2e",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
-  "hexboard": {
-   "size": "3x4",
-   "edges": "bottom",
-   "visible": "-a1 b1 c1 a2",
-   "contents": "E *:a1 E *:b1 E *:c1 R d1 E *:a2 R b2"
-  },
-  "claims": [{"connect": [["d1"], ["b2"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template G-3.",
-  "prerequisites": []
- },
- {
-  "id": "edge-template-iii2g",
-  "name": "Edge template III2g",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Third_row_edge_templates",
+  "id": "wheel",
+  "name": "Wheel",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Wheel",
   "hexboard": {
    "size": "3x3",
-   "edges": "bottom",
-   "visible": "-a1",
-   "contents": "R a2 c1"
+   "edges": "none",
+   "visible": "-a1 c3",
+   "contents": "R a3 R b1 R c2"
   },
-  "claims": [{"connect": [["c1"], ["a2"], "edge"]}],
+  "claims": [{"connect": [["b1"], ["c2"], ["a3"]]}],
   "meaning": "",
-  "prerequisites": []
+  "prerequisites": [
+   "bridge"
+  ]
+ },
+ {
+  "id": "edge-template-iv2i",
+  "name": "Edge template IV2i",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
+  "hexboard": {
+   "size": "4x5",
+   "edges": "bottom",
+   "visible": "area(d1,a4,d4,e2,e1)",
+   "contents": "R c2 e1"
+  },
+  "claims": [{"connect": [["e1"], ["c2"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template M-4a.",
+  "prerequisites": [
+   "ziggurat",
+   "bridge"
+  ]
  },
  {
   "id": "iii-2a",
@@ -628,23 +651,6 @@
   ]
  },
  {
-  "id": "wheel",
-  "name": "Wheel",
-  "category": "interior-templates",
-  "source": "https://www.hexwiki.net/index.php/Wheel",
-  "hexboard": {
-   "size": "3x3",
-   "edges": "none",
-   "visible": "-a1 c3",
-   "contents": "R a3 R b1 R c2"
-  },
-  "claims": [{"connect": [["b1"], ["c2"], ["a3"]]}],
-  "meaning": "",
-  "prerequisites": [
-   "bridge"
-  ]
- },
- {
   "id": "edge-template-iv2j",
   "name": "Edge template IV2j",
   "category": "edge-templates",
@@ -660,22 +666,35 @@
   "prerequisites": []
  },
  {
-  "id": "edge-template-iv2i",
-  "name": "Edge template IV2i",
+  "id": "king-a5-10",
+  "name": "David King edge template a5-10",
   "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
   "hexboard": {
-   "size": "4x5",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "area(d1,a4,d4,e2,e1)",
-   "contents": "R c2 e1"
+   "visible": "-(a1 b1 c1 a2 b2 a3 a4)",
+   "contents": "R arrow(12):e1 e2 e3 S d3"
   },
-  "claims": [{"connect": [["e1"], ["c2"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template M-4a.",
-  "prerequisites": [
-   "ziggurat",
-   "bridge"
-  ]
+  "claims": [{"connect": [["e1"], "edge"]}],
+  "meaning": "The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
+  "id": "edge-template-v2a",
+  "name": "Edge template V2a",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "area(e1,a5,f5,f1)",
+   "contents": "R d2 e1"
+  },
+  "claims": [{"connect": [["e1"], ["d2"], "edge"]}],
+  "meaning": "",
+  "prerequisites": []
  },
  {
   "id": "ziggurat-bent-left",
@@ -827,42 +846,6 @@
   "prerequisites": []
  },
  {
-  "id": "toms-move",
-  "name": "Tom's move",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Tom%27s_move",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a2 a1 b1 f1 g1 g2)",
-   "contents": "R arrow(12):b2 a3 a4 B b3 a5"
-  },
-  "claims": [{"connect": [["b2"], "edge"], "toMove": "red"}],
-  "meaning": "A 2nd and 4th row parallel ladder: connect the stone marked with an arrow, which is connected upwards.",
-  "prerequisites": [
-   "ziggurat",
-   "iv-2b"
-  ],
-  "exercise": "puzzle"
- },
- {
-  "id": "edge-template-iv1d",
-  "name": "Edge template IV1d",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "5x11",
-   "edges": "bottom",
-   "visible": "area(g1,c5,k5,k3,i1)",
-   "contents": "R f2"
-  },
-  "claims": [{"connect": [["f2"], "edge"]}],
-  "meaning": "A single red stone on the 4th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Matthew Seymour's book calls it template H-4.",
-  "prerequisites": [
-   "toms-move"
-  ]
- },
- {
   "id": "shopping-cart",
   "name": "Shopping cart",
   "category": "interior-templates",
@@ -964,19 +947,20 @@
   "prerequisites": []
  },
  {
-  "id": "edge-template-v2a",
-  "name": "Edge template V2a",
+  "id": "king-a5-9",
+  "name": "David King edge template a5-9",
   "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
   "hexboard": {
    "size": "5x6",
    "edges": "bottom",
-   "visible": "area(e1,a5,f5,f1)",
-   "contents": "R d2 e1"
+   "visible": "f1 d2 e2 f2 c3 d3 e3 b4 c4 d4 a5 b5 c5 d5",
+   "contents": "R arrow(12):f1 arrow(12):d2"
   },
-  "claims": [{"connect": [["e1"], ["d2"], "edge"]}],
-  "meaning": "",
-  "prerequisites": []
+  "claims": [{"connect": [["f1", "d2"], "edge"]}],
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above.",
+  "prerequisites": [],
+  "transcribed": true
  },
  {
   "id": "edge-template-iv2o",
@@ -1009,6 +993,22 @@
   "prerequisites": [
    "bridge"
   ]
+ },
+ {
+  "id": "king-a4-8",
+  "name": "David King edge template a4-8",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "4x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 a2 a3 e3 d4 e4)",
+   "contents": "R arrow(12):c1 arrow(12):e1 S d1"
+  },
+  "claims": [{"connect": [["c1", "e1"], "edge"]}],
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
+  "prerequisites": [],
+  "transcribed": true
  },
  {
   "id": "edge-template-iv2h",
@@ -1078,22 +1078,6 @@
   ]
  },
  {
-  "id": "king-a5-9",
-  "name": "David King edge template a5-9",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "f1 d2 e2 f2 c3 d3 e3 b4 c4 d4 a5 b5 c5 d5",
-   "contents": "R arrow(12):f1 arrow(12):d2"
-  },
-  "claims": [{"connect": [["f1", "d2"], "edge"]}],
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
   "id": "scooter",
   "name": "Scooter",
   "category": "interior-templates",
@@ -1108,24 +1092,6 @@
   "meaning": "The four red stones are connected together across this carrier.",
   "prerequisites": [
    "bridge"
-  ]
- },
- {
-  "id": "pivot-iii-a",
-  "name": "Pivoting template, 3rd row",
-  "category": "pivoting-templates",
-  "source": "https://www.hexwiki.net/index.php/Pivoting_template",
-  "hexboard": {
-   "size": "3x5",
-   "edges": "bottom",
-   "visible": "area(c1,a3,d3,e1)-d1",
-   "contents": "R A:c1 E B:e1"
-  },
-  "claims": [{"connect": [["c1"], "edge"], "pivot": "e1"}],
-  "meaning": "Red connects A to the edge, or plays B and connects B.",
-  "prerequisites": [
-   "ziggurat",
-   "pivot-ii"
   ]
  },
  {
@@ -1163,20 +1129,21 @@
   ]
  },
  {
-  "id": "king-a5-10",
-  "name": "David King edge template a5-10",
+  "id": "edge-template-iv3c",
+  "name": "Edge template IV3c",
   "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
   "hexboard": {
-   "size": "5x5",
+   "size": "4x6",
    "edges": "bottom",
-   "visible": "-(a1 b1 c1 a2 b2 a3 a4)",
-   "contents": "R arrow(12):e1 e2 e3 S d3"
+   "visible": "area(f1,b3,a4,f4)",
+   "contents": "R b3 d2 arrow(12):f1"
   },
-  "claims": [{"connect": [["e1"], "edge"]}],
-  "meaning": "The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
+  "claims": [{"connect": [["f1"], "edge"]}, {"connect": [["d2"], "edge"]}],
+  "meaning": "",
+  "prerequisites": [
+   "edge-template-iii2e"
+  ]
  },
  {
   "id": "edge-template-iv2c",
@@ -1230,22 +1197,6 @@
   ]
  },
  {
-  "id": "king-a4-8",
-  "name": "David King edge template a4-8",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "4x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 a2 a3 e3 d4 e4)",
-   "contents": "R arrow(12):c1 arrow(12):e1 S d1"
-  },
-  "claims": [{"connect": [["c1", "e1"], "edge"]}],
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cell is not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
   "id": "ladder-escape-3rd-row-2",
   "name": "Ladder escape 3-III1b",
   "category": "ladder-escape-templates",
@@ -1277,21 +1228,34 @@
   ]
  },
  {
-  "id": "edge-template-iv3c",
-  "name": "Edge template IV3c",
+  "id": "edge-template-iv3a",
+  "name": "Edge template IV3a",
   "category": "edge-templates",
   "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
   "hexboard": {
-   "size": "4x6",
+   "size": "4x5",
    "edges": "bottom",
-   "visible": "area(f1,b3,a4,f4)",
-   "contents": "R b3 d2 arrow(12):f1"
+   "visible": "area(c1,b2,a4,c4,e2,e1)",
+   "contents": "R c1 d1 e1"
   },
-  "claims": [{"connect": [["f1"], "edge"]}, {"connect": [["d2"], "edge"]}],
+  "claims": [{"connect": [["c1"], ["d1"], ["e1"], "edge"]}],
   "meaning": "",
-  "prerequisites": [
-   "edge-template-iii2e"
-  ]
+  "prerequisites": []
+ },
+ {
+  "id": "edge-template-v2b",
+  "name": "Edge template V2b",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "area(e1,a5,g5,g3,f1)",
+   "contents": "R e1 f1"
+  },
+  "claims": [{"connect": [["e1"], ["f1"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template C-5.",
+  "prerequisites": []
  },
  {
   "id": "edge-template-iv2r",
@@ -1406,36 +1370,6 @@
   ]
  },
  {
-  "id": "edge-template-v2b",
-  "name": "Edge template V2b",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "area(e1,a5,g5,g3,f1)",
-   "contents": "R e1 f1"
-  },
-  "claims": [{"connect": [["e1"], ["f1"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template C-5.",
-  "prerequisites": []
- },
- {
-  "id": "edge-template-v2d",
-  "name": "Edge template V2d",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "area(e1,a5,g5,g3,f1)",
-   "contents": "R d2 e1 S e5"
-  },
-  "claims": [{"connect": [["e1"], ["d2"], "edge"]}],
-  "meaning": "Shaded cells are outside the carrier.",
-  "prerequisites": []
- },
- {
   "id": "diamond",
   "name": "Diamond",
   "category": "interior-templates",
@@ -1483,21 +1417,6 @@
   "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
- },
- {
-  "id": "edge-template-iv3a",
-  "name": "Edge template IV3a",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
-  "hexboard": {
-   "size": "4x5",
-   "edges": "bottom",
-   "visible": "area(c1,b2,a4,c4,e2,e1)",
-   "contents": "R c1 d1 e1"
-  },
-  "claims": [{"connect": [["c1"], ["d1"], ["e1"], "edge"]}],
-  "meaning": "",
-  "prerequisites": []
  },
  {
   "id": "ladder-creation-template-5th-row-d",
@@ -1582,21 +1501,6 @@
   ]
  },
  {
-  "id": "edge-template-v2f",
-  "name": "Edge template V2f",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "area(e1,a5,g5,g3,f1)",
-   "contents": "R c3 arrow(12):e1"
-  },
-  "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["c3"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template D-5b.",
-  "prerequisites": []
- },
- {
   "id": "bicycle",
   "name": "Bicycle",
   "category": "interior-templates",
@@ -1614,40 +1518,35 @@
   ]
  },
  {
-  "id": "switchback",
-  "name": "Switchback, 2nd to 4th row",
-  "category": "switchbacks",
-  "source": "https://www.hexwiki.net/index.php/Switchback",
+  "id": "king-a5-7",
+  "name": "David King edge template a5-7",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
   "hexboard": {
-   "size": "4x8",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "d1--h1 c2--h2 c3--g3 c4--g4",
-   "contents": "R arrow(12):d1 c2 h1 B d2"
+   "visible": "-(a1 b1 c1 d1 a2 b2 a3 a4)",
+   "contents": "R arrow(12):e1 c2 b4"
   },
-  "claims": [{"connect": [["d1"], "edge"], "toMove": "red"}],
-  "meaning": "Push a 2nd row ladder to the right from the stone marked ↑, toward the stone on the 4th row. Then switch back: connect that stone to the edge, and ladder along the 4th row back to the stone marked ↑.",
-  "prerequisites": [
-   "bridge",
-   "edge-ii"
-  ],
-  "exercise": "puzzle"
+  "claims": [{"connect": [["e1"], "edge"]}],
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
  },
  {
-  "id": "edge-template-iv2m",
-  "name": "Edge template IV2m",
+  "id": "edge-template-v2l",
+  "name": "Edge template V2l",
   "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
+  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
   "hexboard": {
-   "size": "4x7",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "area(d1,a4,f4,g2,g1)",
-   "contents": "R g1 arrow(12):d1"
+   "visible": "area(d1,b3,a5,g5,g3,e1)",
+   "contents": "R d1 c2"
   },
-  "claims": [{"connect": [["d1"], "edge"]}],
-  "meaning": "",
-  "prerequisites": [
-   "switchback"
-  ]
+  "claims": [{"connect": [["d1"], ["c2"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template E-5.",
+  "prerequisites": []
  },
  {
   "id": "ladder-escape-3rd-row-15",
@@ -1680,21 +1579,6 @@
   "prerequisites": []
  },
  {
-  "id": "edge-template-v2l",
-  "name": "Edge template V2l",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "area(d1,b3,a5,g5,g3,e1)",
-   "contents": "R d1 c2"
-  },
-  "claims": [{"connect": [["d1"], ["c2"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template E-5.",
-  "prerequisites": []
- },
- {
   "id": "ladder-escape-3rd-row-4",
   "name": "Ladder escape 3-IV1a",
   "category": "ladder-escape-templates",
@@ -1707,6 +1591,21 @@
   },
   "claims": [{"escape": ["a4", "a3", "a2"], "grounded": ["d1"]}],
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern. A stone marked ↓ is already connected to the bottom edge.",
+  "prerequisites": []
+ },
+ {
+  "id": "edge-template-v2f",
+  "name": "Edge template V2f",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "area(e1,a5,g5,g3,f1)",
+   "contents": "R c3 arrow(12):e1"
+  },
+  "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["c3"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template D-5b.",
   "prerequisites": []
  },
  {
@@ -1727,6 +1626,22 @@
   ]
  },
  {
+  "id": "king-a5-13",
+  "name": "David King edge template a5-13",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):f1 b4"
+  },
+  "claims": [{"connect": [["f1"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template K-5.",
+  "prerequisites": [],
+  "transcribed": true
+ },
+ {
   "id": "interior-ziggurat-2",
   "name": "Interior ziggurat (second form)",
   "category": "interior-templates",
@@ -1745,20 +1660,19 @@
   "transcribed": true
  },
  {
-  "id": "king-a5-7",
-  "name": "David King edge template a5-7",
+  "id": "edge-template-v2c",
+  "name": "Edge template V2c",
   "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
   "hexboard": {
    "size": "5x5",
    "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 a3 a4)",
-   "contents": "R arrow(12):e1 c2 b4"
+   "visible": "area(d1,b3,a5,e5,e1)",
+   "contents": "R b4 e1"
   },
-  "claims": [{"connect": [["e1"], "edge"]}],
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
+  "claims": [{"connect": [["e1"], ["b4"], "edge"]}],
+  "meaning": "Matthew Seymour's book calls it template J-5.",
+  "prerequisites": []
  },
  {
   "id": "dead-edge-1",
@@ -1777,21 +1691,6 @@
    "edge-ii"
   ],
   "exercise": "cells"
- },
- {
-  "id": "edge-template-v2c",
-  "name": "Edge template V2c",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "area(d1,b3,a5,e5,e1)",
-   "contents": "R b4 e1"
-  },
-  "claims": [{"connect": [["e1"], ["b4"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template J-5.",
-  "prerequisites": []
  },
  {
   "id": "king-br3",
@@ -1926,6 +1825,25 @@
   "transcribed": true
  },
  {
+  "id": "toms-move",
+  "name": "Tom's move",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Tom%27s_move",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "-(a2 a1 b1 f1 g1 g2)",
+   "contents": "R arrow(12):b2 a3 a4 B b3 a5"
+  },
+  "claims": [{"connect": [["b2"], "edge"], "toMove": "red"}],
+  "meaning": "A 2nd and 4th row parallel ladder: connect the stone marked with an arrow, which is connected upwards.",
+  "prerequisites": [
+   "ziggurat",
+   "iv-2b"
+  ],
+  "exercise": "puzzle"
+ },
+ {
   "id": "toms-move-alternative-connection-up",
   "name": "Tom's move: alternative connection up",
   "category": "edge-templates",
@@ -1961,6 +1879,23 @@
   "transcribed": true
  },
  {
+  "id": "edge-template-iv2a-corner-clipped",
+  "name": "Corner-clipped IV2a",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
+  "hexboard": {
+   "size": "4x4",
+   "edges": "bottom",
+   "visible": "-a1--a3 b1 d4",
+   "contents": "R c1 d1 d3"
+  },
+  "claims": [{"connect": [["c1"], ["d1"], ["d3"], "edge"]}],
+  "meaning": "Edge template IV2a with an extra red stone no longer needs one corner cell: the three stones connect to the bottom edge on the smaller carrier.",
+  "prerequisites": [
+   "iv-2a"
+  ]
+ },
+ {
   "id": "king-br5",
   "name": "David King bridge template br5",
   "category": "interior-templates",
@@ -1977,23 +1912,6 @@
    "bridge"
   ],
   "transcribed": true
- },
- {
-  "id": "edge-template-iv2a-corner-clipped",
-  "name": "Corner-clipped IV2a",
-  "category": "edge-templates",
-  "source": "https://www.hexwiki.net/index.php/Theorems_about_templates",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom",
-   "visible": "-a1--a3 b1 d4",
-   "contents": "R c1 d1 d3"
-  },
-  "claims": [{"connect": [["c1"], ["d1"], ["d3"], "edge"]}],
-  "meaning": "Edge template IV2a with an extra red stone no longer needs one corner cell: the three stones connect to the bottom edge on the smaller carrier.",
-  "prerequisites": [
-   "iv-2a"
-  ]
  },
  {
   "id": "trapezoid-extension",
@@ -2065,22 +1983,6 @@
   ]
  },
  {
-  "id": "king-a5-27",
-  "name": "David King edge template a5-27",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x7",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):e1 arrow(12):g1 S f1 e3"
-  },
-  "claims": [{"connect": [["e1", "g1"], "edge"]}],
-  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
   "id": "long-span-edge",
   "name": "Long span at the edge",
   "category": "interior-templates",
@@ -2096,6 +1998,22 @@
   "prerequisites": [
    "long-span"
   ]
+ },
+ {
+  "id": "king-a5-14",
+  "name": "David King edge template a5-14",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x5",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):e1 c3 e4"
+  },
+  "claims": [{"connect": [["e1"], "edge"]}],
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
  },
  {
   "id": "ladder-escape-3rd-row-12",
@@ -2130,22 +2048,6 @@
   ]
  },
  {
-  "id": "king-a5-14",
-  "name": "David King edge template a5-14",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):e1 c3 e4"
-  },
-  "claims": [{"connect": [["e1"], "edge"]}],
-  "meaning": "",
-  "prerequisites": [],
-  "transcribed": true
- },
- {
   "id": "ladder-escape-3rd-row-9",
   "name": "Ladder escape 3-IV2b",
   "category": "ladder-escape-templates",
@@ -2176,6 +2078,21 @@
   "prerequisites": [
    "ziggurat"
   ]
+ },
+ {
+  "id": "ladder-escape-3rd-row-19",
+  "name": "Ladder escape 3-V2d",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "5x4",
+   "edges": "bottom",
+   "visible": "-a1 d1 d2",
+   "contents": "E +:(a3 a4 a5) R b1 c1"
+  },
+  "claims": [{"escape": ["a5", "a4", "a3"]}],
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
  },
  {
   "id": "generous-capture-shopping-cart",
@@ -2210,6 +2127,21 @@
   "prerequisites": []
  },
  {
+  "id": "ladder-escape-3rd-row-21",
+  "name": "Ladder escape 3-VI2b",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "6x4",
+   "edges": "bottom",
+   "visible": "-a1 b1 a2",
+   "contents": "E *:a1 E *:b1 R c1 E *:a2 R b2 E +:a4 E +:a5 E +:a6"
+  },
+  "claims": [{"escape": ["a6", "a5", "a4"]}],
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
   "id": "ladder-escape-3rd-row-10",
   "name": "Ladder escape 3-V1a",
   "category": "ladder-escape-templates",
@@ -2223,6 +2155,22 @@
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
+ },
+ {
+  "id": "king-a5-18",
+  "name": "David King edge template a5-18",
+  "category": "edge-templates",
+  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
+  "hexboard": {
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "-(a1 b1 c1 d1 e1 f1 g1 a2 b2 c2 d2 e2 a3 b3 c3 a4)",
+   "contents": "R arrow(12):h1 f2 d3 b4"
+  },
+  "claims": [{"connect": [["h1"], "edge"]}],
+  "meaning": "",
+  "prerequisites": [],
+  "transcribed": true
  },
  {
   "id": "long-trapezoid",
@@ -2242,18 +2190,18 @@
   ]
  },
  {
-  "id": "ladder-escape-4th-row-6",
-  "name": "Ladder escape 4-IV2c",
+  "id": "ladder-escape-3rd-row-13",
+  "name": "Ladder escape 3-IV2c",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x3",
+   "size": "4x4",
    "edges": "bottom",
-   "visible": "-c3 c4",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R c1"
+   "visible": "-d1",
+   "contents": "E +:a2 E +:a3 E +:a4 R b1 R c1 E *:d1 S b2"
   },
-  "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "claims": [{"escape": ["a4", "a3", "a2"]}],
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -2319,6 +2267,36 @@
   "transcribed": true
  },
  {
+  "id": "ladder-escape-4th-row-6",
+  "name": "Ladder escape 4-IV2c",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "4x3",
+   "edges": "bottom",
+   "visible": "-c3 c4",
+   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R c1"
+  },
+  "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
+  "id": "ladder-escape-4th-row-5",
+  "name": "Ladder escape 4-V1a",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "-a1 e1 f1 f2",
+   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R d2 E *:e1 E *:f1 E *:f2"
+  },
+  "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
   "id": "ladder-escape-4th-row-12",
   "name": "Ladder escape 4-V2e",
   "category": "ladder-escape-templates",
@@ -2328,6 +2306,36 @@
    "edges": "bottom",
    "visible": "-a1 b1",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 E *:b1 R b2 R c1"
+  },
+  "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
+  "id": "ladder-escape-3rd-row-18",
+  "name": "Ladder escape 3-V2c",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "5x4",
+   "edges": "bottom",
+   "visible": "-a1",
+   "contents": "E +:(a3 a4 a5) R c1 d1"
+  },
+  "claims": [{"escape": ["a5", "a4", "a3"]}],
+  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
+  "id": "ladder-escape-4th-row-8",
+  "name": "Ladder escape 4-V2b",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "5x3",
+   "edges": "bottom",
+   "visible": "-a1",
+   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R c2"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
@@ -2390,6 +2398,21 @@
    "edges": "bottom",
    "visible": "-a1 b1",
    "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 E *:b1 R b2 R d1"
+  },
+  "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
+  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
+  "id": "ladder-escape-4th-row-4",
+  "name": "Ladder escape 4-V2a",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "5x4",
+   "edges": "bottom",
+   "visible": "-a1 b1",
+   "contents": "E +:a2 E +:a3 E +:a4 E +:a5 R b4 R c1"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
@@ -2706,6 +2729,23 @@
   ]
  },
  {
+  "id": "edge-template-iv1d",
+  "name": "Edge template IV1d",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
+  "hexboard": {
+   "size": "5x11",
+   "edges": "bottom",
+   "visible": "area(g1,c5,k5,k3,i1)",
+   "contents": "R f2"
+  },
+  "claims": [{"connect": [["f2"], "edge"]}],
+  "meaning": "A single red stone on the 4th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Matthew Seymour's book calls it template H-4.",
+  "prerequisites": [
+   "toms-move"
+  ]
+ },
+ {
   "id": "pivoting-template-6th-row-a",
   "name": "Pivoting template (6th row, first)",
   "category": "pivoting-templates",
@@ -2831,6 +2871,21 @@
   },
   "claims": [{"connect": [["b1"], "edge"], "pivot": "d1"}],
   "meaning": "Red can keep threatening to connect stone A to the bottom edge until Red either connects A, or occupies the empty cell B and connects B to the bottom edge.",
+  "prerequisites": []
+ },
+ {
+  "id": "edge-template-v2d",
+  "name": "Edge template V2d",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fifth_row_edge_templates",
+  "hexboard": {
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "area(e1,a5,g5,g3,f1)",
+   "contents": "R d2 e1 S e5"
+  },
+  "claims": [{"connect": [["e1"], ["d2"], "edge"]}],
+  "meaning": "Shaded cells are outside the carrier.",
   "prerequisites": []
  },
  {
@@ -3138,6 +3193,42 @@
   "prerequisites": []
  },
  {
+  "id": "switchback",
+  "name": "Switchback, 2nd to 4th row",
+  "category": "switchbacks",
+  "source": "https://www.hexwiki.net/index.php/Switchback",
+  "hexboard": {
+   "size": "4x8",
+   "edges": "bottom",
+   "visible": "d1--h1 c2--h2 c3--g3 c4--g4",
+   "contents": "R arrow(12):d1 c2 h1 B d2"
+  },
+  "claims": [{"connect": [["d1"], "edge"], "toMove": "red"}],
+  "meaning": "Push a 2nd row ladder to the right from the stone marked ↑, toward the stone on the 4th row. Then switch back: connect that stone to the edge, and ladder along the 4th row back to the stone marked ↑.",
+  "prerequisites": [
+   "bridge",
+   "edge-ii"
+  ],
+  "exercise": "puzzle"
+ },
+ {
+  "id": "edge-template-iv2m",
+  "name": "Edge template IV2m",
+  "category": "edge-templates",
+  "source": "https://www.hexwiki.net/index.php/Fourth_row_edge_templates",
+  "hexboard": {
+   "size": "4x7",
+   "edges": "bottom",
+   "visible": "area(d1,a4,f4,g2,g1)",
+   "contents": "R g1 arrow(12):d1"
+  },
+  "claims": [{"connect": [["d1"], "edge"]}],
+  "meaning": "",
+  "prerequisites": [
+   "switchback"
+  ]
+ },
+ {
   "id": "weak-pivoting-template-b",
   "name": "Weak pivoting template (5th row, second)",
   "category": "pivoting-templates",
@@ -3213,22 +3304,6 @@
   "claims": [{"find": ["b2"]}],
   "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
   "prerequisites": []
- },
- {
-  "id": "king-a5-13",
-  "name": "David King edge template a5-13",
-  "category": "edge-templates",
-  "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
-   "contents": "R arrow(12):f1 b4"
-  },
-  "claims": [{"connect": [["f1"], "edge"]}],
-  "meaning": "Matthew Seymour's book calls it template K-5.",
-  "prerequisites": [],
-  "transcribed": true
  },
  {
   "id": "switchback-template-2-to-4-4",
@@ -3596,6 +3671,21 @@
   "transcribed": true
  },
  {
+  "id": "ladder-escape-2nd-row-8",
+  "name": "Ladder escape 2-IV1b",
+  "category": "ladder-escape-templates",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "4x6",
+   "edges": "bottom",
+   "visible": "-a1 b1 c1 f1 a2",
+   "contents": "E *:a1 E *:b1 E *:c1 R e1 E *:f1 E *:a2 E +:a3 E +:a4"
+  },
+  "claims": [{"escape": ["a4", "a3"]}],
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "prerequisites": []
+ },
+ {
   "id": "capture-domination-3",
   "name": "Capture-domination pattern (3)",
   "category": "inferior-cells",
@@ -3916,18 +4006,18 @@
   "prerequisites": []
  },
  {
-  "id": "king-a5-18",
-  "name": "David King edge template a5-18",
+  "id": "king-a5-27",
+  "name": "David King edge template a5-27",
   "category": "edge-templates",
   "source": "https://www.drking.org.uk/hexagons/hex/templates.html",
   "hexboard": {
-   "size": "5x8",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "-(a1 b1 c1 d1 e1 f1 g1 a2 b2 c2 d2 e2 a3 b3 c3 a4)",
-   "contents": "R arrow(12):h1 f2 d3 b4"
+   "visible": "-(a1 b1 c1 d1 a2 b2 c2 a3 b3 a4)",
+   "contents": "R arrow(12):e1 arrow(12):g1 S f1 e3"
   },
-  "claims": [{"connect": [["h1"], "edge"]}],
-  "meaning": "",
+  "claims": [{"connect": [["e1", "g1"], "edge"]}],
+  "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The grey cells are not needed and may be Blue.",
   "prerequisites": [],
   "transcribed": true
  },
@@ -4032,21 +4122,6 @@
   "prerequisites": []
  },
  {
-  "id": "ladder-escape-3rd-row-21",
-  "name": "Ladder escape 3-VI2b",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "6x4",
-   "edges": "bottom",
-   "visible": "-a1 b1 a2",
-   "contents": "E *:a1 E *:b1 R c1 E *:a2 R b2 E +:a4 E +:a5 E +:a6"
-  },
-  "claims": [{"escape": ["a6", "a5", "a4"]}],
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
-  "prerequisites": []
- },
- {
   "id": "capture-domination-6",
   "name": "Capture-domination pattern (6)",
   "category": "inferior-cells",
@@ -4079,21 +4154,6 @@
   "prerequisites": []
  },
  {
-  "id": "ladder-escape-3rd-row-19",
-  "name": "Ladder escape 3-V2d",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "5x4",
-   "edges": "bottom",
-   "visible": "-a1 d1 d2",
-   "contents": "E +:(a3 a4 a5) R b1 c1"
-  },
-  "claims": [{"escape": ["a5", "a4", "a3"]}],
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
-  "prerequisites": []
- },
- {
   "id": "edge-template-vi1c",
   "name": "Edge template VI1c",
   "category": "edge-templates",
@@ -4121,21 +4181,6 @@
   },
   "claims": [{"connect": [["c2", "b4"], "edge"]}],
   "meaning": "Red can connect at least one of the stones marked ↑ to the bottom edge; these stones are assumed to be connected to each other from above. The blue stone is part of the pattern.",
-  "prerequisites": []
- },
- {
-  "id": "ladder-escape-4th-row-5",
-  "name": "Ladder escape 4-V1a",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "5x6",
-   "edges": "bottom",
-   "visible": "-a1 e1 f1 f2",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R d2 E *:e1 E *:f1 E *:f2"
-  },
-  "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -4234,33 +4279,18 @@
   "prerequisites": []
  },
  {
-  "id": "ladder-escape-4th-row-8",
-  "name": "Ladder escape 4-V2b",
+  "id": "ladder-escape-2nd-row-11",
+  "name": "Ladder escape 2-V2b",
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x3",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "-a1",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R c2"
+   "visible": "-a1--a3 b1",
+   "contents": "E +:(a4 a5) R c1 d1"
   },
-  "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
-  "prerequisites": []
- },
- {
-  "id": "ladder-escape-3rd-row-13",
-  "name": "Ladder escape 3-IV2c",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom",
-   "visible": "-d1",
-   "contents": "E +:a2 E +:a3 E +:a4 R b1 R c1 E *:d1 S b2"
-  },
-  "claims": [{"escape": ["a4", "a3", "a2"]}],
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
+  "claims": [{"escape": ["a5", "a4"]}],
+  "meaning": "A 2nd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -4308,21 +4338,6 @@
   },
   "claims": [{"escape": ["a6", "a5", "a4", "a3"]}],
   "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
-  "prerequisites": []
- },
- {
-  "id": "ladder-escape-3rd-row-18",
-  "name": "Ladder escape 3-V2c",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "5x4",
-   "edges": "bottom",
-   "visible": "-a1",
-   "contents": "E +:(a3 a4 a5) R c1 d1"
-  },
-  "claims": [{"escape": ["a5", "a4", "a3"]}],
-  "meaning": "A 3rd row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {
@@ -4582,21 +4597,6 @@
   },
   "claims": [{"connect": [["h2"], "edge"]}],
   "meaning": "A single red stone on the 5th row is connected to the bottom edge: Red can answer every Blue intrusion into the carrier. Shaded cells are outside the carrier.",
-  "prerequisites": []
- },
- {
-  "id": "ladder-escape-4th-row-4",
-  "name": "Ladder escape 4-V2a",
-  "category": "ladder-escape-templates",
-  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
-  "hexboard": {
-   "size": "5x4",
-   "edges": "bottom",
-   "visible": "-a1 b1",
-   "contents": "E +:a2 E +:a3 E +:a4 E +:a5 R b4 R c1"
-  },
-  "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
-  "meaning": "A 4th row ladder arriving from the left in the column marked + escapes: Red connects a ladder stone to the bottom edge using this pattern.",
   "prerequisites": []
  },
  {

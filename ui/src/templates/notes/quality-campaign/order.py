@@ -5,6 +5,9 @@ catalogue = json.load(open('data/catalogue.json'))
 occurrence = json.load(open('data/occurrence.json'))
 see_also = json.load(open('data/see-also.json'))
 kills = json.load(open('data/kills.json'))
+# By card, for each first intrusion the naive player can answer: the sets of cards, any one of
+# which lets it answer (scripts/alternatives.ts).
+alternatives = json.load(open('notes/quality-campaign/alternatives.json'))
 
 # The cards the owner asked to come first, then the 2nd row ladder escapes.
 CORE = ['bridge', 'edge-ii', 'fork', 'ziggurat', 'iv-1a', 'iv-2a', 'iv-2b', 'iv-2d']
@@ -43,13 +46,22 @@ learnable = sorted((e for e in catalogue if cost(e)), key=lambda e: -value(e) / 
 rest = sorted((e for e in catalogue if not cost(e)), key=lambda e: -value(e))
 early = [e for e in learnable if EARLY.match(e['id'])]
 
-result, placed = [], set()
+result, placed, done = [], set(), set()
 def place(e):
     if e['id'] in placed: return
     placed.add(e['id'])
     for p in e['prerequisites']:
         if p in by_id: place(by_id[p])
+    # For each intrusion still hard, the set of learnable cards that costs least to learn first.
+    for sets in alternatives.get(e['id'], []):
+        if not sets or any(done.issuperset(s) for s in sets): continue
+        usable = [s for s in sets if all(a in done or a not in placed and cost(by_id[a]) for a in s)]
+        if usable:
+            for a in min(usable, key=lambda s: sum(cost(by_id[a]) for a in s if a not in done)): place(by_id[a])
+        elif cost(e):
+            print(e['id'], 'stays hard unless the player learns one of', sets, file=sys.stderr)
     result.append(e)
+    done.add(e['id'])
 for e in [by_id[i] for i in CORE] + early + learnable + rest:
     place(e)
 assert len(result) == len(catalogue)

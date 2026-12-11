@@ -138,9 +138,10 @@ point to the judges' scratch scripts, which are not kept.
     comes 29th, after five ladder creation templates but before the 2nd row ones;
   - ladder creation 5th row (a) comes before rows 4, 3 and 2: it is the most attacked (61% of
     games) and needed nothing memorised;
-  - the tiers were measured with the old order. Under the new one a card knows fewer cards before
-    it, so some tiers may rise. The measure should be rerun on the new order, and the order
-    recomputed until it stops changing.
+  - the measure was rerun on the new order, and the order recomputed: it alternates between two
+    orders, because four cards are learnable only after cards their defence needs beyond the
+    first intrusion (`learnability.md`, "Card order"). A card also comes after the cheapest set
+    of cards that makes each of its first intrusions easy (`alternatives.json`).
 - **First intrusions skip the cells where Red keeps a known threat.** The owner noticed that a
   ladder escape's defence mostly asked about Blue moves that do not block the ladder, where Red
   just connects. Measured: 1,640 of the 1,884 escape items and 2,032 of the 2,454 template and

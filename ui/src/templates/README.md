@@ -326,8 +326,18 @@ after the statistics or the learnability measure change. The order is:
   defence needs many non-obvious answers. An undecided card (tier 3?) is judged by its proof page
   instead, with the tier 2 bounds: at most 12 answers, at most 3 in a row.
 
+A card also comes after the cards that make its first intrusions easy.
+`notes/quality-campaign/alternatives.json` lists, for each first intrusion that the naive player
+of the learnability measure answers when it knows every other card, the smallest sets of cards
+that let it answer (`scripts/alternatives.ts`). When `order.py` places a card, for each of these
+intrusions that no set placed so far answers, it first places the set of learnable cards that is
+cheapest to learn (the sum of their efforts). If every set holds a card nobody can learn, the
+intrusion stays hard, and `order.py` says so.
+
 The learnability measure depends on the order, since a player knows the cards before the current
-one. The numbers used were measured with the previous order.
+one. Rerunning the measure and `order.py` does not converge: the order alternates between two
+(see "Card order" in `notes/quality-campaign/learnability.md`). The numbers used were measured on
+the other order of the pair.
 
 The home page shows the cards by category, or in the order they are taught (a switch, stored in
 localStorage under `hex-templates-in-order`). A locked card says which cards it comes after. The
