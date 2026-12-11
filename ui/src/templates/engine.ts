@@ -359,30 +359,6 @@ export class CardEngine {
     }
 
     /**
-     * For a defence in two steps: two links and an area for the first, such that Red still wins
-     * the second outside it; null if the solver finds none. The area is every cell Blue cannot
-     * own without breaking the first link, taken one cell at a time.
-     */
-    splitPlan(state: Uint8Array): { links: [Goal, Goal]; area: number[] } | null {
-        for (const pair of this.links2(this.setup.goal, state)) {
-            for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                const solver = this.fullSolver(one);
-                if (solver.tryRedWins(state, BLUE, BUDGET) !== true) continue;
-                const without = state.slice();
-                for (let i = 0; i < without.length; i++) {
-                    if (without[i] !== EMPTY) continue;
-                    without[i] = BLUE;
-                    if (solver.tryRedWins(without, BLUE, BUDGET) !== true) without[i] = EMPTY;
-                }
-                const area = [...without.keys()].filter(i => without[i] === EMPTY);
-                const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { links: [one, other], area };
-            }
-        }
-        return null;
-    }
-
-    /**
      * A link through a red group that the player's templates and lemmas already settle, how, its
      * area, and the other link, which Red still wins outside that area; null if none.
      */

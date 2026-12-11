@@ -70,12 +70,8 @@ const toggleOrder = () => {
     inOrder.value = !inOrder.value;
     localStorage.setItem(ORDER, inOrder.value ? 'yes' : 'no');
 };
-/**
- * Experimental: split a defence in two links whose areas do not overlap. Either the solver picks
- * the smallest area for the first link, and the links are played one after the other; or, once
- * the player's answers settle one link with known templates, Blue attacks only the other one.
- */
-type SplitMode = 'off' | 'solver' | 'answers';
+/** Experimental: once the player's answers settle one link of a defence with known templates, Blue attacks only the other one. */
+type SplitMode = 'off' | 'answers';
 const SPLIT_LINKS = 'hex-templates-split-links';
 const splitMode = ref((localStorage.getItem(SPLIT_LINKS) ?? 'off') as SplitMode);
 const setSplitMode = (event: Event) => {
@@ -248,24 +244,16 @@ const newLemmas = ref(new Set<number>());
 let goal: Goal = [];
 /** The other moves Blue could have tried in this defence, each to be defended in turn. */
 let branches: { state: Uint8Array; blue: number; node: Node | null }[] = [];
-/** A line is over and another of Blue's tries waits for the player. */
-const branchWaiting = ref(false);
-/** "Blue tries another move", or the next link of a split. */
-const nextLabel = ref('');
+/** A line is over and another of Blue's tries waits for the player: how many. */
+const branchWaiting = ref(0);
 /** While one link of a split is played: the empty cells outside it, dimmed. */
 const outside = ref(new Set<number>());
 /**
- * A defence split in two links: the second, to play once the first is done, and Blue's other
- * tries from before the split, to play once both are. The position where it split, and its node,
- * whose line ends once both links do, with every cell either link used.
+ * A defence split in two links, the first settled: Blue's other tries from before the split, to
+ * play once the second link is done. The position where it split, and its node, whose line ends
+ * once the second link does, with every cell either link used.
  */
-let parts: {
-    second: { link: Goal; outside: number[]; state: Uint8Array } | null;
-    branches: typeof branches;
-    node: Node | null;
-    state: Uint8Array;
-    cells: Set<number>;
-} | null = null;
+let parts: { branches: typeof branches; node: Node | null; state: Uint8Array; cells: Set<number> } | null = null;
 /** Other intrusions the same answer settles, graded with this one. */
 let alsoSettled: string[] = [];
 /** A defence that branches a lot stops after this many answers. */
@@ -324,7 +312,7 @@ const start = async (t: Task) => {
     goal = setup.value.goal;
     outside.value = new Set();
     alsoSettled = [];
-    branchWaiting.value = false;
+    branchWaiting.value = 0;
     tries.value = [];
     if (t.kind === 'intro') {
         peek.value = undefined;
@@ -586,22 +574,10 @@ const redMove = async (i: number) => {
         legend.value = made.map((m, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(m.pattern), card: cardById.get(m.pattern) }));
         remark += `Completed: ${made.map(m => patternName(m.pattern)).join(', ')}. `;
     }
-    if (splitMode.value === 'solver' && !parts) {
-        message.value = 'Looking for a split...';
-        const plan = await call('splitPlan', after);
-        if (plan) {
-            const area = new Set(plan.area);
-            parts = { second: { link: plan.links[1], outside: plan.area, state: after }, branches, node, state: after, cells: new Set() };
-            branches = [];
-            remark += 'Red\'s connection splits in two parts that need no common cell. First the part inside the bright cells. ';
-            if (!await playLink(after, plan.links[0], [...after.keys()].filter(c => after[c] === EMPTY && !area.has(c)), remark)) await lineOver();
-            return;
-        }
-    }
     if (splitMode.value === 'answers' && !parts) {
         const settled = await call('settledLink', after);
         if (settled) {
-            parts = { second: null, branches, node, state: after, cells: new Set(settled.area) };
+            parts = { branches, node, state: after, cells: new Set(settled.area) };
             branches = [];
             remark += 'Part of Red\'s connection is settled: the tinted cells join it with templates or lemmas you know (below). Blue cannot cut them, so it attacks the rest. ';
             if (await playLink(after, settled.other, settled.area, remark)) tintParts(settled.known);
@@ -704,7 +680,7 @@ const showTries = () => {
 };
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 
-/** Starts one link of a split, unless what the player knows already settles it: then shows that, and returns false. */
+/** Starts the unsettled link of a split, unless what the player knows already settles it: then shows that, and returns false. */
 const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: string): Promise<boolean> => {
     // The line that led here proves nothing on its own: its proof would need both links.
     node = null;
@@ -724,9 +700,9 @@ const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: st
     return true;
 };
 
-/** A line is over: next comes another of Blue's tries, the next link of a split, or the end. */
+/** A line is over: next comes another of Blue's tries, or the end. */
 const lineOver = async () => {
-    if (seconds.length < MAX_ANSWERS && !branches.length && parts && !parts.second) {
+    if (seconds.length < MAX_ANSWERS && !branches.length && parts) {
         await call('focus', null, []);
         outside.value = new Set();
         goal = setup.value!.goal;
@@ -738,10 +714,8 @@ const lineOver = async () => {
     }
     // Only now: until the lemmas are found, a tap would play a Red move with no Blue move before it.
     busy.value = false;
-    if (seconds.length >= MAX_ANSWERS) return finishDefence();
-    if (!branches.length && !parts) return finishDefence();
-    nextLabel.value = branches.length ? `Blue tries another move (${branches.length} waiting)` : 'Next part';
-    branchWaiting.value = true;
+    if (seconds.length >= MAX_ANSWERS || !branches.length) return finishDefence();
+    branchWaiting.value = branches.length;
 };
 
 /**
@@ -766,20 +740,6 @@ const closeLine = async (end: Uint8Array, cells: number[]) => {
     const found = learnt.filter(l => lemmas.value.some(k => k.number === l.number));
     newLemmas.value = new Set(found.map(l => l.number));
     message.value += ` Your lines proved ${found.length > 1 ? 'new lemmas' : 'a new lemma'}: ${found.map(l => l.number).join(', ')} (below).`;
-};
-
-/** The second link of a split, played outside the first one's area. */
-const nextLink = async () => {
-    const { link, outside: cells, state: start } = parts!.second!;
-    parts!.second = null;
-    branchWaiting.value = false;
-    busy.value = true;
-    state.value = start;
-    lastBlue.value = undefined;
-    tints.value = new Map();
-    legend.value = [];
-    played.value = new Map();
-    if (!await playLink(start, link, cells, 'Now the other part, inside the bright cells. ')) await lineOver();
 };
 
 /**
@@ -822,10 +782,6 @@ const settleTries = async (before: Uint8Array, i: number): Promise<number> => {
 
 /** Back to where Blue had a choice: Blue tries the latest move not yet defended. */
 const nextBranch = () => {
-    if (!branches.length) {
-        void nextLink();
-        return;
-    }
     const { state: branch, blue, node: from } = branches.pop()!;
     node = from;
     state.value = branch;
@@ -833,7 +789,7 @@ const nextBranch = () => {
     tints.value = new Map();
     legend.value = [];
     played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '+'));
-    branchWaiting.value = false;
+    branchWaiting.value = 0;
     newLemmas.value = new Set();
     message.value = 'Back to an earlier position: Blue tries this instead.';
     showTries();
@@ -1158,7 +1114,6 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <label class="setting">Split defences into parts (experimental):
                     <select :value="splitMode" @change="setSplitMode">
                         <option value="off">no</option>
-                        <option value="solver">in the smallest area</option>
                         <option value="answers">once your answers settle one part</option>
                     </select>
                 </label>
@@ -1245,7 +1200,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     <button @click="checkCells">Check</button>
                     <button class="secondary" @click="giveUp">Show me</button>
                 </p>
-                <p v-if="branchWaiting"><button @click="nextBranch">{{ nextLabel }}</button></p>
+                <p v-if="branchWaiting"><button @click="nextBranch">Blue tries another move ({{ branchWaiting }} waiting)</button></p>
                 <p v-if="(task.kind === 'defend' || task.kind === 'solve') && !finished && !branchWaiting && !busy">
                     <button class="secondary" @click="showAnswers">Show me</button>
                 </p>

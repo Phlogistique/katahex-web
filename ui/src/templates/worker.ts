@@ -113,7 +113,6 @@ const methods = {
         else job.waiting.push(resolve);
     }),
     knownStatus: (state: Uint8Array) => current!.knownStatus(masked(state)),
-    splitPlan: (state: Uint8Array) => current!.splitPlan(masked(state)),
     settledLink: (state: Uint8Array) => current!.settledLink(masked(state)),
     learn: (goal: Goal, state: Uint8Array, cells: number[]) => current!.learn(goal, masked(state), cells),
     lemmas: () => current!.book.lemmas,
