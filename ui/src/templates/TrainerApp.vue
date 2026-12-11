@@ -62,9 +62,6 @@ const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id)
 
 /** The card list: by category, or all in the order they are taught, each after its prerequisites. */
 const inOrder = useLocalStorage('hex-templates-in-order', false);
-/** Experimental: once the player's answers settle one link of a defence with known templates, Blue attacks only the other one. */
-type SplitMode = 'off' | 'answers';
-const splitMode = useLocalStorage<SplitMode>('hex-templates-split-links', 'off');
 const sections = computed(() => inOrder.value
     ? new Map([['In the order they are taught', CARDS]])
     : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)] as const).filter(([, cards]) => cards.length)));
@@ -544,7 +541,7 @@ const redMove = async (i: number) => {
         legend.value = made.map((m, k) => ({ colour: COLOURS[k % COLOURS.length], name: patternName(m.pattern), card: cardById.get(m.pattern) }));
         remark += `Completed: ${made.map(m => patternName(m.pattern)).join(', ')}. `;
     }
-    if (splitMode.value === 'answers' && !parts) {
+    if (!parts) {
         const settled = await call('settledLink', after);
         if (settled) {
             parts = { branches, node, state: after, cells: new Set(settled.area) };
@@ -1063,12 +1060,6 @@ const diagramKey = (s: Setup) => [
                 <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
                 <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
                 <button class="link" @click="inOrder = !inOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
-                <label class="setting">Split defences into parts (experimental):
-                    <select v-model="splitMode">
-                        <option value="off">no</option>
-                        <option value="answers">once your answers settle one part</option>
-                    </select>
-                </label>
             </p>
             <details v-for="[category, cards] in sections" :key="category" :open="sections.size === 1">
                 <summary><h2>{{ category }}</h2> <span class="status">{{ cards.filter(card => introduced.has(card.id)).length }} of {{ cards.length }} learned</span></summary>
@@ -1180,7 +1171,6 @@ const diagramKey = (s: Setup) => [
 </template>
 
 <style>
-.setting { display: block; margin-top: 0.5em; }
 .busy { color: #777; }
 /* While the solver works. Hidden for the first 0.3 s, so that quick calls do not flash it. */
 .preparing { position: fixed; top: 0.5rem; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.4rem 0.9rem; border-radius: 6px; background: #333; color: white; white-space: nowrap; }

@@ -605,14 +605,12 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
 
 - **Static split (always on).** A line ends when the connection splits at a red group into two
   links, each already settled by known templates or a direct fork, with disjoint areas.
-- **Setting "Split defences into parts (experimental)"** (a select menu, stored in localStorage
-  under `hex-templates-split-links`):
-  - **"no".**
-  - **"once your answers settle one part"** (the owner's idea). The player defends the whole
-    connection as usual and is never told which part to prove. After each answer, if one link
-    through a red group is settled by known templates or lemmas (below), and
-    the solver confirms the other link still wins with that area given to Blue, the area is dimmed
-    and Blue attacks only the other link.
+- **Once your answers settle one part** (the owner's idea). The player defends the whole
+  connection as usual and is never told which part to prove. After each answer, if one link
+  through a red group is settled by known templates or lemmas (below), and the solver confirms
+  the other link still wins with that area given to Blue, the area is dimmed and Blue attacks only
+  the other link. It was a setting, "Split defences into parts", until the measurements below
+  showed it never costs answers.
 
 A version where the player first proved a link chosen by the trainer, with the area built from
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
