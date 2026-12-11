@@ -211,6 +211,18 @@ point to the judges' scratch scripts, which are not kept.
     survive a card sent back to learn. The menu's "Statistics" lists them next to each card's items.
   - Left as before: Blue's skip reads one chain per answer, so a Blue move inside every answer's
     area may still leave one by another chain.
+- **Ladders are patterns, in Selinger's convention.** The ladder track agent wrote the
+  definitions the trainer uses in `ladders-notes.md` ("The trainer's definitions"): a ladder is
+  Selinger's L_k on the board, never a position that leads to a connection; an escape's ladder
+  stone stands on its top + cell, and its proof positions come from Selinger's theorems 1, 5, 8
+  and 11; "Red gets both ladders" in a creation template means one live ladder and one in hand,
+  without the old one-push threats. Every escape proven before still is; 3rd row escape 17 and
+  5th row escapes 6 and 7 are now proven. A general join by sub-search was measured (6th row
+  creation templates 3 to 4 times slower, nothing new proven) and left out. Open for the owner:
+  the foldback definition (the agent's own, with a 4-to-2 test after Selinger's theorem 6), a
+  5-to-3 test, a finite test for creation templates, the + cells of foldback diagrams, and the
+  general join. The card order is left to the next measure run, which re-measures every card on
+  this code.
 - **Ladder escapes are named like edge templates, at the owner's request:** ladder row, height,
   stones, letter ("Ladder escape 2-III1a"). Choices the lead made, open to the owner: the height
   is the diagram's, + cells and `*` cells included; a stone marked ↓ counts; the letters follow
