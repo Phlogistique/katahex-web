@@ -33730,3 +33730,17 @@
 {"id":"2f8e313e-8645-435d-970a-917f97ffa019","outcome":"resign"}
 {"id":"11e7fb6f-1b93-4bed-b99a-983c930ca908","outcome":"time"}
 {"id":"74f9d477-175e-47a9-86a3-9b426fb3355d","outcome":"time"}
+{"id":"92ccfd90-4c47-4573-b0a6-acb9788ea510","outcome":"resign"}
+{"id":"b793aa70-0478-4e6c-996c-c4a56c820d54","outcome":"time"}
+{"id":"72e4eddf-adde-4af7-955f-65e0d7fa323b","outcome":"resign"}
+{"id":"1b74ddc6-97bc-4576-ab99-7b1c45d4624b","outcome":"resign"}
+{"id":"67f28628-74e7-4ed3-9c2f-fdcdfa76fe13","outcome":"time"}
+{"id":"3afaa64d-c697-4309-8085-54e722de250b","outcome":"time"}
+{"id":"8459cbcc-d61d-47f4-a9e6-64bd4627ef3d","outcome":"resign"}
+{"id":"056772d2-5b8a-4b40-b266-06a5fac68432","outcome":"resign"}
+{"id":"9dbd5996-86fa-43db-84a0-f8db664d00ed","outcome":"time"}
+{"id":"9670280a-9601-4819-85e9-0e28c985766a","outcome":"resign"}
+{"id":"db6420c4-e012-4e5d-a30a-0b746f595d21","outcome":"resign"}
+{"id":"cb8dad54-0526-40af-b2f6-51ddbda8fdba","outcome":"time","before":4,"player":"blue","hexplorer":"19c1,k9h17s7l8r9l9r11k10p13j10q14j9o15k8o17s6q15r7p8r8o8s8q8m7q9q7o7s9o6q10p11r10q11p10n10o11p12n12n13m12l13l12b13l11c14k11f11g1e10f2e8e3i5d4h4c5g6b6g5a7j2i9j1f7g7f8h9g8h8g10g9i7h7g11e12h10i3f10d13e11f9d11a12d10a13,c10b9b10a11","patterns":["ziggurat","bridge"]}
+{"id":"cde9e8be-6a14-42f3-a3f4-217a4bf7ea50","outcome":"path","before":5,"player":"red","hexplorer":"19c1,s7s11r11s5f1s16f2s2g2r3g3q4g4p5g5o5f6n6f7m7l7l8k8k9f8j9e9i10d10h10d11g11d12g12d13f13c14f14c15e15c16d16,c17d17c18b19c19","patterns":["ziggurat"]}
+{"id":"d5237f1c-85f3-4cf8-a707-a6383a74d6da","outcome":"resign"}
