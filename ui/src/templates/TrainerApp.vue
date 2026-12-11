@@ -468,6 +468,8 @@ const CHECKED = 'This answer would also have worked had Blue played at a ✓. ';
 const SHADE = '#f4a3a3';
 /** The ring of a cell the player should have marked. */
 const MISSED = '#f28e2b';
+/** The ring of a cell the player marked and should not have, crossed out. */
+const EXTRA = '#d73027';
 /** Tints for the templates that connect Red: no green, the colour of the rings around good answers. */
 const COLOURS = ['#fdc086', '#80b1d3', '#f0a3c8', '#beaed4', '#ffff99'];
 const patternName = (id: string) => id === 'double' ? 'two common empty neighbours'
@@ -913,12 +915,15 @@ const checkCarrier = (took: number) => {
         message.value = 'Right cells, but the stones ringed in orange need another mark: tap a stone to change its mark, then Check again.';
         return;
     }
-    drawRings.value = new Map([...missing.map(k => [k, '#1a9850'] as const), ...extra.map(k => [k, '#d73027'] as const)]);
+    drawRings.value = new Map([...missing.map(k => [k, MISSED] as const), ...extra.map(k => [k, EXTRA] as const)]);
     if (!missing.length && !extra.length) {
         message.value = 'Correct.';
         finish(gradeOf(0, took, wanted.size));
     } else {
-        message.value = 'Not quite. Here it is: the cells you missed or got wrong are ringed in green, those it does not need in red.';
+        const remarked = missing.some(k => drawing.value.has(k));
+        message.value = ['Not quite. Here is the answer.',
+            missing.length && `Ringed in orange: ${remarked ? 'what you left out or marked differently' : 'the cells you left out'}.`,
+            extra.length && 'Crossed out: the cells you painted that it does not need.'].filter(Boolean).join(' ');
         drawing.value = new Map(wanted);
         finish(1);
     }
@@ -1060,7 +1065,8 @@ const lookDraw = (h: Hex): CellLook => {
     const [up, down] = glyphs();
     const entry = v === 'carrier' && h.r <= ladderRow && h.c + h.r === entryDiagonal.value;
     const label = v === 'up' ? up : v === 'down' ? down : v === 'stone' ? undefined : entry ? '+' : stone?.label;
-    return { ...stone, fill: fixed(k) ? stone!.fill : fill, label, ring: drawRings.value.get(k) };
+    const ring = drawRings.value.get(k);
+    return { ...stone, fill: fixed(k) ? stone!.fill : fill, label: ring === EXTRA ? '×' : label, ring };
 };
 
 /** The arrows the player marks the two sides with: the diagram's own. */
