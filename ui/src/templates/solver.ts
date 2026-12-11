@@ -240,6 +240,25 @@ export const redGroups = (region: Region, state: Uint8Array): Int32Array => {
     return group;
 };
 
+/**
+ * The nodes of the connectivity graph reached from `from` through the edge's node and the cells
+ * where `pass` holds, along no edge that `blocked` holds.
+ */
+const reach = (region: Region, from: number, pass: (i: number) => boolean, blocked?: (a: number, b: number) => boolean) => {
+    const seen = new Uint8Array(region.size + 1);
+    const stack = [from];
+    seen[from] = 1;
+    while (stack.length) {
+        const cell = stack.pop()!;
+        for (const other of region.graph[cell]) {
+            if (seen[other] || (other !== region.edgeNode && !pass(other)) || blocked?.(cell, other)) continue;
+            seen[other] = 1;
+            stack.push(other);
+        }
+    }
+    return seen;
+};
+
 const terminalNode = (region: Region, terminal: number) => terminal === EDGE ? region.edgeNode : terminal;
 
 /** A goal alternative: the nodes to join in one red group, and the cells that must not be Blue's. */
@@ -510,24 +529,11 @@ export class Solver {
         return { carrier: open, links: ladderLinks(open) };
     }
 
-    /** Whether Blue has separated every alternative's terminals. */
-    cut(state: Uint8Array): boolean {
-        const n = this.region.size;
+    /** Whether Blue has separated every alternative's terminals, Red's paths also avoiding the graph's edges that `blocked` holds. */
+    cut(state: Uint8Array, blocked?: (a: number, b: number) => boolean): boolean {
         return this.alternatives.every(({ nodes, clear }) => {
-            if (clear.some(i => state[i] === BLUE)) return true;
-            if (nodes.some(node => node !== n && state[node] === BLUE)) return true;
-            const seen = new Uint8Array(n + 1);
-            const stack = [nodes[0]];
-            seen[nodes[0]] = 1;
-            while (stack.length) {
-                const cell = stack.pop()!;
-                for (const other of this.region.graph[cell]) {
-                    if (!seen[other] && (other === n || state[other] !== BLUE)) {
-                        seen[other] = 1;
-                        stack.push(other);
-                    }
-                }
-            }
+            if (clear.some(i => state[i] === BLUE) || nodes.some(node => node !== this.region.edgeNode && state[node] === BLUE)) return true;
+            const seen = reach(this.region, nodes[0], i => state[i] !== BLUE, blocked);
             return nodes.some(node => !seen[node]);
         });
     }
@@ -968,17 +974,7 @@ export class Solver {
     private plainWins(s: Uint8Array, toMove: Colour, cells: number[], rest: Colour, ends: number[] | null, memo: Map<string, boolean>): boolean {
         const t = s.map((c, i) => c === EMPTY && !cells.includes(i) ? rest : c);
         const joins = (ends: number[], pass: (i: number) => boolean) => {
-            const n = this.region.size;
-            const seen = new Uint8Array(n + 1);
-            const stack = [ends[0]];
-            seen[ends[0]] = 1;
-            while (stack.length) {
-                for (const o of this.region.graph[stack.pop()!]) {
-                    if (seen[o] || (o !== n && !pass(o))) continue;
-                    seen[o] = 1;
-                    stack.push(o);
-                }
-            }
+            const seen = reach(this.region, ends[0], pass);
             return ends.every(node => seen[node]);
         };
         const play = (mover: Colour): boolean => {
@@ -1153,9 +1149,7 @@ export class Solver {
             };
             visit(root);
             const alreadyCut = nodes.some(node => disc[node] === -1) || clear.some(i => s[i] === BLUE);
-            const cells = alreadyCut
-                ? emptyCells(s)
-                : [...separators, ...clear.filter(i => s[i] === EMPTY)];
+            const cells = alreadyCut ? emptyCells(s) : [...separators, ...clear.filter(i => s[i] === EMPTY)];
             result = result === null ? cells : result.filter(i => cells.includes(i));
         }
         return result ?? [];
@@ -1182,23 +1176,7 @@ export class Solver {
             blocked.add(g.x * (n + 1) + g.y);
             blocked.add(g.y * (n + 1) + g.x);
         }
-        const cut = this.alternatives.every(({ nodes, clear }) => {
-            if (clear.some(i => s[i] === BLUE)) return true;
-            if (nodes.some(node => node !== n && s[node] === BLUE)) return true;
-            const seen = new Uint8Array(n + 1);
-            const stack = [nodes[0]];
-            seen[nodes[0]] = 1;
-            while (stack.length) {
-                const cell = stack.pop()!;
-                for (const other of this.region.graph[cell]) {
-                    if (seen[other] || (other !== n && s[other] === BLUE) || blocked.has(cell * (n + 1) + other)) continue;
-                    seen[other] = 1;
-                    stack.push(other);
-                }
-            }
-            return nodes.some(node => !seen[node]);
-        });
-        return cut ? [...used] : null;
+        return this.cut(s, (a, b) => blocked.has(a * (n + 1) + b)) ? [...used] : null;
     }
 
     /**
