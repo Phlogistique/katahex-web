@@ -212,8 +212,11 @@ export class CardEngine {
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
     private anyStone?: Solver;
 
-    /** `link`: a goal in place of the card's, for one link of a split. */
-    constructor(readonly card: Card, knownIds: string[], link?: Goal, readonly book: LemmaBook = { lemmas: [], patterns: [] }, arrival = 0) {
+    readonly book: LemmaBook;
+
+    /** `link`: a goal in place of the card's, for one link of a split. `arrival`: see `defenceSetupOf`. */
+    constructor(readonly card: Card, knownIds: string[], { link, book = { lemmas: [], patterns: [] }, arrival = 0 }: { link?: Goal; book?: LemmaBook; arrival?: number } = {}) {
+        this.book = book;
         const setup = defenceSetupOf(card, arrival);
         this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
@@ -239,10 +242,10 @@ export class CardEngine {
         return this.full.tryRedWins(state, toMove, BUDGET);
     }
 
-    /** Red's moves that win, and those the solver could not decide. */
-    redAnswers(state: Uint8Array): { wins: number[]; unknown: number[] } {
+    /** Red's moves among `cells` that win, and those the solver could not decide. */
+    redAnswers(state: Uint8Array, cells = emptyCells(state)): { wins: number[]; unknown: number[] } {
         const wins: number[] = [], unknown: number[] = [];
-        for (const i of emptyCells(state)) {
+        for (const i of cells) {
             const result = this.redWins(withStone(state, i, RED), BLUE);
             if (result === true) wins.push(i);
             if (result === undefined) unknown.push(i);
@@ -343,30 +346,6 @@ export class CardEngine {
         if (goal.length !== 1) return [];
         const [[first, ...rest]] = goal;
         return middleStones(this.setup.region, state, goal[0]).map(x => [[[first, x]], [[x, ...rest]]]);
-    }
-
-    /**
-     * For a defence in two steps: two links and an area for the first, such that Red still wins
-     * the second outside it; null if the solver finds none. The area is every cell Blue cannot
-     * own without breaking the first link, taken one cell at a time.
-     */
-    splitPlan(state: Uint8Array): { links: [Goal, Goal]; area: number[] } | null {
-        for (const pair of this.links2(this.setup.goal, state)) {
-            for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                const solver = this.fullSolver(one);
-                if (solver.tryRedWins(state, BLUE, BUDGET) !== true) continue;
-                const without = state.slice();
-                for (let i = 0; i < without.length; i++) {
-                    if (without[i] !== EMPTY) continue;
-                    without[i] = BLUE;
-                    if (solver.tryRedWins(without, BLUE, BUDGET) !== true) without[i] = EMPTY;
-                }
-                const area = emptyCells(without);
-                const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { links: [one, other], area };
-            }
-        }
-        return null;
     }
 
     /**

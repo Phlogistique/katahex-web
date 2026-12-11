@@ -5,15 +5,14 @@
  * game uses it (data/static-wins*.json, scripts/static-wins.ts), and a link to its proof.
  */
 import { computed, ref } from 'vue';
-import HexBoard, { type CellLook } from './HexBoard.vue';
-import { CATEGORY_ORDER, type Card, problemById } from './cards.js';
+import HexBoard, { diagramLook } from './HexBoard.vue';
+import { CATEGORY_ORDER, problemById } from './cards.js';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
 import allWins from './data/static-wins.json';
 import humanWins from './data/static-wins-humans.json';
 import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
-import { type Hex, hexKey } from './geometry.js';
 import { positionFromHexboard } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
@@ -61,24 +60,10 @@ const rows = computed(() => {
         : list.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1));
 });
 
-const diagramOf = (card: Card) => {
+const DIAGRAMS = new Map([...problemById.values()].map(card => {
     const position = positionFromHexboard(card.hexboard);
-    const region = new Set(position.region.map(hexKey));
-    const red = new Set(position.red.map(hexKey));
-    const blue = new Set(position.blue.map(hexKey));
-    return {
-        position,
-        look: (h: Hex): CellLook => {
-            const k = hexKey(h);
-            const label = position.labels.get(k);
-            return {
-                fill: red.has(k) ? 'red' : blue.has(k) ? 'blue' : region.has(k) ? 'carrier' : 'off',
-                label: label && !/^\d+$/.test(label) ? label : undefined,
-            };
-        },
-    };
-};
-const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagramOf(card)]));
+    return [card.id, { position, look: diagramLook(position, false) }];
+}));
 </script>
 
 <template>
@@ -125,7 +110,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagram
             <tbody>
                 <tr v-for="row in rows" :key="row.card.id">
                     <td class="diagram">
-                        <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" :scale="0.8" @tap="() => {}" />
+                        <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" :scale="0.8" />
                     </td>
                     <td class="about">
                         <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>

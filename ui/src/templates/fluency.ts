@@ -17,18 +17,6 @@ export interface Fluency {
 export const FLUENT_AFTER = 10;
 /** Where the count starts again when the player misses a pattern. */
 const AFTER_MISS = 5;
-const STORAGE = 'hex-templates-fluency';
-
-export const loadFluency = (): Record<string, Fluency> => {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE) ?? '{}');
-    } catch {
-        return {};
-    }
-};
-
-export const saveFluency = (fluency: Record<string, Fluency>) => localStorage.setItem(STORAGE, JSON.stringify(fluency));
-
 /** The patterns fluent and not due for review: Blue does not play where Red's answer adds only these. */
 export const fluentNow = (fluency: Record<string, Fluency>, now = Date.now()) =>
     Object.keys(fluency).filter(id => fluency[id].item && fluency[id].item!.due > now);

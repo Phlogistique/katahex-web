@@ -141,6 +141,9 @@ All under `ui/src/templates/` unless noted.
   sortable by how often each is needed or attacked in real games, and by how often it is part of
   the first static proof of a won game (see "Templates in real games"). Cells patterns show no
   rates: they connect nothing.
+- **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
+  proof (`catalogue.html#game/<id>`). **`staticWin.ts`** finds those proofs, and replays PlayHex
+  games.
 - **`ProofApp.vue`** is the proof page (see "Proof page"); `catalogue.ts` mounts it for
   `catalogue.html#proof/<id>`. **`explained.ts`** loads its data. `page.css` holds the styles the
   three pages share.
@@ -605,9 +608,6 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
 - **Setting "Split defences into parts (experimental)"** (a select menu, stored in localStorage
   under `hex-templates-split-links`):
   - **"no".**
-  - **"in the smallest area".** The solver finds two links and a minimal area for the first such
-    that the second still wins outside it. The player defends the first part inside the bright
-    cells, then the second outside them ("Next part"). An answer outside the area is refused.
   - **"once your answers settle one part"** (the owner's idea). The player defends the whole
     connection as usual and is never told which part to prove. After each answer, if one link
     through a red group is settled by known templates or lemmas (below), and
@@ -616,7 +616,9 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
 
 A version where the player first proved a link chosen by the trainer, with the area built from
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
-Tom's move, leaving nothing for the second link.
+Tom's move, leaving nothing for the second link. So was a mode where the solver picked the
+smallest area for the first link and the player defended the two links one after the other: it
+saved no answers on Tom's move beyond the other options.
 
 ### Lemmas: the connections the player's lines prove
 
@@ -692,8 +694,8 @@ move known.
   dropped to about 10,800, so missing templates were not the problem.
 - **With forks through templates counted as settled:** 3 answers (static split).
 - **With direct forks only (current rule):** 30 answers (the cap) with the split setting off, 10
-  with "once your answers settle one part". Without the Fork card known: 31 (cap) off, 14 in both
-  split modes.
+  with "once your answers settle one part". Without the Fork card known: 31 (cap) off, 14 with
+  "once your answers settle one part".
 
 ## See also
 
@@ -946,8 +948,6 @@ Map over V2j's cells.
 
 ## Open items
 
-- **"In the smallest area"** saves no answers on Tom's move beyond the other options. A candidate
-  for removal if it shows no gain on other puzzles.
 - **Lemmas within one puzzle:** on Tom's move, lemmas are recorded but end no line. A node becomes
   a lemma only once its whole subtree is played, and Blue's other tries then start from older
   positions, which lack the lemma's stones.

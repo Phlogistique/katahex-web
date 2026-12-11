@@ -9,12 +9,12 @@
  * links whose cells do not overlap is split: each link has its own positions.
  */
 import { computed, ref, shallowRef, watch } from 'vue';
-import HexBoard, { type CellLook } from './HexBoard.vue';
+import HexBoard, { type CellLook, fillOf, shownLabel } from './HexBoard.vue';
 import { cardById, goalText, problemById } from './cards.js';
 import { proofSetupOf } from './engine.js';
 import { EXPLAINED, type Explained, type ExplainedNode } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
-import { BLUE, EMPTY, RED } from './solver.js';
+import { BLUE, EMPTY } from './solver.js';
 import ProofLinks from './ProofLinks.vue';
 import { COLOURS } from './proofLegend.js';
 import { positionFromHexboard } from './template.js';
@@ -121,7 +121,7 @@ const look = (h: Hex): CellLook => {
     const i = setup!.region.at(h)!;
     const state = cells(c.key);
     if (c.node.off?.includes(i)) return { fill: 'off' };
-    const fill = state[i] === RED ? 'red' : state[i] === BLUE ? 'blue' : 'carrier';
+    const fill = fillOf(state[i]);
     const end = ends.value.has(i) ? { ring: '#222' } : {};
     const label = moved.value.get(i);
     if (c.node.split) return { fill, ...end, label, tint: c.node.split.area.includes(i) ? COLOURS[0] : undefined };
@@ -145,7 +145,7 @@ const ends = computed(() => {
 
 /** The diagram's arrows and capital letters, which name the stones and cells the goal is about. */
 const marks = card ? positionFromHexboard(card.hexboard).labels : new Map<string, string>();
-const markOf = (h: Hex) => /^[A-Z↑↓↗↘↖↙→←]$/.test(marks.get(hexKey(h)) ?? '') ? marks.get(hexKey(h)) : undefined;
+const markOf = (h: Hex) => shownLabel(marks.get(hexKey(h)));
 const goal = card?.kind === 'template' ? goalText(card)
     : card?.kind === 'pivot' ? 'Red connects A to the edge, or plays B and connects B.'
     : 'A ladder arrives: Red connects the ringed ladder stone to the edge.';
@@ -156,7 +156,7 @@ const lookThreat = (node: ExplainedNode, k: number, key: string) => (h: Hex): Ce
     const threat = node.threats[k];
     if (node.off?.includes(i)) return { fill: 'off' };
     return {
-        fill: state[i] === RED ? 'red' : state[i] === BLUE ? 'blue' : 'carrier',
+        fill: fillOf(state[i]),
         label: i === threat.move ? '+' : undefined,
         tint: threat.area.includes(i) ? COLOURS[k % COLOURS.length] : undefined,
     };

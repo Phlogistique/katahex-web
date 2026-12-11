@@ -37,7 +37,7 @@ defineProps<{
             <slot /></p>
         <ul class="threats">
             <li v-for="(threat, k) in threats" :key="k">
-                <HexBoard :hexes="board.hexes" :look="board.look(k)" :edge="board.edge" :sides="board.sides" @tap="() => {}" />
+                <HexBoard :hexes="board.hexes" :look="board.look(k)" :edge="board.edge" :sides="board.sides" />
                 <span>
                     <template v-for="(pattern, j) in threat.patterns" :key="j">{{ j ? ', ' : '' }}<PatternName :pattern="pattern" :strong="strong?.(pattern)" /></template>
                     <template v-if="!threat.patterns.length">connected at once</template>

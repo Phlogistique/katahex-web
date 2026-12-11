@@ -58,15 +58,3 @@ export const afterLearning = (introduced: Set<string>, items: Record<string, Ite
     const kept = Object.fromEntries(Object.entries(items).filter(([item]) => !item.startsWith(`${id}/`)));
     return { introduced: new Set(others), items: kept, sentBack: true };
 };
-
-const STORAGE = 'hex-templates-srs';
-
-export const loadItems = (): Record<string, ItemState> => {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE) ?? '{}');
-    } catch {
-        return {};
-    }
-};
-
-export const saveItems = (items: Record<string, ItemState>) => localStorage.setItem(STORAGE, JSON.stringify(items));
