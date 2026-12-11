@@ -11,7 +11,7 @@
  *   escape    A ladder arrives at the + cells, Blue to move: defend the ladder stone's connection.
  *   puzzle    Red to move connects.
  *   sequence  Play Red's numbered moves; Blue's are played for you.
- *   carrier   Paint the space a pattern needs around its stones (ladder escapes, switchbacks...).
+ *   carrier   Paint the space a pattern needs around its stones (ladders, ladder escapes, switchbacks...).
  *   cells     Find the marked cells (dead, captured...).
  *
  * The cards are made from the catalogue (data/catalogue.json), by `cardOf`.
@@ -85,6 +85,7 @@ const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
     'inferior-cells': 'Inferior cells',
+    'ladders': 'Ladders',
     'ladder-creation-templates': 'Ladder creation templates',
     'ladder-escape-templates': 'Ladder escapes',
     'pivoting-templates': 'Pivoting templates',
@@ -163,7 +164,7 @@ const fromCatalogue = (): Card[] => {
 };
 
 /** Categories whose cards with no prerequisites come after the ziggurat, not on the first day, unless the ziggurat needs them. */
-const AFTER_ZIGGURAT = ['Edge templates', 'Ladder creation templates', 'Ladder escapes', 'Pivoting templates'];
+const AFTER_ZIGGURAT = ['Edge templates', 'Ladders', 'Ladder creation templates', 'Ladder escapes', 'Pivoting templates'];
 
 /** Each card after its prerequisites, otherwise in the catalogue's order. */
 const ordered = (cards: Card[]): Card[] => {

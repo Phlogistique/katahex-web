@@ -363,7 +363,7 @@ const start = async (t: Task) => {
             ? 'Paint the cells this pattern needs: tap or drag.'
             : t.card.kind === 'template'
             ? `Paint the carrier of ${t.card.name} around its stones: tap or drag.`
-            : `Paint the cells this ${t.card.kind} needs, around the stones it starts from: tap or drag.`;
+            : 'Paint the cells this ladder stone needs empty, for a ladder going right: tap or drag.';
     } else if (t.kind === 'stones') {
         const { position, region, start } = setup.value;
         const marks = marksOf(position);
@@ -386,7 +386,8 @@ const start = async (t: Task) => {
             : `${place}: tap a cell for a stone${mark}.`;
     }
     if (t.kind === 'carrier' || t.kind === 'stones' || t.kind === 'defend') {
-        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card, t.arrival)}` : t.card.note ?? '';
+        // A ladder's note describes its carrier: the exercise is to recall it.
+        aside.value = t.card.kind === 'template' ? `Goal: ${goalText(t.card, t.arrival)}` : t.card.kind === 'carrier' ? '' : t.card.note ?? '';
     }
     if (t.kind === 'defend') {
         state.value[t.intrusion!] = BLUE;

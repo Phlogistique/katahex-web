@@ -63,6 +63,10 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
   ringed in green and extra cells in red. Stones on the right cells with the wrong marks are
   ringed in orange instead, and the player tries again.
+  Selinger's ladders L2 to L5 (see "Ladder creation templates") have only this exercise: given the
+  ladder stone, the player paints the cells L_k needs empty. There is nothing to defend: Blue
+  blocks or yields, and Red pushes. The card's note, Selinger's definition, is not shown during the
+  exercise, since it describes the answer.
 - **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells, shaded red, and the player
   answers so that Blue's stone is dead, until no Blue move there needs an answer.
 
@@ -167,9 +171,10 @@ are drawn so that corner patterns read right.
 an id, name, category, source, a `hexboard`, `claims`, a `meaning` text and prerequisites, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
-foldback a sequence, the two forks and two dead cells cells cards. It has 410 entries today: 126
-edge templates, 27 interior, 21 pivoting, 27 ladder creation, 77 ladder escape, 35 switchbacks, 5
-foldbacks, 59 inferior cells, 7 bolstered, 17 corner and 9 flank templates.
+foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
+cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
+ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
+17 corner and 9 flank templates.
 
 23 entries, the core patterns from the bridge to the C4 foldback, were written by hand before the
 rest of the catalogue was built. The entries are in teaching order (see "Card order").
@@ -264,8 +269,8 @@ Decisions about the data:
   and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 
-Today the trainer has 242 cards: 142 templates (25 of them ladder creation templates), 18 pivots,
-57 ladder escapes, 2 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 247 cards: 142 templates (25 of them ladder creation templates), 18 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
 
@@ -344,6 +349,8 @@ after the statistics or the learnability measure change. The order is:
 - **The 2nd row ladder escapes** that a player can learn. The owner finds them easy and wants them
   before most 4th row templates. In `data/occurrence.json` they are rare (0.1% to 1% of games),
   because a ladder must arrive at them, so the score below would put them later.
+- **Selinger's ladder L_k** comes before the ladder escapes of its row, since they are defined
+  from it. Its effort is 1, like a cells card's.
 - **Every other card a player can learn,** by value per effort. The value is the percentage of
   PlayHex games where the opponent attacks the pattern while it is needed (`attacked` in
   `data/occurrence.json`), plus one per other card whose stored proof uses it
@@ -862,6 +869,10 @@ games (export of 2026-11-15, 94% of them against a bot) show each pattern, for e
 - **attacked:** the opponent played in the carrier while the pattern was needed. This is the
   trainer's defence exercise, happening in a real game. The file is sorted by it.
 
+Selinger's ladder L_k is needed while no template connects its stone. It makes no other pattern
+unneeded: almost every stone on rows 2 to 5 has one, so it would hide every pivot and ladder
+creation template.
+
 The script does not replay the games. Stones are never removed, so a placement is present from
 the move that completes its stones until the first move in its carrier: it reads which move
 filled each cell, and checks each placement once.
@@ -886,7 +897,8 @@ edge as a row of red stones; Blue's games are transposed. A position is a static
 winner is connected, or has a chain of templates (see "Solver"), or, with the winner to move,
 some move makes one, or, with the loser to move, the loser's mustplay is empty. The script
 walks each game back from its end while the position stays a static win, and records the
-templates of the earliest one's proof (for an empty mustplay, the threats that emptied it).
+templates of the earliest one's proof (for an empty mustplay, the threats that emptied it). A
+ladder link also counts as a use of Selinger's ladder L_k of its row.
 The edge templates are also used inland, against a wall of the winner's stones, and the edge
 pivots and ladders against the top edge too.
 

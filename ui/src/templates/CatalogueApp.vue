@@ -49,8 +49,10 @@ const rows = computed(() => {
                 card,
                 needed: rate(counts?.needed, occurrence.games),
                 attacked: rate(counts?.attacked, occurrence.games),
-                // Only patterns the solver uses as links can be in a proof.
-                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.games) : undefined,
+                // Only patterns the solver uses as links can be in a proof, and the ladders L_k that
+                // ladder links use: a file written before static-wins.ts counted them lacks them.
+                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.games)
+                    : card.category === 'Ladders' ? rate(wins.templates[card.id], wins.games) : undefined,
             };
         });
     const key = sort.value;

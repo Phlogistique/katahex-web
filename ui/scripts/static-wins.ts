@@ -13,7 +13,8 @@
  *     moves that do, with their carriers, have no cell in common: the opponent's mustplay is empty).
  * For each game whose final position is won this way by the winner (or, after a loss on time,
  * by the loser), the script goes back move by move to the first position of the last run of
- * positions won this way, and counts the links of the proof there.
+ * positions won this way, and counts the links of the proof there, and the ladder L_k of each
+ * ladder link.
  */
 import { readFileSync, writeFileSync } from 'fs';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
@@ -23,6 +24,9 @@ import { type Hex } from '../src/templates/geometry.js';
 import { BLUE, type Chain, EDGE, EMPTY, RED, Region, Solver } from '../src/templates/solver.js';
 
 const MAX_LINKS = 8;
+
+/** A ladder into an escape is also Selinger's ladder L_k of the escape's row, the catalogue's `ladder-row-k`. */
+const ladderOf = new Map(allPatterns().flatMap(p => p.kind === 'escape' ? [[p.id, `ladder-row-${p.ladder.row}`]] : []));
 
 interface Game {
     boardsize: number;
@@ -152,7 +156,7 @@ if (isMainThread) {
             won++;
             counts.won++;
             before[result.moves] = (before[result.moves] ?? 0) + 1;
-            for (const id of new Set(result.links.map(link => link.pattern))) templates[id] = (templates[id] ?? 0) + 1;
+            for (const id of new Set(result.links.flatMap(({ pattern }) => [pattern, ladderOf.get(pattern) ?? []].flat()))) templates[id] = (templates[id] ?? 0) + 1;
         }
         if (++done % 1000 === 0) console.log(`${done} / ${games.length}, ${won} won statically, ${Math.round((Date.now() - started) / 1000)} s`);
         if (done < games.length) return;

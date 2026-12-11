@@ -238,6 +238,20 @@
   ]
  },
  {
+  "id": "ladder-row-2",
+  "name": "2nd row ladder (L2)",
+  "category": "ladders",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "2x1",
+   "edges": "bottom",
+   "contents": "R a1"
+  },
+  "meaning": "Selinger's 2nd row ladder, L2: a red ladder stone on the 2nd row, Blue to move, and the cell under it, on the ladder's side, empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. Blue must block each push there, and Red decides how long to push. When a stone is about to land on this cell, think about what happens to the ladder.",
+  "prerequisites": [],
+  "exercise": "carrier"
+ },
+ {
   "id": "ladder-escape-2nd-row-2",
   "name": "Ladder escape 2-II1b",
   "category": "ladder-escape-templates",
@@ -832,6 +846,21 @@
   ]
  },
  {
+  "id": "ladder-row-3",
+  "name": "3rd row ladder (L3)",
+  "category": "ladders",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "3x2",
+   "edges": "bottom",
+   "visible": "-a1 a2",
+   "contents": "R b1"
+  },
+  "meaning": "Selinger's 3rd row ladder, L3: a red ladder stone on the 3rd row, Blue to move, and the triangle of three cells under it empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. A blue stone on any of the three can let Blue stop the ladder. Blue stones on the 1st row behind the ladder do not matter: they never help Blue. When a stone is about to land on one of these cells, think about what happens to the ladder.",
+  "prerequisites": [],
+  "exercise": "carrier"
+ },
+ {
   "id": "ladder-escape-3rd-row-1",
   "name": "Ladder escape 3-III1a",
   "category": "ladder-escape-templates",
@@ -1288,6 +1317,21 @@
   "prerequisites": [
    "ziggurat"
   ]
+ },
+ {
+  "id": "ladder-row-4",
+  "name": "4th row ladder (L4)",
+  "category": "ladders",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "4x3",
+   "edges": "bottom",
+   "visible": "-a1--a3 b1 b2",
+   "contents": "R c1"
+  },
+  "meaning": "Selinger's 4th row ladder, L4: a red ladder stone on the 4th row, Blue to move, and the triangle of six cells under it empty. Red wants to connect the ladder stone to the edge; here the ladder goes right. A blue stone on any of the six, even the triangle's bottom left corner, can let Blue stop the ladder. When a stone is about to land on one of these cells, think about what happens to the ladder.",
+  "prerequisites": [],
+  "exercise": "carrier"
  },
  {
   "id": "ladder-escape-4th-row-10",
@@ -4199,6 +4243,21 @@
   "prerequisites": [
    "switchback"
   ]
+ },
+ {
+  "id": "ladder-row-5",
+  "name": "5th row ladder (L5)",
+  "category": "ladders",
+  "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
+  "hexboard": {
+   "size": "5x5",
+   "edges": "bottom",
+   "visible": "-area(d1,a1,a4)-d2",
+   "contents": "R e1"
+  },
+  "meaning": "Selinger's 5th row ladder, L5: a red ladder stone on the 5th row, Blue to move, and the triangle of ten cells under it empty, and three more cells to its left: thirteen in all. Red wants to connect the ladder stone to the edge; here the ladder goes right. The triangle alone is not enough: a blue stone on one of the three extra cells can let Blue stop the ladder, in lines where Blue plays Tom's move upside down. On the 6th row and above there is no such ladder: the switchback from the 2nd to the 6th row stops Red from pushing on. When a stone is about to land on one of these cells, think about what happens to the ladder.",
+  "prerequisites": [],
+  "exercise": "carrier"
  },
  {
   "id": "ladder-escape-5th-row-8",

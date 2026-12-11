@@ -12,6 +12,8 @@ alternatives = json.load(open('notes/quality-campaign/alternatives.json'))
 # The cards the owner asked to come first, then the 2nd row ladder escapes.
 CORE = ['bridge', 'edge-ii', 'fork', 'ziggurat', 'iv-1a', 'iv-2a', 'iv-2b', 'iv-2d']
 EARLY = re.compile(r'ladder-escape-2nd-row-\d+$')
+# Selinger's ladder L_k comes before the escapes of its row.
+ESCAPE = re.compile(r'ladder-escape-(\d)')
 
 # Memorised answers (M) and tier for a naive player who reads forks, from the learnability measure.
 learn = {}
@@ -36,7 +38,7 @@ def value(e):
 
 def cost(e):
     """1 + memorised answers, or None for a card nobody can learn or that was not measured."""
-    if e['id'] in kills or e.get('exercise') == 'cells':
+    if e['id'] in kills or e.get('exercise') in ('cells', 'carrier'):
         return 1
     M, tier = learn.get(e['id'], (None, None))
     return None if tier in (None, 'T3') else 1 + M
@@ -50,7 +52,8 @@ result, placed, done = [], set(), set()
 def place(e):
     if e['id'] in placed: return
     placed.add(e['id'])
-    for p in e['prerequisites']:
+    escape = ESCAPE.match(e['id'])
+    for p in e['prerequisites'] + ([f'ladder-row-{escape[1]}'] if escape else []):
         if p in by_id: place(by_id[p])
     # For each intrusion still hard, the set of learnable cards that costs least to learn first.
     for sets in alternatives.get(e['id'], []):
