@@ -132,9 +132,12 @@ Before the trainer's definition, a working copy tried "definition 22": Blue to m
 - **Informal only:** Anshelevich (hierarchical virtual connections), Henderson (2010 thesis), van Rijswijck (2000 master's thesis), Seymour ("Hex: A Strategy Guide"), HexWiki pages "Ladder", "Ladder handling", "Ladder escape".
 - **Not read:** Browne, "Hex Strategy" (chapter 7, on ladders); Hayward and Toft, "Hex: The Full Story".
 
-## Open questions
+## Decisions (2026-12-11)
 
-- Find a finite test for the proposed definition of a creation template; pass-robustness is a sufficient one.
-- Prove the 4-to-2 foldback test, and find one for 5-to-3 foldbacks.
-- Choose the foldback definition: the returning ladder above, or one of its alternatives.
-- Choose + cells for the catalogue's foldback diagrams, or skip these exercises.
+The owner delegated these questions to the quality campaign's lead, to be revisited later, possibly with a second opinion. Each decision keeps the trainer as it is and defers work that has no use yet.
+
+- **Foldback definition:** foldbacks stay sequence cards, as in the catalogue now. The returning-ladder definition above is the intended one once foldbacks become patterns, since it is the only alternative that gives a lemma. Nothing uses a foldback as a lemma before inland ladders and Selinger's switchbacks exist ("What is left"), and the catalogue has a single foldback card, a game diagram.
+- **4-to-2 and 5-to-3 foldback tests:** not proven or sought now, for the same reason. When foldbacks become patterns, check the 4-to-2 test with the solver up to some n before relying on it.
+- **Finite test for creation templates:** pass-robustness is the test. It is sufficient, all 25 proven templates pass it, and the lemma needs exactly that property. A test that is also necessary would not change any card.
+- **+ cells of foldback diagrams:** none, since foldbacks stay sequence cards.
+- **General join:** not implemented. It made the 6th row cards 3 to 4 times slower and proved nothing new. The chain-of-four join stays, with the lower bound in `test-solver.ts`. Revisit only if a card fails to prove because of a join the chain finder misses.

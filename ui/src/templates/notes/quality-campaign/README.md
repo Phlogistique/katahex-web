@@ -221,8 +221,10 @@ point to the judges' scratch scripts, which are not kept.
   creation templates 3 to 4 times slower, nothing new proven) and left out. Open for the owner:
   the foldback definition (the agent's own, with a 4-to-2 test after Selinger's theorem 6), a
   5-to-3 test, a finite test for creation templates, the + cells of foldback diagrams, and the
-  general join. The card order is left to the next measure run, which re-measures every card on
-  this code.
+  general join. The owner found these too technical and delegated them to the lead, to revisit
+  later; the decisions are in `ladders-notes.md` ("Decisions"): keep foldbacks as sequence cards,
+  pass-robustness as the creation template test, and no general join. The card order is left to
+  the next measure run, which re-measures every card on this code.
 - **Ladder escapes are named like edge templates, at the owner's request:** ladder row, height,
   stones, letter ("Ladder escape 2-III1a"). Choices the lead made, open to the owner: the height
   is the diagram's, + cells and `*` cells included; a stone marked ↓ counts; the letters follow
