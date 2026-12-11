@@ -1,11 +1,7 @@
-<script setup lang="ts">
-/*
- * An SVG board of the trainer's cells, Red's edge at the bottom, and the diagram's other edges if
- * given. The parent says how each cell looks; the board reports taps, and with `paint`, the cells
- * a drag passes over.
- */
-import { computed } from 'vue';
+<script lang="ts">
 import { type Hex, hexKey, type Side } from './geometry.js';
+import { BLUE, RED } from './solver.js';
+import type { Position } from './template.js';
 
 export interface CellLook {
     /** Fill: in the template (carrier), outside it (off), or a stone. */
@@ -17,6 +13,39 @@ export interface CellLook {
     tint?: string;
     dim?: boolean;
 }
+
+/** A diagram's red shading. */
+export const SHADE = '#f4a3a3';
+
+export const fillOf = (colour: number) => colour === RED ? 'red' : colour === BLUE ? 'blue' : 'carrier';
+
+/** The labels a board shows of a diagram's: arrows and capital letters, which name stones and cells. */
+export const shownLabel = (label?: string) => label && /^[A-Z↑↗↘↓↙↖→←]$/.test(label) ? label : undefined;
+
+/** A diagram as HexWiki draws it, but its move numbers, and with `shaded` its red shading. */
+export const diagramLook = (position: Position, shaded = true) => {
+    const region = new Set(position.region.map(hexKey));
+    const red = new Set(position.red.map(hexKey));
+    const blue = new Set(position.blue.map(hexKey));
+    return (h: Hex): CellLook => {
+        const k = hexKey(h);
+        const label = position.labels.get(k);
+        return {
+            fill: red.has(k) ? 'red' : blue.has(k) ? 'blue' : region.has(k) ? 'carrier' : 'off',
+            label: label && !/^\d+$/.test(label) ? label : undefined,
+            tint: shaded && position.shades.get(k) === 'red' ? SHADE : undefined,
+        };
+    };
+};
+</script>
+
+<script setup lang="ts">
+/*
+ * An SVG board of the trainer's cells, Red's edge at the bottom, and the diagram's other edges if
+ * given. The parent says how each cell looks; the board reports taps, and with `paint`, the cells
+ * a drag passes over.
+ */
+import { computed } from 'vue';
 
 const props = defineProps<{
     hexes: Hex[];

@@ -5,7 +5,7 @@
  * intrusion. Grades come from mistakes and from how long each answer took.
  */
 import { computed, ref, shallowRef } from 'vue';
-import HexBoard, { type CellLook } from './HexBoard.vue';
+import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER, goalText } from './cards.js';
 import { call, solverWork } from './client.js';
 import kills from './data/kills.json';
@@ -18,6 +18,7 @@ import { BLUE, EDGE, EMPTY, type Goal, RED } from './solver.js';
 import { type Fluency, fluentNow, loadFluency, miss, practise as practisePattern, saveFluency } from './fluency.js';
 import { afterLearning, defenceGrade, gradeOf, type Grade, type ItemState, loadItems, review, saveItems } from './srs.js';
 import StatsView from './StatsView.vue';
+import { nameOf } from './proofLegend.js';
 import { positionFromHexboard, positionOf } from './template.js';
 
 type TaskKind = 'intro' | 'draw' | 'defend' | 'solve' | 'sequence' | 'carrier' | 'stones' | 'cells' | 'kill';
@@ -336,8 +337,7 @@ const start = async (t: Task) => {
         const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...stones.map(([h, fill]): [string, CellLook] => {
-                const label = position.labels.get(hexKey(h));
-                return [hexKey(h), { fill, label: label && /^[A-Z↑↗↘↓↙↖→←]$/.test(label) ? label : undefined }];
+                return [hexKey(h), { fill, label: shownLabel(position.labels.get(hexKey(h))) }];
             }),
             ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'carrier', label: position.labels.get(hexKey(h)) }]),
         ]);
@@ -465,18 +465,14 @@ const finishDefence = () => finish(defenceGrade(mistakes, average(seconds), wast
 
 /** After an answer that also beats other Blue moves, marked ✓. */
 const CHECKED = 'This answer would also have worked had Blue played at a ✓. ';
-/** A diagram's red shading. */
-const SHADE = '#f4a3a3';
 /** The ring of a cell the player should have marked. */
 const MISSED = '#f28e2b';
 /** The ring of a cell the player marked and should not have, crossed out. */
 const EXTRA = '#d73027';
 /** Tints for the templates that connect Red: no green, the colour of the rings around good answers. */
 const COLOURS = ['#fdc086', '#80b1d3', '#f0a3c8', '#beaed4', '#ffff99'];
-const patternName = (id: string) => id === 'double' ? 'two common empty neighbours'
-    : id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
-    : id.startsWith('lemma-') ? `your lemma ${id.slice('lemma-'.length)}`
-    : cardById.get(id)?.name ?? id;
+const patternName = (id: string) => id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
+    : id.startsWith('lemma-') ? `your lemma ${id.slice('lemma-'.length)}` : nameOf(id);
 
 const tap = async (h: Hex) => {
     const t = task.value;
@@ -1018,16 +1014,14 @@ const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = s.region.at(h);
     const t = task.value!;
-    const label = s.position.labels.get(k);
-    const shownLabel = label && /^[A-Z↑↗↘↓↙↖→←]$/.test(label) ? label : undefined;
+    const label = shownLabel(s.position.labels.get(k));
     if (i === undefined) {
         const off = s.position.red.some(r => hexKey(r) === k) ? 'red' : s.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
-        return { fill: off, label: shownLabel };
+        return { fill: off, label };
     }
-    const colour = state.value[i];
     const look: CellLook = {
-        fill: colour === RED ? 'red' : colour === BLUE ? 'blue' : 'carrier',
-        label: played.value.get(i) ?? shownLabel,
+        fill: fillOf(state.value[i]),
+        label: played.value.get(i) ?? label,
         ring: rings.value.get(i),
         tint: tints.value.get(i) ?? (t.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
         dim: outside.value.has(i),
@@ -1069,27 +1063,12 @@ const lookLemma = (lemma: Lemma, h: Hex): CellLook => {
 const peek = shallowRef<{ card: Card; setup: Setup }>();
 const SEE_ALSO: Record<string, string[]> = seeAlso;
 
-const lookDiagram = (h: Hex): CellLook => diagramLook(setup.value!, h);
-
 /** What the colours of a diagram mean. */
 const diagramKey = (s: Setup) => [
     'Beige: the pattern\'s empty cells (a template\'s carrier)',
-    s.position.hexes.some(h => diagramLook(s, h).fill === 'off') && 'grey: outside it, Blue may own them',
+    s.position.hexes.map(diagramLook(s.position)).some(look => look.fill === 'off') && 'grey: outside it, Blue may own them',
     s.position.edge && 'the red band: Red\'s edge',
 ].filter(Boolean).join('; ') + '.';
-
-const diagramLook = (s: Setup, h: Hex): CellLook => {
-    const k = hexKey(h);
-    const inRegion = s.region.at(h) !== undefined;
-    const red = s.position.red.some(r => hexKey(r) === k);
-    const blue = s.position.blue.some(b => hexKey(b) === k);
-    const label = s.position.labels.get(k);
-    return {
-        fill: red ? 'red' : blue ? 'blue' : inRegion ? 'carrier' : 'off',
-        label: label && !/^\d+$/.test(label) ? label : undefined,
-        tint: s.position.shades.get(k) === 'red' ? SHADE : undefined,
-    };
-};
 </script>
 
 <template>
@@ -1143,7 +1122,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
             </header>
 
             <template v-if="task.kind === 'intro'">
-                <HexBoard :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" :sides="setup.position.sides" @tap="() => {}" />
+                <HexBoard :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" :sides="setup.position.sides" @tap="() => {}" />
                 <p>{{ task.card.note }}</p>
                 <p class="small">{{ diagramKey(setup) }}</p>
                 <p v-if="task.card.prerequisites.length" class="small">
@@ -1156,7 +1135,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     </template>.
                 </p>
                 <template v-if="peek">
-                    <HexBoard :hexes="peek.setup.position.hexes" :look="h => diagramLook(peek!.setup, h)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" @tap="() => {}" />
+                    <HexBoard :hexes="peek.setup.position.hexes" :look="diagramLook(peek.setup.position)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" @tap="() => {}" />
                     <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
                 </template>
                 <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
@@ -1167,7 +1146,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                 <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
                 <p>{{ message }}</p>
                 <p v-if="aside" class="small">{{ aside }}</p>
-                <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="lookDiagram" :edge="setup.position.edge" @tap="() => {}" />
+                <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" @tap="() => {}" />
                 <p v-if="!finished">
                     <button @click="checkDrawing">Check</button>
                     <button class="secondary" @click="giveUp">Show me</button>
@@ -1193,7 +1172,7 @@ const diagramLook = (s: Setup, h: Hex): CellLook => {
                     </li>
                 </ul>
                 <template v-if="peek && legend.some(entry => entry.card === peek!.card)">
-                    <HexBoard :hexes="peek.setup.position.hexes" :look="h => diagramLook(peek!.setup, h)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" @tap="() => {}" />
+                    <HexBoard :hexes="peek.setup.position.hexes" :look="diagramLook(peek.setup.position)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" @tap="() => {}" />
                     <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
                 </template>
                 <p v-if="task.kind === 'cells' && !finished">
