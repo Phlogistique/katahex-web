@@ -3,36 +3,44 @@
 Measured on 2026-12-11 by `ui/scripts/learnability.ts`, on the card order `order.py` made from the
 previous measure (see "Card order" below). The per-card numbers are in `learnability-cards.txt`
 next to this file: one line per card, where `n` is the number of first intrusions, `or` gives H, C,
-D, M and the tier for N1 and `and` for N0 (defined below).
+D, M and the tier for N1 and `and` for N0 (defined below), and `hierarchy` the hard answers by
+level, the positions asked and the card's effort (see "Answer hierarchy").
 
 To rerun it, from `ui/`, run four shards in parallel, then write the txt from `ui/src/templates`:
 
     for i in 0 1 2 3; do npm run script learnability -- --shard=$i/4 --out=/tmp/l.jsonl --cache=/tmp/l-cache.jsonl & done; wait
     uv run notes/quality-campaign/learnability.py /tmp/l.jsonl
 
-A run takes about 2.2 CPU hours; most positions take under a second, the 4th and 5th row ladder
-escapes up to 10 minutes. The cache file keeps every position measured, by the cards known: after
-a new order, only the positions whose known cards changed are measured again.
+A full run took about 17 CPU hours, 13 of them on the 73 positions whose answer hierarchy did not
+fit in its budget: 4th and 5th row ladder escapes, kings, switchbacks, V2 templates. The others
+take under a minute. `--tree=10` gives the hierarchy 10 times the budget of the other phases
+instead of 50. The cache file keeps every position measured, by the patterns known: after a new
+order, only the positions whose known patterns changed are measured again.
 
 ## Key numbers
 
-- **217 defendable cards have 4,338 first intrusions** (142 templates, 18 pivots, 57 ladder
-  escapes; 246 defence positions, since some cards have two ladders, two claims or two ladder
+- **214 defendable cards have 4,491 first intrusions** (138 templates, 18 pivots, 58 ladder
+  escapes; 266 defence positions, since some cards have two ladders, two claims or two ladder
   arrivals). A first intrusion is any live cell. The trainer now drills only the 1,143 that stop
   every known threat (`CardEngine.intrusions`); none of the hard ones below is among those it
   leaves out.
-- **87% of first intrusions need no memory.** A naive player who knows the cards taught before
-  finds a correct answer alone to all but 565 of them if it reads forks, and all but 641 if it does
+- **88% of first intrusions need no memory.** A naive player who knows the cards taught before
+  finds a correct answer alone to all but 553 of them if it reads forks, and all but 631 if it does
   not.
-- **Grouping by a shared answer saves little.** On the 125 cards where groups were computed, 303
-  hard intrusions fold into 187 answers. Most cards have only 1 to 3 hard intrusions.
+- **Grouping by a shared answer saves little.** On the 109 cards where groups were computed, 256
+  hard intrusions fold into 156 answers. Most cards have only 1 to 3 hard intrusions.
 - **Depth makes a card unlearnable more than width does.** Switchbacks and the 4th row pivots have
   1 to 3 hard first intrusions, but then need 4 or more non-obvious answers in a row.
-- **Tiers for a player who reads forks:** 68 cards need nothing memorised, 40 are compact (at most
-  4 answers to remember, at most 2 in a row), 22 are heavy (at most 12 answers, at most 3 in a
-  row), 55 look unlearnable, 32 are undecided because the search ran out of work.
-- **Ladder escapes: every hard intrusion is in the ladder area.** All 226 hard first intrusions of
-  the 57 escapes are in the cells behind or under the ladder stone, none in the escape's own cells.
+- **Tiers for a player who reads forks:** 74 cards need nothing memorised, 38 are compact (at most
+  4 answers to remember, at most 2 in a row), 18 are heavy (at most 12 answers, at most 3 in a
+  row), 62 look unlearnable, 22 are undecided because the search ran out of work.
+- **Ladder escapes: almost every hard intrusion is in the ladder area.** Of the 217 hard first
+  intrusions of the 58 escapes, 197 are in the cells behind or under the ladder stone.
+- **The answer hierarchy settles 134 cards and finds them smaller than M and D say.** Their 4,251
+  asked positions hold 324 hard answers (232 at level 1, 68 at level 2, 19 at level 3, 5 deeper);
+  76 of the cards have none. In the first measure, pivoting template 4th row (a), the owner's
+  test case, had 9 hard answers (6 at level 1, 3 at level 2) among 149 asked positions, where
+  M = 34 and D ≥ 4.
 
 ## Definitions
 
@@ -71,21 +79,43 @@ line they must replay without help.
   solver or looked at by the chain finder. A count, unlike a time limit, gives the same result on
   a busy machine.
 
+**Answer hierarchy (the owner's, 2026-12-11).** The defence goes on until Red's stones form a
+chain of known cards, forks left out. Blue plays every live cell (one per set of cells the
+symmetries swap at the first intrusion) except those after which Red has an easy answer. Red's
+answer is:
+- **easy** if Red's stone adds only `direct` links (it touches the groups or the edge it joins) to
+  the links already on the board (`Solver.threat`, as the trainer's `practised`). The trainer
+  never asks these.
+- **medium** if the full solver's mustplay is a single cell, or if every cell of the mustplay
+  wins, or if some answer connects statically through a new known card or a fork. The owner
+  decided that the last case is medium even when the mustplay has several cells. A new bridge or
+  edge template II counts as a template, as the owner's rule says.
+- **hard** otherwise: the mustplay has several cells and only some win. The level k of a hard
+  answer is 1 + the highest level of the hard answers after it. Only the winning cell's proof
+  counts: a player who learns the cell never refutes the others (a choice of ours).
+
+A card's effort is 1 + the levels of its hard answers summed, over distinct positions, Red's
+strategy minimising the highest level, then the number of hard positions. A card is unlearnable
+if its highest level is above 3 or the sum above 12, the bounds of tier 2. Where the tree does
+not fit in its budget (50 times that of the other phases, or 10 with `--tree=10`), the card is
+judged as before: by M and its tier, and by the proof page if the tier is undecided. `order.py`
+takes its cost from this effort.
+
 ## Results
 
-**N0:** 641 hard first intrusions; 44 cards have none. Of its 3,409 answers, 2,792 complete one
-template (or make the stones touch), 588 chain two templates, 29 chain three. 955 intrusions have
-exactly one naive answer, which a human must spot among all the empty cells. Tiers: 44 / 40 / 24 /
-83, and 26 undecided.
+**N0:** 631 hard first intrusions; 51 cards have none. Of its 3,373 answers, 2,748 complete one
+template (or make the stones touch), 587 chain two templates, 38 chain three. 960 intrusions have
+exactly one naive answer, which a human must spot among all the empty cells. Tiers: 51 / 38 / 20 /
+85, and 20 undecided.
 
-**N1:** 565 hard first intrusions. Tiers: 68 / 40 / 22 / 55, and 32 undecided.
+**N1:** 553 hard first intrusions. Tiers: 74 / 38 / 18 / 62, and 22 undecided.
 
 **By category (N1)**, as derivable / compact / heavy / unlearnable / undecided:
 - **Interior templates (27):** 17 / 8 / 1 / 1 / 0. The unlearnable one is interior IV2a with
   trapezoid.
-- **Edge templates (90):** 30 / 18 / 11 / 18 / 13.
-- **Ladder creation templates (25):** 10 / 1 / 5 / 9 / 0.
-- **Ladder escapes (57):** 10 / 12 / 4 / 14 / 17.
+- **Edge templates (90):** 31 / 19 / 10 / 17 / 13.
+- **Ladder creation templates (21):** 6 / 1 / 5 / 9 / 0.
+- **Ladder escapes (58):** 19 / 9 / 1 / 22 / 7.
 - **Pivoting templates (8):** pivot II derivable, 3rd row (a) compact, 3rd row (b) heavy; the
   4th row pivots (a) and (c) and the pivoting ladder creation template unlearnable (one answer
   group, then 4 or more answers in a row); 4th row (b) undecided; 5th row (d) unlearnable (6 hard
@@ -93,39 +123,67 @@ exactly one naive answer, which a human must spot among all the empty cells. Tie
 - **Switchbacks (10):** all unlearnable or undecided, with only 1 or 2 hard first intrusions each,
   but D ≥ 4.
 
-**Ladder escapes in detail.** Of the escapes' 1,884 first intrusions, only 1,038 are on the
-escape's own cells (4th row: 218 of 668; 5th row: 87 of 248). All hard intrusions are in the
-ladder area: 6 on the 2nd row, 28 on the 3rd, 85 on the 4th, 107 on the 5th. At the first level,
-all 57 escapes are derivable on their own cells.
+**Ladder escapes in detail.** Of the escapes' 2,074 first intrusions, only 1,038 are on the
+escape's own cells (4th row: 316 of 856; 5th row: 104 of 371). The hard ones are 5 on the 2nd row,
+20 on the 3rd, 103 on the 4th and 89 on the 5th; 20 of them are on the escape's own cells, the
+others in the ladder area.
 
 **Examples.**
 - **Ziggurat (9 items):** all 8 intrusions derivable. Tier 0.
-- **IV2a (11 items):** one hard intrusion, then up to 3 non-obvious answers in a row, 4 answers
-  in all. Tier 2. It was tier 1 on 2026-12-10, when III2a, the wheel and the trapezoid came
-  before it.
+- **IV2a (11 items):** one hard intrusion and one answer to remember. Tier 1 (tier 2 in the
+  previous measure). The answer hierarchy finds 2 hard answers at level 1 among 15 asked, effort 3.
 - **V2a (19 items):** all 18 intrusions derivable. Tier 0. It was tier 1 on 2026-12-10. King
   a5-10, one of the alternatives for that intrusion, now comes just before it.
-- **5th row escape (1) (31 items):** 14 hard intrusions, all in the ladder area; their answer
-  groups were not settled within the work budget.
+- **Pivoting template 4th row (c):** tier 3 (D ≥ 4, M = 17), but the answer hierarchy finds 2
+  hard answers at level 1 among 11 asked, effort 3.
+- **Interior IV2a with trapezoid:** tier 3 (M = 65); the hierarchy finds 79 hard answers up to
+  level 4 among 621 asked, so it stays unlearnable.
+- **5th row escape (1) (43 items):** 11 hard intrusions; their answer groups were not settled
+  within the work budget.
 - **Ladder creation 6th row (a) (51 items):** 10 hard intrusions; answer groups not settled.
+
+**Answer hierarchy.** It settled every position of 134 cards; 80 cards have a position whose tree
+did not fit in its budget (90 positions). On the settled cards:
+- **By tier:** the 74 tier 0 cards have at most 1 hard answer, at level 1. Tier 1 cards have
+  levels summing to at most 5, tier 2 cards to at most 7. Of the 12 settled tier 3 cards, 6 fit
+  the bounds (highest level 3, levels summed 12): pivoting template 4th row (c), IV2p,
+  switchbacks 2-to-4-1 and 2-to-4-2, overlap edge template II and 3rd row escape (20). The other 6
+  exceed them: the pivoting ladder creation template (hard answers 23, 15, 7, 1, 1 by level),
+  interior IV2a with trapezoid, IV2m, ladder creation 5th row (f), 3rd row escape (7) and
+  switchback 2-to-4-7.
+- **Bridges:** at 2,172 of the 4,251 asked positions, Red has an answer that only adds a bridge or
+  an edge template II. If those counted as easy, these positions would not be asked.
+- **Domination:** if the cells that `engine.inferior` rules out were left out of the mustplay,
+  1 hard position would turn medium; none on pivoting template 4th row (a), where it rules out only
+  a cell that already loses.
+- **Answers and costs:** for each asked position, the measure exports the answer it chose (4,548
+  positions, 122 KB of JSON, 18 KB gzipped) and the cost (highest level and hard positions after
+  it) of every candidate answer (209 KB, 24 KB gzipped). The chosen answer is always one of the
+  cheapest.
 
 **Knowledge order.** On 2026-12-10, with the stored-proof library as knowledge, H dropped from 582
 to 551: IV2d, IV2i, V2a, V2l and V2m became derivable.
 
-**Card order.** `order.py` sorts the cards with these tiers, and the tiers depend on the order, so
-the measure was rerun on each new order. The order does not converge: from the second run on, it
-alternates between two orders. Four cards are learnable only if they come after a card that their
-defence needs beyond the first intrusion, which `alternatives.json` does not record:
-- the 2nd row ladder escapes (8) and (11) need the trapezoid (and escape (8) IV2d too);
-- IV1d needs Tom's move (alternative connection up);
-- the 3rd row ladder escape (21) is learnable at position 255 and not at position 131.
-
-Measured early, such a card is unlearnable, so `order.py` moves it to the end; measured there, it
-is learnable, so `order.py` moves it back by value. The committed order is the one `order.py` makes
-from the committed numbers, which were measured on the other order of the pair. Under it, the 2nd
-row escapes (8) and (11) and IV1d stay late (where they are learnable), and the 3rd row escape (21)
-sits at position 131, where it is not. Placing each card after the cards its whole defence needs,
-not only its first intrusions, would remove the cycle.
+**Card order.** `order.py` sorts the cards by value over effort, and places before each card the
+cheapest set of cards that lets the naive player answer each intrusion of its defence, at every
+level (`alternatives.json`). Since the effort depends on the order, the measure was run twice:
+- **First measure,** on the order then on `main`. From it, `order.py` moved 242 of the 414
+  catalogue entries. The four cards that made the order alternate now come after what their whole
+  defence needs: the trapezoid (position 10) and IV2d (15) before the 2nd row escapes (8) (25)
+  and (11) (29), Tom's move (50) before IV1d (51). The 3rd row escape (21) was unlearnable at
+  position 135 and went to position 256. This is the committed order.
+- **Second measure,** on that order, which `learnability-cards.txt` holds. From it, `order.py`
+  would move 158 entries again, 7 of them by 10 positions or more, for three reasons:
+  - The second measure gave the hierarchy 10 times the budget instead of 50. Seven positions
+    settled in the first measure did not settle in the second, among them pivoting template 4th
+    row (a), whose effort went from 13 to unlearnable (it would move 92 places later).
+  - A card whose hierarchy did not settle is judged by its tier, which changes with the order.
+    The 3rd row escape (21) is tier 1 at position 256 (it would move 112 places earlier), and the
+    4th row escape (10) became tier 3 (119 places later). The 3rd row escape (21) was
+    unlearnable when `alternatives.json` was computed, so its defence below the first intrusion
+    was not searched; it may alternate as before.
+  - Some efforts changed with the cards known before: V2l from 4 to 1, V2b from 5 to 2, the 2nd
+    row escape (6) from 5 to 1.
 
 ## What the trainer could do with each tier
 
@@ -136,8 +194,7 @@ not only its first intrusions, would remove the cycle.
 - **Tier 3:** reference only: catalogue drawing and proof page, no defence items. Compute the
   undecided cards' depth offline with a larger budget first.
 - **Ladders:** give the ladder its own card per row (2nd to 5th), holding the hard cells of the
-  ladder area. Escapes then drill only their own cells, which are all derivable at the first
-  level.
+  ladder area. Escapes then drill only their own cells, where 20 first intrusions are hard.
 
 ## Limits
 
@@ -151,6 +208,28 @@ not only its first intrusions, would remove the cycle.
   IV2a with trapezoid shows 65).
 - **The depth is capped at 3 levels below the first intrusion.** 26 positions (22 for N0) have no
   answer groups within the work budget; for them C is counted as H.
+- **The answer hierarchy's search is exact in these steps:** Blue tries every live cell, except
+  those that leave Red an easy answer or a chain of known cards; the level of a position does not
+  depend on the line that reached it; where Red has no static answer, the search compares every
+  cell of the mustplay that the full solver proves winning, and stops early only at an answer with
+  no hard position after it, which no other answer can beat.
+- **It is a heuristic in these:**
+  - The search minimises the number of hard positions after each answer separately, then merges
+    the subtrees; a strategy whose subtrees share positions may have fewer in all.
+  - Where Red has a static answer, only static answers are compared. After a fork, Blue may still
+    force hard answers, and an answer that is not static could lead to fewer.
+  - A mustplay cell that the full solver does not decide within 20,000 positions counts as losing:
+    the position may be counted hard when it is not, and that cell is not compared.
+  The export of each candidate's cost has the same limits, so the trainer should only tell a
+  player that an easier answer exists when that answer's cost is strictly lower.
+- **Budgets differ between positions.** In the first measure, 14 heavy ladder positions (4th row
+  escapes 13 to 15, 5th row escapes, ladder creation 5th row (b), (c) and 6th row (e)) had 10 times
+  the budget instead of 50, and the 5th row escape (7) at arrival 4 had no hierarchy. In the
+  second, the 57 positions unsettled in the first got no hierarchy, and the others 10 times the
+  budget.
+- **The hierarchy does not follow the trainer's split.** It ends a line only when Red's stones
+  form a chain of known cards. The trainer splits a defence as soon as the player's known
+  templates or lemmas settle one link, so it may stop a line before the hierarchy does.
 - **Not measured:** how hard carriers are to draw, and weighting by how often a card is attacked
   in real games (`data/occurrence.json`).
 - **The proof page overstates the memory load.** For 29 cards that the naive player derives fully,

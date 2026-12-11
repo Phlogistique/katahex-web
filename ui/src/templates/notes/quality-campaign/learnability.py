@@ -1,6 +1,6 @@
 """Write learnability-cards.txt from the output of scripts/learnability.ts, and print the numbers of learnability.md.
 Run from ui/src/templates: uv run notes/quality-campaign/learnability.py <learnability.jsonl>"""
-import collections, json, os, sys
+import collections, itertools, json, os, sys
 
 rows = sorted(map(json.loads, open(sys.argv[1])), key=lambda r: (r['order'], r['arrival']))
 
@@ -32,6 +32,12 @@ for r in rows:
     c['arrivals'] += 1
     c['intr'] += r['intrusions']
     c['cpuMs'] += r['cpuMs']
+    # Answer hierarchy: hard answers by level, and the positions asked.
+    h, x = c.setdefault('h', {'hard': [], 'asked': 0, 'bridgeEasy': 0, 'known': True}), r['hierarchy']
+    if x.get('timeout'): h['known'] = False
+    else:
+        h['hard'] = [a + b for a, b in itertools.zip_longest(h['hard'], x['hard'], fillvalue=0)]
+        h['asked'] += x['asked']; h['bridgeEasy'] += x['bridgeEasy']
     for m in ('and', 'or'):
         x = r[m]
         y = c.setdefault(m, {'H': 0, 'C': 0, 'Cknown': True, 'M': 0, 'D': 0, 'Dknown': True, 'free': 0, 'easy': 0,
@@ -60,6 +66,22 @@ def tier(y):
     return '3?'
 
 
+MAX_LEVEL, MAX_SUM = 3, 12
+
+
+def effort(c, depth, answers):
+    """1 + the levels of the card's hard answers summed, or None for a card nobody can learn: deeper than
+    MAX_LEVEL, or levels summed above MAX_SUM. Unsettled, judged as before the hierarchy: by M (N1) and the
+    tier, or for an undecided tier by the proof page with the same bounds."""
+    h, y = c['h'], c['or']
+    if h['known']:
+        total = sum(k * n for k, n in enumerate(h['hard'], 1))
+        return 1 + total if len(h['hard']) <= MAX_LEVEL and total <= MAX_SUM else None
+    if y['tier'] == '3?':
+        return 1 + answers if answers is not None and answers <= MAX_SUM and depth <= MAX_LEVEL else None
+    return None if y['tier'] == '3' else 1 + y['M']
+
+
 def columns(y):
     return f"H={y['H']:2} C={y['C']:2}{'' if y['Cknown'] else '?'} D={y['D']}{'' if y['Dknown'] else '+'} M={y['M']:2} T{y['tier']:3}"
 
@@ -68,7 +90,10 @@ with open('notes/quality-campaign/learnability-cards.txt', 'w') as f:
     for c in cards.values():
         for m in ('and', 'or'): c[m]['tier'] = tier(c[m])
         depth, answers = proof_page(c['id'])
-        f.write(f"{c['cat'][:10]} {c['id']:42} n={c['intr']:3} | or {columns(c['or'])}| and {columns(c['and'])}| proof page depth={depth} answers={answers}\n")
+        h = c['h']
+        hierarchy = f"hard={'+'.join(map(str, h['hard'])) or 0} asked={h['asked']}" if h['known'] else 'unsettled'
+        hierarchy += f" effort={effort(c, depth, answers)}"
+        f.write(f"{c['cat'][:10]} {c['id']:42} n={c['intr']:3} | or {columns(c['or'])}| and {columns(c['and'])}| proof page depth={depth} answers={answers} | hierarchy {hierarchy}\n")
 
 C = list(cards.values())
 TIERS = ['0', '1', '2', '3', '3?']
@@ -84,6 +109,10 @@ for m in ('or', 'and'):
     print(f"  tiers (0 / 1 / 2 / 3 / 3?): {tiers(C, m)}")
     for cat in dict.fromkeys(c['cat'] for c in C):
         print(f"    {cat} ({sum(c['cat'] == cat for c in C)}): {tiers([c for c in C if c['cat'] == cat], m)}")
+H = [c['h'] for c in C if c['h']['known']]
+print(f"\nanswer hierarchy, settled on {len(H)} cards: {sum(h['asked'] for h in H)} positions asked, {sum(map(sum, (h['hard'] for h in H)))} hard",
+      f"by level {[sum(h['hard'][i] for h in H if len(h['hard']) > i) for i in range(max(len(h['hard']) for h in H))]},",
+      f"cards by highest level {dict(sorted(collections.Counter(len(h['hard']) for h in H).items()))}; {sum(h['bridgeEasy'] for h in H)} medium answers only add a bridge or edge template II")
 escapes = [c for c in C if c['kind'] == 'escape']
 print(f"\nescapes: {sum(c['intr'] for c in escapes)} first intrusions, {sum(c['or']['intrOwn'] for c in escapes)} on own cells;",
       f"or hard {sum(c['or']['H'] for c in escapes)}, on own cells {sum(c['or']['hardOwn'] for c in escapes)}")

@@ -369,25 +369,26 @@ after the statistics or the learnability measure change. The order is:
 - **Every other card a player can learn,** by value per effort. The value is the percentage of
   PlayHex games where the opponent attacks the pattern while it is needed (`attacked` in
   `data/occurrence.json`), plus one per other card whose stored proof uses it
-  (`data/see-also.json`). The effort is 1 plus the answers a player must memorise (M in
-  `notes/quality-campaign/learnability-cards.txt`, for a player who reads forks).
-- **Last, the cards a player cannot learn** (tier 3 of the learnability measure) and the cards
-  that were not measured, by value. The owner's rule: a template is not worth learning if its
-  defence needs many non-obvious answers. An undecided card (tier 3?) is judged by its proof page
-  instead, with the tier 2 bounds: at most 12 answers, at most 3 in a row.
+  (`data/see-also.json`). The effort is 1 plus the levels of the card's hard answers summed
+  (`effort` in `notes/quality-campaign/learnability-cards.txt`; see "Answer hierarchy" in
+  `learnability.md`).
+- **Last, the cards a player cannot learn** (no effort: hard answers deeper than 3 levels or
+  levels summed above 12) and the cards that were not measured, by value. The owner's rule: a
+  template is not worth learning if its defence needs many non-obvious answers.
 
-A card also comes after the cards that make its first intrusions easy.
+A card also comes after the cards that make its defence easy.
 `notes/quality-campaign/alternatives.json` lists, for each first intrusion that the naive player
 of the learnability measure answers when it knows every other card, the smallest sets of cards
-that let it answer (`scripts/alternatives.ts`). When `order.py` places a card, for each of these
+that let it answer (`scripts/alternatives.ts`). Where even that player cannot answer, it lists
+the intrusions after the full solver's answer instead, down to 3 levels, except for cards that
+nobody can learn. When `order.py` places a card, for each of these
 intrusions that no set placed so far answers, it first places the set of learnable cards that is
 cheapest to learn (the sum of their efforts). If every set holds a card nobody can learn, the
 intrusion stays hard, and `order.py` says so.
 
 The learnability measure depends on the order, since a player knows the cards before the current
-one. Rerunning the measure and `order.py` does not converge: the order alternates between two
-(see "Card order" in `notes/quality-campaign/learnability.md`). The numbers used were measured on
-the other order of the pair.
+one. The committed order is the one `order.py` made from the first of two measures; the second
+would still move a few cards (see "Card order" in `notes/quality-campaign/learnability.md`).
 
 The home page shows the cards by category, or in the order they are taught (a switch, in the URL
 as `?order=taught`). A locked card says which cards it comes after. The page counts the cards

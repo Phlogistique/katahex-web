@@ -3,15 +3,15 @@
  * defence position of each template, pivot and ladder escape card, which first intrusions a naive
  * player who knows the cards taught before cannot answer, and how many answers it must memorise.
  * Appends one JSON line per position to the output file.
- *   npm run script learnability -- [--shard=i/n] [--depth=3] [--work=N] [--out=file] [--cache=file] [ids...]
+ *   npm run script learnability -- [--shard=i/n] [--depth=3] [--work=N] [--tree=50] [--out=file] [--cache=file] [ids...]
  * learnability.py, next to the note, turns the lines into learnability-cards.txt.
  *
  * The cache file keeps every position measured, keyed by the patterns of the cards known before:
  * after a reorder, only the positions whose known patterns changed are measured again.
  *
- * `--work` bounds each phase (answer groups, then depth) of each position, counted in positions the
- * full solver searches plus positions where a solver looks for a chain, so that the result does not
- * depend on the machine's load.
+ * `--work` bounds each phase (answer groups, depth, then `--tree` times more for the answer
+ * hierarchy) of each position, counted in positions the full solver searches plus positions where a
+ * solver looks for a chain, so that the result does not depend on the machine's load.
  */
 import { createHash } from 'crypto';
 import { appendFileSync, existsSync, readFileSync } from 'fs';
@@ -25,6 +25,7 @@ const opt = (name: string, dflt: string) => args.find(a => a.startsWith(`--${nam
 const [shard, shards] = opt('shard', '0/1').split('/').map(Number);
 const MAX_DEPTH = Number(opt('depth', '3'));
 const WORK = Number(opt('work', '20000'));
+const TREE = Number(opt('tree', '50'));
 const OUT = opt('out', 'learnability.jsonl');
 const CACHE = opt('cache', 'learnability-cache.jsonl');
 const BUDGET = 20000;
@@ -201,6 +202,107 @@ const analyse = (card: Card, arrival: number, known: Card[], out: any) => {
             out[mode].timeout = true;
         }
     }
+    // Phase C: the answer hierarchy (learnability.md, "Answer hierarchy"). The defence goes on until
+    // Red's stones form a chain of known cards, forks left out. Blue plays only the moves after which
+    // Red has no easy answer. A medium answer adds a known card or a fork, or every cell of the full
+    // solver's mustplay wins. Else the answer is hard: the player learns which cell of the mustplay
+    // wins, and its level is 1 + the highest level of the hard answers after it. Red's strategy
+    // minimises the highest level, then the number of distinct hard positions.
+    const or = naiveSolvers.or;
+    /**
+     * How Red's stone m connects: adding only direct links, only those and bridges or edge
+     * templates II, only links of known cards, or forks too; null if it does not.
+     */
+    const kindOf = (t: Uint8Array, m: number) => {
+        chains++;
+        const adds = (patterns: (p: string) => boolean) => or.threat(t, m, patterns) !== null;
+        if (adds(p => p === 'direct')) return 'easy';
+        if (adds(p => ['direct', 'double', 'bridge', 'edge-ii'].includes(p))) return 'bridge';
+        if (adds(p => p !== 'or')) return 'card';
+        return adds(() => true) ? 'fork' : null;
+    };
+    /** The positions asked, each with its level (0 for a medium answer) and the answer chosen. */
+    type Tree = { level: number; asked: Map<string, { level: number; answer: number }> };
+    const better = (a: Tree, b: Tree) => a.level < b.level || a.level === b.level && hardOf(a) < hardOf(b);
+    const hardOf = (x: Tree) => [...x.asked.values()].filter(a => a.level > 0).length;
+    const merge = (trees: Tree[]): Tree => ({ level: Math.max(0, ...trees.map(x => x.level)), asked: new Map(trees.flatMap(x => [...x.asked])) });
+    const bridgeEasy = new Set<string>();
+    /** Hard positions whose mustplay, without the cells another neighbouring cell dominates, would make them medium. */
+    const dominated = new Set<string>();
+    /** By Red position: the position and its candidate answers (winning cells of the mustplay, or static answers). */
+    const candidates = new Map<string, { t: Uint8Array; cells: number[] }>();
+    const trees = new Map<string, Tree>();
+    /** Blue to move: the defence below, over every Blue move that leaves Red no easy answer. */
+    const blueNode = (s: Uint8Array, moves = empties(s)): Tree => {
+        const k = s.join('');
+        if (!trees.has(k)) {
+            tick();
+            const below: Tree[] = [];
+            if (!isStatic(naiveSolvers.and, s)) for (const b of moves) {
+                const t = child(s, b, BLUE);
+                if (isStatic(naiveSolvers.and, t)) continue;
+                const answers = empties(t).map(m => ({ m, kind: kindOf(t, m) }));
+                if (!answers.some(a => a.kind === 'easy')) below.push(redNode(t, answers));
+            }
+            trees.set(k, merge(below));
+        }
+        return trees.get(k)!;
+    };
+    /** Red to move, with no easy answer. */
+    const redNode = (t: Uint8Array, answers: { m: number; kind: string | null }[]): Tree => {
+        const k = t.join('');
+        let answer = -1;
+        const best = (cells: number[]) => {
+            candidates.set(k, { t, cells });
+            let tree: Tree | null = null;
+            for (const m of cells) {
+                const x = blueNode(child(t, m, RED));
+                if (!tree || better(x, tree)) { tree = x; answer = m; }
+                if (!hardOf(tree)) break;
+            }
+            return tree!;
+        };
+        const statics = answers.filter(a => a.kind !== null);
+        let level = 0, below: Tree;
+        if (statics.length) {
+            // Chains of known cards first: nothing follows them.
+            below = best(statics.sort((a, b) => +(a.kind === 'fork') - +(b.kind === 'fork')).map(a => a.m));
+            if (statics.some(a => a.kind === 'bridge')) bridgeEasy.add(k);
+        } else {
+            const ex = full.evaluate(t.slice(), RED);
+            const must = Array.isArray(ex) ? ex : empties(t);
+            const wins = must.filter(m => { tick(); return full.tryRedWins(child(t, m, RED), BLUE, BUDGET) === true; });
+            if (!wins.length) throw new OutOfWork();
+            below = best(wins);
+            if (wins.length < must.length) level = 1 + below.level;
+            const kept = must.filter(m => engine.inferior(t, m) === null);
+            if (level && (kept.length === 1 || kept.every(m => wins.includes(m)))) dominated.add(k);
+        }
+        return merge([below, { level, asked: new Map([[k, { level, answer }]]) }]);
+    };
+    try {
+        limit = work() + TREE * WORK;
+        const tree = blueNode(s0, rootMoves);
+        const levels = [...tree.asked.values()].map(a => a.level);
+        out.hierarchy = {
+            asked: levels.length,
+            hard: Array.from({ length: tree.level }, (_, i) => levels.filter(l => l === i + 1).length),
+            bridgeEasy: [...tree.asked.keys()].filter(k => bridgeEasy.has(k)).length,
+            dominated: [...tree.asked.keys()].filter(k => dominated.has(k)).length,
+            answers: Object.fromEntries([...tree.asked].map(([k, a]) => [k, a.answer])),
+        };
+        // Below each position asked, the highest level and the number of hard positions after each candidate.
+        limit = work() + TREE * WORK;
+        const costs: Record<string, number[][]> = out.hierarchy.costs = {};
+        for (const k of tree.asked.keys()) {
+            const { t, cells } = candidates.get(k)!;
+            costs[k] = cells.map(m => { const x = blueNode(child(t, m, RED)); return [m, x.level, hardOf(x)]; });
+        }
+    } catch (e) {
+        if (!(e instanceof OutOfWork)) throw e;
+        if (out.hierarchy) out.hierarchy.costsTimeout = true;
+        else out.hierarchy = { timeout: true };
+    }
 };
 
 /** Positions measured before: the result depends on the order only through the patterns known. */
@@ -209,11 +311,13 @@ const keyOf = (r: any) => `${r.id}/${r.arrival}/${r.known}`;
 if (existsSync(CACHE)) for (const line of readFileSync(CACHE, 'utf8').split('\n').filter(Boolean)) cache.set(keyOf(JSON.parse(line)), JSON.parse(line));
 
 const defendable = CARDS.filter(c => c.kind === 'template' || c.kind === 'pivot' || c.kind === 'escape');
-const targets = ids.length ? defendable.filter(c => ids.includes(c.id)) : defendable.filter((_, i) => i % shards === shard);
+const ladder = (c: Card) => c.kind === 'escape' || c.id.startsWith('ladder-creation-');
+const targets = defendable.filter(c => !ids.length || ids.includes(c.id)).filter((_, i) => i % shards === shard)
+    .sort((a, b) => +ladder(a) - +ladder(b));
 for (const card of targets) {
     const order = CARDS.indexOf(card);
     const known = CARDS.slice(0, order);
-    const patterns = known.filter(c => lemmaOf(c)).map(c => c.id).sort().join(',');
+    const patterns = JSON.stringify(known.filter(c => lemmaOf(c)).sort((a, b) => a.id < b.id ? -1 : 1).map(lemmaOf));
     const arrivals = card.kind === 'escape' ? escapeOf(card)!.drills : [...card.claims.keys()];
     for (const arrival of arrivals) {
         let out = cache.get(keyOf({ id: card.id, arrival, known: hash(patterns) }));
