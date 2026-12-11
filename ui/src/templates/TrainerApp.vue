@@ -615,7 +615,7 @@ const showAnswers = async () => {
 const tintParts = (known: Known): { cells: number[]; name: string; card?: Card }[] => {
     const partsOf = (k: Known): { cells: number[]; name: string; card?: Card }[] => k.chain
         ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern), card: cardById.get(link.pattern) }))
-        : k.fork ? [{ cells: k.fork.map(t => t.move), name: 'either + connects Red at once' }]
+        : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each + connects Red' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
@@ -629,7 +629,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     const parts = tintParts(known);
     forksOf(known).forEach(t => played.value.set(t.move, '+'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
-        : known.fork ? 'A fork: each + connects Red at once, so Blue cannot stop both.'
+        : known.fork ? 'A fork: each + connects Red by what you know, and no Blue move stops them all.'
         : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
         : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };

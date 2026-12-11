@@ -131,8 +131,8 @@ export interface Known {
      */
     mustplay: number[];
     /**
-     * Once the player knows forks of direct connections: two cells that each connect Red at
-     * once, so Blue cannot stop both. Forks of threats that need templates are left to the player.
+     * Once the player knows forks: cells that each connect Red by what the player knows, with no
+     * cell that Blue could play to stop them all.
      */
     fork: { move: number; chain: Chain }[] | null;
     /**
@@ -527,12 +527,22 @@ export class CardEngine {
     private settled(known: Solver, state: Uint8Array): Known {
         const chain = known.connection(state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
-        const threats = this.threatsOf(known, state);
-        const direct = threats.filter(t => !t.chain.links.length);
-        if (this.forks && direct.length > 1) return { chain: null, mustplay: [], fork: direct.slice(0, 2), split: null };
-        const areas = threats.map(t => [t.move, ...t.chain.carrier]);
-        const must = [...state.keys()].filter(i => state[i] === EMPTY && areas.every(area => area.includes(i)));
-        return { chain: null, mustplay: must.length ? must : [...new Set(areas.flat())], fork: null, split: null };
+        const threats = this.threatsOf(known, state).map(t => ({ ...t, area: [t.move, ...t.chain.carrier] }));
+        const must = [...state.keys()].filter(i => state[i] === EMPTY && threats.every(t => t.area.includes(i)));
+        if (this.forks && threats.length && !must.length) {
+            // The smallest threats that no Blue move stops together.
+            threats.sort((a, b) => a.area.length - b.area.length);
+            const fork = [threats[0]];
+            let common = threats[0].area;
+            while (common.length) {
+                const left = (t: { area: number[] }) => common.filter(i => t.area.includes(i)).length;
+                const next = threats.reduce((a, b) => left(b) < left(a) ? b : a);
+                common = common.filter(i => next.area.includes(i));
+                fork.push(next);
+            }
+            return { chain: null, mustplay: [], fork, split: null };
+        }
+        return { chain: null, mustplay: must.length ? must : [...new Set(threats.flatMap(t => t.area))], fork: null, split: null };
     }
 
     private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain }[] {

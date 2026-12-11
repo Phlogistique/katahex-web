@@ -151,6 +151,18 @@ point to the judges' scratch scripts, which are not kept.
   templates and pivots; about half are still easy, since the solver gives one chain per threat
   and another chain may avoid the intrusion. This is the first step of "drill only the hard
   intrusions" above.
+- **A line ends when no Blue move stops all of Red's known threats.** The owner's rule: a
+  position where Red has an answer that connects by known templates, or by a fork whose templates
+  do not overlap, is not hard. The measure's naive player N1 already used it, the trainer did
+  not: it ended a line only on a fork of two cells that each touch both ends. `settled` now ends
+  it when no empty cell is in every threat's area, and shows the fewest threats that need no
+  common cell. Simulated with the solver's answers, the trainer's questions on 10 cards went from
+  136 to 64 (pivoting template 4th row second: 86 to 22, first: 29 to 21). The owner's second
+  rule, a Red answer forced because Blue's static cuts leave a single cell, changes little: on
+  pivoting template 4th row first, the measure goes from 42 to 34 answers to memorise with depth
+  5 either way, and 1 trainer question in 21 is forced; Blue's static cuts usually leave 5 to 15
+  cells, of which 2 to 8 win. The number of questions depends a lot on the player's answers: the
+  same card took 21 or 165 questions with two different winning answers from the solver.
 - **Ladder escapes are named like edge templates, at the owner's request:** ladder row, height,
   stones, letter ("Ladder escape 2-III1a"). Choices the lead made, open to the owner: the height
   is the diagram's, + cells and `*` cells included; a stone marked ↓ counts; the letters follow
