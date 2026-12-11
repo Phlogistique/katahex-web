@@ -593,6 +593,8 @@ export class CardEngine {
      */
     intrusions(): number[] {
         const { start } = this.setup;
+        // A ladder creation template (a) is a ladder already: Red has nothing left to defend.
+        if (this.full.connected(start)) return [];
         const alive = start.slice();
         this.full.fillDead(alive);
         const threats = cover(this.threatsOf(this.known, start));
