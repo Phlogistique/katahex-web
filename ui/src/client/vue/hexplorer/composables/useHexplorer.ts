@@ -198,9 +198,6 @@ export const useHexplorer = (fromHash: string, analyzers: AnalyzerInterface[], o
     let policyOverlayFacade: PolicyOverlayFacade = null!;
     let marksLayer: BoardMarksLayer = null!;
 
-    // Cells highlighted at the cursor of the URL's game, given as `?select=f9g10f10`.
-    let selectedFromUrl: { nodeId: number, moves: Move[] } | null = null;
-
     // Paints cells while the pointer is held down in setup mode (see DragPainter).
     const dragPainter = new DragPainter();
 
@@ -667,12 +664,6 @@ export const useHexplorer = (fromHash: string, analyzers: AnalyzerInterface[], o
             }
         }
 
-        if (id === selectedFromUrl?.nodeId) {
-            for (const move of selectedFromUrl.moves) {
-                marksLayer.setSelected(move, true);
-            }
-        }
-
         playingGameFacade = pgf;
         showNode(id);
 
@@ -1111,10 +1102,7 @@ export const useHexplorer = (fromHash: string, analyzers: AnalyzerInterface[], o
     setupGameInstances(initGV, initPGF);
     currentTool.value = createAlternatingTool();
     const initNodeIds = addMoveChain(initMoves);
-    const initNodeId = initNodeIds[initCursorMoveCount ?? initNodeIds.length - 1] ?? ROOT_ID;
-    const select = new URLSearchParams(location.search).get('select')?.match(/[a-z]+\d+/g);
-    selectedFromUrl = select ? { nodeId: initNodeId, moves: select as Move[] } : null;
-    goToNode(initNodeId);
+    goToNode(initNodeIds[initCursorMoveCount ?? initNodeIds.length - 1] ?? ROOT_ID);
 
     /**
      * Mount the current game view to a DOM element.
