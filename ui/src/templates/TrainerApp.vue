@@ -207,9 +207,8 @@ let wasteful = 0;
 let seconds: number[] = [];
 /**
  * A position after Red's answer, while Blue's tries from it are defended: the cells the lines
- * from it have used, and how many tries are still open.
+ * from it have used, Blue's moves in it (`tries`), and those whose lines are not over yet (`open`).
  */
-/** `tries`: Blue's moves in this position, `open` those whose lines are not over yet. */
 interface Node { goal: Goal; state: Uint8Array; cells: Set<number>; tries: number; open: number; parent: Node | null }
 /** The position whose Blue try the player is answering; null before Red's first answer of a defence or a part. */
 let node: Node | null = null;
@@ -1033,7 +1032,6 @@ const lookLemma = (lemma: Lemma, h: Hex): CellLook => {
     return lemma.stones.includes(i) ? { fill: 'red', ring: lemma.ends.includes(i) ? '#222' : undefined } : { fill: 'carrier' };
 };
 
-/** The card's own diagram, as HexWiki shows it. */
 /** In an introduction: another card shown below it, from its "See also". */
 const peek = shallowRef<{ card: Card; setup: Setup }>();
 const SEE_ALSO: Record<string, string[]> = seeAlso;

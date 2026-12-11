@@ -141,6 +141,9 @@ All under `ui/src/templates/` unless noted.
   sortable by how often each is needed or attacked in real games, and by how often it is part of
   the first static proof of a won game (see "Templates in real games"). Cells patterns show no
   rates: they connect nothing.
+- **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
+  proof (`catalogue.html#game/<id>`). **`staticWin.ts`** finds those proofs, and replays PlayHex
+  games.
 - **`ProofApp.vue`** is the proof page (see "Proof page"); `catalogue.ts` mounts it for
   `catalogue.html#proof/<id>`. **`explained.ts`** loads its data. `page.css` holds the styles the
   three pages share.
