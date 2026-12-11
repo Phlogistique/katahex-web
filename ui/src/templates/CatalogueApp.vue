@@ -11,7 +11,7 @@ import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
 import allWins from './data/static-wins.json';
 import humanWins from './data/static-wins-humans.json';
-import { ladderOf, lemmaOf } from './engine.js';
+import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
 import { positionFromHexboard } from './template.js';
@@ -79,24 +79,6 @@ const diagramOf = (card: Card) => {
     };
 };
 const DIAGRAMS = new Map([...problemById.values()].map(card => [card.id, diagramOf(card)]));
-
-/** Each human game won statically, with its proof (scripts/static-wins.ts), fetched on the first click. */
-let proofs: Promise<{ hexplorer?: string; links?: [string, string][] }[]> | undefined;
-/**
- * Opens in Hexplorer, at its first static win, a random human game whose proof uses the pattern,
- * with the carriers of the pattern's links highlighted.
- */
-const openGame = async (id: string) => {
-    // Opened now, while the click still allows a new tab.
-    const tab = window.open('', '_blank')!;
-    proofs ??= fetch(new URL('./data/static-wins-humans-games.jsonl', import.meta.url))
-        .then(response => response.text())
-        .then(text => text.split('\n').filter(Boolean).map(line => JSON.parse(line)));
-    const uses = ([pattern]: [string, string]) => pattern === id || ladderOf(pattern) === id;
-    const using = (await proofs).filter(game => game.links?.some(uses));
-    const game = using[Math.floor(Math.random() * using.length)];
-    tab.location.href = `index.html?select=${game.links!.filter(uses).map(([, cells]) => cells).join('')}#${game.hexplorer}`;
-};
 </script>
 
 <template>
@@ -149,7 +131,7 @@ const openGame = async (id: string) => {
                         <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
                         <span class="status">{{ row.card.category }}</span>
                         <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`">proof</a>
-                        <a v-if="POPULATIONS.humans.wins.templates[row.card.id]" class="status" href="" @click.prevent="openGame(row.card.id)">a human game it wins</a>
+                        <a v-if="POPULATIONS.humans.wins.templates[row.card.id]" class="status" :href="`#game/${row.card.id}`">a human game it wins</a>
                     </td>
                     <td v-for="(_, id) in COLUMNS" :key="id" class="rate" :class="{ sorted: sort === id }">{{ percent(row[id]) }}</td>
                 </tr>
