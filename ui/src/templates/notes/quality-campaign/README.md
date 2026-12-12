@@ -262,6 +262,19 @@ point to the judges' scratch scripts, which are not kept.
   the definition as the note. In the statistics an L_k is needed while no template connects its
   stone, and never makes another pattern unneeded, or it would hide every pivot and creation
   template.
+- **Another escape of the row is not "wrong" (2026-12-12).** The owner drew 2-III1a in the
+  stones exercise of 2-III1b and was told wrong. Such a drawing now gets "a valid escape too,
+  but not the one asked", and the player tries again.
+- **Creation templates are ladder links only when pass-robust (2026-12-12).** A creation
+  template starts a ladder link only for the ladders proven to hold even if Blue plays outside
+  the template (`data/creations.json`): 20 templates. The agent's regenerated statistics were not
+  merged, since an older version of the statistics script produced them; they will be redone with
+  the proof chosen by minimal knowledge.
+- **Static proofs by minimal knowledge, then recomposed (2026-12-12).** Owner's remark: if the
+  proof is chosen by learning order, composite templates never appear in it. Two columns: the
+  proof whose latest card is earliest in the order ("needed"), then the same proof with the links
+  that form a composite template, where it splits, replaced by it ("recognized"), which is also
+  what the game page shows.
 
 ## Insights
 
