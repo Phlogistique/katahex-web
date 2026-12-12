@@ -390,6 +390,13 @@ const PLAIN_CELLS = 12;
 /** Entries a chain cache keeps before it starts over: a Map holds at most 2^24. */
 const CACHE_SIZE = 1 << 22;
 
+/** Stores a value in a memo that starts over once full, as a Map holds at most 2^24 entries, and returns it. */
+const remember = <T,>(memo: Map<string, T>, key: string, value: T) => {
+    if (memo.size >= CACHE_SIZE) memo.clear();
+    memo.set(key, value);
+    return value;
+};
+
 /** A short string naming a position: two bits per cell, seven cells per character. */
 function keyOf(s: Uint8Array): string {
     let key = '';
@@ -993,14 +1000,14 @@ export class Solver {
         const red = winner === RED;
         const settled = (s: Uint8Array) => {
             const key = `settled${keyOf(s)}`;
-            if (!plain.has(key)) plain.set(key, red ? this.redSettled(s, plain) : this.blueSettled(s, plain));
-            return plain.get(key)!;
+            return plain.get(key) ?? remember(plain, key, red ? this.redSettled(s, plain) : this.blueSettled(s, plain));
         };
         const holds = (s: Uint8Array, mover: Colour): boolean => {
             if (this.connected(s)) return red;
             if (this.cut(s)) return !red;
             const key = keyOf(s) + mover;
-            if (!memo.has(key)) {
+            const known = memo.get(key);
+            if (known === undefined) {
                 const other = opponent(mover);
                 const child = (m: number) => withStone(s, m, mover);
                 const empties = emptyCells(s);
@@ -1019,9 +1026,9 @@ export class Solver {
                     const m = empties.find(m => settled(child(m))) ?? searched();
                     result = m !== undefined && holds(child(m), other);
                 }
-                memo.set(key, result);
+                return remember(memo, key, result);
             }
-            return memo.get(key)!;
+            return known;
         };
         return holds(state, toMove);
     }
@@ -1075,15 +1082,12 @@ export class Solver {
             if (ends ? joins(ends, i => t[i] === RED) : this.connected(t)) return true;
             if (ends ? !joins(ends, i => t[i] !== BLUE) : this.cut(t)) return false;
             const key = `${ends}|${keyOf(t)}${mover}`;
-            if (!memo.has(key)) {
-                memo.set(key, cells.filter(i => t[i] === EMPTY)[mover === RED ? 'some' : 'every'](i => {
-                    t[i] = mover;
-                    const wins = play(opponent(mover));
-                    t[i] = EMPTY;
-                    return wins;
-                }));
-            }
-            return memo.get(key)!;
+            return memo.get(key) ?? remember(memo, key, cells.filter(i => t[i] === EMPTY)[mover === RED ? 'some' : 'every'](i => {
+                t[i] = mover;
+                const wins = play(opponent(mover));
+                t[i] = EMPTY;
+                return wins;
+            }));
         };
         return play(toMove);
     }
