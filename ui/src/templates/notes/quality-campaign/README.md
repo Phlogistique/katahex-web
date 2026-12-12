@@ -275,6 +275,13 @@ point to the judges' scratch scripts, which are not kept.
   proof whose latest card is earliest in the order ("needed"), then the same proof with the links
   that form a composite template, where it splits, replaced by it ("recognized"), which is also
   what the game page shows.
+  Done on 2026-12-12. No template splits into a chain on its own position: the ziggurat, IV1a
+  and the like are proven by the OR rule. So the OR rule counts as the templates its threats go
+  through, and costs nothing itself. IV1a fell from 16% to 1.7% needed (15% recognized); the
+  ziggurat and III1b stay needed because an OR link is not split further.
+- **"direct" is fluent once the bridge card is learned (2026-12-12).** The owner was drilled on 14
+  first intrusions of a switchback template, most answered by completing a bridge, because
+  "direct" was not fluent or was due for review.
 
 ## Insights
 
