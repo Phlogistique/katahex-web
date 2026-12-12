@@ -4,6 +4,7 @@
  */
 
 import { cardById } from './cards.js';
+import answerCosts from './data/answer-costs.json';
 import { CardEngine, drawingWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
 import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
@@ -16,6 +17,13 @@ let current: CardEngine | undefined;
 /** While one link of a split is played: the empty cells outside it, which count as Blue's. */
 let outside: number[] = [];
 const masked = (state: Uint8Array) => state.map((c, i) => c === EMPTY && outside.includes(i) ? BLUE : c);
+
+/**
+ * By card, arrival and position (Red to move, dead cells filled, as the learnability measure keys
+ * it): each candidate answer's cell, the highest level of the hard answers after it, and their
+ * number, where the candidates do not all cost the same (learnability.md, "Answer hierarchy").
+ */
+const COSTS = answerCosts as Record<string, Record<string, Record<string, number[][]>>>;
 
 /**
  * Red's answers in one position, judged one empty cell per task: a call that comes in meanwhile,
@@ -122,6 +130,31 @@ const methods = {
     completed: (before: Uint8Array, move: number) => current!.completed(masked(before), move),
     practised: (before: Uint8Array, move: number) => current!.practised(masked(before), move),
     betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(masked(before), move),
+    /**
+     * The answers that cost strictly less than Red's `move`, with both costs as [highest level,
+     * hard answers], or null if none does or the measure did not reach this position.
+     */
+    cheaper(before: Uint8Array, move: number): { cells: number[]; best: number[]; yours: number[] } | null {
+        const byKey = COSTS[opened!.cardId]?.[opened!.arrival];
+        if (!byKey) return null;
+        const whole = engine(opened!.cardId, opened!.known, opened!.arrival, opened!.fluent);
+        const s = before.slice();
+        whole.full.fillDead(s);
+        // The measure keeps one position per set its symmetries swap.
+        for (const map of whole.symmetries(whole.setup.start)) {
+            const image = new Uint8Array(s.length);
+            s.forEach((c, i) => { image[map[i]] = c; });
+            const costs = byKey[image.join('')];
+            if (!costs) continue;
+            const yours = costs.find(([cell]) => cell === map[move]);
+            const order = (a: number[], b: number[]) => a[1] - b[1] || a[2] - b[2];
+            const best = costs.reduce((a, b) => order(a, b) <= 0 ? a : b);
+            if (!yours || order(yours, best) <= 0) return null;
+            const cells = costs.filter(c => order(c, best) === 0).map(([cell]) => map.indexOf(cell));
+            return { cells, best: best.slice(1), yours: yours.slice(1) };
+        }
+        return null;
+    },
 };
 
 export type Methods = typeof methods;

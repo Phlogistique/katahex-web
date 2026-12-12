@@ -159,7 +159,10 @@ did not fit in its budget (90 positions). On the settled cards:
 - **Answers and costs:** for each asked position, the measure exports the answer it chose (4,548
   positions, 122 KB of JSON, 18 KB gzipped) and the cost (highest level and hard positions after
   it) of every candidate answer (209 KB, 24 KB gzipped). The chosen answer is always one of the
-  cheapest.
+  cheapest. `learnability.py` writes the costs of the 427 positions where the candidates do not
+  all cost the same to `data/answer-costs.json` (20 KB): after a correct answer that costs more
+  than another, the trainer rings the cheaper cells and says what each leaves to memorise. A
+  position the measure did not ask, or a card it did not settle, gets no remark.
 
 **Knowledge order.** On 2026-12-10, with the stored-proof library as knowledge, H dropped from 582
 to 551: IV2d, IV2i, V2a, V2l and V2m became derivable.

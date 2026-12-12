@@ -95,6 +95,15 @@ with open('notes/quality-campaign/learnability-cards.txt', 'w') as f:
         hierarchy += f" effort={effort(c, depth, answers)}"
         f.write(f"{c['cat'][:10]} {c['id']:42} n={c['intr']:3} | or {columns(c['or'])}| and {columns(c['and'])}| proof page depth={depth} answers={answers} | hierarchy {hierarchy}\n")
 
+# For the trainer: the cost of each candidate answer (cell, highest hard level after it, hard positions
+# after it), at the positions where the candidates do not all cost the same.
+costs = collections.defaultdict(dict)
+for r in rows:
+    differ = {k: c for k, c in r['hierarchy'].get('costs', {}).items() if len({(l, n) for _, l, n in c}) > 1}
+    if differ: costs[r['id']][r['arrival']] = differ
+with open('data/answer-costs.json', 'w') as f:
+    json.dump(costs, f, separators=(',', ':'))
+
 C = list(cards.values())
 TIERS = ['0', '1', '2', '3', '3?']
 tiers = lambda cs, m: ' / '.join(str(sum(c[m]['tier'] == t for c in cs)) for t in TIERS)

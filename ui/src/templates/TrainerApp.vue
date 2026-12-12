@@ -535,6 +535,13 @@ const redMove = async (i: number) => {
     }
     const gaveUp = remark !== '';
     if (gaveUp) wasteful++;
+    const cheaper = gaveUp ? null : await call('cheaper', before, i);
+    if (cheaper && !cheaper.cells.some(c => outside.value.has(c))) {
+        const memorise = ([level, hard]: number[]) => !hard ? 'nothing to memorise'
+            : `${hard} answer${hard > 1 ? 's' : ''} to memorise${level > 1 ? `, up to ${level} in a row` : ''}`;
+        remark = `This works, but ${cheaper.cells.length > 1 ? 'the cells ringed in green are' : 'the cell ringed in green is'} simpler here: after it, ${memorise(cheaper.best)}; after yours, ${memorise(cheaper.yours)}. `;
+        rings.value = new Map(cheaper.cells.map(c => [c, RIGHT]));
+    }
     if (beaten) remark += CHECKED;
     const known = await call('knownStatus', after);
     const { chain, fork, split } = known;
