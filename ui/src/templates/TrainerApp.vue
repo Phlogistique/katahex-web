@@ -50,7 +50,7 @@ const fluency = useLocalStorage<Record<string, Fluency>>('hex-templates-fluency'
 const setFluency = async (next: Record<string, Fluency>) => {
     fluency.value = next;
     const t = task.value!;
-    const asked: number[] = await call('setFluent', fluentNow(next));
+    const asked: number[] = await call('setFluent', fluentNow(next, introduced.value));
     queue.value = queue.value.filter(q => q.card.id !== t.card.id || q.kind !== 'defend' || q.arrival !== t.arrival || asked.includes(q.intrusion!));
 };
 const introduced = useLocalStorage('hex-templates-introduced', new Set<string>());
@@ -99,7 +99,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
         for (const arrival of escape ? escapeOf(card)!.drills : card.claims.keys()) {
-            await call('open', card.id, knownIds(), arrival, fluentNow(fluency.value));
+            await call('open', card.id, knownIds(), arrival, fluentNow(fluency.value, introduced.value));
             const s = defenceSetupOf(card, arrival);
             const side = escape || arrival ? `${arrival}/` : '';
             defend.push((await call('intrusions')).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
@@ -394,7 +394,7 @@ const start = async (t: Task) => {
     if (t.kind === 'defend' || t.kind === 'solve') {
         // The instruction shows at once; the board takes no answer until the solver has the card.
         busy.value = true;
-        await call('open', t.card.id, knownIds(), t.arrival ?? 0, fluentNow(fluency.value));
+        await call('open', t.card.id, knownIds(), t.arrival ?? 0, fluentNow(fluency.value, introduced.value));
         lemmas.value = await call('lemmas');
         busy.value = false;
     }

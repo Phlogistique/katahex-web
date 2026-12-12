@@ -98,6 +98,12 @@ a new bridge, and so on. Links of the chain already on the board never count. Th
 at once: to the line being played, and to the card's first intrusions still waiting, which are
 dropped when Blue no longer plays them.
 
+"direct" is fluent for good, with no review, once the bridge card is learned. The owner, on the
+2nd-to-4th row switchback template (2): "it spent its time making me learn 12 bridge intrusions
+where you just had to answer in the bridge". Before that rule, a card whose first intrusions were
+listed while "direct" was not fluent, or was due for review, drilled every cell of its carrier
+(14 on that card, against 1 once "direct" is fluent).
+
 A fluent pattern is reviewed by spaced repetition, like an item: while it is due, it counts as not
 fluent, so Blue plays the moves whose answer needs it, and the next answer that practises it
 reviews it, graded by its time. A failure ("Show me" included) takes fluency away from every pattern

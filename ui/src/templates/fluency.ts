@@ -17,9 +17,15 @@ export interface Fluency {
 export const FLUENT_AFTER = 10;
 /** Where the count starts again when the player misses a pattern. */
 const AFTER_MISS = 5;
-/** The patterns fluent and not due for review: Blue does not play where Red's answer adds only these. */
-export const fluentNow = (fluency: Record<string, Fluency>, now = Date.now()) =>
-    Object.keys(fluency).filter(id => fluency[id].item && fluency[id].item!.due > now);
+/**
+ * The patterns fluent and not due for review: Blue does not play where Red's answer adds only these.
+ * "direct" is fluent for good once the bridge card is learned: answering an intrusion into a bridge
+ * is what that card drills.
+ */
+export const fluentNow = (fluency: Record<string, Fluency>, learned: Set<string>, now = Date.now()) => [
+    ...learned.has('bridge') ? ['direct'] : [],
+    ...Object.keys(fluency).filter(id => fluency[id].item && fluency[id].item!.due > now && !(id === 'direct' && learned.has('bridge'))),
+];
 
 /** An answer practised `id`: one more, or, if it is fluent, a review graded `grade`. */
 export const practise = (fluency: Record<string, Fluency>, id: string, grade: Grade): Record<string, Fluency> => {
