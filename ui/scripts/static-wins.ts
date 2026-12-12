@@ -13,16 +13,17 @@
  * The static rules are in src/templates/staticWin.ts. For each game whose final position is won
  * this way by the winner (or, after a loss on time, by the loser), the script goes back over the
  * positions after the winner's moves, and the final one, to the first of the last run of positions
- * won this way. There the proof is the winner's chain, or threats the loser cannot all stop. It
- * counts the links of the proof there, the ladder L_k of each ladder link, and the ladder creation
- * template it starts from, if any.
+ * won this way. There the proof is the winner's chain, or threats the loser cannot all stop: the
+ * one that needs the earliest cards (see `staticProof`). It counts the links of the proof there,
+ * the ladder L_k of each ladder link, and the ladder creation template it starts from, if any:
+ * `templates` in the proof as found, `recognized` in the proof with the templates its links make.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'fs';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
 import { gunzipSync } from 'zlib';
 import { movesToHexworldString } from '../src/shared/app/hexworld.js';
 import { ladderOf } from '../src/templates/engine.js';
-import { staticProof } from '../src/templates/staticWin.js';
+import { type ProofLink, staticProof } from '../src/templates/staticWin.js';
 
 interface Game {
     id: string;
@@ -44,26 +45,29 @@ interface Line {
     hexplorer?: string;
     /** The patterns of the proof's links. */
     patterns?: string[];
+    /** The same once links that make a template are replaced by it. */
+    recognized?: string[];
 }
 
 /** For one player: from the end back over the positions after their moves, the first of the last run won statically, and its proof. */
 const firstWin = (game: Game, player: 'red' | 'blue'): Line | null => {
     const moves = game.moves.split(' ');
-    const at = staticProof(game.boardsize, moves, player);
+    const { wins, proof } = staticProof(game.boardsize, moves, player);
     let k = moves.length + 1;
     // Move j is Red's if j is even: the player is to move after j moves if j is even for Red.
     for (let j = moves.length; j >= 0; j--) {
         if (j < moves.length && j % 2 === (player === 'blue' ? 1 : 0)) continue;
-        if (!at(j)) break;
+        if (!wins(j)) break;
         k = j;
     }
     if (k > moves.length) return null;
-    const links = at(k)!;
+    const { needed, recognized } = proof(k)!;
+    const patterns = (links: ProofLink[]) => [...new Set(links.flatMap(link => [link.pattern, link.creation ?? [], link.parts ?? []].flat()))];
     const hash = (part: string[]) => movesToHexworldString(part as Parameters<typeof movesToHexworldString>[0]);
     return {
         id: game.id, outcome: game.outcome, before: moves.length - k, player,
         hexplorer: `${game.boardsize}c1,${hash(moves.slice(0, k))}${k < moves.length ? `,${hash(moves.slice(k))}` : ''}`,
-        patterns: [...new Set(links.flatMap(link => link.creation ? [link.pattern, link.creation] : [link.pattern]))],
+        patterns: patterns(needed), recognized: patterns(recognized),
     };
 };
 
@@ -90,6 +94,10 @@ if (isMainThread) {
         const byOutcome: Record<string, { games: number; won: number }> = {};
         const before: Record<number, number> = {};
         const templates: Record<string, number> = {};
+        const recognized: Record<string, number> = {};
+        const count = (into: Record<string, number>, patterns: string[]) => {
+            for (const id of new Set(patterns.flatMap(pattern => [pattern, ladderOf(pattern) ?? []].flat()))) into[id] = (into[id] ?? 0) + 1;
+        };
         let won = 0;
         for (const game of games) {
             const line = lines.get(game.id)!;
@@ -99,11 +107,14 @@ if (isMainThread) {
             won++;
             counts.won++;
             before[line.before] = (before[line.before] ?? 0) + 1;
-            for (const id of new Set(line.patterns!.flatMap(pattern => [pattern, ladderOf(pattern) ?? []].flat()))) templates[id] = (templates[id] ?? 0) + 1;
+            count(templates, line.patterns!);
+            count(recognized, line.recognized!);
         }
-        const sorted = Object.fromEntries(Object.entries(templates).sort((a, b) => b[1] - a[1]));
-        writeFileSync(`${out}.json`,
-            `${JSON.stringify({ source: source.split('/').pop(), games: games.length, won, byOutcome, movesBeforeEnd: before, templates: sorted }, null, 1)}\n`);
+        const sorted = (counts: Record<string, number>) => Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1]));
+        writeFileSync(`${out}.json`, `${JSON.stringify({
+            source: source.split('/').pop(), games: games.length, won, byOutcome, movesBeforeEnd: before,
+            templates: sorted(templates), recognized: sorted(recognized),
+        }, null, 1)}\n`);
         process.exit(0);
     };
     const todo = games.filter(game => !lines.has(game.id));

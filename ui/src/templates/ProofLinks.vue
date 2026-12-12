@@ -10,7 +10,8 @@ import { COLOURS } from './proofLegend.js';
 
 defineProps<{
     player: string;
-    chain?: { pattern: string }[];
+    /** `parts`: the templates an OR link's threats or a pivot's stone B join through. */
+    chain?: { pattern: string; parts?: string[] }[];
     threats: { patterns: string[] }[];
     /** The board of the threat k. */
     board: { hexes: Hex[]; edge: boolean; sides?: { side: Side; hexes: Hex[] }[]; look: (k: number) => (h: Hex) => CellLook };
@@ -27,7 +28,8 @@ defineProps<{
         <ul class="legend">
             <li v-for="(link, k) in chain" :key="k">
                 <span class="swatch" :style="{ background: COLOURS[k % COLOURS.length] }" />
-                <PatternName :pattern="link.pattern" :strong="strong?.(link.pattern)" />
+                <span><PatternName :pattern="link.pattern" :strong="strong?.(link.pattern)" /><template v-if="link.parts">, through
+                    <template v-for="(part, j) in link.parts" :key="j">{{ j ? ', ' : '' }}<PatternName :pattern="part" :strong="strong?.(part)" /></template></template></span>
             </li>
         </ul>
     </template>

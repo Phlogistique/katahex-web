@@ -2,11 +2,12 @@
 /*
  * The list of templates: each pattern's diagram, how often it is needed and attacked in PlayHex
  * games (data/occurrence*.json, scripts/occurrence.ts), how often the first static proof of a won
- * game uses it (data/static-wins*.json, scripts/static-wins.ts), and a link to its proof.
+ * game needs it, or shows it once links that make a template are replaced by it
+ * (data/static-wins*.json, scripts/static-wins.ts), and a link to its proof.
  */
 import { computed } from 'vue';
 import HexBoard, { diagramLook } from './HexBoard.vue';
-import { CATEGORY_ORDER, problemById } from './cards.js';
+import { type Card, CATEGORY_ORDER, problemById } from './cards.js';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
 import allWins from './data/static-wins.json';
@@ -17,7 +18,7 @@ import { useQueryParam } from './queryParam.js';
 import { positionFromHexboard } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
-interface Wins { games: number; templates: Record<string, number> }
+interface Wins { games: number; templates: Record<string, number>; recognized: Record<string, number> }
 
 const POPULATIONS: Record<string, { label: string; occurrence: Occurrence; wins: Wins }> = {
     all: { label: 'All games', occurrence: allGames, wins: allWins },
@@ -27,6 +28,7 @@ const COLUMNS = {
     needed: 'Needed for a threat',
     attacked: 'Attacked',
     wins: 'Needed for victory',
+    recognized: 'Recognized in wins',
 } as const;
 type Column = keyof typeof COLUMNS;
 
@@ -39,6 +41,10 @@ const category = useQueryParam('category', '');
 const rate = (count: number | undefined, total: number | undefined) => count === undefined || !total ? undefined : count / total;
 const percent = (x: number | undefined) => x === undefined ? '–' : x > 0 && x < 0.0001 ? '<0.01%' : `${(100 * x).toFixed(x < 0.01 ? 2 : 1)}%`;
 
+/** Only patterns the solver uses as links can be in a proof, and the ladders L_k that ladder links use. */
+const winRate = (card: Card, counts: Record<string, number>, games: number) =>
+    lemmaOf(card) ? rate(counts[card.id] ?? 0, games) : card.category === 'Ladders' ? rate(counts[card.id], games) : undefined;
+
 const rows = computed(() => {
     const { occurrence, wins } = POPULATIONS[population.value];
     const list = [...problemById.values()]
@@ -50,10 +56,8 @@ const rows = computed(() => {
                 card,
                 needed: rate(counts?.needed, occurrence.games),
                 attacked: rate(counts?.attacked, occurrence.games),
-                // Only patterns the solver uses as links can be in a proof, and the ladders L_k that
-                // ladder links use: a file written before static-wins.ts counted them lacks them.
-                wins: lemmaOf(card) ? rate(wins.templates[card.id] ?? 0, wins.games)
-                    : card.category === 'Ladders' ? rate(wins.templates[card.id], wins.games) : undefined,
+                wins: winRate(card, wins.templates, wins.games),
+                recognized: winRate(card, wins.recognized, wins.games),
             };
         });
     const key = sort.value;
@@ -80,8 +84,10 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
             <b>Needed for a threat</b>: games where, at some moment, the pattern is on the board and no simpler
             template connects the same stones. <b>Attacked</b>: games where the opponent played inside it while it was
             needed. <b>Needed for victory</b>: games that end in a win the solver proves without searching, and whose
-            first such proof uses the pattern (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of
-            {{ humanWins.games.toLocaleString('en') }} games between two humans).
+            first such proof needs the pattern: of the proofs there, the one that needs the earliest cards in the
+            trainer's order (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of
+            {{ humanWins.games.toLocaleString('en') }} games between two humans). <b>Recognized in wins</b>: the same proof, with the links that make up a
+            template where it splits into them replaced by that template.
         </p>
         <p class="controls">
             <label>Games
@@ -118,7 +124,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
                         <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
                         <span class="status">{{ row.card.category }}</span>
                         <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`">proof</a>
-                        <a v-if="POPULATIONS.humans.wins.templates[row.card.id]" class="status" :href="`#game/${row.card.id}`">a human game it wins</a>
+                        <a v-if="POPULATIONS.humans.wins.recognized[row.card.id]" class="status" :href="`#game/${row.card.id}`">a human game it wins</a>
                     </td>
                     <td v-for="(_, id) in COLUMNS" :key="id" class="rate" :class="{ sorted: sort === id }">{{ percent(row[id]) }}</td>
                 </tr>

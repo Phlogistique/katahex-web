@@ -287,15 +287,17 @@ interface Link {
     threats?: number[][];
     /** A ladder link's creation template, if the ladder starts from one. */
     creation?: string;
+    /** The templates an OR link's threats or a pivot's stone B join through. */
+    parts?: string[];
 }
 
 export interface Chain {
     carrier: number[];
-    links: { pattern: string; carrier: number[]; threats?: number[][]; creation?: string }[];
+    links: { pattern: string; carrier: number[]; groups: number[]; threats?: number[][]; creation?: string; parts?: string[] }[];
 }
 
 /** The link `ladder`: the empty cells Red's ladder still needs. */
-const ladderLinks = (open: number[]) => open.length ? [{ pattern: 'ladder', carrier: open }] : [];
+const ladderLinks = (open: number[]) => open.length ? [{ pattern: 'ladder', carrier: open, groups: [] }] : [];
 
 /**
  * Links between any two groups that share two empty cells, in the order their pairs first share
@@ -435,6 +437,7 @@ const placeLibrary = (region: Region, patterns: Pattern[]) => {
     });
     return {
         instances,
+        templates: new Set(instances.map(instance => instance.pattern)),
         pivots: placed.filter(i => i.kind === 'pivot'),
         escapes: placed.filter(i => i.kind === 'escape'),
         creations,
@@ -496,6 +499,24 @@ export class Solver {
     lemmas: Pattern[] = [];
     private lemmasPlaced: Pattern[] = [];
     private lemmaInstances: Instance[] = [];
+
+    /**
+     * If set, the patterns the chain finder may use, a ladder link's creation template included,
+     * and an order it tries them in.
+     */
+    private allowed?: (pattern: string) => boolean;
+    private order?: (pattern: string) => number;
+
+    restrict(allowed?: (pattern: string) => boolean, order?: (pattern: string) => number) {
+        this.allowed = allowed;
+        this.order = order;
+        this.chains.clear();
+        this.moveLinks.key = '';
+    }
+
+    allows(pattern: string) {
+        return !this.allowed || this.allowed(pattern);
+    }
 
     private placeLemmas() {
         if (this.lemmasPlaced.length === this.lemmas.length && this.lemmas.every((p, i) => p === this.lemmasPlaced[i])) return;
@@ -584,6 +605,14 @@ export class Solver {
     }
 
     private links(state: Uint8Array, group: Int32Array): Link[] {
+        const links = this.allLinks(state, group);
+        if (!this.allowed) return links;
+        const usable = links.filter(link => this.allows(link.pattern) && (!link.creation || this.allows(link.creation)));
+        const order = this.order;
+        return order ? usable.sort((a, b) => order(a.pattern) - order(b.pattern)) : usable;
+    }
+
+    private allLinks(state: Uint8Array, group: Int32Array): Link[] {
         const n = this.region.size;
         const result: Link[] = [];
         const { words, masks } = this.library;
@@ -632,24 +661,26 @@ export class Solver {
     private orLinks(state: Uint8Array, group: Int32Array, red: Int32Array, blue: Int32Array): Link[] {
         const n = this.region.size;
         const threats = new Map<string, number[][]>();
-        const threat = (a: number, b: number, cells: number[]) => {
+        const partsOf = new Map<number[], (string | undefined)[]>();
+        const threat = (a: number, b: number, cells: number[], parts: (string | undefined)[]) => {
             if (a === b) return;
             const key = a < b ? `${a},${b}` : `${b},${a}`;
             threats.set(key, [...threats.get(key) ?? [], cells]);
+            partsOf.set(cells, parts);
         };
         for (let m = 0; m < n; m++) {
             if (state[m] !== EMPTY) continue;
-            const attached: { groups: number[]; carrier: number[] }[] = [];
+            const attached: { groups: number[]; carrier: number[]; pattern?: string }[] = [];
             for (const one of this.attachments(m, state, group, red, blue)) {
                 if (!one.helper) attached.push(one);
                 // A stone on m as a helper joins the template's stones to each other.
-                else for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier]);
+                else for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier], [one.pattern]);
             }
             attached.forEach((one, i) => {
-                for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier]);
+                for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier], [one.pattern]);
                 for (const other of attached.slice(i + 1)) {
                     if (one.carrier.some(c => other.carrier.includes(c))) continue;
-                    for (const a of one.groups) for (const b of other.groups) threat(a, b, [m, ...one.carrier, ...other.carrier]);
+                    for (const a of one.groups) for (const b of other.groups) threat(a, b, [m, ...one.carrier, ...other.carrier], [one.pattern, other.pattern]);
                 }
             });
         }
@@ -669,7 +700,8 @@ export class Solver {
                     if (!common.length) break;
                 }
                 if (!common.length) {
-                    result.push({ groups: key.split(',').map(Number), carrier: [...new Set(chosen.flat())], pattern: 'or', threats: chosen });
+                    const parts = [...new Set(chosen.flatMap(cells => partsOf.get(cells)!).filter(part => part !== undefined))];
+                    result.push({ groups: key.split(',').map(Number), carrier: [...new Set(chosen.flat())], pattern: 'or', threats: chosen, parts });
                     break;
                 }
             }
@@ -688,18 +720,18 @@ export class Solver {
         const touching = new Set<number>();
         for (const j of this.region.nbrs[m]) if (state[j] === RED) touching.add(group[j]);
         if (this.region.onEdge[m]) touching.add(n);
-        const result = [{ groups: [...touching], carrier: [] as number[], helper: false }];
+        const result: { groups: number[]; carrier: number[]; helper: boolean; pattern?: string }[] = [{ groups: [...touching], carrier: [], helper: false }];
         for (const { other, ks } of this.library.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
             let lacking = 0;
             for (let w = 0, o = 2 * words * k; w < words; w++) {
                 const missing = masks[o + w] & ~red[w];
                 lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w];
             }
-            if (lacking) continue;
             const instance = this.library.instances[k];
+            if (lacking || this.allowed?.(instance.pattern) === false) continue;
             const groups = new Set(instance.red.filter(i => i !== m).map(i => group[i]));
             if (instance.edge) groups.add(this.side(instance, group));
-            result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), helper: !instance.red.includes(m) });
+            result.push({ groups: [...groups], carrier: instance.carrier.filter(i => state[i] === EMPTY), helper: !instance.red.includes(m), pattern: instance.pattern });
         }
         return result;
     }
@@ -725,7 +757,7 @@ export class Solver {
             const inside = new Set(carrier);
             const join = this.attachments(b, state, group, red, blue)
                 .find(one => !one.helper && one.groups.includes(a) && !one.carrier.some(i => inside.has(i)));
-            if (join) result.push({ groups: [a, side], carrier: [...carrier, ...join.carrier], pattern: pivot.pattern });
+            if (join) result.push({ groups: [a, side], carrier: [...carrier, ...join.carrier], pattern: pivot.pattern, ...join.pattern ? { parts: [join.pattern] } : {} });
         }
         return result;
     }
@@ -800,6 +832,37 @@ export class Solver {
         return result;
     }
 
+    /**
+     * The chain's links in `state`, each set of them that joins exactly a template's stones through
+     * exactly its carrier, all of it empty, replaced by that template, until no such set is left:
+     * two links or more, or one that is not a template (an OR link, a pivot...). Larger templates
+     * first.
+     */
+    recompose(state: Uint8Array, links: Chain['links']): Chain['links'] {
+        const group = redGroups(this.region, state);
+        const placed = [...state.keys()].filter(i => state[i] === RED)
+            .flatMap(i => this.library.byStone[i].map(k => this.library.instances[k]))
+            .filter(({ red, helpers, carrier }) => carrier.length > 1 && [...red, ...helpers].every(i => state[i] === RED) && carrier.every(i => state[i] === EMPTY))
+            .sort((a, b) => b.carrier.length - a.carrier.length);
+        let result = links;
+        for (let changed = true; changed;) {
+            changed = false;
+            for (const instance of placed) {
+                const cells = new Set(instance.carrier);
+                const inside = result.filter(link => link.groups.length && link.carrier.length && link.carrier.every(i => cells.has(i)));
+                if (!inside.length || inside.length === 1 && this.library.templates.has(inside[0].pattern) || inside.reduce((sum, link) => sum + link.carrier.length, 0) !== cells.size) continue;
+                const groups = new Set(instance.red.map(i => group[i]));
+                if (instance.edge) groups.add(this.side(instance, group));
+                const joined = new Set(inside.flatMap(link => link.groups));
+                if (joined.size !== groups.size || [...joined].some(g => !groups.has(g))) continue;
+                const link = { pattern: instance.pattern, carrier: instance.carrier, groups: [...groups] };
+                result = result.flatMap(other => other === inside[0] ? [link] : inside.includes(other) ? [] : [other]);
+                changed = true;
+            }
+        }
+        return result;
+    }
+
     /** For `threat`: the links of the last position asked about, and of a stone on each of its cells. */
     private moveLinks = { key: '', before: [] as Link[], after: new Map<number, { group: Int32Array; old: Link[]; added: Link[] }>() };
 
@@ -852,7 +915,7 @@ export class Solver {
     private chainOf(found: ReturnType<Solver['chainPath']>): Chain | null {
         return found && {
             carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
-            links: [...found.path.map(({ pattern, carrier, threats, creation }) => ({ pattern, carrier, threats, creation })), ...ladderLinks(found.open)],
+            links: [...found.path.map(({ pattern, carrier, groups, threats, creation, parts }) => ({ pattern, carrier, groups, threats, creation, parts })), ...ladderLinks(found.open)],
         };
     }
 

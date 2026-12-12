@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /*
- * A human game whose static proof (staticWin.ts, at the position scripts/static-wins.ts picks)
- * uses the pattern, at that position, shown as the template proofs show a position: the links of
+ * A human game whose static proof (staticWin.ts, at the position scripts/static-wins.ts picks),
+ * with the links that make up a template replaced by it, uses the pattern, at that position, shown as the template proofs show a position: the links of
  * the winner's chain each shaded in a colour, or each of the winner's threats on its own board,
  * with + on its move. The game is the hash's (#game/<pattern>/<game id>), or a random one, then
  * written into the hash.
@@ -17,7 +17,7 @@ import { cellName, type ProofLink, replay, staticProof } from './staticWin.js';
 
 const props = defineProps<{ pattern: string; game?: string }>();
 
-interface Line { id: string; hexplorer?: string; player?: 'red' | 'blue'; patterns?: string[] }
+interface Line { id: string; hexplorer?: string; player?: 'red' | 'blue'; recognized?: string[] }
 
 const name = nameOf(props.pattern);
 const uses = (pattern: string) => pattern === props.pattern || ladderOf(pattern) === props.pattern;
@@ -38,19 +38,19 @@ const show = (id?: string, push = false) => {
     const filled = [...owner.keys()].filter(c => owner[c]).sort((a, b) => time[a] - time[b]);
     const stones = new Map(filled.map(c => [cellName(c % n + 1, Math.floor(c / n) + 1), owner[c] === 1 ? 'red' : 'blue'] as const));
     const last = [...stones.keys()].at(-1);
-    const links = staticProof(n, moves, line.player!)(k)!;
+    const links = staticProof(n, moves, line.player!).proof(k)!.recognized;
     const threats = new Map<string, ProofLink[]>();
     for (const link of links) if (link.move) threats.set(link.move, [...threats.get(link.move) ?? [], link]);
     shown.value = {
         line, n, k, swapped: moves[1] === 'swap-pieces' && k > 1, last, stones,
         chain: threats.size ? undefined : links,
-        threats: [...threats].map(([move, links]) => ({ move, area: links.flatMap(link => link.carrier), patterns: links.map(link => link.pattern) })),
+        threats: [...threats].map(([move, links]) => ({ move, area: links.flatMap(link => link.carrier), patterns: links.flatMap(link => [link.pattern, ...link.parts ?? []]) })),
     };
 };
 fetch(new URL('./data/static-wins-humans-games.jsonl', import.meta.url))
     .then(response => response.text())
     .then(text => {
-        using = text.split('\n').filter(Boolean).map(t => JSON.parse(t) as Line).filter(l => l.patterns?.some(uses));
+        using = text.split('\n').filter(Boolean).map(t => JSON.parse(t) as Line).filter(l => l.recognized?.some(uses));
         show(props.game);
     });
 // Back and forward between games of the pattern.
