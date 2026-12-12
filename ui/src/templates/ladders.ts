@@ -23,7 +23,7 @@
 import type { Card } from './cards.js';
 import { add, type Hex, hexKey } from './geometry.js';
 import { BLUE, EDGE, EMPTY, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
-import { hexOf, positionFromHexboard } from './template.js';
+import { hexOf, type Position, positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
 
@@ -45,7 +45,12 @@ export const escapeOf = (card: Card): Escape | null => {
     const [claim] = card.claims;
     if (!claim || !('escape' in claim)) return null;
     const position = positionFromHexboard(card.hexboard);
-    const plus = claim.escape.map(name => hexOf(position, name));
+    const named = (names: string[]) => names.map(name => hexOf(position, name));
+    return escapeIn(card.id, position, named(claim.escape), named(claim.grounded ?? []), claim.shift ?? 0);
+};
+
+/** The escape of a diagram, given its + cells, its stones marked ↓ and its shift: see `escapeOf`. */
+export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: Hex[], shift: number): Escape | null => {
     const row = plus.length;
     if (!ROWS.includes(row) || plus.some(h => h.c + h.r !== plus[0].c + plus[0].r || h.r > row)) return null;
     const step = { c: -1, r: 0 }, down = { c: 1, r: -1 };
@@ -61,14 +66,12 @@ export const escapeOf = (card: Card): Escape | null => {
         ...L_K[k].flatMap((n, b) => rows(n).map(r => cell(m + b, r))),
     ];
     const arrival = (k: number, m: number) => ({ red: cell(m, k), empty: needs(m, k) });
-    const shift = claim.shift ?? 0;
     const ladders = row === 2 ? [0] : row === 3 ? [0, 1] : rows(row === 4 ? 7 : shift + 3).map(m => m - 1);
     const positions = ladders.map(m => arrival(row, m));
     if (row === 5) positions.push(arrival(4, shift), arrival(4, shift + 1), arrival(3, shift), arrival(2, shift));
     const window = [...new Map(positions.flatMap(p => [p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
     // A stone marked ↓ touches the edge outside the diagram: through red cells, for the proof.
     const outside = new Set([...position.hexes, ...window].map(hexKey));
-    const grounded = (claim.grounded ?? []).map(name => hexOf(position, name));
     const paths = grounded.map(h => pathDown(h, outside, stone.c + stone.r));
     // The pattern is open on the left: nothing of the diagram lies left of the + column.
     const diagram = new Set(position.hexes.map(hexKey));
@@ -96,7 +99,7 @@ export const escapeOf = (card: Card): Escape | null => {
         own: position.region.filter(h => h.c + h.r !== stone.c + stone.r).map(at),
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),
         pattern: {
-            id: card.id,
+            id,
             kind: 'escape',
             red: [stone],
             helpers: position.red,

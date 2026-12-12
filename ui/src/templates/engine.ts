@@ -7,8 +7,8 @@ import { type Card, CARDS, cardById, problemById, PROVEN_OFFLINE } from './cards
 import creations from './data/creations.json';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, mirror, placements } from './geometry.js';
 import { BLUE, type Chain, clear, type Colour, EDGE, EMPTY, emptyCells, type Goal, middleStones, type Pattern, type Proof, RED, redGroups, Region, Solver, withStone } from './solver.js';
-import { escapeOf } from './ladders.js';
-import { goalOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
+import { escapeIn, escapeOf } from './ladders.js';
+import { goalOf, hexOf, patternOf, type Position, positionFromHexboard, positionOf, problemOf, regionOf } from './template.js';
 
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
@@ -674,6 +674,19 @@ export const otherEscape = (card: Card, stones: Hex[], carrier: Hex[]) => {
             && position.region.every(h => red.has(at(h)) || drawn.has(at(h)) || position.labels.has(hexKey(h)));
     });
     return found === card ? undefined : found;
+};
+
+/** Whether a ladder coming in by the + cells `plus` escapes through the drawn cells, with the escape card's stones; undefined if the solver cannot tell. */
+export const drawnEscapeWins = (card: Card, carrier: Hex[], plus: Hex[]): boolean | undefined => {
+    const [claim] = card.claims;
+    if (!('escape' in claim)) return false;
+    const diagram = positionOf(card);
+    const cells = [...carrier, ...diagram.red, ...diagram.blue];
+    const grounded = (claim.grounded ?? []).map(name => hexOf(diagram, name));
+    const escape = escapeIn(card.id, { ...diagram, hexes: cells, region: cells }, plus, grounded, claim.shift ?? 0);
+    if (!escape) return false;
+    const results = escape.arrivals.map(({ start, goal }) => new Solver(escape.region, goal, allPatterns()).tryRedWins(start, BLUE, 10 * BUDGET));
+    return results.includes(false) ? false : results.includes(undefined) ? undefined : true;
 };
 
 /**

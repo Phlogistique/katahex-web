@@ -843,6 +843,15 @@ const checkDrawing = async () => {
         message.value = `That is ${escape.name}, a valid escape too, but not ${t.card.name}. Try again.`;
         return;
     }
+    if (t.kind === 'carrier' && ladderRow) {
+        const plus = carrier.filter(h => h.r <= ladderRow && h.c + h.r === entryDiagonal.value);
+        const own = position.region.find(h => position.labels.get(hexKey(h)) === '+')!;
+        const later = entryDiagonal.value - own.c - own.r;
+        if (later > 0 && plus.length === ladderRow && await call('drawnEscapeWins', t.card.id, carrier, plus)) {
+            message.value = `That is a valid escape too, but in ${t.card.name} the ladder comes in ${later} column${later > 1 ? 's' : ''} further left. Try again.`;
+            return;
+        }
+    }
     if (t.kind !== 'draw' && t.card.kind !== 'template') return checkCarrier(took);
     if (drawingMatches(t.card, stones, carrier, true, marks)) {
         message.value = 'Correct.';

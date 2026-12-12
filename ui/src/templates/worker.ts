@@ -5,7 +5,7 @@
 
 import { cardById } from './cards.js';
 import answerCosts from './data/answer-costs.json';
-import { CardEngine, drawingWins, type LemmaBook, type Sides } from './engine.js';
+import { CardEngine, drawingWins, drawnEscapeWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
 import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
 
@@ -125,6 +125,7 @@ const methods = {
     blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(masked(state), mustplay),
     intrusions: () => current!.intrusions(),
     drawingWins: (cardId: string, stones: Hex[], carrier: Hex[], marks: Sides) => drawingWins(cardById.get(cardId)!, stones, carrier, marks),
+    drawnEscapeWins: (cardId: string, carrier: Hex[], plus: Hex[]) => drawnEscapeWins(cardById.get(cardId)!, carrier, plus),
     holdsSome: (after: Uint8Array) => current!.holdsSome(masked(after)),
     inferior: (before: Uint8Array, move: number) => current!.inferior(masked(before), move),
     completed: (before: Uint8Array, move: number) => current!.completed(masked(before), move),
