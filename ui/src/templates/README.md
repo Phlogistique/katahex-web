@@ -144,12 +144,12 @@ All under `ui/src/templates/` unless noted.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   introductions, every exercise, the defence loop.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
-  sortable by how often each is needed or attacked in real games, and by how often it is part of
-  the first static proof of a won game (see "Templates in real games"). Cells patterns show no
+  sortable by how often each is needed or attacked in real games, and by how often the first
+  static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
   rates: they connect nothing.
 - **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
-  proof (`catalogue.html#game/<id>`). **`staticWin.ts`** finds those proofs, and replays PlayHex
-  games.
+  proof, recomposed (`catalogue.html#game/<id>`). **`staticWin.ts`** finds and chooses those
+  proofs, and replays PlayHex games.
 - **`ProofApp.vue`** is the proof page (see "Proof page"); `catalogue.ts` mounts it for
   `catalogue.html#proof/<id>`. **`explained.ts`** loads its data. `page.css` holds the styles the
   three pages share.
@@ -875,11 +875,17 @@ proofs.
 
   `--humans` keeps only games between two humans and writes `data/occurrence-humans.json` (about a
   minute).
-- **Static wins** (about 1.5 hours for 20,000 games, 4 worker threads). Writes
-  `data/static-wins.json`, see "Static wins". `--sample=N` checks every k-th game, N in all;
-  `--humans` as above (about 75 minutes for 15,000 games).
+- **Static wins** (about an hour for 20,000 games, 4 worker threads). Writes
+  `data/static-wins.json`, see "Static wins". `--sample=N` checks every k-th game, N in all.
+  `--humans` as above: the game page reads every human game from
+  `data/static-wins-humans-games.jsonl`, so run it on all of them first, then with
+  `--sample=15000` for the counts. The file lacks 662 games on boards of 19x19 to 53x53, out of
+  the sample: they take minutes each, the other 34,322 games took 6.5 hours. A run resumes from
+  its `-games.jsonl`: delete it after a change to the proofs.
 
       npm run script static-wins -- playhex-games-2026-11-15.json.gz --sample=20000
+      npm run script static-wins -- playhex-games-2026-11-15.json.gz --humans
+      npm run script static-wins -- playhex-games-2026-11-15.json.gz --humans --sample=15000
 
 ## Templates in real games
 
@@ -928,19 +934,46 @@ ladder link also counts as a use of Selinger's ladder L_k of its row.
 The edge templates are also used inland, against a wall of the winner's stones, and the edge
 pivots and ladders against the top edge too.
 
+A position has many static proofs; the script takes the one that needs the least (`staticProof`
+in `staticWin.ts`). The cards each proof uses, in the trainer's order (`CARDS`) from the latest,
+are compared, the earliest wins, and then the fewest links. Patterns without a card come after
+every card. The OR rule needs nothing but the templates its threats go through, and two common
+empty neighbours come just after edge template II. The search first finds the latest card the
+proof must use (a binary search on the order, the chain finder limited to the cards up to there by
+`Solver.restrict`), then drops each card it uses, latest first, while a proof without it needs
+less. If the winner has a chain, the proof stays a chain: threats would take a chain search on
+every empty cell, too slow on 19x19.
+
+That proof gives **"Needed for victory"**. A template that splits into earlier ones is then
+needed only where the proof cannot use its parts. The proof is then recomposed
+(`Solver.recompose`): links that join exactly a template's stones through exactly its carrier,
+all of it empty, become that template, until nothing changes. A single link becomes one only if
+it is not a template itself (an OR link, two common neighbours, a pivot). This gives
+**"Recognized in wins"**, what a player sees, and the game page shows this form.
+
 On 20,000 of the 566,016 games (every 28th), 85% end in a static win: all but 3 of the 12,946
-games won by a path, 60% of the 5,386 resignations and 46% of the 1,668 games lost on time (the
-script also tries the player who ran out of time). The first static win comes a median of 9
+games won by a path, 62% of the 5,386 resignations and 46% of the 1,668 games lost on time (the
+script also tries the player who ran out of time). The first static win comes a median of 8
 moves before the end, almost always just after the winner's move; 4% come 20 moves or more
-before. The proofs use the bridge in 58% of these games, edge template II in 38%, the
-ziggurat in 26%, IV1a in 19%, and the OR rule in 17%; then V1a (3.4%), IV2d, the
-Seymour template, a double link, the 5th row pivots, IV1d (2% to 3% each).
+before.
+
+- **Needed:** the bridge in 77% of these games, edge template II in 41%, the ziggurat in 25%, III1b
+  in 17%, the ladder L2 in 5.8%, the 2nd row escape II1b in 3.3%, the crescent in 3.0%; the OR
+  rule in 54%.
+- **Recognized:** the bridge in 66%, the ziggurat in 36%, edge template II in 26%, IV1a in 15%,
+  L2 in 5.8%, III1b and the crescent in 4.5%; the OR rule in 18%.
+- **Composites:** IV1a is needed in 1.7% of these games and recognized in 15%, V2a in 0.1% and
+  0.6%, the parallelogram in 0.05% and 0.6%; the wheel in none. The ziggurat and III1b stay
+  needed: they are almost always inside an OR link, whose threats each join through one template,
+  which the solver does not split further. The trapezoid stays needed (1.7%): its own static
+  proof is threats that join its four stones at once, and an OR link joins two groups.
 
 `data/static-wins-humans.json` does the same on 15,000 of the 34,984 games between two humans
-(every other one): 82% end in a static win, with every game won by a path, 60% of the 4,588
-resignations and 36% of the 1,267 games lost on time. The first static win comes a median of 7
-moves before the end. The order of the templates barely changes: bridge 54%, edge template II
-30%, ziggurat 24%, IV1a 18%, OR rule 15%.
+(every other one): 83% end in a static win, with every game won by a path, 62% of the 4,588
+resignations and 37% of the 1,267 games lost on time. The first static win comes a median of 6
+moves before the end. The order of the templates barely changes: needed, the bridge 72%, edge
+template II 35%, the ziggurat 24%, III1b 16%, the OR rule 51%; recognized, the bridge 61%, the
+ziggurat 35%, edge template II 20%, IV1a 15%.
 
 ## Findings from the minimality proofs
 
