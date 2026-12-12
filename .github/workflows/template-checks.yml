@@ -14,7 +14,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # GitHub's limit for a job: prove-catalogue needs more than 5 hours.
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -33,3 +34,9 @@ jobs:
       - name: The generated data is unchanged
         run: git add --intent-to-add src/templates/data && git diff --exit-code src/templates/data
         working-directory: ui
+      - name: Keep the regenerated data, to commit it if the change is intended
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ strategy.job-index }}
+          path: ui/src/templates/data
