@@ -1,12 +1,13 @@
 import { readdirSync } from 'fs';
 import { expect, test } from 'vitest';
-import { CARDS, problemById } from './cards.js';
+import { type Card, CARDS, problemById } from './cards.js';
 import catalogue from './data/catalogue.json';
 import kills from './data/kills.json';
 import offline from './data/proved-offline.json';
 import proved from './data/proved.json';
 import seeAlso from './data/see-also.json';
-import { setupOf } from './engine.js';
+import { CardEngine, setupOf } from './engine.js';
+import { RED } from './solver.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
 const duplicates = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -36,6 +37,11 @@ test('every proven template has a proof, and every proof a template', () => {
     expect([...proved, ...offline].filter(id => !proofs.includes(id))).toEqual([]);
     expect(unknown(proofs)).toEqual([]);
 });
+
+test('Red wins every puzzle', () => {
+    const wins = (card: Card) => { const engine = new CardEngine(card, []); return engine.redWins(engine.setup.start, RED); };
+    expect(CARDS.filter(card => card.kind === 'puzzle' && !wins(card)).map(card => card.id)).toEqual([]);
+}, 120_000);
 
 test('generated data names known cards', () => {
     expect(unknown(Object.keys(kills))).toEqual([]);

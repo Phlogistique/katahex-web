@@ -178,8 +178,8 @@ are drawn so that corner patterns read right.
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
 an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
-the trainer gives whatever the proofs say: Tom's move is a puzzle, the C4
-foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
+the trainer gives whatever the proofs say: the positions where Red moves first are puzzles
+(`cards.test.ts` checks that the solver wins them), the C4 foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
 cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
 ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
 17 corner and 9 flank templates.
@@ -235,6 +235,8 @@ Decisions about the data:
 - **Foldbacks are stated like ladder creation templates**: Red connects the ladder stone, or gets a
   ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
   introduction.
+- **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
+  joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
@@ -289,8 +291,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 252 cards: 143 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
-58 ladder escapes, 4 ladders, 1 puzzle, 1 sequence and 22 cells cards.
+Today the trainer has 257 cards: 143 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
+58 ladder escapes, 4 ladders, 6 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
 
