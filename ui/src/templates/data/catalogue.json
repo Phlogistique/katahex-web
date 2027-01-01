@@ -2807,7 +2807,7 @@
   "claims": [{"find": ["b3", "c3", "d3"]}],
   "meaning": "Red has just played A. Find the three cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. If Blue plays a second one, Red takes the last cell and both blue stones are dead.",
   "prerequisites": [
-   "captured-ii"
+   "capture-domination-1"
   ],
   "exercise": "cells"
  },
@@ -6058,17 +6058,17 @@
  },
  {
   "id": "flank-method-4-template-a",
-  "name": "Two capped flanks and a stone",
+  "name": "Two flanks and a stone",
   "category": "flank-templates",
   "source": "https://www.hexwiki.net/index.php/Flank",
   "hexboard": {
    "size": "4x5",
    "edges": "none",
    "visible": "area(b2,a3,a4,c4,e2,e1,d1,c2)",
-   "contents": "R a3 a4 A:c4 e2 e1 E J:c2"
+   "contents": "R a3 a4 c4 e2 e1 E J:c2"
   },
   "claims": [{"connect": [["a3"], ["a4"], ["c4"], ["e2"], ["e1"]]}],
-  "meaning": "A flank is a line of red stones, touching or joined by bridges, with free cells along one side: from the cell marked J, its jumping-off point, Red can climb along it with one threat after another. It is capped if a red stone at its far end connects the climb. Here two capped flanks share J, and the red stone marked A completes the template.",
+  "meaning": "Two short flanks, each of two touching stones, share the cell marked J: a red stone there has a bridge to each of them.",
   "prerequisites": [
    "crescent"
   ]

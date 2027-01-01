@@ -831,7 +831,7 @@ const tapKill = (i: number) => {
 };
 
 const whyDead = () => killerOf(task.card, setup).isDead()
-    ? ' Even if Blue filled every dead cell, no group of its stones there would connect anything new: any two cells around the group that are not red already touch each other, or the same blue stones.'
+    ? ' Blue stones there would connect nothing new: around each group of them, any two cells that are not red already touch each other, or the same blue stones.'
     : '';
 
 const checkCells = () => {
