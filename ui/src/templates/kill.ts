@@ -26,6 +26,9 @@ export const targetsOf = (card: Card, { position, region }: Setup, part: 'find' 
     return claim && 'find' in claim ? (claim[part] ?? []).map(name => region.at(hexOf(position, name))!) : [];
 };
 
+/** A cells card's answer: the empty cells of its claim. */
+export const cellsOf = (card: Card, s: Setup) => targetsOf(card, s).filter(i => s.start[i] === EMPTY);
+
 export const killerOf = (card: Card, setup: Setup) => {
     const targets = targetsOf(card, setup);
     /** Where Blue plays and Red answers. */

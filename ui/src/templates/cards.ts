@@ -84,13 +84,13 @@ export interface Entry {
     drilledBy?: string;
 }
 
-/** The catalogue's categories the trainer has exercises for, in the order its card list shows them. */
-const CATEGORIES: Record<string, string> = {
+/** The catalogue's categories, in the order the lists show them. */
+export const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
     'inferior-cells': 'Inferior cells',
     'bolstered-templates': 'Bolstered templates',
-    'flank-templates': 'Flanks',
+    'flank-templates': 'Flank templates',
     'ladders': 'Ladders',
     'ladder-creation-templates': 'Ladder creation templates',
     'ladder-escape-templates': 'Ladder escapes',
@@ -145,7 +145,7 @@ export const goalText = (card: Card, k = 0): string => {
     const { red, joined, terminals, edge, labels, ladders } = positionOf(card, k);
     const named = (stones: Hex[], last = false) => {
         const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
-        return stones.length > 1 ? `the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
+        return stones.length > 1 ? `at least one of the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
     };
     const helpers = red.length > terminals.length;
     const keep = helpers ? '; keep the other red stones connected too if you can' : '';
@@ -202,7 +202,6 @@ export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'p
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
-/** The categories, in the order the trainer's card list shows them. */
 export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));

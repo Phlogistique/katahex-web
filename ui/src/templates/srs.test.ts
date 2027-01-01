@@ -8,23 +8,32 @@ describe('review', () => {
         let item: ItemState | undefined;
         const intervals = [];
         for (let i = 0; i < 4; i++) {
-            item = review(item, 5, 0);
+            item = review(item, 5, item?.due ?? 0);
             intervals.push(item.intervalDays);
         }
         expect(intervals).toEqual([1, 6, 17, 49]);
-        expect(item!.due).toBe(49 * DAY);
+        expect(item!.due).toBe((1 + 6 + 17 + 49) * DAY);
+    });
+
+    test('a pass before the due date gets credit for the part of the interval waited', () => {
+        const item: ItemState = { easiness: 2.5, intervalDays: 10, due: 10 * DAY, lastGrade: 4 };
+        expect(review(item, 5, 0)).toEqual({ ...item, lastGrade: 5 });
+        expect(review(item, 4, 5 * DAY)).toEqual({ ...item, intervalDays: 17.5, due: 22.5 * DAY });
+        expect(review(item, 5, 5 * DAY).easiness).toBeCloseTo(2.55);
+        expect(review(item, 4, 10 * DAY).intervalDays).toBe(25);
+        expect(review(item, 4, 20 * DAY).intervalDays).toBe(25);
     });
 
     test('easiness never goes under 1.3', () => {
         let item = review(undefined, 3, 0);
-        for (let i = 0; i < 20; i++) item = review(item, 3, 0);
+        for (let i = 0; i < 20; i++) item = review(item, 3, item.due);
         expect(item.easiness).toBe(1.3);
     });
 
     test('a grade under 3 starts the item over, due in ten minutes', () => {
-        const learnt = review(review(undefined, 5, 0), 5, 0);
+        const learnt = review(undefined, 5, 0);
         const failed = review(learnt, 2, 1000);
-        expect(failed).toMatchObject({ repetitions: 0, intervalDays: 0, due: 1000 + 10 * 60 * 1000, lastGrade: 2 });
+        expect(failed).toMatchObject({ intervalDays: 0, due: 1000 + 10 * 60 * 1000, lastGrade: 2 });
         expect(review(failed, 4, 0).intervalDays).toBe(1);
     });
 });
@@ -44,16 +53,22 @@ test('a wasteful answer caps a defence at 3', () => {
 });
 
 describe('afterLearning', () => {
-    const item: ItemState = { easiness: 2.5, repetitions: 0, intervalDays: 0, due: 0, lastGrade: 0 };
+    const item: ItemState = { easiness: 2.5, intervalDays: 0, due: 0, lastGrade: 0 };
     const items = { 'bridge/0': item, 'bridge/1': item, 'ziggurat/0': item };
 
-    test('passing introduces the card', () => {
-        const after = afterLearning(new Set(['ziggurat']), items, 'bridge', 3);
+    test('passing a defence introduces the card', () => {
+        const after = afterLearning(new Set(['ziggurat']), items, 'bridge', 3, true, true);
         expect(after).toEqual({ introduced: new Set(['ziggurat', 'bridge']), items, sentBack: false });
     });
 
+    test('passing another exercise introduces only a card without defences', () => {
+        const introduced = new Set(['ziggurat']);
+        expect(afterLearning(introduced, items, 'bridge', 5, false, true)).toEqual({ introduced, items, sentBack: false });
+        expect(afterLearning(introduced, items, 'bridge', 5, false, false).introduced).toEqual(new Set(['ziggurat', 'bridge']));
+    });
+
     test('failing sends the card back and forgets its items', () => {
-        const after = afterLearning(new Set(['bridge', 'ziggurat']), items, 'bridge', 2);
+        const after = afterLearning(new Set(['bridge', 'ziggurat']), items, 'bridge', 2, true, true);
         expect(after).toEqual({ introduced: new Set(['ziggurat']), items: { 'ziggurat/0': item }, sentBack: true });
     });
 });

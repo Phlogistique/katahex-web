@@ -77,13 +77,19 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 "fast" time. A defence grade is capped at 3 if the player gave a wasteful answer (see "Inferior
 answers" below). A grade under 3 makes the item due again in ten minutes.
 
+**Early reviews.** If the player passes an item before its due date, its interval and easiness
+change in proportion to the part of the interval waited: not at all if they practise again at once,
+by half at halfway. A failure counts in full at any time.
+
 **Learning failure.** When the player fails (grade under 3, "Show me" included) any exercise of a
 card they are learning for the first time, the card goes back among the cards to learn: its items
 are deleted, the session stops, and "Learn" starts it again from the introduction. A card already
 learned, seen in a review, is not affected.
 
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
-once the player passes one of its exercises. Reading the introduction and leaving does not count.
+once the player passes one of its defences, or any exercise if it has no defence. If the
+player leaves before that, "Learn" starts the card again. From then on, its exercises not done yet
+are due.
 
 ### Fluency
 
@@ -130,8 +136,10 @@ All under `ui/src/templates/` unless noted.
   their lines proved), and answers the trainer's questions (does this answer win, is the line
   settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
   does a proven position give).
-- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
-  keeps each card's lemmas for the session.
+- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
+  call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
+  long as the session: when the player leaves, it stops and a new one starts. If it
+  fails, the page says so, the calls it had are rejected, and the next call starts a new worker.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
@@ -139,14 +147,19 @@ All under `ui/src/templates/` unless noted.
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
 - **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
   shows it next to each card's own items.
+- **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
+  browser has; **`progress.ts`** checks that a file is such an export.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
-  introductions, every exercise, the defence loop.
-- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
+  sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
+- **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
+  the page its grade by an event.
+- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`): the
+  whole catalogue, each entry linked to its card or marked "no exercise",
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
-  rates: they connect nothing.
+  rates (they connect nothing), nor do most entries without claims.
 - **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
   proof, recomposed (`catalogue.html#game/<id>`). **`staticWin.ts`** finds and chooses those
   proofs, and replays PlayHex games.
@@ -299,14 +312,14 @@ The goal is what the solver checks, and what the note of a template, a pivot or 
 says first (`goalText`). It comes from the claim's groups: `regionOf` joins the stones of each
 group in the solver's region. The claims were written from the diagrams by these rules, which the
 drawing exercise still uses to read the player's arrows. An arrow on a red stone says which side
-that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
-stones of one side are one group, and the goal is to connect the two sides.
+that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙)
+the other one. The stones of one side are one group, and the goal is to connect the two sides.
 
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
   edge." The owner decided this reading for multi-stone templates without an arrow.
 - **Arrows:** the stones marked ↑ must reach the edge, the other stones are helpers. "Connect the
   stone marked ↑ to the edge; keep the other red stones connected too if you can." With several ↑,
-  "Connect the stones marked ↑, joined outside the diagram, to the edge."
+  "Connect at least one of the stones marked ↑, joined outside the diagram, to the edge."
 - **No edge:** "Connect all the red stones to each other", or with arrows, one side to the other:
   "Connect the stone marked ↑ to the stone marked ↓" (King's bridge templates), "the stone marked
   ↖ to the stone marked ↘" (the hammock).
@@ -414,7 +427,8 @@ learned and, after a session, the exercises passed in it.
 Every view has a URL and a history entry, so the browser's back and forward buttons move between
 them: the trainer's list and a session (`#session`, which a reload turns back into the list), the
 catalogue's choices (`?games=`, `?category=`, `?sort=`), a proof page and each position in it
-(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`).
+(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`). The catalogue's
+search is in the URL too (`?search=`), without a history entry per letter typed.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
@@ -691,9 +705,9 @@ combines with templates and other lemmas by the AND rule, counts in Blue's mustp
 link in the "once your answers settle one part" mode. The legend names it "your lemma N".
 
 **Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
-next one (`forget` in `worker.ts`). Before, each exercise started with no proofs. The owner: "from
-the user's point of view, why would every first Blue stone come with different rules than every
-second Blue stone?"
+next one: the worker that keeps them stops with the session. Before, each exercise
+started with no proofs. The owner: "from the user's point of view, why would every first Blue stone
+come with different rules than every second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
