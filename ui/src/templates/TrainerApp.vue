@@ -45,6 +45,9 @@ const inOrder = computed({ get: () => order.value === 'taught', set: taught => o
 const sections = computed(() => inOrder.value
     ? new Map([['In the order they are taught', CARDS]])
     : new Map(CATEGORY_ORDER.map(category => [category, CARDS.filter(card => card.category === category)] as const).filter(([, cards]) => cards.length)));
+/** The sections the player opened or closed. */
+const opened = useLocalStorage<Record<string, boolean>>('hex-templates-opened', {});
+const keepOpened = (section: string, event: Event) => opened.value[section] = (event.target as HTMLDetailsElement).open;
 
 const describe = (card: Card) => {
     const missing = card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!.name);
@@ -221,7 +224,8 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
                 <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
                 <button class="link" @click="inOrder = !inOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
             </p>
-            <details v-for="[category, cards] in sections" :key="category" :open="sections.size === 1">
+            <details v-for="[category, cards] in sections" :key="category"
+                :open="opened[category] ?? sections.size === 1" @toggle="keepOpened(category, $event)">
                 <summary><h2>{{ category }}</h2> <span class="status">{{ cards.filter(card => introduced.has(card.id)).length }} of {{ cards.length }} learned</span></summary>
                 <ul>
                     <li v-for="card in cards" :key="card.id" :class="{ locked: !isUnlocked(card) }">
@@ -232,7 +236,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
                     </li>
                 </ul>
             </details>
-            <details>
+            <details :open="opened.Statistics" @toggle="keepOpened('Statistics', $event)">
                 <summary><h2>Statistics</h2></summary>
                 <StatsView :items="items" :fluency="fluency" :now="now" />
             </details>
