@@ -23,6 +23,10 @@ test('every card comes after its prerequisites', () => {
     expect(wrong).toEqual([]);
 });
 
+test('every card has a text for its introduction', () => {
+    expect(CARDS.filter(card => !card.note).map(card => card.id)).toEqual([]);
+});
+
 test('every diagram sets up', () => {
     for (const card of problemById.values()) expect(() => setupOf(card), card.id).not.toThrow();
 });

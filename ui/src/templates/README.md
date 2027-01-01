@@ -138,8 +138,8 @@ All under `ui/src/templates/` unless noted.
   keeps each card's lemmas for the session.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
-  (`cardOf`), orders them (`ordered`) and prepends the goal sentence to every template note
-  (`goalText`).
+  (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
+  escape with its goal (`goalText`).
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
 - **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
   shows it next to each card's own items.
@@ -181,7 +181,7 @@ are drawn so that corner patterns read right.
 
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
-an id, name, category, source, a `hexboard`, `claims`, a `meaning` text and prerequisites, and
+an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
 foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
@@ -261,8 +261,9 @@ Decisions about the data:
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are
   the names people search for.
-- **Sentences that only restate the goal were removed** from the meanings, because every template
-  note now starts with the goal (next section).
+- **Most entries have no `meaning`.** It is there only where it is the exercise's instruction or the
+  pattern's definition, or says something that neither the diagram, the colour key nor the
+  generated goal (see "Goals") does.
 - **Data fixes found along the way:** the acute corner entry lacked its `E` mode letter (its labels
   read as red stones), and the bridge's vulnerable cell is now marked with `*`.
 
@@ -288,11 +289,11 @@ Today the trainer has 244 cards: 138 templates (21 of them ladder creation templ
 
 ## Goals
 
-The goal is what the solver checks, and what the template's note says first (`goalText`). It
-comes from the claim's groups: `regionOf` joins the stones of each group in the solver's region.
-The claims were written from the diagrams by these rules, which the drawing exercise still uses
-to read the player's arrows. An arrow on a red stone says which side that stone is connected to
-outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
+The goal is what the solver checks, and what the note of a template, a pivot or a ladder escape
+says first (`goalText`). It comes from the claim's groups: `regionOf` joins the stones of each
+group in the solver's region. The claims were written from the diagrams by these rules, which the
+drawing exercise still uses to read the player's arrows. An arrow on a red stone says which side
+that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
 stones of one side are one group, and the goal is to connect the two sides.
 
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
