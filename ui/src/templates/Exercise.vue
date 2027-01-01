@@ -424,10 +424,14 @@ const showAnswers = async () => {
     finish(0);
 };
 
+interface Part { cells: number[]; name: string; card?: Card }
+
 /** Colours the templates and threats that connect Red, named in the legend; returns them. */
-const tintParts = (known: Known): { cells: number[]; name: string; card?: Card }[] => {
-    const partsOf = (k: Known): { cells: number[]; name: string; card?: Card }[] => k.chain
-        ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern), card: cardById.get(link.pattern) }))
+const tintParts = (known: Known): Part[] => {
+    const part = (pattern: string, cells: number[]): Part => ({ cells, name: patternName(pattern), card: cardById.get(pattern) });
+    const partsOf = (k: Known): Part[] => k.chain
+        ? k.chain.links.flatMap(({ pattern, carrier, creation, creationCarrier }) => !creation ? [part(pattern, carrier)]
+            : [part(creation, creationCarrier!), part(pattern, carrier.filter(i => !creationCarrier!.includes(i)))])
         : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each + connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
