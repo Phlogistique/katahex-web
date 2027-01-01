@@ -634,6 +634,15 @@
   "pivoting-template-4th-row-a",
   "iii-1b"
  ],
+ "toms-move-bridge-first": [
+  "fork",
+  "pivot-ii",
+  "ladder-escape-3rd-row-1",
+  "ziggurat",
+  "iv-2b",
+  "edge-template-iii2f",
+  "edge-template-iii2c"
+ ],
  "ladder-creation-template-5th-row-b": [
   "fork",
   "ladder-escape-2nd-row-1",

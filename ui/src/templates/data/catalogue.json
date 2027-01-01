@@ -4771,9 +4771,10 @@
    "size": "5x8",
    "edges": "bottom",
    "visible": "-(a1--a4 b2 b1 c1 g1 h1 h2)",
-   "contents": "R arrow(12):c2 b3 e3 1:e1 B c3 a5 d4 E *:f2"
+   "contents": "R arrow(12):c2 b3 e3 e1 B c3 a5 d4"
   },
-  "meaning": "If the end of the 2nd row ladder is not yet under the end of the 4th row ladder, Red can first play the bridge at 1; Red then answers any intrusion other than * by playing at *.",
+  "claims": [{"connect": [["c2"], "edge"]}],
+  "meaning": "Tom's move and Blue's answer are played, but the 2nd row ladder has not reached the cell below the end of the 4th row ladder yet: Red can play the bridge on top first. A single reply then answers nearly every intrusion.",
   "prerequisites": [
    "toms-move"
   ]
