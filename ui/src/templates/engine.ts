@@ -13,6 +13,9 @@ import { goalOf, hexOf, patternOf, type Position, positionFromHexboard, position
 /** Positions a judgement may search before the trainer says it cannot tell. */
 export const BUDGET = 20000;
 
+/** Milliseconds to look for Blue's cut, while the player waits. */
+const CUT_TIME = 2000;
+
 export interface Setup {
     position: Position;
     region: Region;
@@ -342,38 +345,62 @@ export class CardEngine {
     }
 
     /**
-     * After a losing answer: the moves, Blue's first, until Blue has cut Red off by stones and by
-     * the pairs of cells Red cannot both get (`Solver.bridgeCut`). Blue leaves Red the fewest moves
-     * that stop it from cutting next, and Red plays one. Null if the solver cannot tell.
+     * After a losing answer: how Blue cuts Red off, by stones and by pairs of cells of which Red
+     * gets only one. `moves` are numbered, Blue's first. Null if it is not found in `CUT_TIME`.
+     *
+     * Blue leaves Red the fewest moves that stop it from cutting next, and Red plays one. A Red move
+     * and Blue's answer then become a pair wherever Blue still cuts whichever of the two Red takes.
      */
     blueCut(after: Uint8Array): { moves: number[]; pairs: number[][] } | null {
         const { full } = this;
+        const end = performance.now() + CUT_TIME;
         const lastMove = (s: Uint8Array) => emptyCells(s).flatMap(move => {
             const t = withStone(s, move, BLUE);
             const cells = full.cut(t) ? [] : full.bridgeCut(t);
-            return cells ? [{ move, t, cells }] : [];
+            return cells ? [{ move, cells }] : [];
         }).sort((a, b) => a.cells.length - b.cells.length)[0];
-        const moves: number[] = [];
-        for (let s = after; ;) {
-            const last = lastMove(s);
-            if (last) {
-                let pairs = last.cells.flatMap((x, k) => k % 2 ? [] : [[x, last.cells[k + 1]]]);
-                for (const pair of pairs) {
-                    const fewer = pairs.filter(p => p !== pair);
-                    if (full.cut(last.t, (a, b) => fewer.some(p => p.includes(a) && p.includes(b)))) pairs = fewer;
-                }
-                return { moves: [...moves, last.move], pairs };
-            }
-            const next = emptyCells(s).map(move => {
+        const blueWins = (s: Uint8Array) => {
+            let red: boolean | undefined;
+            while (red === undefined && performance.now() < end) red = full.tryRedWins(s, RED, 100);
+            return red === false;
+        };
+        let moves: number[] = [];
+        let last: ReturnType<typeof lastMove>;
+        for (let s = after; !(last = lastMove(s));) {
+            const tries = [];
+            for (const move of emptyCells(s)) {
+                if (performance.now() > end) return null;
                 const t = withStone(s, move, BLUE);
-                return { move, t, replies: emptyCells(t).filter(i => !lastMove(withStone(t, i, RED))) };
-            }).sort((a, b) => a.replies.length - b.replies.length)
-                .find(({ t, replies }) => !replies.length || this.redWins(t, RED) === false);
+                tries.push({ move, t, replies: emptyCells(t).filter(i => !lastMove(withStone(t, i, RED))) });
+            }
+            const next = tries.sort((a, b) => a.replies.length - b.replies.length).find(({ t, replies }) => !replies.length || blueWins(t));
             if (!next) return null;
             const reply = next.replies[0] ?? lastMove(next.t).move;
             moves.push(next.move, reply);
             s = withStone(next.t, reply, RED);
         }
+        moves.push(last.move);
+        let pairs = last.cells.flatMap((x, k) => k % 2 ? [] : [[x, last.cells[k + 1]]]);
+        const cuts = (moves: number[], pairs: number[][]) => {
+            const s = after.slice();
+            moves.forEach((i, k) => s[i] = k % 2 ? RED : BLUE);
+            const holds = ([pair, ...rest]: number[][]): boolean => pair ? [pair, [...pair].reverse()].every(([red, blue]) => {
+                s[red] = RED;
+                s[blue] = BLUE;
+                return holds(rest);
+            }) : full.cut(s);
+            return holds(pairs);
+        };
+        for (let k = 1; k < moves.length;) {
+            const fewer = moves.filter((_, j) => j < k || j > k + 1), more = [...pairs, moves.slice(k, k + 2)];
+            if (cuts(fewer, more)) [moves, pairs, k] = [fewer, more, 1];
+            else k += 2;
+        }
+        for (const pair of pairs) {
+            const fewer = pairs.filter(p => p !== pair);
+            if (cuts(moves, fewer)) pairs = fewer;
+        }
+        return { moves, pairs };
     }
 
     /**

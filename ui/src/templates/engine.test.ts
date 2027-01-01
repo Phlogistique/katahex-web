@@ -5,7 +5,7 @@
 import { expect, test } from 'vitest';
 import { CARDS } from './cards.js';
 import { CardEngine, setupOf } from './engine.js';
-import { BLUE, type Colour, EDGE, EMPTY, emptyCells, type Goal, opponent, RED, type Region } from './solver.js';
+import { BLUE, type Colour, EDGE, EMPTY, emptyCells, type Goal, opponent, RED, type Region, withStone } from './solver.js';
 
 const MAX_EMPTY = 10;
 /** Each test below takes about 10 s. */
@@ -104,6 +104,27 @@ test('a line the known templates settle is won', SLOW, () => {
         const known = engine.knownStatus(s);
         if (known.chain || known.fork || known.split) {
             expect(minimax(engine.setup.region, engine.setup.goal, s.slice(), BLUE), `${card} ${s.join('')}`).toBe(true);
+        }
+    }
+});
+
+test.each(['ziggurat', 'edge-template-iv2f'])('in %s, Blue\'s cut holds whichever cell of each pair Red takes', SLOW, id => {
+    const engine = new CardEngine(CARDS.find(card => card.id === id)!, []);
+    const { region, goal, start } = engine.setup;
+    const intrusions = engine.intrusions().map(i => withStone(start, i, BLUE));
+    const losing = intrusions.flatMap(s => emptyCells(s).map(i => withStone(s, i, RED))).filter(s => engine.redWins(s, BLUE) === false);
+    expect(losing.length).toBeGreaterThan(0);
+    for (const after of losing) {
+        const { moves, pairs } = engine.blueCut(after)!;
+        const cells = [...moves, ...pairs.flat()];
+        expect(new Set(cells).size).toBe(cells.length);
+        expect(cells.every(i => after[i] === EMPTY)).toBe(true);
+        for (let choice = 0; choice < 2 ** pairs.length; choice++) {
+            // Every cell the cut does not name is Red's.
+            const s = after.map(c => c === EMPTY ? RED : c);
+            moves.forEach((i, k) => s[i] = k % 2 ? RED : BLUE);
+            pairs.forEach((pair, k) => s[pair[choice >> k & 1]] = BLUE);
+            expect(joined(region, goal, s)).toBe(false);
         }
     }
 });

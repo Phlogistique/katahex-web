@@ -341,14 +341,13 @@ const redMove = async (i: number) => {
         const wins = await ringAnswers(before);
         await missPatterns(before, wins);
         const some = wins.length > 0 && await call('holdsSome', subject(), after);
+        cut.value = await call('blueCut', subject(), after);
         busy.value = false;
         message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
             : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
             : 'Blue can now cut. The moves that keep Red connected are ringed in green.';
         seconds.push(took);
         finishDefence();
-        // Last: on large templates it can take seconds.
-        cut.value = await call('blueCut', subject(), after);
         return;
     }
     seconds.push(took);
@@ -882,7 +881,7 @@ const lookCut = (h: Hex): CellLook => {
     if (i === undefined) return look;
     const move = cut.value!.moves.indexOf(i), pair = cut.value!.pairs.findIndex(cells => cells.includes(i));
     if (move >= 0) return { ...look, fill: move % 2 ? 'red' : 'blue', label: `${move + 1}` };
-    return { ...look, tint: COLOURS[pair % COLOURS.length] };
+    return pair < 0 ? { ...look, tint: undefined } : { ...look, label: String.fromCharCode(97 + pair), tint: COLOURS[1] };
 };
 
 const lookDraw = (h: Hex): CellLook => {
@@ -969,7 +968,7 @@ const diagramKey = (s: Setup) => [
             <p>After your move, Blue cuts like this:</p>
             <HexBoard :hexes="setup.position.hexes" :look="lookCut" :edge="setup.position.edge" :sides="setup.position.sides" />
             <p class="small">
-                <template v-if="cut.pairs.length">If Red takes one cell of a coloured pair, Blue takes the other.</template>
+                <template v-if="cut.pairs.length">If Red takes one of two cells with the same letter, Blue takes the other.</template>
                 The cells outside the diagram count as Blue's.
             </p>
         </template>
