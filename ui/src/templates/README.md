@@ -965,6 +965,9 @@ top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked i
 games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to 1.9 times as often.
 Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
 
+These counts say how often a template could matter, not how much it does. For how often its owner
+then loses it, and what that is worth trusting, see `notes/relevance.md`.
+
 ## Static wins
 
 `scripts/static-wins.ts` asks, for each game, whether the solver proves the winner's win
