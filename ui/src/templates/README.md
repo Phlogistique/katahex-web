@@ -87,7 +87,9 @@ are deleted, the session stops, and "Learn" starts it again from the introductio
 learned, seen in a review, is not affected.
 
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
-once the player passes one of its exercises. Reading the introduction and leaving does not count.
+once the player passes one of its defences, or any exercise if it has no defence. If the
+player leaves before that, "Learn" starts the card again. From then on, its exercises not done yet
+are due.
 
 ### Fluency
 
@@ -134,8 +136,10 @@ All under `ui/src/templates/` unless noted.
   their lines proved), and answers the trainer's questions (does this answer win, is the line
   settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
   does a proven position give).
-- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
-  keeps each card's lemmas for the session.
+- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
+  call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
+  long as the session: when the player leaves, it stops and a new one starts. If it
+  fails, the page says so, the calls it had are rejected, and the next call starts a new worker.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
@@ -143,12 +147,16 @@ All under `ui/src/templates/` unless noted.
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
 - **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
   shows it next to each card's own items.
+- **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
+  browser has; **`progress.ts`** checks that a file is such an export.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
-  introductions, every exercise, the defence loop.
+  sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
+- **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
+  the page its grade by an event.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`): the
-  whole catalogue, each entry linked to its card (`templates.html#card/<id>`) or marked "no exercise",
+  whole catalogue, each entry linked to its card or marked "no exercise",
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
   rates (they connect nothing), nor do most entries without claims.
@@ -687,9 +695,9 @@ combines with templates and other lemmas by the AND rule, counts in Blue's mustp
 link in the "once your answers settle one part" mode. The legend names it "your lemma N".
 
 **Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
-next one (`forget` in `worker.ts`). Before, each exercise started with no proofs. The owner: "from
-the user's point of view, why would every first Blue stone come with different rules than every
-second Blue stone?"
+next one: the worker that keeps them stops with the session. Before, each exercise
+started with no proofs. The owner: "from the user's point of view, why would every first Blue stone
+come with different rules than every second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
