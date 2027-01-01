@@ -1,6 +1,6 @@
 /*
  * The trainer's solver, off the main thread: some judgements search for a second or more.
- * Messages are calls on a CardEngine, opened per card and per set of known cards.
+ * Messages are calls that each name what they are about: nothing here depends on the calls before.
  */
 
 import { cardById } from './cards.js';
@@ -9,14 +9,25 @@ import { CardEngine, drawingWins, drawnEscapeWins, type LemmaBook, type Sides } 
 import type { Hex } from './geometry.js';
 import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
 
+/** What the player is judged on. */
+export interface Subject {
+    /** The lemmas that the player's lines prove are kept for the session. */
+    session: number;
+    cardId: string;
+    known: string[];
+    /** For a ladder escape, which of its proof positions the defence starts from. */
+    arrival: number;
+    /** See `CardEngine.fluent`. */
+    fluent: string[];
+    /** While one link of a split is played: its goal, and the empty cells outside it, which count as Blue's. */
+    link?: Goal;
+    outside?: number[];
+}
+
 const engines = new Map<string, CardEngine>();
-/** The lemmas the player's lines proved during this session, by card. */
+/** The lemmas the player's lines proved, by session and card. */
 const books = new Map<string, LemmaBook>();
-let opened: { cardId: string; known: string[]; arrival: number; fluent: string[] } | undefined;
-let current: CardEngine | undefined;
-/** While one link of a split is played: the empty cells outside it, which count as Blue's. */
-let outside: number[] = [];
-const masked = (state: Uint8Array) => state.map((c, i) => c === EMPTY && outside.includes(i) ? BLUE : c);
+const masked = ({ outside }: Subject, state: Uint8Array) => state.map((c, i) => c === EMPTY && outside?.includes(i) ? BLUE : c);
 
 /**
  * By card, arrival and position (Red to move, dead cells filled, as the learnability measure keys
@@ -59,27 +70,31 @@ tick.port1.onmessage = () => {
 };
 
 /** Starts finding Red's answers in this position, unless that is already under way or done. */
-const startAnswers = (state: Uint8Array): Answers => {
-    const s = masked(state);
-    if (answers && answers.engine === current && `${answers.state}` === `${s}`) return answers;
+const startAnswers = (about: Subject, state: Uint8Array): Answers => {
+    const s = masked(about, state);
+    const asked = engine(about);
+    if (answers && answers.engine === asked && `${answers.state}` === `${s}`) return answers;
     // Someone still waiting for the previous position's answers gets them first.
     const previous = answers;
     while (previous?.waiting.length) judgeNext(previous);
-    answers = { engine: current!, state: s, cells: emptyCells(s), done: 0, wins: [], unknown: [], waiting: [] };
+    answers = { engine: asked, state: s, cells: emptyCells(s), done: 0, wins: [], unknown: [], waiting: [] };
     if (!answers.cells.length) return answers;
     self.postMessage({ progress: { done: 0, total: answers.cells.length } });
     tick.port2.postMessage(null);
     return answers;
 };
 
-const engine = (cardId: string, known: string[], arrival: number, fluent: string[], link?: Goal) => {
-    const key = `${cardId}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
-    if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
-    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, { link, book: books.get(cardId), arrival }));
+const engine = ({ session, cardId, known, arrival, fluent, link }: Subject) => {
+    const bookKey = `${session}|${cardId}`;
+    const key = `${bookKey}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
+    if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
+    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival }));
     const result = engines.get(key)!;
     result.fluent = new Set(fluent);
     return result;
 };
+/** The whole card's engine, even while one link of a split is played. */
+const wholeEngine = (about: Subject) => engine({ ...about, link: undefined });
 
 const methods = {
     /** A new session: the lemmas of the last one are forgotten, and so are the engines that use them. */
@@ -87,58 +102,38 @@ const methods = {
         engines.clear();
         books.clear();
     },
-    /**
-     * `arrival`: for a ladder escape, which of its proof positions the defence starts from.
-     * `fluent`: see `CardEngine.fluent`.
-     */
-    open(cardId: string, known: string[], arrival: number, fluent: string[]) {
-        opened = { cardId, known, arrival, fluent };
-        current = engine(cardId, known, arrival, fluent);
-        outside = [];
-    },
-    /** The player's fluent patterns changed: the first intrusions of the card opened, under them. */
-    setFluent(fluent: string[]) {
-        opened!.fluent = fluent;
-        for (const e of engines.values()) e.fluent = new Set(fluent);
-        return engine(opened!.cardId, opened!.known, opened!.arrival, fluent).intrusions();
-    },
-    /** Judge one link of a split, or with `link` null, the whole card again. */
-    focus(link: Goal | null, cells: number[]) {
-        current = engine(opened!.cardId, opened!.known, opened!.arrival, opened!.fluent, link ?? undefined);
-        outside = cells;
-    },
-    redWins: (state: Uint8Array, toMove: 1 | 2) => current!.redWins(masked(state), toMove),
+    redWins: (about: Subject, state: Uint8Array, toMove: 1 | 2) => engine(about).redWins(masked(about, state), toMove),
     /** Finds Red's answers in the background, for `redAnswers` to return at once later. */
-    warmUp(state: Uint8Array) {
-        startAnswers(state);
+    warmUp(about: Subject, state: Uint8Array) {
+        startAnswers(about, state);
     },
-    redAnswers: (state: Uint8Array) => new Promise<{ wins: number[]; unknown: number[] }>(resolve => {
-        const job = startAnswers(state);
+    redAnswers: (about: Subject, state: Uint8Array) => new Promise<{ wins: number[]; unknown: number[] }>(resolve => {
+        const job = startAnswers(about, state);
         if (job.done === job.cells.length) resolve({ wins: job.wins, unknown: job.unknown });
         else job.waiting.push(resolve);
     }),
-    knownStatus: (state: Uint8Array) => current!.knownStatus(masked(state)),
-    settledLink: (state: Uint8Array) => current!.settledLink(masked(state)),
-    learn: (goal: Goal, state: Uint8Array, cells: number[]) => current!.learn(goal, masked(state), cells),
-    lemmas: () => current!.book.lemmas,
-    threatCover: (state: Uint8Array) => current!.threatCover(masked(state)),
-    blueMoves: (state: Uint8Array, mustplay: number[]) => current!.blueMoves(masked(state), mustplay),
-    intrusions: () => current!.intrusions(),
+    knownStatus: (about: Subject, state: Uint8Array) => engine(about).knownStatus(masked(about, state)),
+    settledLink: (about: Subject, state: Uint8Array) => engine(about).settledLink(masked(about, state)),
+    learn: (about: Subject, goal: Goal, state: Uint8Array, cells: number[]) => engine(about).learn(goal, masked(about, state), cells),
+    lemmas: (about: Subject) => engine(about).book.lemmas,
+    threatCover: (about: Subject, state: Uint8Array) => engine(about).threatCover(masked(about, state)),
+    blueMoves: (about: Subject, state: Uint8Array, mustplay: number[]) => engine(about).blueMoves(masked(about, state), mustplay),
+    intrusions: (about: Subject) => wholeEngine(about).intrusions(),
     drawingWins: (cardId: string, stones: Hex[], carrier: Hex[], marks: Sides) => drawingWins(cardById.get(cardId)!, stones, carrier, marks),
     drawnEscapeWins: (cardId: string, carrier: Hex[], plus: Hex[]) => drawnEscapeWins(cardById.get(cardId)!, carrier, plus),
-    holdsSome: (after: Uint8Array) => current!.holdsSome(masked(after)),
-    inferior: (before: Uint8Array, move: number) => current!.inferior(masked(before), move),
-    completed: (before: Uint8Array, move: number) => current!.completed(masked(before), move),
-    practised: (before: Uint8Array, move: number) => current!.practised(masked(before), move),
-    betterAnswers: (before: Uint8Array, move: number) => current!.betterAnswers(masked(before), move),
+    holdsSome: (about: Subject, after: Uint8Array) => engine(about).holdsSome(masked(about, after)),
+    inferior: (about: Subject, before: Uint8Array, move: number) => engine(about).inferior(masked(about, before), move),
+    completed: (about: Subject, before: Uint8Array, move: number) => engine(about).completed(masked(about, before), move),
+    practised: (about: Subject, before: Uint8Array, move: number) => engine(about).practised(masked(about, before), move),
+    betterAnswers: (about: Subject, before: Uint8Array, move: number) => engine(about).betterAnswers(masked(about, before), move),
     /**
      * The answers that cost strictly less than Red's `move`, with both costs as [highest level,
      * hard answers], or null if none does or the measure did not reach this position.
      */
-    cheaper(before: Uint8Array, move: number): { cells: number[]; best: number[]; yours: number[] } | null {
-        const byKey = COSTS[opened!.cardId]?.[opened!.arrival];
+    cheaper(about: Subject, before: Uint8Array, move: number): { cells: number[]; best: number[]; yours: number[] } | null {
+        const byKey = COSTS[about.cardId]?.[about.arrival];
         if (!byKey) return null;
-        const whole = engine(opened!.cardId, opened!.known, opened!.arrival, opened!.fluent);
+        const whole = wholeEngine(about);
         const s = before.slice();
         whole.full.fillDead(s);
         // The measure keeps one position per set its symmetries swap.
@@ -159,6 +154,9 @@ const methods = {
 };
 
 export type Methods = typeof methods;
+
+// Thrown outside the promise, a failure reaches the page as the worker's error event.
+self.onunhandledrejection = event => reportError(event.reason);
 
 self.onmessage = async (event: MessageEvent<{ id: number; method: keyof Methods; args: unknown[] }>) => {
     const { id, method, args } = event.data;

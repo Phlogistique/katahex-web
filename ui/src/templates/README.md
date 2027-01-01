@@ -134,8 +134,10 @@ All under `ui/src/templates/` unless noted.
   their lines proved), and answers the trainer's questions (does this answer win, is the line
   settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
   does a proven position give).
-- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
-  keeps each card's lemmas for the session.
+- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
+  call names the session, the card and what the player knows, so the order of calls does not matter.
+  The worker keeps each card's lemmas for the session. If it fails, the page says so, the calls it
+  had are rejected, and the next call starts a new worker.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
@@ -146,7 +148,9 @@ All under `ui/src/templates/` unless noted.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
-  introductions, every exercise, the defence loop.
+  sessions, and what is saved of them.
+- **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
+  the page its grade by an event, which Vue drops once the player has left.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
