@@ -1,13 +1,14 @@
 import { readdirSync } from 'fs';
 import { expect, test } from 'vitest';
-import { type Card, CARDS, problemById } from './cards.js';
+import { type Card, cardById, CARDS, type Entry, problemById, wantsCard } from './cards.js';
 import catalogue from './data/catalogue.json';
 import kills from './data/kills.json';
 import offline from './data/proved-offline.json';
 import proved from './data/proved.json';
 import seeAlso from './data/see-also.json';
 import { CardEngine, setupOf } from './engine.js';
-import { BLUE, emptyCells, RED, withStone } from './solver.js';
+import { killerOf } from './kill.js';
+import { RED } from './solver.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
 const duplicates = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -28,6 +29,10 @@ test('every card has a text for its introduction', () => {
     expect(CARDS.filter(card => !card.note).map(card => card.id)).toEqual([]);
 });
 
+test('every card that drills another entry exists', () => {
+    expect((catalogue as Entry[]).filter(entry => entry.drilledBy && !cardById.has(entry.drilledBy)).map(entry => entry.id)).toEqual([]);
+});
+
 test('every diagram sets up', () => {
     for (const card of problemById.values()) expect(() => setupOf(card), card.id).not.toThrow();
 });
@@ -41,11 +46,29 @@ test('every proven template has a proof, and every proof a template', () => {
 test('Red wins every puzzle', () => {
     const wins = (card: Card) => {
         const engine = new CardEngine(card, []);
-        const { start } = engine.setup;
-        return emptyCells(start).some(cell => engine.redWins(withStone(start, cell, RED), BLUE));
+        return engine.redWins(engine.setup.start, RED);
     };
     expect(CARDS.filter(card => card.kind === 'puzzle' && !wins(card)).map(card => card.id)).toEqual([]);
-}, 300_000);
+}, 30_000);
+
+test('the cells of an entry without a kill exercise are dead, or captured for the domination examples and the entries without a card', () => {
+    const captured = new Set((catalogue as Entry[]).filter(entry => !wantsCard(entry) || entry.id.startsWith('domination-example')).map(entry => entry.id));
+    const unproven = [...problemById.values()].filter(card => ['Inferior cells', 'Bolstered templates'].includes(card.category) && !(card.id in kills)).filter(card => {
+        const killer = killerOf(card, setupOf(card));
+        return captured.has(card.id) ? !killer.proof() : !killer.isDead();
+    });
+    expect(unproven.map(card => card.id)).toEqual([]);
+});
+
+test('each of the mutually dominating moves captures the other two', () => {
+    const card = cardById.get('mutual-domination')!;
+    const moves = ['c3', 'd3', 'c4'];
+    for (const a of moves) {
+        const find = moves.filter(other => other !== a);
+        const other = { ...card, hexboard: card.hexboard.replace(/A:.*(?=")/, `A:${a}`), claims: [{ find }] };
+        expect(killerOf(other, setupOf(other)).proof(), a).not.toBeNull();
+    }
+});
 
 test('generated data names known cards', () => {
     expect(unknown(Object.keys(kills))).toEqual([]);

@@ -777,5 +777,8 @@
   "edge-template-iii2b",
   "edge-template-iii2e",
   "span"
+ ],
+ "flank-method-4-template-a": [
+  "trapezoid"
  ]
 }
