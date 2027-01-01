@@ -859,12 +859,12 @@ does both.
 `npm run check` runs the fast checks: the typecheck, the unit tests (`*.test.ts`, with vitest) and
 the regeneration of `kills.json` and `see-also.json`, which must come out unchanged. CI runs it on
 every push, and `node scripts/smoke.ts` on the built pages. `.github/workflows/template-checks.yml`
-runs the slow ones weekly: test-solver.ts, check-proofs.ts, and regenerating the proof pages and the
-proofs. check-proofs and prove-catalogue are split between jobs with `--shard=k/n`, which takes one
-template in n. A job whose data comes out different uploads the difference, `data.patch`: if it is intended,
-commit it after `git apply` rather than regenerate the data for hours. New proofs can change the
-larger templates' proofs, the proof pages and the golden file: run the workflow again until nothing
-differs.
+runs the slow ones weekly: test-solver.ts, check-proofs.ts and regenerating the proof pages. Started
+by hand, it also regenerates the proofs, except weak pivot (b)'s (`TOO_LONG` in prove-catalogue.ts):
+start it after a change to the solver or to the catalogue's templates. A job whose data comes out
+different uploads `data.patch`. If the change is intended, apply each patch with
+`git apply --unidiff-zero`. New proofs can change the larger templates' proofs, the proof pages and
+the golden file: start it again until nothing differs.
 
 - **Prove the templates** (more than 6 hours). Proves the catalogue's templates smallest first,
   each with a library of the proven templates strictly smaller than itself, and writes

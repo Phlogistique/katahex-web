@@ -1,6 +1,6 @@
 # The template trainer's slow checks, too long to run on every push (pages.yml runs the fast
-# ones): the whole solver test, every stored proof, and the generated data that takes hours to
-# regenerate, which must come out unchanged.
+# ones): the whole solver test, every stored proof, and the proof pages, which must come out
+# unchanged. Started by hand, it also regenerates the proofs, which must come out unchanged too.
 name: template-checks
 
 on:
@@ -19,25 +19,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script:
-          - test-solver
-          - explain-proofs --write
-          - check-proofs --shard=1/4
-          - check-proofs --shard=2/4
-          - check-proofs --shard=3/4
-          - check-proofs --shard=4/4
-          - prove-catalogue --shard=1/12
-          - prove-catalogue --shard=2/12
-          - prove-catalogue --shard=3/12
-          - prove-catalogue --shard=4/12
-          - prove-catalogue --shard=5/12
-          - prove-catalogue --shard=6/12
-          - prove-catalogue --shard=7/12
-          - prove-catalogue --shard=8/12
-          - prove-catalogue --shard=9/12
-          - prove-catalogue --shard=10/12
-          - prove-catalogue --shard=11/12
-          - prove-catalogue --shard=12/12
+        script: >-
+          ${{ fromJSON(format('["test-solver", "explain-proofs --write", "check-proofs --shard=1/2", "check-proofs --shard=2/2"{0}]',
+          github.event_name == 'workflow_dispatch' && ', "prove-catalogue --shard=1/8", "prove-catalogue --shard=2/8", "prove-catalogue --shard=3/8",
+          "prove-catalogue --shard=4/8", "prove-catalogue --shard=5/8", "prove-catalogue --shard=6/8",
+          "prove-catalogue --shard=7/8", "prove-catalogue --shard=8/8"' || '')) }}
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,7 +40,7 @@ jobs:
       - name: The generated data is unchanged
         run: |
           git add --intent-to-add ui/src/templates/data
-          git diff HEAD ui/src/templates/data > data.patch
+          git diff HEAD -U0 ui/src/templates/data > data.patch
           git diff HEAD --exit-code --stat=150 ui/src/templates/data
       - name: Keep the change to the data, to commit it if it is intended
         if: failure()
