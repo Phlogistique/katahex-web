@@ -1,7 +1,8 @@
 /*
  * Opens the built template pages (`npm run build:web` first) and plays the bridge card: draws it,
  * then answers Blue's intrusion. Then leaves a wrong answer while the solver checks it, for
- * another card, and tries to give up a drawing while the solver checks it. Fails on any page or console error. Run from ui/:
+ * another card, tries to give up a drawing while the solver checks it, and wins a card through the
+ * part of a split that is settled. Fails on any page or console error. Run from ui/:
  *   node scripts/smoke.ts
  */
 import { chromium, type Page } from 'playwright';
@@ -72,6 +73,23 @@ try {
     await page.locator('button:disabled', { hasText: 'Show me' }).waitFor();
     await page.evaluate(() => (window as unknown as { check: () => void }).check());
     await page.getByText('Valid, but this is not Bridge. Try again.').waitFor();
+
+    // A defence that splits, and an answer that loses the link Blue attacks but wins the card.
+    const pivot = await open('templates.html');
+    await pivot.evaluate(() => {
+        localStorage['hex-templates-introduced'] = JSON.stringify(['bridge', 'ziggurat', 'pivoting-template-4th-row-a']);
+        localStorage['hex-templates-srs'] = JSON.stringify({ 'pivoting-template-4th-row-a/defend/6,1': { easiness: 2.5, intervalDays: 1, due: 0 } });
+    });
+    await pivot.reload({ waitUntil: 'networkidle' });
+    await pivot.getByRole('button', { name: 'Review (1 due)' }).click();
+    const answer = async (key: string, expected: string) => {
+        await pivot.getByText('Connect A').waitFor();
+        await pivot.locator('p.busy').waitFor({ state: 'detached' });
+        await pivot.locator(`svg.hex-board g.cell[data-cell="${key}"]`).click();
+        await pivot.getByText(expected).waitFor();
+    };
+    await answer('6,2', "Part of Red's connection is settled");
+    await answer('9,2', '3rd Blue move');
     if (errors.length) throw new Error(errors.join('\n'));
     console.log('smoke test passed');
 } finally {
