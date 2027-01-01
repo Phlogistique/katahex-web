@@ -122,7 +122,6 @@ let firstMoves = new Map<string, number>();
 
 // A session is a history entry (#session): the browser's back button leaves it for the list.
 if (location.hash === '#session') history.replaceState(null, '', location.pathname + location.search);
-useEventListener('popstate', () => location.hash !== '#session' && quit());
 
 const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     if (preparing.value) return;
@@ -177,6 +176,7 @@ const quit = () => {
     task.value = undefined;
     now.value = Date.now();
 };
+useEventListener('popstate', quit);
 
 const settle = (settled: Task[]) => queue.value = queue.value.filter(q => !settled.includes(q));
 
