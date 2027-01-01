@@ -408,7 +408,8 @@ learned and, after a session, the exercises passed in it.
 Every view has a URL and a history entry, so the browser's back and forward buttons move between
 them: the trainer's list and a session (`#session`, which a reload turns back into the list), the
 catalogue's choices (`?games=`, `?category=`, `?sort=`), a proof page and each position in it
-(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`).
+(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`). The catalogue's
+search is in the URL too (`?search=`), without a history entry per letter typed.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the

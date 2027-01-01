@@ -32,7 +32,8 @@ const COLUMNS = {
 } as const;
 type Column = keyof typeof COLUMNS;
 
-// The list's choices are in the URL (?games=humans&category=...&sort=...).
+// The list's choices are in the URL (?search=bridge&games=humans&category=...&sort=...).
+const search = useQueryParam('search', '', 'replaceState');
 const population = useQueryParam('games', 'all');
 const sort = useQueryParam<Column | 'name'>('sort', 'needed');
 const category = useQueryParam('category', '');
@@ -47,8 +48,10 @@ const winRate = (card: Card, counts: Record<string, number>, games: number) =>
 
 const rows = computed(() => {
     const { occurrence, wins } = POPULATIONS[population.value];
+    const words = search.value.toLowerCase().split(/\s+/);
     const list = [...problemById.values()]
         .filter(card => !category.value || card.category === category.value)
+        .filter(card => words.every(word => card.name.toLowerCase().includes(word)))
         .map(card => {
             // A cells pattern connects nothing: its counts are its diagram's (Fork's are the ziggurat's).
             const counts = card.kind === 'cells' ? undefined : occurrence.patterns[card.id];
@@ -94,6 +97,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
             <p><b>Recognized in wins</b>: the same proof, with the links that make up a template where it splits into them replaced by that template.</p>
         </details>
         <p class="controls">
+            <label>Name <input v-model="search" type="search"></label>
             <label>Games
                 <select v-model="population">
                     <option v-for="(p, id) in POPULATIONS" :key="id" :value="id">{{ p.label }}</option>
@@ -112,7 +116,8 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
                 </select>
             </label>
         </p>
-        <table>
+        <p v-if="!rows.length">No pattern{{ category && ' of this category' }} has this name.</p>
+        <table v-else>
             <thead>
                 <tr>
                     <th colspan="2" />
@@ -140,6 +145,8 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
 <style>
 .catalogue.trainer { max-width: 46rem; }
 .catalogue .controls { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
+/* A phone zooms in on a field whose text is smaller than the page's. */
+.catalogue input { font: inherit; }
 .catalogue table { width: 100%; border-collapse: collapse; }
 .catalogue th { position: sticky; top: 0; background: #fbfaf6; font-size: 0.8rem; font-weight: normal; color: #555; text-align: right; vertical-align: bottom; padding: 0.3rem 0 0.3rem 0.5rem; }
 .catalogue td { border-bottom: 1px solid #eee; padding: 0.3rem 0 0.3rem 0.5rem; }
