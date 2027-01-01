@@ -24,7 +24,7 @@ import { CARDS, cardById, goalText } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
+import { type CardEngine, defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
 import { cellsOf, killerOf, type Proof, targetsOf } from './kill.js';
@@ -68,6 +68,8 @@ const rings = ref(new Map<number, string>());
 const tints = ref(new Map<number, string>());
 const legend = ref<{ colour: string; name: string; card?: Card }[]>([]);
 const lastBlue = ref<number>();
+/** After a losing answer: how Blue cuts. */
+const cut = shallowRef<ReturnType<CardEngine['blueCut']>>(null);
 let mistakes = 0;
 /** Answers that connected what they had to, but gave up stones that another answer kept. */
 let wasteful = 0;
@@ -339,6 +341,8 @@ const redMove = async (i: number) => {
             : 'Blue can now cut. The moves that keep Red connected are ringed in green.';
         seconds.push(took);
         finishDefence();
+        // Last: on large templates it can take seconds.
+        cut.value = await call('blueCut', subject(), after);
         return;
     }
     seconds.push(took);
@@ -866,6 +870,15 @@ const lookPlay = (h: Hex): CellLook => {
     return look;
 };
 
+const lookCut = (h: Hex): CellLook => {
+    const look = { ...lookPlay(h), ring: undefined };
+    const i = setup.region.at(h);
+    if (i === undefined) return look;
+    const move = cut.value!.moves.indexOf(i), pair = cut.value!.pairs.findIndex(cells => cells.includes(i));
+    if (move >= 0) return { ...look, fill: move % 2 ? 'red' : 'blue', label: `${move + 1}` };
+    return { ...look, tint: COLOURS[pair % COLOURS.length] };
+};
+
 const lookDraw = (h: Hex): CellLook => {
     const k = hexKey(h);
     const v = drawing.value.get(k);
@@ -941,6 +954,14 @@ const diagramKey = (s: Setup) => [
     <template v-else>
         <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" @tap="tap" />
         <p :class="{ busy }">{{ message }}</p>
+        <template v-if="cut">
+            <p>After your move, Blue cuts like this:</p>
+            <HexBoard :hexes="setup.position.hexes" :look="lookCut" :edge="setup.position.edge" :sides="setup.position.sides" />
+            <p class="small">
+                <template v-if="cut.pairs.length">If Red takes one cell of a coloured pair, Blue takes the other.</template>
+                The cells outside the diagram count as Blue's.
+            </p>
+        </template>
         <p v-if="aside" class="small">{{ aside }}</p>
         <div v-if="tries.length" class="tries">
             <div v-for="(row, k) in tries" :key="k">

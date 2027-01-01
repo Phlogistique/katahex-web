@@ -342,6 +342,41 @@ export class CardEngine {
     }
 
     /**
+     * After a losing answer: the moves, Blue's first, until Blue has cut Red off by stones and by
+     * the pairs of cells Red cannot both get (`Solver.bridgeCut`). Blue leaves Red the fewest moves
+     * that stop it from cutting next, and Red plays one. Null if the solver cannot tell.
+     */
+    blueCut(after: Uint8Array): { moves: number[]; pairs: number[][] } | null {
+        const { full } = this;
+        const lastMove = (s: Uint8Array) => emptyCells(s).flatMap(move => {
+            const t = withStone(s, move, BLUE);
+            const cells = full.cut(t) ? [] : full.bridgeCut(t);
+            return cells ? [{ move, t, cells }] : [];
+        }).sort((a, b) => a.cells.length - b.cells.length)[0];
+        const moves: number[] = [];
+        for (let s = after; ;) {
+            const last = lastMove(s);
+            if (last) {
+                let pairs = last.cells.flatMap((x, k) => k % 2 ? [] : [[x, last.cells[k + 1]]]);
+                for (const pair of pairs) {
+                    const fewer = pairs.filter(p => p !== pair);
+                    if (full.cut(last.t, (a, b) => fewer.some(p => p.includes(a) && p.includes(b)))) pairs = fewer;
+                }
+                return { moves: [...moves, last.move], pairs };
+            }
+            const next = emptyCells(s).map(move => {
+                const t = withStone(s, move, BLUE);
+                return { move, t, replies: emptyCells(t).filter(i => !lastMove(withStone(t, i, RED))) };
+            }).sort((a, b) => a.replies.length - b.replies.length)
+                .find(({ t, replies }) => !replies.length || this.redWins(t, RED) === false);
+            if (!next) return null;
+            const reply = next.replies[0] ?? lastMove(next.t).move;
+            moves.push(next.move, reply);
+            s = withStone(next.t, reply, RED);
+        }
+    }
+
+    /**
      * The answers that would have kept every stone of the template connected, if Red's move
      * does not and some would: the move connects what it must, but gives up more than it needs.
      */
