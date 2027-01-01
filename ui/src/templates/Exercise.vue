@@ -523,8 +523,16 @@ const lineOver = async () => {
     }
     // Only now: until the lemmas are found, a tap would play a Red move with no Blue move before it.
     busy.value = false;
-    if (seconds.length >= MAX_ANSWERS || !branches.length) return finishDefence();
-    branchWaiting.value = branches.length;
+    if (seconds.length < MAX_ANSWERS && branches.length) {
+        branchWaiting.value = branches.length;
+        return;
+    }
+    const left = branches.length + (parts?.branches.length ?? 0);
+    if (left) {
+        message.value += ` The exercise stops here, after ${seconds.length} answers: Blue had ${left} more move${left > 1 ? 's' : ''} to try.`;
+        showTries();
+    }
+    finishDefence();
 };
 
 /**

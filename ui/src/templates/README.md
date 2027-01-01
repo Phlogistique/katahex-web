@@ -600,7 +600,7 @@ The defence loop is in `TrainerApp.vue`. After each Red answer:
    on a stack; the player defends each later, from the position where Blue had the choice ("Blue
    tries another move (N waiting)").
 
-A defence stops after 30 answers (`MAX_ANSWERS`).
+A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
 
 ### Known templates only
 
