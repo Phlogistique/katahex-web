@@ -151,7 +151,7 @@ All under `ui/src/templates/` unless noted.
   whole catalogue, each entry linked to its card (`templates.html#card/<id>`) or marked "no exercise",
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
-  rates: they connect nothing.
+  rates (they connect nothing), nor do the entries without claims.
 - **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
   proof, recomposed (`catalogue.html#game/<id>`). **`staticWin.ts`** finds and chooses those
   proofs, and replays PlayHex games.

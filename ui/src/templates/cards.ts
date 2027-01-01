@@ -202,7 +202,6 @@ export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'p
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
-/** The categories' names, in that order. */
 export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));

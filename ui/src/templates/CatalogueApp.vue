@@ -98,7 +98,7 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
                 (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of {{ humanWins.games.toLocaleString('en') }} games between two humans).
             </p>
             <p><b>Recognized in wins</b>: the same proof, with the links that make up a template where it splits into them replaced by that template.</p>
-            <p><b>No exercise</b>: the trainer's solver cannot prove the pattern, or not fast enough to play against the learner.</p>
+            <p><b>No exercise</b>: the trainer has no proof of the pattern yet, or cannot judge answers on it fast enough.</p>
         </details>
         <p class="controls">
             <label>Name <input v-model="search" type="search"></label>
@@ -151,8 +151,8 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
 <style>
 .catalogue.trainer { max-width: 46rem; }
 .catalogue .controls { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; }
-/* A phone zooms in on a field whose text is smaller than the page's. */
-.catalogue input { font: inherit; }
+/* Safari on iPhone zooms in on a focused field whose text is under 16px. */
+.catalogue :is(input, select) { font: inherit; max-width: 100%; }
 .catalogue table { width: 100%; border-collapse: collapse; }
 .catalogue th { position: sticky; top: 0; background: #fbfaf6; font-size: 0.8rem; font-weight: normal; color: #555; text-align: right; vertical-align: bottom; padding: 0.3rem 0 0.3rem 0.5rem; }
 .catalogue td { border-bottom: 1px solid #eee; padding: 0.3rem 0 0.3rem 0.5rem; }
