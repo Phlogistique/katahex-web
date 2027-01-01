@@ -281,6 +281,8 @@ interface Link {
     threats?: number[][];
     /** A ladder link's creation template, if the ladder starts from one. */
     creation?: string;
+    /** That template's empty cells: part of `carrier`. */
+    creationCarrier?: number[];
     /** The templates an OR link's threats or a pivot's stone B join through, or that join an edge template's two groups. */
     parts?: string[];
 }
@@ -331,7 +333,7 @@ const merge = (set: Int32Array, other: Int32Array) => {
 
 export interface Chain {
     carrier: number[];
-    links: { pattern: string; carrier: number[]; groups: number[]; threats?: number[][]; creation?: string; parts?: string[] }[];
+    links: { pattern: string; carrier: number[]; groups: number[]; threats?: number[][]; creation?: string; creationCarrier?: number[]; parts?: string[] }[];
 }
 
 /** The link `ladder`: the empty cells Red's ladder still needs. */
@@ -911,7 +913,11 @@ export class Solver {
                     const all = [...cells, ...ladderCells, ...instance.carrier];
                     const groups = new Set([...instance.red.map(i => group[i]), side]);
                     if (groups.size > 1 && all.every(i => i !== -1 && state[i] !== BLUE)) {
-                        result.push({ groups: [...groups], carrier: [...new Set(all.filter(i => state[i] === EMPTY))], pattern: escape.pattern, creation: instance.pattern });
+                        const empty = (cells: number[]) => cells.filter(i => state[i] === EMPTY);
+                        result.push({
+                            groups: [...groups], carrier: [...new Set(empty(all))], pattern: escape.pattern,
+                            creation: instance.pattern, creationCarrier: empty(instance.carrier),
+                        });
                     }
                 }
                 if (state[stone] === EMPTY) {
@@ -1023,7 +1029,7 @@ export class Solver {
     private chainOf(found: ReturnType<Solver['chainPath']>): Chain | null {
         return found && {
             carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
-            links: [...found.path.map(({ pattern, carrier, groups, threats, creation, parts }) => ({ pattern, carrier, groups, threats, creation, parts })), ...ladderLinks(found.open)],
+            links: [...found.path.map(({ pattern, carrier, groups, threats, creation, creationCarrier, parts }) => ({ pattern, carrier, groups, threats, creation, creationCarrier, parts })), ...ladderLinks(found.open)],
         };
     }
 

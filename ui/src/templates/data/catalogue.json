@@ -608,7 +608,8 @@
   "claims": [{"find": ["b5", "c5"]}],
   "meaning": "Find the cells Red has captured: if Blue plays one, Red plays the other and Blue's stone is dead.",
   "prerequisites": [
-   "edge-ii"
+   "edge-ii",
+   "dead-interior-1"
   ]
  },
  {
@@ -1155,7 +1156,7 @@
    "visible": "-c3",
    "contents": "R a1 a3 c1 b3 S red:(a2 b1 b2) blue:c2 E a:a2 b:b1 c:b2 d:c2"
   },
-  "claims": [{"find": ["b1", "a2", "b2"]}],
+  "claims": [{"find": ["b1", "a2", "b2"], "space": ["c2"]}],
   "meaning": "In the trapezoid, Red can fill a, b and c by conceding d: pairing a with b and c with d keeps the four red stones connected.",
   "prerequisites": [
    "trapezoid"
@@ -1937,7 +1938,7 @@
    "contents": "R b2 d2 E *:c2"
   },
   "claims": [{"find": ["c2"]}],
-  "meaning": "Find the dead cell.",
+  "meaning": "The red edge acts as a row of red stones. Find the dead cell.",
   "prerequisites": [
    "edge-ii"
   ],
@@ -2786,7 +2787,7 @@
    "size": "5x5",
    "contents": "B a3 R b4 c2 E *:b3"
   },
-  "claims": [{"find": ["b3"]}],
+  "claims": [{"find": ["b3"], "space": ["c3"]}],
   "meaning": "One cell of this bridge is vulnerable for Blue: if Blue plays there, Red answers next to it and Blue's stone is dead. So Blue should intrude at the other cell. Find the vulnerable cell.",
   "prerequisites": [
    "bridge",
@@ -2811,37 +2812,37 @@
  },
  {
   "id": "domination-example-2c",
-  "name": "Domination example: answering an intrusion at c",
+  "name": "Domination example: capturing three cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Domination",
   "hexboard": {
-   "size": "3x3",
+   "size": "3x5",
    "edges": "bottom",
-   "visible": "area(b2,a3,c3,c2)",
-   "contents": "R b2 S red:(a3 b3) E a:a3 b:b3 c:c2"
+   "contents": "R c2 A:d2 E *:b3--d3"
   },
-  "claims": [{"find": ["a3", "b3"]}],
-  "meaning": "If Blue plays a or b, Red can answer at c, which captures all five cells and so capture-dominates the plain reply.",
+  "claims": [{"find": ["b3", "c3", "d3"]}],
+  "meaning": "Red has just played A. Find the three cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. If Blue plays a second one, Red takes the last cell and both blue stones are dead.",
   "prerequisites": [
-   "captured-ii"
-  ]
+   "capture-domination-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "domination-example-2d",
-  "name": "Domination example: answering an intrusion at d",
+  "name": "Domination example: capturing five cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Domination",
   "hexboard": {
-   "size": "3x4",
+   "size": "3x6",
    "edges": "bottom",
-   "visible": "area(b2,a3,d3,d2)",
-   "contents": "R b2 S red:(a3 b3) E a:a3 b:b3 c:c2 d:d2"
+   "contents": "R c2 A:e2 E *:(d2 b3--e3)"
   },
-  "claims": [{"find": ["a3", "b3"]}],
-  "meaning": "With more space, Red can answer at d, which captures all seven cells and dominates c, a and b.",
+  "claims": [{"find": ["d2", "b3", "c3", "d3", "e3"]}],
+  "meaning": "Red has just played A. Find the five cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. Red answers each later one, and every blue stone there ends up dead.",
   "prerequisites": [
    "domination-example-2c"
-  ]
+  ],
+  "exercise": "cells"
  },
  {
   "id": "pivoting-template-6th-row-a",
@@ -2923,10 +2924,10 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "area(d1,a4,d4)",
-   "contents": "R d1 b3 S red:c2--c4 blue:d3 E a:d2 b:d3 c:d4 d:c2 *:a4--b4"
+   "contents": "R d1 b3 S red:(c2--c4 a4 b4) blue:d3 E a:d2 b:d3 c:d4"
   },
-  "claims": [{"find": ["c2", "c3", "a4", "b4", "c4"]}],
-  "meaning": "In edge template IV2d, the three red-shaded cells are Red fillin with concession {b} or {a, c}; the cells marked * are already captured.",
+  "claims": [{"find": ["c2", "c3", "c4", "a4", "b4"], "space": ["d2", "d3", "d4"]}],
+  "meaning": "In edge template IV2d, Red can fill the red-shaded cells by conceding b, or both a and c: whatever Blue plays in the template, Red answers so that every blue stone on a red-shaded cell is dead.",
   "prerequisites": [
    "iv-2d"
   ]
@@ -2974,13 +2975,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d2 B e3 E +:c3 +:d3 *:b4"
+   "contents": "R c4 d2 B e3 R A:b4 E *:c3 *:d3"
   },
-  "claims": [{"find": ["b4"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "fillin-crescent",
@@ -2993,7 +2995,7 @@
    "visible": "-c3",
    "contents": "R a1 a3 b3 c2 S red:(a2 b2) blue:c1 E a:a2 b:b1 c:b2 d:c1"
   },
-  "claims": [{"find": ["a2", "b2"]}],
+  "claims": [{"find": ["a2", "b2"], "space": ["b1", "c1"]}],
   "meaning": "In the crescent, Red can fill a and c by conceding d: whatever Blue does, Red gets a result at least as good as the shaded assignment.",
   "prerequisites": [
    "crescent"
@@ -3129,13 +3131,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 d4 E +:c3 +:d3 *:d2"
+   "contents": "R b4 c4 d4 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-1"
  },
  {
   "id": "ladder-creation-template-5th-row-f",
@@ -3177,8 +3180,11 @@
    "contents": "R c2 b3 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "drilledBy": "dead-edge-1"
  },
  {
   "id": "dead-cell-8",
@@ -3192,8 +3198,11 @@
    "contents": "B c2 d2 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "drilledBy": "dead-cell-3"
  },
  {
   "id": "pivoting-template-5th-row-d",
@@ -3276,12 +3285,14 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 a2 b3 c3",
    "contents": "B a3 R b1 c1 c2 E *:b2"
   },
   "claims": [{"find": ["b2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "switchback-template-2-to-4-4",
@@ -3322,12 +3333,14 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 b1 b3 c3",
    "contents": "B a2 a3 R c1 c2 E *:b2"
   },
   "claims": [{"find": ["b2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "capture-domination-7",
@@ -3338,13 +3351,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d4 B b3 E +:c3 +:d3 *:d2"
+   "contents": "R c4 d4 B b3 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "king-a5-19",
@@ -3476,8 +3490,11 @@
    "contents": "B c2 R d3 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "drilledBy": "dead-cell-2"
  },
  {
   "id": "parallel-ladder-escape-2-4-c",
@@ -3592,13 +3609,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 e2 E +:c3 +:d3 *:d2"
+   "contents": "R b4 c4 e2 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-2"
  },
  {
   "id": "two-stones-on-the-fifth-row",
@@ -3733,13 +3751,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 d4 B c2 E +:c3 +:d3 *:e3"
+   "contents": "R b4 c4 d4 B c2 R A:e3 E *:c3 *:d3"
   },
-  "claims": [{"find": ["e3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-6"
  },
  {
   "id": "ladder-creation-template-5th-row-e",
@@ -3930,12 +3949,14 @@
   "hexboard": {
    "size": "3x4",
    "edges": "none",
-   "visible": "-a1 d3 c1 b3",
    "contents": "R b1 a2 a3 B d1 d2 c3 E *:b2 *:c2"
   },
   "claims": [{"find": ["b2", "c2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the two dead cells.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "edge-template-vii1a",
@@ -3974,13 +3995,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d4 B c2 b3 E +:c3 +:d3 *:e3"
+   "contents": "R c4 d4 B c2 b3 R A:e3 E *:c3 *:d3"
   },
-  "claims": [{"find": ["e3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-7"
  },
  {
   "id": "pivoting-template-5th-row-c",
@@ -4235,10 +4257,10 @@
    "size": "4x5",
    "edges": "bottom",
    "visible": "area(c2,a4,d4,d2)",
-   "contents": "E +:b4 *:c3 +:c4"
+   "contents": "R A:c3 E *:b4 *:c4"
   },
-  "claims": [{"find": ["c3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["b4", "c4"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -4252,10 +4274,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b3 b4 d4 e3 E *:c3 *:d3 *:c4"
+   "contents": "R b3 b4 d4 e3 R A:c3 E *:d3 *:c4"
   },
-  "claims": [{"find": ["c3", "d3", "c4"]}],
-  "meaning": "Each of the three marked moves dominates the other two, so they are equally good for Red and Red only needs to consider one of them.",
+  "claims": [{"find": ["d3", "c4"]}],
+  "meaning": "Red has just played A. Find the two cells it captures. Either of them would capture A and the other, so the three moves are equally good.",
   "prerequisites": [
    "capture-domination-1"
   ]
@@ -5495,8 +5517,11 @@
    "contents": "R c3 E *:d3"
   },
   "claims": [{"find": ["d3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Each edge acts as a row of stones of its colour. Find the dead cell.",
+  "prerequisites": [
+   "dead-edge-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "dead-cells-interaction",
@@ -5521,7 +5546,6 @@
    "size": "4x4",
    "contents": "R c1 b3 d3 E *:b2 *:c2 B a4 b4"
   },
-  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "The cells marked * form part of a bridge, but they are not captured: Blue intrudes at the right-hand one and Red cannot both keep the bridge and block Blue.",
   "prerequisites": [
    "bridge"
@@ -5536,9 +5560,10 @@
    "size": "7x7",
    "edges": "none",
    "visible": "area(e2,c4,b4,b5,c6,e5,f4,f3)",
-   "contents": "R b4 b5 e5 f4 e3 B e2 d3 c6 E a:f3 b:c4 c:d4 d:e4 f:c5 g:d5"
+   "contents": "R b4 b5 e5 f4 e3 B e2 d3 c6 R A:d4 E *:c4 *:c5 *:d5 *:e4"
   },
-  "meaning": "With Red to move, c is the best way to connect the two red groups: c captures b, d, f and g and so dominates them all, while f would leave Blue a forcing move.",
+  "claims": [{"find": ["c4", "c5", "d5", "e4"]}],
+  "meaning": "Red wants to connect its two groups, and has just played A. Find the four cells it captures: A is at least as good for Red as playing any of them.",
   "prerequisites": [
    "capture-domination-1"
   ]
@@ -5579,13 +5604,15 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 a3 b1 c3",
-   "contents": "B c1 b3 R a2 E X:c2 Y:b2"
+   "contents": "B c1 b3 A:c2 R a2 E *:b2"
   },
-  "meaning": "In a bridge peep, a blue stone at X would kill Y, so from both players' point of view X dominates Y.",
+  "claims": [{"find": ["b2"]}],
+  "meaning": "In this bridge peep, Blue has just played A. Find the cell it kills: for both players, A is at least as good a move.",
   "prerequisites": [
-   "bridge"
-  ]
+   "bridge",
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "equivalent-patterns-1",
@@ -5598,10 +5625,12 @@
    "visible": "area(a2,c2,c1,b1)",
    "contents": "R a2 b1 c1 c2 B b2"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone without changing the position: this is the useless triangle.",
   "prerequisites": [
    "dead-interior-1"
-  ]
+  ],
+  "drilledBy": "dead-interior-1"
  },
  {
   "id": "equivalent-patterns-2",
@@ -5611,11 +5640,14 @@
   "hexboard": {
    "size": "3x4",
    "edges": "none",
-   "visible": "-a1 a3 b3 d3",
-   "contents": "R a2 b1 c1 d1 d2 c3 B b2 c2"
+   "contents": "R a2 b1 c1 d1 d2 c3 E *:b2 *:c2"
   },
-  "meaning": "The two blue stones at b2 and c2 can both be replaced by red stones without changing the position.",
-  "prerequisites": []
+  "claims": [{"find": ["b2", "c2"]}],
+  "meaning": "Find the two dead cells: blue stones there can be replaced by red ones without changing the position.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "equivalent-patterns-3",
@@ -5628,8 +5660,10 @@
    "visible": "-a1 a3 c2 c3",
    "contents": "R a2 b1 c1 B b2 b3"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone (b3 stays blue) without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "dead-cell-2"
  },
  {
   "id": "equivalent-patterns-4",
@@ -5642,8 +5676,10 @@
    "visible": "-a1 a2 c2 c3",
    "contents": "B a3 R b1 c1 B b2 b3"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone (a3 and b3 stay blue) without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "dead-cell-3"
  },
  {
   "id": "equivalent-patterns-5",
@@ -5656,8 +5692,10 @@
    "visible": "area(a1,a3,c1)",
    "contents": "R a1--c1 a3"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "The empty cells inside this red triangle can all be filled with red: the pattern is equivalent to a solid red area.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-1"
  },
  {
   "id": "equivalent-patterns-5a",
@@ -5682,8 +5720,10 @@
    "edges": "none",
    "contents": "R a1 a3 b1 b3"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "The empty cells a2 and b2 between these four red stones can be filled with red without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-2"
  },
  {
   "id": "equivalent-patterns-7",
@@ -5696,8 +5736,10 @@
    "visible": "-a1",
    "contents": "R a2--b1--d1--d2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "The empty cells inside this red ring can all be filled with red: the pattern is equivalent to a solid red area.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-5"
  },
  {
   "id": "equivalent-patterns-8",
@@ -5710,8 +5752,10 @@
    "visible": "area(a2,b3,d2,c1)",
    "contents": "R c1 b3 B a2 d2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "Red can fill b2 and c2 between these red and blue stones without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-4"
  },
  {
   "id": "equivalent-patterns-9",
@@ -5724,9 +5768,10 @@
    "visible": "area(a3,e3,e1,c1)",
    "contents": "R a3--e3 c1--e1 B c2 d2"
   },
-  "meaning": "Generalization of example 5 for any length: the empty cells inside the red outline can all be filled with red.",
+  "claims": [{"find": ["b2", "c2", "d2", "e2"]}],
+  "meaning": "Red has captured everything inside its outline, the blue stones too.",
   "prerequisites": [
-   "equivalent-patterns-5"
+   "captured-ii"
   ]
  },
  {
@@ -5750,14 +5795,15 @@
   "source": "https://www.hexwiki.net/index.php/Useless_triangle",
   "hexboard": {
    "size": "7x7",
-   "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 E *:b6 *:c6 *:e6 *:f6"
+   "contents": "R d7 f7 B b5 c4 d4 d5 E *:c5 *:e7 *:g7"
   },
-  "claims": [{"find": ["b6", "c6", "e6", "f6"]}],
-  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here one red stone and one blue stone each lie in one. The cells marked * are the empty cells of the two triangles.",
+  "claims": [{"find": ["c5", "e7", "g7"]}],
+  "meaning": "A stone whose only two empty neighbours touch each other lies in a useless triangle: it is dead. Find the two cells where a stone would lie in one, and the dead cell in the corner.",
   "prerequisites": [
    "dead-interior-1"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "exercise": "cells"
  },
  {
   "id": "inferiority-example-1",
@@ -5768,9 +5814,10 @@
    "size": "3x4",
    "edges": "none",
    "visible": "-a1,b3,c1,d3",
-   "contents": "B a2 a3 c3 d1 d2 E X:b2 X:c2 Y:b1"
+   "contents": "B a2 a3 c3 d1 d2 Y:b1 E X:b2 X:c2"
   },
-  "meaning": "Both cells marked X are inferior for Red: after Blue Y, both are captured by Red, since Red gets at least one of them and kills the other.",
+  "claims": [{"find": ["b2", "c2"]}],
+  "meaning": "Once Blue plays Y, Red has captured both cells marked X. So before that, Red gains nothing by playing one of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -5802,9 +5849,11 @@
    "visible": "a2 b1 b2 a3 c1",
    "contents": "R b1 a3 E x:a2 *:b2 R A:c1"
   },
-  "meaning": "A red stone at A bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and Blue's stone gains nothing.",
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
+  "meaning": "The red stone marked A bolsters one of this bridge's two cells: if Blue intrudes there, Red answers at the other and Blue's stone is dead. Find it.",
   "prerequisites": [
-   "bridge"
+   "bridge",
+   "dead-interior-1"
   ]
  },
  {
@@ -5818,10 +5867,12 @@
    "visible": "a2 b1 b2 a3 c2",
    "contents": "R b1 a3 E x:a2 *:b2 B B:c2"
   },
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "A blue stone at B bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and the intrusion gains Blue nothing.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "vulnerable-cell-bridge"
  },
  {
   "id": "bolstered-red-c",
@@ -5834,10 +5885,12 @@
    "visible": "a2 b1 b2 a3 b3",
    "contents": "R b1 a3 E x:a2 *:b2 R C:b3"
   },
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "A red stone at C bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and Blue's stone gains nothing.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "bolstered-red-a"
  },
  {
   "id": "bolstered-bridge-both-sides-a",
@@ -5850,10 +5903,12 @@
    "visible": "a2 b2 c1 c2 b3 d2",
    "contents": "R c1 b3 E x:b2 y:c2 B d2 a2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "This bridge is bolstered on both sides, so Blue gains nothing by intruding at x or y: both cells are captured by Red.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "generous-capture-bridge"
  },
  {
   "id": "bolstered-bridge-both-sides-b",
@@ -5866,30 +5921,33 @@
    "visible": "a1 a2 b1 b2 a3 c2",
    "contents": "R b1 a3 E x:a2 y:b2 B c2 R a1"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "This bridge is bolstered on both sides, so Blue gains nothing by intruding at x or y: both cells are captured by Red.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "bolstered-trapezoid-a",
-  "name": "Bolstered trapezoid (red stone at c3)",
+  "name": "Bolstered trapezoid (red stone)",
   "category": "bolstered-templates",
   "source": "https://www.hexwiki.net/index.php/Bolstered_template",
   "hexboard": {
    "size": "3x3",
    "edges": "none",
    "visible": "all",
-   "contents": "R a1 a3 b3 c1 E *:c2 R c3"
+   "contents": "R a1 a3 b3 c1 A:c3"
   },
-  "meaning": "With the extra red stone the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
+  "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
+  "meaning": "The red stone marked A lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
   ]
  },
  {
   "id": "bolstered-trapezoid-b",
-  "name": "Bolstered trapezoid (blue stone at d2)",
+  "name": "Bolstered trapezoid (blue stone)",
   "category": "bolstered-templates",
   "source": "https://www.hexwiki.net/index.php/Bolstered_template",
   "hexboard": {
@@ -5898,248 +5956,12 @@
    "visible": "-c3 d1 d3",
    "contents": "R a1 a3 b3 c1 E *:c2 B d2"
   },
-  "meaning": "With the blue stone at d2 the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
+  "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
+  "meaning": "The blue stone lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
-  ]
- },
- {
-  "id": "corner-template-0",
-  "name": "Corner template (one stone, 1)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom right",
-   "visible": "area(d2,b4,d4)",
-   "contents": "R c3 S d4"
-  },
-  "meaning": "A single red stone connects to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-1",
-  "name": "Corner template (one stone, 2)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5)",
-   "contents": "R d3"
-  },
-  "meaning": "A single red stone connects to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-2",
-  "name": "Corner template (two stones, 3)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5)",
-   "contents": "R d3 R c4 S d4 d5 e4 e5"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-3",
-  "name": "Corner template (two stones, 4)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5)",
-   "contents": "R d3 R c4 S e3"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-4",
-  "name": "Corner template (two stones, 5)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5) -e2 b5",
-   "contents": "R d3 R c4"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-5",
-  "name": "Corner template (two stones, 6)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "visible": "area(f2,b6,f6)",
-   "contents": "R e3 R d4 S f4--f6"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-6",
-  "name": "Corner template (two stones, 7)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "visible": "area(f2,b6,f6) -f2",
-   "contents": "R e3 R d4"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-7",
-  "name": "Corner template (two stones, 8)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7) -g2",
-   "contents": "R f3 R e4"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-8",
-  "name": "Corner template (two stones, 9)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7)",
-   "contents": "R e4 R d5 S f6 f7 g6 g7"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-9",
-  "name": "Corner template (two stones, 10)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7)",
-   "contents": "R e4 R d5 S g5"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-10",
-  "name": "Corner template (two stones, 11)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7) -g2 f3 b7",
-   "contents": "R e4 R d5"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-11",
-  "name": "Corner template (two stones, 12)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "8x8",
-   "edges": "bottom right",
-   "visible": "area(h2,b8,h8)",
-   "contents": "R f4 R e5 S h7 h8"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-12",
-  "name": "Corner template (two stones, 13)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "8x8",
-   "edges": "bottom right",
-   "visible": "area(h2,b8,h8)",
-   "contents": "R f4 R e5 S h5 h8"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-13",
-  "name": "Corner template (two stones, 14)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "8x8",
-   "edges": "bottom right",
-   "visible": "area(h2,b8,h8) -h2 g3",
-   "contents": "R f4 R e5 S h8"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-14",
-  "name": "Corner template (two stones, 15)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "9x9",
-   "edges": "bottom right",
-   "visible": "area(i2,b9,i9)",
-   "contents": "R f5 R e6 S h8 h9 i8 i9"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-15",
-  "name": "Corner template (two stones, 16)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "9x9",
-   "edges": "bottom right",
-   "visible": "area(i2,b9,i9)",
-   "contents": "R f5 R e6 S i7"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-16",
-  "name": "Corner template (two stones, 17)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "9x9",
-   "edges": "bottom right",
-   "visible": "area(i2,b9,i9) -i2 h3 b9 c8",
-   "contents": "R f5 R e6"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
+  ],
+  "drilledBy": "generous-capture-trapezoid"
  },
  {
   "id": "capped-flank-f0-f1-c1",
@@ -6150,12 +5972,14 @@
    "size": "3x3",
    "edges": "none",
    "visible": "-c3",
-   "contents": "E J:a1 R A:a3 B:b3 c2"
+   "contents": "R J:a1 A:a3 B:b3 c2"
   },
-  "meaning": "A capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank, whatever Blue does.",
+  "claims": [{"connect": [["a1"], ["a3"], ["b3"], ["c2"]]}],
+  "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "crescent"
  },
  {
   "id": "capped-flank-f0-f2-c2",
@@ -6166,12 +5990,14 @@
    "size": "4x4",
    "edges": "none",
    "visible": "area(a2,a4,b4,d2,d1,b1)",
-   "contents": "E J:a2 R A:a4 B:c3 d1"
+   "contents": "R J:a2 A:a4 B:c3 d1"
   },
-  "meaning": "A capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank, whatever Blue does.",
+  "claims": [{"connect": [["a2"], ["a4"], ["c3"], ["d1"]]}],
+  "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "bicycle"
  },
  {
   "id": "capped-flank-long",
@@ -6182,12 +6008,14 @@
    "size": "6x9",
    "edges": "none",
    "visible": "area(a6,b6,g4,i2,i1,g1,d2,b3,a4)",
-   "contents": "E J:a4 R A:a6 c5 e4 f4 B:h3 i2"
+   "contents": "R J:a4 A:a6 c5 e4 f4 B:h3 i2"
   },
-  "meaning": "A longer capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank by climbing along it, with the cap acting like a ladder escape.",
+  "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["e4"], ["f4"], ["h3"], ["i2"]]}],
+  "meaning": "A longer capped flank: Red connects J to it by climbing along it, and the cap acts like a ladder escape.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-1-template",
@@ -6200,10 +6028,12 @@
    "visible": "area(a6,b6,e5,g4,i2,i1,g1,b3,a4)",
    "contents": "R J:a4 A:a6 c5 d5 f4 B:h3 i2"
   },
+  "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["d5"], ["f4"], ["h3"], ["i2"]]}],
   "meaning": "A larger interior template built by connecting a stone to the jumping-off point of a capped flank: all the red stones are connected together.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
-  ]
+   "crescent"
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-2-template",
@@ -6216,9 +6046,10 @@
    "visible": "area(c4,c6,i6,m4,n3,n2,k2,g4,f3,d3)",
    "contents": "R c4 B:c5 d6 A:e6 A:g6 h6 j5 l4 B:m4 n3 E x:f6 J:g4"
   },
+  "claims": [{"connect": [["c4"], ["c5"], ["d6"], ["e6"], ["g6"], ["h6"], ["j5"], ["l4"], ["m4"], ["n3"]]}],
   "meaning": "Two mirrored capped flanks overlap at the empty cell J: if Blue plays x Red plays J, and the other way round, so all the red stones are connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1",
+   "crescent",
    "span"
   ]
  },
@@ -6233,26 +6064,29 @@
    "visible": "area(b4,b5,d5,h4,j2,j1,h1,d2,c3)",
    "contents": "R A:f4 g4 B:i3 j2 A:e2 B:c3 b4 E J:e4 J:f2"
   },
+  "claims": [{"connect": [["f4"], ["g4"], ["i3"], ["j2"], ["e2"], ["c3"], ["b4"]]}],
   "meaning": "Two capped flanks, one rotated by 180 degrees: if Blue plays at one cell marked J, Red plays the other, so all the red stones are connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1",
+   "crescent",
    "parallelogram"
-  ]
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-4-template-a",
-  "name": "Interior template from two capped flanks and a stone (method 4, first)",
+  "name": "Two flanks and a stone",
   "category": "flank-templates",
   "source": "https://www.hexwiki.net/index.php/Flank",
   "hexboard": {
    "size": "4x5",
    "edges": "none",
    "visible": "area(b2,a3,a4,c4,e2,e1,d1,c2)",
-   "contents": "R a3 A:a4 x:c4 A:e2 e1 E J:c2"
+   "contents": "R a3 a4 c4 e2 e1 E J:c2"
   },
-  "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
+  "claims": [{"connect": [["a3"], ["a4"], ["c4"], ["e2"], ["e1"]]}],
+  "meaning": "Two short flanks, each of two touching stones, share the cell marked J: a red stone there has a bridge to each of them.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
+   "crescent"
   ]
  },
  {
@@ -6266,10 +6100,12 @@
    "visible": "area(a3,a4,b5,e5,h2,h1,g1,b2)",
    "contents": "R b2 a4 b4 A:c5 x:e5 A:g3 h2 h1 E J:e3 +:e2"
   },
+  "claims": [{"connect": [["b2"], ["a4"], ["b4"], ["c5"], ["e5"], ["g3"], ["h2"], ["h1"]]}],
   "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
-  ]
+   "crescent"
+  ],
+  "exercise": null
  },
  {
   "id": "flank-edge-template",
@@ -6282,9 +6118,10 @@
    "visible": "area(e1,c3,b7,a11,d11,e7,f3,f1)",
    "contents": "R b10 A:b8 c6 c5 c4 B:d2 e1 E J:d8"
   },
+  "claims": [{"connect": [["b10"], ["b8"], ["c6"], ["c5"], ["c4"], ["d2"], ["e1"], "edge"]}],
   "meaning": "A large edge template built from schema E3 and a capped flank: the red stones connect to the bottom edge.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
+   "crescent"
   ]
  },
  {

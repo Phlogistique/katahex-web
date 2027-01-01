@@ -12,7 +12,8 @@ export interface ItemState {
     /** 0 for an item to start over; can be fractional. */
     intervalDays: number;
     due: number;
-    lastGrade: number;
+    /** None for an exercise not done yet. */
+    lastGrade?: number;
 }
 
 export type Grade = 0 | 1 | 2 | 3 | 4 | 5;
@@ -20,8 +21,11 @@ export type Grade = 0 | 1 | 2 | 3 | 4 | 5;
 const DAY = 24 * 3600 * 1000;
 const RELEARN_DELAY = 10 * 60 * 1000;
 
+/** An exercise not done yet, due now. */
+export const newItem = (now = Date.now()): ItemState => ({ easiness: 2.5, intervalDays: 0, due: now });
+
 export const review = (item: ItemState | undefined, grade: Grade, now = Date.now()): ItemState => {
-    const previous = item ?? { easiness: 2.5, intervalDays: 0, due: now };
+    const previous = item ?? newItem(now);
     const easiness = Math.max(1.3, previous.easiness + 0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02));
     if (grade < 3) return { easiness, intervalDays: 0, due: now + RELEARN_DELAY, lastGrade: grade };
     const interval = previous.intervalDays;
@@ -55,12 +59,12 @@ export const defenceGrade = (mistakes: number, seconds: number, wasteful: boolea
 
 /**
  * After an exercise of the card a session introduces: the card counts as introduced once the
- * player passes one of its exercises, and failing one sends it back among the cards to learn,
- * without its items.
+ * player passes one of its defences, or any exercise if it has no defence. Failing an exercise
+ * sends the card back among the cards to learn, without its items.
  */
-export const afterLearning = (introduced: Set<string>, items: Record<string, ItemState>, id: string, grade: Grade) => {
+export const afterLearning = (introduced: Set<string>, items: Record<string, ItemState>, id: string, grade: Grade, isDefence: boolean, hasDefences: boolean) => {
     const others = [...introduced].filter(other => other !== id);
-    if (grade >= 3) return { introduced: new Set([...others, id]), items, sentBack: false };
+    if (grade >= 3) return { introduced: isDefence || !hasDefences ? new Set([...others, id]) : introduced, items, sentBack: false };
     const kept = Object.fromEntries(Object.entries(items).filter(([item]) => !item.startsWith(`${id}/`)));
     return { introduced: new Set(others), items: kept, sentBack: true };
 };
