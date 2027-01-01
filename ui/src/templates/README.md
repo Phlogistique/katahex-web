@@ -185,7 +185,7 @@ an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a 
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
 foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
-cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
+cards. It has 415 entries today: 126 edge templates, 28 interior, 21 pivoting, 4 ladders, 27
 ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
 17 corner and 9 flank templates.
 
@@ -284,8 +284,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 244 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 245 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 23 cells cards.
 
 ## Goals
 
