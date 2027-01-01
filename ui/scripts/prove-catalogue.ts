@@ -79,8 +79,9 @@ const minimality = async (job: Job) => new Map((await Promise.all(Array.from({ l
     })))).flat());
 
 const main = async () => {
+    // Not the entries too long to drill, nor those that show the same position as another template.
     const candidates = [
-        ...entries.map(entry => cardOf(entry, () => true)).filter(isTemplate),
+        ...entries.filter(entry => entry.exercise !== null && !(entry.drilledBy && PROVEN.has(entry.drilledBy))).map(entry => cardOf(entry, () => true)).filter(isTemplate),
         ...[...CARDS, ...SILENT_ESCAPES].filter(card => escapeOf(card)),
     ].map(card => ({ card, size: proofSetupOf(card).region.size })).sort((a, b) => a.size - b.size);
 
