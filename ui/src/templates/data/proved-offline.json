@@ -1,15 +1,15 @@
 [
- "edge-template-iv1c",
- "edge-template-iv2n",
- "edge-template-v2n",
- "two-stones-on-the-fifth-row",
  "pivoting-template-5th-row-b",
  "pivoting-template-6th-row-b",
- "pivoting-template-6th-row-e",
- "pivoting-template-6th-row-g",
- "pivoting-template-6th-row-h",
  "weak-pivoting-template-a",
+ "pivoting-template-6th-row-e",
  "weak-pivoting-template-b",
+ "pivoting-template-6th-row-g",
+ "edge-template-iv2n",
+ "pivoting-template-6th-row-h",
+ "two-stones-on-the-fifth-row",
+ "edge-template-v2n",
  "switchback-template-2-to-4-6",
- "switchback-template-3-to-5-1"
+ "switchback-template-3-to-5-1",
+ "edge-template-iv1c"
 ]

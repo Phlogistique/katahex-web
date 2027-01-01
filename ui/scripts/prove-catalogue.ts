@@ -67,7 +67,9 @@ mkdirSync(PROOFS, { recursive: true });
 const lemmas: { size: number; id: string; pattern: Pattern }[] = resumed
     ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaWith(card, proofs[card.id].robust ?? [])! })).filter(l => l.pattern)
     : [];
-if (shard) for (const { card: { id } } of mine) {
+// The first shard also drops the results of what is no longer a candidate; if all did, their patches would clash.
+const dropped = shard?.[0] === 1 ? Object.keys(proofs).filter(id => !candidates.some(({ card }) => card.id === id)) : [];
+if (shard) for (const id of [...mine.map(({ card }) => card.id), ...dropped]) {
     proved.delete(id);
     offline.delete(id);
     delete proofs[id];

@@ -863,7 +863,7 @@ runs the slow ones weekly: test-solver.ts, check-proofs.ts and regenerating the 
 by hand, it also regenerates the proofs, except weak pivot (b)'s (`TOO_LONG` in prove-catalogue.ts):
 start it after a change to the solver or to the catalogue's templates. A job whose data comes out
 different uploads `data.patch`. If the change is intended, apply each patch with
-`git apply --unidiff-zero`. New proofs can change the larger templates' proofs, the proof pages and
+`git apply --3way`. New proofs can change the larger templates' proofs, the proof pages and
 the golden file: start it again until nothing differs.
 
 - **Prove the templates** (more than 6 hours). Proves the catalogue's templates smallest first,
