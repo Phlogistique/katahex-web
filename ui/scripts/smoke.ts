@@ -62,6 +62,7 @@ try {
     await page.evaluate(() => (window as unknown as { check: () => void }).check());
     await page.waitForFunction(() => !document.querySelector('.solver-bar'));
     const grades = await page.evaluate(() => localStorage['hex-templates-srs']);
+    if (!grades.includes('edge-template-v2a/defend/')) throw new Error(`The defences left undone were not scheduled: ${grades}`);
     if (grades.includes('lastGrade') || await page.getByRole('button', { name: 'Next' }).count()) throw new Error(`The answer left behind was graded: ${grades}`);
 
     await page.getByRole('button', { name: '← cards' }).click();
