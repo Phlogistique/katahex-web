@@ -1745,7 +1745,7 @@
    "bridge",
    "edge-ii"
   ],
-  "exercise": "puzzle"
+  "drilledBy": "switchback-template-2-to-4-2"
  },
  {
   "id": "switchback-template-2-to-4-2",
@@ -1759,8 +1759,10 @@
    "contents": "R A:a3 R e1 E B:b1"
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "meaning": "This is a switchback: when a ladder cannot connect, Red plays ahead of it and turns it around. The ladder back is already connected to the edge, so Red connects if it meets the stones the first ladder came from. In an acute corner, this is the A4 switchback.",
   "prerequisites": [
-   "switchback"
+   "bridge",
+   "edge-ii"
   ]
  },
  {
@@ -1893,8 +1895,9 @@
    "contents": "R A:a3 R e2 E B:b1"
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "meaning": "In an acute corner, this is the A3 switchback with an occupied corner.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3060,7 +3063,8 @@
   "meaning": "This empty area is enough for a parallel ladder on the 2nd and 4th rows arriving in the column marked + to connect at least one ladder stone to the bottom edge, by Tom's move.",
   "prerequisites": [
    "toms-move"
-  ]
+  ],
+  "drilledBy": "toms-move"
  },
  {
   "id": "ladder-escape-4th-row-2",
@@ -3232,7 +3236,7 @@
   },
   "claims": [{"connect": [["d1"], "edge"]}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3307,8 +3311,9 @@
    "contents": "R A:a4 R e1 E B:b2"
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "meaning": "In an acute corner, this is the B5 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3416,8 +3421,9 @@
    "contents": "R A:b3 R f1 E B:c1"
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3432,8 +3438,9 @@
    "contents": "R A:a4 R f1 E B:b2"
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3503,14 +3510,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x2",
+   "size": "4x6",
    "edges": "bottom",
-   "visible": "-b3 b4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 R b1"
+   "visible": "-(a1 a2 b1 b2 f3 f4)",
+   "contents": "R arrow(12):(c1 a3) f1 B a4 c2"
   },
-  "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
-  "meaning": "Works as a 2nd-to-4th row switchback, and escapes 2-4 parallel ladders, only when the ladder arrives at distance 2 or more from the + column.",
-  "prerequisites": []
+  "claims": [{"connect": [["c1", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "The same as 2-4 parallel ladder escape (b), with the stone ahead one row higher.",
+  "prerequisites": [
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "parallel-ladder-escape-2-4-b"
  },
  {
   "id": "king-a6-1",
@@ -3567,8 +3577,9 @@
    "contents": "R A:b3 R f2 E B:c1"
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "meaning": "In an acute corner, this is the A4 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3633,7 +3644,7 @@
   "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["i1"], "edge"]}],
   "meaning": "Red connects the chosen stone at once, or gets a 3rd or 2nd row ladder toward the other stone, which switches it back to the chosen stone along the 5th or 4th row. This works with any gap of two or more cells between the stones.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3720,14 +3731,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x2",
+   "size": "4x6",
    "edges": "bottom",
-   "visible": "-b3 b4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 R b2"
+   "visible": "-(a1 a2 b1 b2 f3 f4)",
+   "contents": "R arrow(12):(c1 a3) f2 B a4 c2"
   },
-  "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
-  "meaning": "Works as a 2nd-to-4th row switchback, and escapes 2-4 parallel ladders, only when the ladder arrives at distance 2 or more from the + column.",
-  "prerequisites": []
+  "claims": [{"connect": [["c1", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "A 2nd and 4th row parallel ladder, and a red stone ahead that escapes neither ladder on its own. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "switchback-template-2-to-4-2"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "pivoting-template-6th-row-f",
@@ -3805,7 +3819,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3861,8 +3875,9 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-a3"
  },
  {
   "id": "edge-template-iv1c",
@@ -3923,7 +3938,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3939,7 +3954,7 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -4088,7 +4103,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -4529,14 +4544,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x5",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "-a1 a2 b1 e4 e5 a3--a5 e3",
-   "contents": "E +:b2--b5 R d1 e1 B d2"
+   "visible": "-(a1--a3 b1 b2 c1 d1 g3 g4 g5)",
+   "contents": "R arrow(12):(c2 a4) f1 g1 B a5 c3 f2"
   },
-  "claims": [{"escape": ["b5", "b4", "b3", "b2"]}],
-  "meaning": "A parallel ladder on the 2nd and 4th rows arriving in the column marked + connects at least one ladder stone to the bottom edge with these stones.",
-  "prerequisites": []
+  "claims": [{"connect": [["c2", "a4"], "edge"], "toMove": "red"}],
+  "meaning": "A 2nd and 4th row parallel ladder, with red stones ahead on the 5th row. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "toms-move"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "ladder-escape-2nd-row-12",
@@ -4564,6 +4582,7 @@
    "contents": "E +:a3 +:a4 +:a5 R e3 R f2"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
+  "meaning": "In an acute corner, 4th row joseki C leaves these two stones.",
   "prerequisites": []
  },
  {
@@ -4792,9 +4811,10 @@
    "size": "5x8",
    "edges": "bottom",
    "visible": "-(a1--a4 b2 b1 c1 g1 h1 h2)",
-   "contents": "R arrow(12):c2 b3 e3 1:e1 B c3 a5 d4 E *:f2"
+   "contents": "R arrow(12):c2 b3 e3 e1 B c3 a5 d4"
   },
-  "meaning": "If the end of the 2nd row ladder is not yet under the end of the 4th row ladder, Red can first play the bridge at 1; Red then answers any intrusion other than * by playing at *.",
+  "claims": [{"connect": [["c2"], "edge"]}],
+  "meaning": "Tom's move and Blue's answer are played, but the 2nd row ladder has not reached the cell below the end of the 4th row ladder yet: Red can play the bridge on top first. A single reply then answers nearly every intrusion.",
   "prerequisites": [
    "toms-move"
   ]
@@ -4960,7 +4980,8 @@
   "prerequisites": [
    "edge-ii"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-2nd-row-2"
  },
  {
   "id": "ladder-escape-template-iva-2nd-row",
@@ -4977,7 +4998,8 @@
   "prerequisites": [
    "iv-1a"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-2nd-row-7"
  },
  {
   "id": "ladder-escape-template-iiia-4th-row",
@@ -4994,7 +5016,8 @@
   "prerequisites": [
    "ziggurat"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-4th-row-2"
  },
  {
   "id": "ladder-escape-template-iva-4th-row",
@@ -5012,7 +5035,8 @@
    "iv-1a",
    "bridge"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-4th-row-5"
  },
  {
   "id": "third-row-ladder-escape-two-stones",
@@ -5024,7 +5048,8 @@
    "contents": "R c2 B d2 B e2 R c3 B i3 R d4 R e4 R c5 B d5 B h5 B e6 R h6 R i6 R b7 R 2:c7 B a8 B 1:b8 B 3:c8"
   },
   "meaning": "The two red stones side by side ahead of the ladder escape Red's third row ladder: however Blue plays the ladder, Red connects to the bottom edge.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-escape-3rd-row-9"
  },
  {
   "id": "creating-a-ladder-escape-a",
@@ -5032,11 +5057,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Ladder_escape",
   "hexboard": {
-   "size": "13x13",
-   "contents": "R i2 B j2 R m2 B g3 B i3 R k3 R g4 B h4 R i4 R h5 B j5 B f7 R g7 B e8 R f8 E *:h8 R e9 B f9 B c10 R d10 B e10 E *:f10 R 3:g10 R b11 B c11 R d11 R e11 B 2:f11 R 1:g11 R b12 B c12 B d12 B e12"
+   "size": "7x4",
+   "edges": "bottom",
+   "visible": "c1 d1 b2--d2 a3--d3 a4--c4 a5--d5 a6--d6 a7--d7",
+   "contents": "R arrow(12):(a5 c1 b2 a3) B b3 a4 a6"
   },
-  "meaning": "Red has no 3rd row ladder escape, so Red 1 creates one by threatening to connect to the main group; after Red 3 Blue cannot stop both connections.",
-  "prerequisites": []
+  "claims": [{"connect": [["a5", "c1", "b2", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "This 3rd row ladder has no escape: make one while threatening to connect it to the stones above. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "fork"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "creating-a-ladder-escape-b",
@@ -5048,7 +5079,8 @@
    "contents": "R i2 B j2 R m2 B g3 B i3 R k3 R g4 B h4 R i4 R h5 B j5 B f7 R g7 B e8 R f8 E *:h8 R e9 B f9 R 7:h9 R d10 B e10 E *:f10 R 5:i10 R c11 B d11 B 6:g11 R 1:h11 R c12 R d12 R e12 R 3:f12 B 2:g12 B b13 B c13 B d13 B e13 B 4:f13"
   },
   "meaning": "Red 1 threatens to connect to the main group either through the 2nd row ladder or higher up; after Red 7, Red connects 5 back through either cell marked *.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "creating-a-ladder-escape-a"
  },
  {
   "id": "foldback",
@@ -5056,13 +5088,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x11",
-   "edges": "bottom right",
-   "contents": "R h1 B b3 c3 R d1 B e1 R d2 B d3 R e2 B d5 R e3 B f4 R g3 B g4 R 9:d4 B 10:c5 R 11:c4"
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "d1--f1 c2--g2 c3--h3 b4--h4 a5--h5",
+   "contents": "R arrow(12):c2 f1 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "meaning": "The red stone ahead does not escape a 4th row ladder, but when Blue blocks it Red gets a foldback: a 2nd row ladder going back the other way.",
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "meaning": "The stone ahead does not escape the 4th row ladder, but it gives a foldback: when Blue blocks the ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "foldback-c4"
   ]
  },
  {
@@ -5095,8 +5129,9 @@
   "meaning": "A single stone at D5 does not escape a 4th row ladder, but Blue's only winning move is to push, and Red still gets a foldback and a switchback.",
   "prerequisites": [
    "foldback",
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "foldback"
  },
  {
   "id": "near-ladder-escape-joseki-c",
@@ -5113,7 +5148,8 @@
   "prerequisites": [
    "span"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-3rd-row-7"
  },
  {
   "id": "switchback-a3",
@@ -5121,13 +5157,14 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R h3 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1 e1 d2--f2 b3--f3 b4--f4 a5--f5",
+   "contents": "R A:b3 f3 E B:d1"
   },
-  "meaning": "A stone at A3 in the acute corner turns a 3rd row ladder into a 5th row ladder going back the other way.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5143,7 +5180,8 @@
   "meaning": "Even with part of the corner taken by Blue, the red stone ahead still gives a 2nd-to-4th row switchback, although it no longer escapes 2nd row ladders.",
   "prerequisites": [
    "switchback-a3"
-  ]
+  ],
+  "drilledBy": "switchback-template-2-to-4-1"
  },
  {
   "id": "switchback-a4-3-to-5",
@@ -5157,8 +5195,9 @@
   },
   "meaning": "A stone at A4 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-3-to-5-2"
  },
  {
   "id": "switchback-a4-4-to-6",
@@ -5172,7 +5211,7 @@
   },
   "meaning": "With a foldback threat, a stone at A4 turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5187,7 +5226,7 @@
   },
   "meaning": "A stone at C4, with the shown support, turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5202,8 +5241,9 @@
   },
   "meaning": "A stone at A5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-2-to-4-3"
  },
  {
   "id": "switchback-a5-3-to-5",
@@ -5217,8 +5257,9 @@
   },
   "meaning": "A stone at A5 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-3-to-5-3"
  },
  {
   "id": "switchback-a5-4-to-6",
@@ -5227,12 +5268,15 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x8",
-   "edges": "bottom right",
-   "contents": "R h2 a6 B b4 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:e3 B 6:e4 R 7:f4 B 8:f3 R 9:g1"
+   "edges": "bottom",
+   "visible": "g1 h1 g2 h2 e3--h3 e4--h4 b5--h5 a6--h6",
+   "contents": "R A:e3 h2 a6 E B:g1"
   },
-  "meaning": "A stone at A5 turns a 4th row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["e3"], "edge"], "pivot": "g1"}],
+  "meaning": "The red stone at the bottom left stands for a foldback threat: a 2nd row ladder running left would reach it.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2",
+   "foldback-c4"
   ]
  },
  {
@@ -5247,7 +5291,7 @@
   },
   "meaning": "A stone at A5 turns a 5th row ladder into a 7th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5262,8 +5306,9 @@
   },
   "meaning": "A stone at B5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-2-to-4-4"
  },
  {
   "id": "switchback-b5-4-to-6",
@@ -5272,12 +5317,14 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R e2 S f1 R a3 B a4 R 1:b3 B 2:b4 R 3:d3 B 4:c3 R 5:d1 E a:c5 b:b5"
+   "edges": "bottom",
+   "visible": "-(a1--c1 f1 a2--c2 a3 a4)",
+   "contents": "R A:b3 e2 B b4 E B:d1"
   },
-  "meaning": "A stone at B5 turns a 4th row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1", "toMove": "red"}],
+  "meaning": "Blue has just blocked the 4th row ladder; move first. Connect A to the edge, or play B and connect it: from B, a ladder two rows higher runs back to the left.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5292,7 +5339,7 @@
   },
   "meaning": "A stone at A6 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5302,13 +5349,17 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R f1 b3 a4 a5 1:d4 3:e4 5:d2 B b4 a6 2:c5 4:c4"
+   "edges": "bottom",
+   "visible": "-(a1--a3 b1 b2)",
+   "contents": "R arrow(12):b3 a4 a5 f1 B b4 a6"
   },
-  "meaning": "The red stones shown help a parallel ladder on the 2nd and 4th rows connect where there is not enough room for Tom's move.",
+  "claims": [{"connect": [["b3"], "edge"], "toMove": "red"}],
+  "meaning": "There is not enough room here for Tom's move, but the red stone ahead helps. Connect the stone marked with an arrow to the edge.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2",
+   "toms-move"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "switchback-b6-2-to-4",
@@ -5322,7 +5373,7 @@
   },
   "meaning": "A stone at B6 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5331,13 +5382,15 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R e1 R a4 B a5 R 1:b4 B 2:b5 R 3:c4 B 4:c5 R 5:e4 B 6:d4 R 7:f2"
+   "size": "6x5",
+   "edges": "bottom",
+   "visible": "d1 e1 d2 e2 d3 e3 b4--e4 b5--e5 a6--e6",
+   "contents": "R arrow(12):(b4 d1)"
   },
-  "meaning": "A stone at B6 turns a 3rd row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["b4", "d1"], "edge"]}],
+  "meaning": "Red needs only one of them: the lower one is the end of a 3rd row ladder coming from the left; from the upper one, a 6th row ladder runs back to the left.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5352,7 +5405,7 @@
   },
   "meaning": "A stone at C6 turns a 3rd row ladder into a 5th row ladder going back the other way; the shaded cells are not needed.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5361,13 +5414,15 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x9",
-   "edges": "bottom right",
-   "contents": "R h3 B g5 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "d1 e1 d2--f2 b3--g3 b4--g4 a5--d5 f5 g5",
+   "contents": "R A:b3 f3 E B:d1"
   },
-  "meaning": "The red stone ahead escapes 2nd row ladders and also turns a 3rd row ladder into a 5th row ladder going back, much like the A3 switchback.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
+  "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5376,13 +5431,15 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R f1 B f5 R a4 B a5 R b4 B b5 R 1:c4 B 2:c5 R 3:e4 B 4:d4 R 5:e2 B 6:e3 R 7:g2 S h1 h2"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1 e1 c2--e2 c3--f3 a4--f4 a5--c5 e5 f5",
+   "contents": "R A:a4 d1 E B:c2"
   },
-  "meaning": "A stone at C5 turns a 2nd row ladder into a 4th row ladder going back the other way, even without C1.",
+  "claims": [{"connect": [["a4"], "edge"], "pivot": "c2"}],
+  "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5397,7 +5454,7 @@
   },
   "meaning": "A stone at C5 turns a 3rd row ladder into a 5th row ladder going back the other way, even without C1.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5412,7 +5469,7 @@
   },
   "meaning": "Against a stone at C5, Blue's best defence of the 4th row ladder is a; if Blue keeps pushing, Red plays x and y to form edge template V2d and gets the switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5427,7 +5484,7 @@
   },
   "meaning": "Blue cannot stop this switchback from a 2nd row ladder: with optimal play Red gets a terraced ladder on the 4th and 6th rows going back.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5437,13 +5494,16 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "7x7",
-   "edges": "all",
-   "contents": "R a5 a6 b3 b4 b6 e2 B a7 b5 b7 d3 e3 f6 E *:c4 R c6 B c7 R 3:e6 B 4:d6 R 5:f4 B 6:e4 R 7:g2"
+   "edges": "bottom",
+   "visible": "-(a1--a4 b1 b2 c1--e1 c2 d2 c3)",
+   "contents": "R arrow(12):(c6 e2 f1) a5 a6 b3 b4 b6 B a7 b5 b7 c7 d3 e3 f6"
   },
-  "meaning": "The 2nd row ladder carries a switchback threat because a switchback would connect at *; Red uses it to win with moves 3 to 7.",
+  "claims": [{"connect": [["c6", "e2", "f1"], "edge"], "toMove": "red"}],
+  "meaning": "The 2nd row ladder carries the threat of a switchback. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "switchback-template-2-to-4-8",
@@ -5458,7 +5518,7 @@
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5467,13 +5527,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x7",
-   "edges": "bottom right",
-   "contents": "R g1 g3 R a2 B a3 R b2 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:e4 R 5:d3 B 6:c5 R 7:c4"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1--f1 c2--f2 c3--f3 b4--f4 a5--f5",
+   "contents": "R arrow(12):c2 f1 f3 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "meaning": "The two red stones ahead give a foldback from a 4th row ladder to a 2nd row ladder going the other way; if Blue does not play 4 and 6, Red connects outright.",
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5482,13 +5544,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x7",
-   "edges": "bottom right",
-   "contents": "R g1 g3 R a1 B a2 R b1 B b2 R c1 B c2 R 1:d1 B 2:d2 R 3:e1 B 4:e2 R 5:f1 B 6:e4 R 7:f2 B 8:f5 R 9:e3"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1--f1 d2--f2 c3--f3 b4--f4 a5--f5",
+   "contents": "R arrow(12):d1 f1 f3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
   },
-  "meaning": "With stones at A3 and A5, a 5th row ladder folds back into a 3rd row ladder going the other way.",
+  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 5th row ladder, Red gets a 3rd row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5498,12 +5562,14 @@
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
    "size": "6x7",
-   "edges": "bottom right",
-   "contents": "R g2 g4 R a1 B a2 R b1 B b2 R c1 B c2 R 1:d1 B 2:d2 R 3:e1 B 4:e3 R 5:e2 B 6:d4 R 7:d3"
+   "edges": "bottom",
+   "visible": "f1 g1 f2 g2 d3--g3 c4--g4 b5--f5 a6--f6",
+   "contents": "R arrow(12):f1 g2 g4 S red:(d3 c4 b5 a6) E arrow(9):(d3 c4 b5 a6)"
   },
-  "meaning": "With the same two stones one row higher, a 6th row ladder folds back into a 4th row ladder going the other way.",
+  "claims": [{"connect": [["f1"], "edge"], "ladders": [{"arrow": "←", "cells": ["d3", "c4", "b5", "a6"]}]}],
+  "meaning": "A foldback: when Blue blocks the 6th row ladder, Red gets a 4th row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -6132,10 +6198,16 @@
   "source": "https://www.hexwiki.net/index.php/Ladder_escape_fork",
   "hexboard": {
    "size": "7x7",
-   "contents": "R a2 f2 g2 a3 a4 a5 a6 b6 B b2 c3 e4 b5 d5 g6 a7 b7 R 1:c6 B 2:c7 R 3:e6 E *:f4 *:d6"
+   "edges": "bottom",
+   "visible": "-(a1--g1)",
+   "contents": "R arrow(12):(b6 f2) g2 a2 a3 a4 a5 a6 B b2 c3 e4 b5 d5 g6 a7 b7"
   },
-  "meaning": "Red pushes the 2nd row ladder only as far as needed, then plays the pivot stone 3, which both acts as a ladder escape and threatens to connect to the red stones at the top right: Blue cannot stop both (the cells marked *).",
-  "prerequisites": [],
+  "claims": [{"connect": [["b6", "f2"], "edge"], "toMove": "red"}],
+  "meaning": "The 2nd row ladder has no escape ahead. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "fork"
+  ],
+  "exercise": "puzzle",
   "transcribed": true
  }
 ]

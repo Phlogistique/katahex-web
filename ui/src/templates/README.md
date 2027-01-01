@@ -47,8 +47,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
   blocks are drawn behind the ladder stone.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
-  defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
-  ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
+  defence.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
   the right one, ringed in green, and the line goes on.
 - **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
@@ -194,8 +193,9 @@ are drawn so that corner patterns read right.
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
 an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
-the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
-foldback a sequence, the two forks, the red row that plays the edge and the cells with nothing to kill cells cards, and Selinger's ladders carrier
+the trainer gives whatever the proofs say: the positions where Red moves first are puzzles, the C4
+foldback a sequence, the two forks, the red row that plays the edge and the cells with nothing to kill cells
+cards, and Selinger's ladders carrier
 cards. It has 398 entries today: 126 edge templates, 28 interior, 21 pivoting, 4 ladders, 27
 ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered
 and 9 flank templates.
@@ -245,6 +245,19 @@ Decisions about the data:
 
 - **Ladder creation template 4th row (e) is suspect**: against one Blue intrusion the solver finds
   no answer for Red under any ladder definition we tried (its `suspect` field gives the line).
+- **Corner switchbacks are pivots too**, cropped once the forced pushes are played: A is the last
+  ladder stone, B the stone that ends HexWiki's line, two columns further right, two rows higher.
+  Cells outside the diagram count as Blue's, so the corner's other edge needs nothing more, and
+  the cells above row k between A and B are left out: the ladder back must not rest on them
+  (Selinger's condition). This proves faster than the twelve templates' form below. The minimal
+  carriers drop a few empty cells of the wiki's diagrams. B5 is stated from Blue's last block on,
+  since with Blue to move one move earlier, yielding beats it. It gets no card: finding the answers
+  to each of Blue's moves takes the solver up to a minute.
+- **Foldbacks are stated like ladder creation templates**: Red connects the ladder stone, or gets a
+  ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
+  introduction.
+- **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
+  joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
@@ -313,10 +326,11 @@ Decisions about the data:
 - every other entry gets no card: the trainer shows nothing the solver has not proven. Templates
   and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
-- an entry with `drilledBy` gets no card: the card it names drills the same thing.
+- an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
+  what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 264 cards: 139 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 41 cells cards.
+Today the trainer has 279 cards: 145 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
+58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence and 41 cells cards.
 
 ## Goals
 

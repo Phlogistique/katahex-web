@@ -1,13 +1,14 @@
 import { readdirSync } from 'fs';
 import { expect, test } from 'vitest';
-import { cardById, CARDS, type Entry, problemById, wantsCard } from './cards.js';
+import { type Card, cardById, CARDS, type Entry, problemById, wantsCard } from './cards.js';
 import catalogue from './data/catalogue.json';
 import kills from './data/kills.json';
 import offline from './data/proved-offline.json';
 import proved from './data/proved.json';
 import seeAlso from './data/see-also.json';
-import { setupOf } from './engine.js';
+import { CardEngine, setupOf } from './engine.js';
 import { killerOf } from './kill.js';
+import { RED } from './solver.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
 const duplicates = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -41,6 +42,14 @@ test('every proven template has a proof, and every proof a template', () => {
     expect([...proved, ...offline].filter(id => !proofs.includes(id))).toEqual([]);
     expect(unknown(proofs)).toEqual([]);
 });
+
+test('Red wins every puzzle', () => {
+    const wins = (card: Card) => {
+        const engine = new CardEngine(card, []);
+        return engine.redWins(engine.setup.start, RED);
+    };
+    expect(CARDS.filter(card => card.kind === 'puzzle' && !wins(card)).map(card => card.id)).toEqual([]);
+}, 30_000);
 
 test('the cells of an entry without a kill exercise are dead, or captured for the domination examples and the entries without a card', () => {
     const captured = new Set((catalogue as Entry[]).filter(entry => !wantsCard(entry) || entry.id.startsWith('domination-example')).map(entry => entry.id));
