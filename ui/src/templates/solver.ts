@@ -283,7 +283,7 @@ interface Link {
     creation?: string;
     /** That template's empty cells: part of `carrier`. */
     creationCarrier?: number[];
-    /** The templates an OR link's threats or a pivot's stone B join through, or that join an edge template's two groups. */
+    /** The templates an OR link's threats or a pivot's stone B join through. */
     parts?: string[];
 }
 
@@ -518,6 +518,8 @@ export class Solver {
          * overlap (the OR rule), two common empty neighbours being the simplest case.
          */
         readonly orRule = true,
+        /** Whether red groups can play the edge of a template, and not only the edge itself. */
+        private readonly inland = true,
     ) {
         this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
         if (!placedLibraries.has(region)) placedLibraries.set(region, new WeakMap());
@@ -661,7 +663,7 @@ export class Solver {
     private links(state: Uint8Array, group: Int32Array, real = group): Link[] {
         const links = this.allLinks(this.board(state, group, real));
         if (!this.allowed) return links;
-        const usable = links.filter(link => [link.pattern, link.creation ?? [], link.parts ?? []].flat().every(part => this.allows(part)));
+        const usable = links.filter(link => this.allows(link.pattern) && (!link.creation || this.allows(link.creation)));
         const order = this.order;
         return order ? usable.sort((a, b) => order(a.pattern) - order(b.pattern)) : usable;
     }
@@ -679,6 +681,7 @@ export class Solver {
             if (!floors.has(real[i])) floors.set(real[i], { groups: [], cells: new Int32Array(words) });
             const { groups, cells } = floors.get(real[i])!;
             if (!groups.includes(group[i])) groups.push(group[i]);
+            if (!this.inland) continue;
             mark(cells, i);
             for (const j of this.region.nbrs[i]) mark(cells, j);
         }
@@ -710,27 +713,13 @@ export class Solver {
         return this.board(state, redGroups(this.region, state)).fits.filter(fit => fit.holds && fit.groups.length > 1);
     }
 
-    /** Edge templates whose bottom needs two groups as its floor, which one of `links` joins through other cells. */
-    private floorLinks({ floors }: Board, fits: Fit[], links: Link[]): Link[] {
-        const floating = fits.filter(fit => !fit.holds);
-        if (!floating.length) return [];
-        return links.flatMap(link => {
-            const floor = new Int32Array(this.library.words);
-            for (const { groups, cells } of floors) if (link.groups.some(g => groups.includes(g))) merge(floor, cells);
-            return floating.filter(({ bottom, groups, carrier }) => within(bottom!, floor) && groups.some(g => !link.groups.includes(g)) && !carrier.some(i => link.carrier.includes(i)))
-                .map(({ instance, groups, carrier }) => ({
-                    groups: [...new Set([...groups, ...link.groups])], carrier: [...carrier, ...link.carrier], pattern: instance.pattern, parts: [link.pattern],
-                }));
-        });
-    }
-
     private allLinks(board: Board): Link[] {
         const { state, group } = board;
         const n = this.region.size;
         const fits = this.lemmaLibrary ? [...board.fits, ...this.fits(board, this.lemmaLibrary)] : board.fits;
         const result: Link[] = fits.filter(fit => fit.holds && fit.groups.length > 1)
             .map(({ instance, groups, carrier }) => ({ groups, carrier, pattern: instance.pattern }));
-        result.push(...this.floorLinks(board, fits, result), ...this.pivotLinks(board), ...this.escapeLinks(state, group));
+        result.push(...this.pivotLinks(board), ...this.escapeLinks(state, group));
         if (!this.orRule) return result;
         const doubles = doubleLinks(n, n + 1, this.pairCount, this.pairCells, (i, touching) => {
             // Two groups that share two empty neighbours are connected, whatever their shape.
@@ -819,8 +808,7 @@ export class Solver {
             if (floor.groups.some(g => mine.groups.includes(g))) merge(mine.cells, floor.cells);
             else others.push(floor);
         }
-        mark(mine.cells, m);
-        for (const i of this.region.nbrs[m]) mark(mine.cells, i);
+        if (this.inland) for (const i of [m, ...this.region.nbrs[m]]) mark(mine.cells, i);
         const all = [mine, ...others];
         const [far, near] = [others, all].map(list => list.reduce((cells, floor) => merge(cells, floor.cells), new Int32Array(words)));
         const result: Attachment[] = [{ groups: mine.groups, carrier: [], helper: false }];

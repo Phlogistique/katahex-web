@@ -491,8 +491,8 @@ cannot decide in its budget is not graded ("I could not check this move in time"
 - **Any red group plays the edge:** each edge template (not pivots or ladders) is placed anywhere
   in the region, in all 12 symmetries. It holds if every cell of its bottom row touches, or is in,
   one connected red group, or the board's edge: a stone there then touches that group as it would
-  the edge. If the bottom row needs two groups, one template that joins them through other cells
-  makes them one (the second interior ziggurat, whose bottom stones are a bridge apart). Blue's
+  the edge. The solver that knows only the player's patterns does this once the card "Your own
+  stones as an edge" (`own-edge`) is introduced; before, only the board's edge counts. Blue's
   walls still ask for a full row of blue stones. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
   solver treats as one group; edge templates, pivots and ladders are then also placed upside down
   against it. `scripts/static-wins.ts` uses it for the whole board.

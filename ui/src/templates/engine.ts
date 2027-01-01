@@ -243,6 +243,8 @@ export class CardEngine {
      */
     fluent = new Set<string>();
     private knownPatterns: Pattern[];
+    /** Whether the player has learned that their own stones can play the edge. */
+    private inland: boolean;
     /** Solvers for the links of a split, by goal and by what they know. */
     private links = new Map<string, Solver>();
     /** For a template with helper stones: the solver whose goal connects every stone. */
@@ -272,7 +274,8 @@ export class CardEngine {
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
         this.knownPatterns = patternsOf(known);
-        this.known = new Solver(region, goal, this.knownPatterns, false);
+        this.inland = knownIds.includes('own-edge');
+        this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;
     }
 
@@ -596,7 +599,7 @@ export class CardEngine {
         if (goal === this.setup.goal) return this.known;
         const key = JSON.stringify(goal);
         if (!this.links.has(key)) {
-            const solver = new Solver(this.setup.region, goal, this.knownPatterns, false);
+            const solver = new Solver(this.setup.region, goal, this.knownPatterns, false, this.inland);
             solver.lemmas = this.book.patterns;
             this.links.set(key, solver);
         }

@@ -85,8 +85,6 @@ test('the solver agrees with a plain minimax search on random regions', () => {
 
 test('the ziggurat connects to a red group that touches its whole bottom row', () => {
     const library = ['bridge', 'ziggurat'].map(id => lemmaOf(problemById.get(id)!)!);
-    for (const id of ['interior-ziggurat', 'interior-ziggurat-2']) {
-        const { region, goal, start } = setupOf(problemById.get(id)!);
-        expect(new Solver(region, goal, library, false).chain(start)?.links.map(link => link.pattern), id).toEqual(['ziggurat']);
-    }
+    const { region, goal, start } = setupOf(problemById.get('interior-ziggurat')!);
+    expect(new Solver(region, goal, library, false).chain(start)?.links.map(link => link.pattern)).toEqual(['ziggurat']);
 });
