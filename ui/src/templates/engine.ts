@@ -201,10 +201,11 @@ export interface LemmaBook {
 }
 
 /**
- * By card, arrival (see `defenceSetupOf`) and position, a digit per cell: Red's winning answers, then
- * for a template with helper stones, those that keep every stone connected.
+ * A card's stored answers, by arrival (see `defenceSetupOf`) and position, a digit per cell: Red's
+ * winning answers, then for a template with helper stones, those that keep every stone connected.
+ * `setup` is the `fingerprint` of the engine they are for.
  */
-export type Answers = Record<string, Record<string, Record<string, number[][]>>>;
+export type Answers = Record<string, { setup: string; positions: Record<string, number[][]> }>;
 
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
@@ -282,9 +283,17 @@ export class CardEngine {
         this.known.lemmas = book.patterns;
     }
 
-    /** Judges every answer in these positions from their stored winning answers, without a search. */
-    useAnswers(answers: Record<string, number[][]> = {}) {
-        for (const [position, lists] of Object.entries(answers)) {
+    /** A hash of all that decides who wins a position: the cells, their links, the stones and the goals. */
+    get fingerprint(): string {
+        const { region, start, goal } = this.setup;
+        const text = JSON.stringify([region.graph, [...start], goal, this.allStones?.goal]);
+        return ([...text].reduce((hash, c) => Math.imul(hash ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0).toString(16);
+    }
+
+    /** Judges every answer in the stored positions without a search, unless they are for another setup. */
+    useAnswers(stored?: Answers[string]) {
+        if (stored?.setup !== this.fingerprint) return;
+        for (const [position, lists] of Object.entries(stored.positions)) {
             const state = Uint8Array.from(position, Number);
             lists.forEach((wins, k) => {
                 for (const i of emptyCells(state)) [this.full, this.allStones!][k].assume(withStone(state, i, RED), wins.includes(i));
