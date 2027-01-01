@@ -232,6 +232,9 @@ Decisions about the data:
   the cells above row k between A and B are left out: the ladder back must not rest on them
   (Selinger's condition). This proves faster than the twelve templates' form below. The minimal
   carriers drop a few empty cells of the wiki's diagrams.
+- **Foldbacks are stated like ladder creation templates**: Red connects the ladder stone, or gets a
+  ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
+  introduction.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
@@ -286,7 +289,7 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 248 cards: 139 templates (21 of them ladder creation templates), 23 pivots,
+Today the trainer has 252 cards: 143 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
 58 ladder escapes, 4 ladders, 1 puzzle, 1 sequence and 22 cells cards.
 
 ## Goals

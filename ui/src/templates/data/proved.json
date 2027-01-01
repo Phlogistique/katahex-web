@@ -222,5 +222,9 @@
  "switchback-a5-4-to-6",
  "switchback-b6-3-to-6",
  "switchback-b3-without-c1",
- "switchback-c5-without-c1-2-to-4"
+ "switchback-c5-without-c1-2-to-4",
+ "foldback",
+ "foldback-a3-a5-4-to-2",
+ "foldback-5-to-3",
+ "foldback-6-to-4"
 ]

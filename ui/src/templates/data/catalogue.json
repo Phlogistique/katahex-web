@@ -5031,13 +5031,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x11",
-   "edges": "bottom right",
-   "contents": "R h1 B b3 c3 R d1 B e1 R d2 B d3 R e2 B d5 R e3 B f4 R g3 B g4 R 9:d4 B 10:c5 R 11:c4"
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "d1--f1 c2--g2 c3--h3 b4--h4 a5--h5",
+   "contents": "R arrow(12):c2 f1 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "meaning": "The red stone ahead does not escape a 4th row ladder, but when Blue blocks it Red gets a foldback: a 2nd row ladder going back the other way.",
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "switchback-template-2-to-4-2"
+   "foldback-c4"
   ]
  },
  {
@@ -5071,7 +5073,8 @@
   "prerequisites": [
    "foldback",
    "switchback-template-2-to-4-2"
-  ]
+  ],
+  "drilledBy": "foldback"
  },
  {
   "id": "near-ladder-escape-joseki-c",
@@ -5457,13 +5460,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x7",
-   "edges": "bottom right",
-   "contents": "R g1 g3 R a2 B a3 R b2 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:e4 R 5:d3 B 6:c5 R 7:c4"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1--f1 c2--f2 c3--f3 b4--f4 a5--f5",
+   "contents": "R arrow(12):c2 f1 f3 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "meaning": "The two red stones ahead give a foldback from a 4th row ladder to a 2nd row ladder going the other way; if Blue does not play 4 and 6, Red connects outright.",
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5472,13 +5477,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x7",
-   "edges": "bottom right",
-   "contents": "R g1 g3 R a1 B a2 R b1 B b2 R c1 B c2 R 1:d1 B 2:d2 R 3:e1 B 4:e2 R 5:f1 B 6:e4 R 7:f2 B 8:f5 R 9:e3"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1--f1 d2--f2 c3--f3 b4--f4 a5--f5",
+   "contents": "R arrow(12):d1 f1 f3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
   },
-  "meaning": "With stones at A3 and A5, a 5th row ladder folds back into a 3rd row ladder going the other way.",
+  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 5th row ladder, Red gets a 3rd row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5488,12 +5495,14 @@
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
    "size": "6x7",
-   "edges": "bottom right",
-   "contents": "R g2 g4 R a1 B a2 R b1 B b2 R c1 B c2 R 1:d1 B 2:d2 R 3:e1 B 4:e3 R 5:e2 B 6:d4 R 7:d3"
+   "edges": "bottom",
+   "visible": "f1 g1 f2 g2 d3--g3 c4--g4 b5--f5 a6--f6",
+   "contents": "R arrow(12):f1 g2 g4 S red:(d3 c4 b5 a6) E arrow(9):(d3 c4 b5 a6)"
   },
-  "meaning": "With the same two stones one row higher, a 6th row ladder folds back into a 4th row ladder going the other way.",
+  "claims": [{"connect": [["f1"], "edge"], "ladders": [{"arrow": "←", "cells": ["d3", "c4", "b5", "a6"]}]}],
+  "meaning": "A foldback: when Blue blocks the 6th row ladder, Red gets a 4th row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
