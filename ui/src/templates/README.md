@@ -584,7 +584,7 @@ solver already does; it missed a threat built on a larger template.
 
 ## How the trainer judges and shortens a defence
 
-The defence loop is in `TrainerApp.vue`. After each Red answer:
+The defence loop is in `Exercise.vue`. After each Red answer:
 
 1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed, except inferior ones (next step).
    A second board shows why the move fails (`blueCut` in `engine.ts`): the moves of Blue's cut, and
