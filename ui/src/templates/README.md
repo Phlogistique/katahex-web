@@ -255,6 +255,9 @@ Decisions about the data:
   diagrams.
 - **In the domination patterns, Red has already played the dominating move,** marked A. Each card
   asks for the cells A captures, which is what the solver proves.
+- **Dead cell diagrams show more cells than HexWiki's** where HexWiki's leave no other empty cell:
+  the player would have nothing to find. An equivalent pattern where a stone may change colour has
+  that stone's cell empty instead, a dead cell, since the player can only mark empty cells.
 - **No corner templates:** they come from the game of Y, where one group can connect to two edges
   that meet at a corner. Every corner of a Hex board joins a red edge and a blue one. Flank and
   bolstered templates are skipped.
@@ -286,8 +289,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 258 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 36 cells cards.
+Today the trainer has 269 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 47 cells cards.
 
 ## Goals
 

@@ -3161,8 +3161,11 @@
    "contents": "R c2 b3 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "dead-cell-8",
@@ -3176,8 +3179,11 @@
    "contents": "B c2 d2 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "pivoting-template-5th-row-d",
@@ -3260,12 +3266,14 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 a2 b3 c3",
    "contents": "B a3 R b1 c1 c2 E *:b2"
   },
   "claims": [{"find": ["b2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "switchback-template-2-to-4-4",
@@ -3306,12 +3314,14 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 b1 b3 c3",
    "contents": "B a2 a3 R c1 c2 E *:b2"
   },
   "claims": [{"find": ["b2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "capture-domination-7",
@@ -3460,8 +3470,11 @@
    "contents": "B c2 R d3 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "parallel-ladder-escape-2-4-c",
@@ -3914,12 +3927,14 @@
   "hexboard": {
    "size": "3x4",
    "edges": "none",
-   "visible": "-a1 d3 c1 b3",
    "contents": "R b1 a2 a3 B d1 d2 c3 E *:b2 *:c2"
   },
   "claims": [{"find": ["b2", "c2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the two dead cells.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "edge-template-vii1a",
@@ -5479,8 +5494,11 @@
    "contents": "R c3 E *:d3"
   },
   "claims": [{"find": ["d3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "dead-cells-interaction",
@@ -5563,13 +5581,15 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 a3 b1 c3",
-   "contents": "B c1 b3 R a2 E X:c2 Y:b2"
+   "contents": "B c1 b3 A:c2 R a2 E *:b2"
   },
-  "meaning": "In a bridge peep, a blue stone at X would kill Y, so from both players' point of view X dominates Y.",
+  "claims": [{"find": ["b2"]}],
+  "meaning": "In this bridge peep, Blue has just played A. Find the cell it kills: for both players, A is at least as good a move.",
   "prerequisites": [
-   "bridge"
-  ]
+   "bridge",
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "equivalent-patterns-1",
@@ -5582,10 +5602,12 @@
    "visible": "area(a2,c2,c1,b1)",
    "contents": "R a2 b1 c1 c2 B b2"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone without changing the position: this is the useless triangle.",
   "prerequisites": [
    "dead-interior-1"
-  ]
+  ],
+  "drilledBy": "dead-interior-1"
  },
  {
   "id": "equivalent-patterns-2",
@@ -5595,11 +5617,14 @@
   "hexboard": {
    "size": "3x4",
    "edges": "none",
-   "visible": "-a1 a3 b3 d3",
-   "contents": "R a2 b1 c1 d1 d2 c3 B b2 c2"
+   "contents": "R a2 b1 c1 d1 d2 c3 E *:b2 *:c2"
   },
-  "meaning": "The two blue stones at b2 and c2 can both be replaced by red stones without changing the position.",
-  "prerequisites": []
+  "claims": [{"find": ["b2", "c2"]}],
+  "meaning": "Find the two dead cells: blue stones there can be replaced by red ones without changing the position.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "equivalent-patterns-3",
@@ -5612,8 +5637,10 @@
    "visible": "-a1 a3 c2 c3",
    "contents": "R a2 b1 c1 B b2 b3"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone (b3 stays blue) without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "dead-cell-2"
  },
  {
   "id": "equivalent-patterns-4",
@@ -5626,8 +5653,10 @@
    "visible": "-a1 a2 c2 c3",
    "contents": "B a3 R b1 c1 B b2 b3"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone (a3 and b3 stay blue) without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "dead-cell-3"
  },
  {
   "id": "equivalent-patterns-5",
@@ -5640,8 +5669,10 @@
    "visible": "area(a1,a3,c1)",
    "contents": "R a1--c1 a3"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "The empty cells inside this red triangle can all be filled with red: the pattern is equivalent to a solid red area.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-1"
  },
  {
   "id": "equivalent-patterns-5a",
@@ -5654,7 +5685,8 @@
    "contents": "R a1 b1 B b2"
   },
   "meaning": "Red stones at a1 and b1 with a blue stone at b2 in the corner are equivalent to a blue corner: with example 4, it shows that the opening a1 + b1 loses for Red on a board 3x3 or bigger.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-b2-four-cells"
  },
  {
   "id": "equivalent-patterns-6",
@@ -5666,8 +5698,10 @@
    "edges": "none",
    "contents": "R a1 a3 b1 b3"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "The empty cells a2 and b2 between these four red stones can be filled with red without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-2"
  },
  {
   "id": "equivalent-patterns-7",
@@ -5680,8 +5714,10 @@
    "visible": "-a1",
    "contents": "R a2--b1--d1--d2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "The empty cells inside this red ring can all be filled with red: the pattern is equivalent to a solid red area.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-5"
  },
  {
   "id": "equivalent-patterns-8",
@@ -5694,8 +5730,10 @@
    "visible": "area(a2,b3,d2,c1)",
    "contents": "R c1 b3 B a2 d2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "Red can fill b2 and c2 between these red and blue stones without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-4"
  },
  {
   "id": "equivalent-patterns-9",
@@ -5708,9 +5746,10 @@
    "visible": "area(a3,e3,e1,c1)",
    "contents": "R a3--e3 c1--e1 B c2 d2"
   },
-  "meaning": "Generalization of example 5 for any length: the empty cells inside the red outline can all be filled with red.",
+  "claims": [{"find": ["b2", "c2", "d2", "e2"]}],
+  "meaning": "Red has captured everything inside its outline, the blue stones too.",
   "prerequisites": [
-   "equivalent-patterns-5"
+   "captured-ii"
   ]
  },
  {
@@ -5734,14 +5773,15 @@
   "source": "https://www.hexwiki.net/index.php/Useless_triangle",
   "hexboard": {
    "size": "7x7",
-   "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 E *:b6 *:c6 *:e6 *:f6"
+   "contents": "R d7 f7 B b5 c4 d4 d5 E *:c5 *:e7 *:g7"
   },
-  "claims": [{"find": ["b6", "c6", "e6", "f6"]}],
-  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here one red stone and one blue stone each lie in one. The cells marked * are the empty cells of the two triangles.",
+  "claims": [{"find": ["c5", "e7", "g7"]}],
+  "meaning": "A stone whose only two empty neighbours touch each other lies in a useless triangle: it is dead. Find the two cells where a stone would lie in one, and the dead cell in the corner.",
   "prerequisites": [
    "dead-interior-1"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "exercise": "cells"
  },
  {
   "id": "inferiority-example-1",

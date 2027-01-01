@@ -39,7 +39,7 @@ test('every proven template has a proof, and every proof a template', () => {
 });
 
 test('the cells of a card without a kill exercise are dead, or captured for the domination examples', () => {
-    const unproven = CARDS.filter(card => card.category === 'Inferior cells' && !(card.id in kills)).filter(card => {
+    const unproven = [...problemById.values()].filter(card => card.category === 'Inferior cells' && !(card.id in kills)).filter(card => {
         const killer = killerOf(card, setupOf(card));
         return card.id.startsWith('domination-example') ? !killer.proof() : !killer.isDead();
     });
