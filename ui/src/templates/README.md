@@ -821,12 +821,13 @@ does both.
 the regeneration of `kills.json` and `see-also.json`, which must come out unchanged. CI runs it on
 every push, and `node scripts/smoke.ts` on the built pages. `.github/workflows/template-checks.yml`
 runs the slow ones weekly: test-solver.ts, check-proofs.ts, and regenerating the proof pages and the
-proofs. A job whose data comes out different uploads the difference, `data.patch`: if it is intended,
+proofs. check-proofs and prove-catalogue are split between jobs with `--shard=k/n`, which takes one
+template in n. A job whose data comes out different uploads the difference, `data.patch`: if it is intended,
 commit it after `git apply` rather than regenerate the data for hours. New proofs can change the
 larger templates' proofs, the proof pages and the golden file: run the workflow again until nothing
 differs.
 
-- **Prove the templates** (about an hour). Proves the catalogue's templates smallest first,
+- **Prove the templates** (more than 6 hours). Proves the catalogue's templates smallest first,
   each with a library of the proven templates strictly smaller than itself, and writes
   `data/proved.json` (the proven catalogue ids) and `data/proofs/`, one file per template (a validity
   proof, and for each carrier cell or helper stone a proof that Blue wins once

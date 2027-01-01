@@ -1,6 +1,6 @@
 # The template trainer's slow checks, too long to run on every push (pages.yml runs the fast
-# ones): the whole solver test, every stored proof, and the generated data that takes an hour or
-# more to regenerate, which must come out unchanged.
+# ones): the whole solver test, every stored proof, and the generated data that takes hours to
+# regenerate, which must come out unchanged.
 name: template-checks
 
 on:
@@ -14,12 +14,30 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # GitHub's limit for a job: prove-catalogue needs more than 5 hours.
+    # GitHub's limit for a job.
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        script: [test-solver, check-proofs, explain-proofs --write, prove-catalogue]
+        script:
+          - test-solver
+          - explain-proofs --write
+          - check-proofs --shard=1/4
+          - check-proofs --shard=2/4
+          - check-proofs --shard=3/4
+          - check-proofs --shard=4/4
+          - prove-catalogue --shard=1/12
+          - prove-catalogue --shard=2/12
+          - prove-catalogue --shard=3/12
+          - prove-catalogue --shard=4/12
+          - prove-catalogue --shard=5/12
+          - prove-catalogue --shard=6/12
+          - prove-catalogue --shard=7/12
+          - prove-catalogue --shard=8/12
+          - prove-catalogue --shard=9/12
+          - prove-catalogue --shard=10/12
+          - prove-catalogue --shard=11/12
+          - prove-catalogue --shard=12/12
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
