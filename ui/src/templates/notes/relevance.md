@@ -11,8 +11,9 @@ argument was wrong (see "What I withdraw").
   attacked in a template they do not know how to make.
 - **The new count, templates lost per 100 games, is reliable as a count.** It is not a count of
   mistakes: most of the time the owner played elsewhere, often on purpose.
-- **The best sign that a template is worth teaching** is that weak players answer wrongly inside it
-  and strong players do not. III1b, IV2a, IV2b, the crescent, the ziggurat and V2a show it clearly.
+- **The best sign that a template is worth teaching** has two parts: weak players answer wrongly inside
+  it more often than strong ones, and after a wrong answer their stones end up connected less often.
+  The ziggurat, the crescent, III2d, III2b, IV2b, IV2d and V2a show both. III1b and IV2a do not.
 - **Do not change the card order because of this.** The new count would leave the start as it is.
 
 ## The new count
@@ -50,36 +51,75 @@ reply elsewhere. And in games played to the end, the stones were connected anywa
 
 ## What strong players do better
 
-So I looked at the shares, and not at the counts.
+Shares are of the replies that the solver could judge.
 
-**Giving up a template after an attack.** Of 67 templates with enough cases, strong players give up
-37 less often than weak players, and 12 more often, beyond chance. For IV2b it is 77% of attacks for weak players
-and 38% for strong ones; for III1b, 83% and 50%. For IV1a it goes the other way, 32% and 41%.
+**Giving up a template after an attack.** I compared the 70 templates with at least 50 replies from weak
+players and 50 from strong ones. Strong players give up 36 less often and 10 more often. For IV2b it is 77%
+for weak players and 38% for strong ones. For IV1a it goes the other way, 32% and 41%.
 
-**Answering inside, and wrongly.** Here the owner was at least playing there. Of their replies inside,
-this share lost the template, weak then strong:
+**Answering inside, and wrongly.** Here the owner was at least playing there. Of the 56 templates with at
+least 50 replies inside from each side, strong players are wrong less often in 29 and more often in 5.
 
-- III1b: 73%, 40%.
-- IV2a: 50%, 20%.
-- IV2b: 40%, 11%.
-- IV2d: 22%, 5%.
-- Crescent: 19%, 3%.
-- V2a: 16%, 9%.
-- Ziggurat: 13%, 5%.
-- IV1a: 18%, 18%. Strong players are no better.
+A difference counts if it is over two standard errors, from the same random drawings of games. With 56
+comparisons, one or two in each direction can be luck.
 
-Of 46 templates with enough cases, strong players do better in 24 and worse in 5.
+Part of this is general skill. As a control, I took the same templates with one cell already held by Blue, where
+that stone breaks them. There too, strong players do better in 18 of 44, and worse in 8.
 
-**The control.** I took the same template in the same place, with one cell already held by Blue, where that
-stone breaks it. There is no template to know here, so strong players should stand out less. They give up less
-often in 20 of the same 67 and more often in 15; inside, they are wrong less often in 19 of 46 and more often in 8. So the
-improvement on true templates is real, but part of it is general skill. III1b, IV2a, IV2b, the
-crescent, the ziggurat and V2a improve clearly more than their own control. IV2d does not (32% to 19%
-in its control).
+**Does the wrong answer cost anything?** In games played to the end, I looked at whether the stones were
+connected at the end, after a wrong answer and after a right one. This sorts the 29 templates. Each line
+gives the share of wrong answers, weak then strong, then how often the weak players' stones ended up
+connected, after a wrong answer then after a right one.
 
-Compare only these trends with the control, and not its levels. A template can be broken in many
-places, so the broken ones are more numerous. And Blue's stone may sit on the very cell that the
-right answer needs, so a wrong answer is more likely.
+Supported: connected clearly less often after a wrong answer.
+
+- Ziggurat: wrong 13%, 5%. Connected 49%, 86%.
+- Crescent: wrong 19%, 3%. Connected 29%, 90% (28 wrong answers).
+- III2d: wrong 25%, 3%. Connected 41%, 92%.
+- III2b: wrong 39%, 8%. Connected 51%, 82%.
+- IV2b: wrong 40%, 11%. Connected 50%, 69%.
+- IV2d: wrong 22%, 5%. Connected 20%, 42%.
+- V2a: wrong 16%, 9%. Connected 57%, 81%.
+- IV1a with large corner clipping (left): wrong 40%, 27%. Connected 11%, 52%.
+- 4th row pivot (second): wrong 58%, 31%. Connected 19%, 48%.
+- 4th row pivot (third): wrong 37%, 19%. Connected 34%, 60%.
+- Ladder creation templates, where a wrong answer loses the promise of a ladder:
+  2nd row (a): wrong 26%, 4%. Connected 33%, 42%.
+  2nd row (b): wrong 32%, 18%. Connected 40%, 50%.
+  3rd row (a): wrong 29%, 9%. Connected 38%, 45%.
+  3rd row (b): wrong 18%, 14%. Connected 29%, 78%.
+  4th row (a): wrong 37%, 23%. Connected 31%, 44%.
+  4th row (e): wrong 44%, 20%. Connected 42%, 51%.
+
+Possible: the cost is not clear, or fewer than 20 wrong or 20 right answers in finished games, or more than 5% of
+the replies not judged.
+
+- III2e: wrong 23%, 7%. Connected 31%, 39%.
+- V2b: wrong 39%, 18%. Connected 51%, 52%.
+- 3rd row pivot (second): wrong 54%, 39%. Connected 45%, 53%.
+- 6th row ladder creation (d): wrong 35%, 12%. Connected 29%, 37%.
+- Ladder creation from the ziggurat (left): wrong 48%, 17%. Connected 46%, 63%.
+- V1a: wrong 16%, 9%. Connected 41%, 61%. 32% of the replies not judged.
+- IV1d: wrong 12%, 8%. Connected 30%, 62%. 46% of the replies not judged.
+- IV2i, the interior ziggurat and V2e: under 20 wrong answers in finished games.
+
+No sign of a cost: connected at least as often after a wrong answer.
+
+- III1b: wrong 73%, 40%. Connected 79%, 66%. For strong players, 99% and 91%.
+- IV2a: wrong 50%, 20%. Connected 75%, 72%.
+- IV1b: wrong 63%, 46%. Connected 92%, 39%.
+
+For these, other stones nearby probably connect, outside the template's diagram. I did not check.
+
+Strong players are wrong more often in five: King a4-8 (44%, 61%), a5-9 (21%, 39%), a5-24 (19%, 40%), and the 5th
+row ladder creation templates (a) (38%, 41%) and (f) (30%, 52%). In the three King templates the weak players' stones
+are connected at least as often after a wrong answer, so these players probably wanted something else.
+
+Two limits. Right and wrong answers do not follow the same attacks: after an attack that threatens
+nothing, every answer is right. So part of the "cost" may come from harder positions. And a list made this way leaves
+out what everybody gets wrong. In IV1a, weak and strong players are both wrong 18% of the time, and the weak
+players' stones are connected 50% of the time after a wrong answer, 77% after a right one. That may be
+the best reason to teach it.
 
 ## What it gives for the card order
 
@@ -89,13 +129,13 @@ prints today.
 - The first 13 measured cards stay the same, in the same order: bridge, edge template II, ziggurat, III1b, IV1a,
   and so on to the 5th row ladder creation template (a). They are held there mainly by your choices, by what
   other cards need, and by how many proofs use them.
-- Later, Tom's move and IV1d would move about 25 places back. Do not act on it: the solver could not
-  judge 46% of the replies in IV1d. V2a would move back 10 places.
+- Later, Tom's move and IV1d would move about 20 places back. Do not act on it: the solver could not
+  judge 46% of the replies in IV1d. V2a would move back 6 places.
 - III2c, III2d and the interior ziggurats would move forward.
 - With the weak players' numbers only, the order is almost the same.
 
 Counting only wrong answers inside would also push the ladder creation templates of rows 2 to 4 back,
-by up to 34 places, which fits what you would expect of a promise that is easily given up.
+by up to 29 places, which fits what you would expect of a promise that is easily given up.
 
 ## What it cannot see
 
@@ -147,4 +187,4 @@ The scripts are in `relevance/`. The games are PlayHex's export of 2026-12-27
 
 It took about 7 minutes, an hour and a half, and 2 minutes here, on a busy machine. The 60 is the number of seconds
 the solver may spend on each template. I gave V1a, IV1d and the 5th row pivots (first) and (second) 500.
-`lost.py` prints every template, with its control.
+`lost.py` prints every template with its control, then the groups.
