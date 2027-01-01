@@ -151,7 +151,7 @@ All under `ui/src/templates/` unless noted.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
-  sessions, and what is saved of them.
+  sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
 - **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
   the page its grade by an event, which Vue drops once the player has left.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),

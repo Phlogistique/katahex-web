@@ -35,7 +35,8 @@ const fluency = useLocalStorage<Record<string, Fluency>>('hex-templates-fluency'
 const introduced = useLocalStorage('hex-templates-introduced', new Set<string>());
 
 const now = useTimestamp({ interval: 10_000 });
-const isUnlocked = (card: Card) => card.prerequisites.every(id => introduced.value.has(id));
+const missingFor = (card: Card) => card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!);
+const isUnlocked = (card: Card) => introduced.value.has(card.id) || !missingFor(card).length;
 const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsWith(`${card.id}/`));
 const dueOf = (card: Card) => itemsOf(card).filter(id => items.value[id].due <= now.value);
 const dueCount = computed(() => CARDS.reduce((sum, card) => sum + dueOf(card).length, 0));
@@ -52,7 +53,7 @@ const opened = useLocalStorage<Record<string, boolean>>('hex-templates-opened', 
 const keepOpened = (section: string, event: Event) => opened.value[section] = (event.target as HTMLDetailsElement).open;
 
 const describe = (card: Card) => {
-    const missing = card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!.name);
+    const missing = missingFor(card).map(({ name }) => name);
     if (!introduced.value.has(card.id)) return missing.length ? `after ${missing.join(', ')}` : 'new';
     const due = dueOf(card).length;
     if (due) return `${due} due`;
@@ -135,13 +136,12 @@ const left = computed(() => parts.value.reduce((sum, part) => sum + part.count, 
 /** By card: its defences in the session, one for each of Blue's first moves. */
 let firstMoves = new Map<string, number>();
 
-// A session is a history entry (#session): the browser's back button leaves it for the list.
-if (location.hash === '#session') history.replaceState(null, '', location.pathname + location.search);
-useEventListener('popstate', () => location.hash !== '#session' && quit());
-
-const start = async (card: Card | null, cards: Part[]) => {
+/** A session is a history entry, #card/<id> or #session for a review: the browser's back button leaves it. */
+const start = async (hash: string, card: Card | null, cards: Part[]) => {
     if (preparing.value) return;
-    history.pushState(null, '', `${location.search}#session`);
+    // A link may have opened the entry already.
+    if (location.hash !== hash) history.pushState({ fromList: true }, '', hash);
+    refused.value = undefined;
     learning = card;
     unsaved = {};
     graded.value = { done: 0, passed: 0 };
@@ -155,11 +155,13 @@ const start = async (card: Card | null, cards: Part[]) => {
     await advance();
 };
 
-const learn = (card: Card) => start(card, [{ count: 0, tasks: async () => [{ card, kind: 'intro' }, ...await tasksOf(card)] }]);
+const learn = (card: Card) => start(`#card/${card.id}`, card, [{ count: 0, tasks: async () => [{ card, kind: 'intro' }, ...await tasksOf(card)] }]);
 
-const practise = (card: Card) => start(null, [{ count: 0, tasks: () => tasksOf(card) }]);
+const practise = (card: Card) => start(`#card/${card.id}`, null, [{ count: 0, tasks: () => tasksOf(card) }]);
 
-const reviewDue = () => start(null, CARDS.map(card => ({ card, due: dueOf(card) })).filter(({ due }) => due.length)
+const open = (card: Card) => introduced.value.has(card.id) ? practise(card) : learn(card);
+
+const reviewDue = () => start('#session', null, CARDS.map(card => ({ card, due: dueOf(card) })).filter(({ due }) => due.length)
     .map(({ card, due }) => ({ count: due.length, tasks: () => dueTasks(card, due) })));
 
 const dueTasks = async (card: Card, due: string[]) => {
@@ -183,19 +185,20 @@ const prepareNext = () => {
 
 const advance = async () => {
     if (preparing.value) return;
+    const asked = parts.value;
     preparing.value = true;
     try {
         while (!queue.value.length && parts.value.length) {
             const tasks = (await prepareNext())!;
             // The player went back to the list meanwhile.
-            if (location.hash !== '#session') return;
+            if (parts.value !== asked) return;
             nextTasks = undefined;
             sessionSize.value += tasks.length - parts.value.shift()!.count;
             queue.value = tasks;
             for (const t of tasks) if (t.kind === 'defend') firstMoves.set(t.card.id, (firstMoves.get(t.card.id) ?? 0) + 1);
         }
     } catch (error) {
-        if (location.hash === '#session') leave();
+        if (parts.value === asked) leave();
         throw error;
     } finally {
         preparing.value = false;
@@ -205,7 +208,13 @@ const advance = async () => {
     if (!task.value) leave();
 };
 
-const leave = () => history.back();
+const toList = () => history.replaceState(null, '', location.pathname + location.search);
+
+const leave = () => {
+    if (history.state?.fromList) return history.back();
+    toList();
+    quit();
+};
 
 const quit = () => {
     queue.value = [];
@@ -245,6 +254,25 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
     queue.value = [];
     sentBack.value = true;
 };
+
+/** What a link asked for that has no card, or a card still locked. */
+const refused = ref<{ id: string; card?: Card }>();
+/** The cards to learn now on the way to a locked one. */
+const learnFirst = (card: Card): Card[] => isUnlocked(card) ? [card] : [...new Set(missingFor(card).flatMap(learnFirst))];
+
+/** Follows the address: #card/<id>, which the list of templates links to, opens that card. */
+const route = () => {
+    const id = location.hash.match(/^#card\/(.+)/)?.[1];
+    const card = cardById.get(id ?? '');
+    if (card && isUnlocked(card)) return void open(card);
+    refused.value = id ? { id, card } : undefined;
+    if (location.hash) toList();
+};
+route();
+useEventListener('popstate', () => {
+    quit();
+    route();
+});
 </script>
 
 <template>
@@ -257,6 +285,13 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
                 <a href="https://www.hexwiki.net">HexWiki</a>, <a href="https://www.drking.org.uk/hexagons/hex/templates.html">David King</a>
                 and <a href="https://www.mseymour.ca">Matthew Seymour</a>.
                 <a href="catalogue.html">The list of templates</a> shows how often each occurs in real games, and its proof.
+            </p>
+            <p v-if="refused" class="refused">
+                <template v-if="refused.card">
+                    {{ refused.card.name }} is still locked. Learn first:
+                    <template v-for="(card, k) in learnFirst(refused.card)" :key="card.id">{{ k ? ', ' : '' }}<a :href="`#card/${card.id}`">{{ card.name }}</a></template>.
+                </template>
+                <template v-else>The trainer has no card "{{ refused.id }}".</template>
             </p>
             <p class="small">
                 <template v-if="graded.done">Last session: {{ graded.passed }} of {{ graded.done }} exercises passed.</template>
@@ -273,7 +308,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
                 <ul>
                     <li v-for="card in cards" :key="card.id" :class="{ locked: !isUnlocked(card) }">
                         <button class="link" :disabled="!isUnlocked(card)"
-                            @click="introduced.has(card.id) ? practise(card) : learn(card)">{{ card.name }}</button>
+                            @click="open(card)">{{ card.name }}</button>
                         <span v-if="inOrder" class="status category">{{ card.category }}</span>
                         <span class="status">{{ describe(card) }}</span>
                     </li>
@@ -311,6 +346,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
 <style>
 /* While the solver works. Hidden for the first 0.3 s, so that quick calls do not flash it. */
 .preparing { position: fixed; top: 0.5rem; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.4rem 0.9rem; border-radius: 6px; background: #333; color: white; white-space: nowrap; }
+.refused { padding: 0.4rem 0.9rem; border-radius: 6px; background: #f1eee4; }
 .solver-failure { padding: 0.4rem 0.9rem; border-radius: 6px; background: #fbe3e1; }
 .solver-bar { position: fixed; left: 0; bottom: 0; height: 3px; background: #d0312d; opacity: 0; animation: solver-show 0s 0.3s forwards; }
 .solver-bar.unknown { width: 30%; animation: solver-show 0s 0.3s forwards, solver-slide 1.2s linear infinite; }
