@@ -18,7 +18,7 @@ import { escapeOf } from './ladders.js';
 import { useQueryParam } from './queryParam.js';
 import SavedProgress from './SavedProgress.vue';
 import { EMPTY } from './solver.js';
-import { afterLearning, type Grade, type ItemState, review } from './srs.js';
+import { afterLearning, type Grade, type ItemState, newItem, review } from './srs.js';
 import StatsView from './StatsView.vue';
 
 /** Templates whose name says their shape: the player draws them whole. Others are drawn half given: the stones, or the carrier. */
@@ -163,7 +163,11 @@ const reviewDue = () => start(null, CARDS.map(card => ({ card, due: dueOf(card) 
     .map(({ card, due }) => ({ count: due.length, tasks: () => dueTasks(card, due) })));
 
 const dueTasks = async (card: Card, due: string[]) => {
-    const tasks = (await tasksOf(card, due.some(id => id.startsWith(`${card.id}/defend/`)))).filter(t => due.includes(t.item!));
+    const isDefence = (id: string) => id.startsWith(`${card.id}/defend/`);
+    // No defence saved: the player left the card before its defences, in an older version.
+    const listed = await tasksOf(card, due.some(isDefence) || !itemsOf(card).some(isDefence));
+    const tasks = listed.filter(t => due.includes(t.item!) || !items.value[t.item!]);
+    saveUndone(tasks);
     // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
     const reviewed = new Set(tasks.map(t => t.item));
     items.value = Object.fromEntries(Object.entries(items.value).filter(([id]) => !due.includes(id) || reviewed.has(id)));
@@ -211,7 +215,17 @@ const quit = () => {
     now.value = Date.now();
 };
 
-const settle = (settled: Task[]) => queue.value = queue.value.filter(q => !settled.includes(q));
+/** Exercises of a learned card that the player has not done yet are due at once, even if the session stops here. */
+const saveUndone = (tasks: Task[]) => {
+    const undone = tasks.map(t => t.item!).filter(id => !items.value[id]);
+    items.value = { ...items.value, ...Object.fromEntries(undone.map(id => [id, newItem()])) };
+};
+
+const settle = (settled: Task[]) => {
+    queue.value = queue.value.filter(q => !settled.includes(q));
+    // Those never done may not come back: Blue does not play where the player is fluent.
+    items.value = Object.fromEntries(Object.entries(items.value).filter(([id, item]) => item.lastGrade !== undefined || !settled.some(t => t.item === id)));
+};
 
 const recordGrade = (grade: Grade, reviewed: string[]) => {
     if (!queue.value.length) void prepareNext();
@@ -225,7 +239,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
     if (!learns) return;
     const after = afterLearning(introduced.value, items.value, card.id, grade);
     introduced.value = after.introduced;
-    if (!after.sentBack) return;
+    if (!after.sentBack) return saveUndone(queue.value);
     learning = null;
     items.value = after.items;
     queue.value = [];
