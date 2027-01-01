@@ -15,5 +15,10 @@ export const readProofs = (): Record<string, TemplateProofs> => {
         .map(id => [id, JSON.parse(readFileSync(`${PROOFS}/${id}.json`, 'utf8')) as TemplateProofs]));
 };
 
+/** From `--shard=k/n`: this run takes only the k-th, the (k + n)-th... template, k counting from 1. */
+export const shard = process.argv.find(arg => arg.startsWith('--shard='))?.slice('--shard='.length).split('/').map(Number);
+if (shard && !(shard[0] >= 1 && shard[0] <= shard[1])) throw new Error('--shard takes k/n, with k from 1 to n');
+export const inShard = (_: unknown, i: number) => !shard || i % shard[1] === shard[0] - 1;
+
 /** The templates a record's proofs rely on, as patterns for the solver. */
 export const libraryOf = (record: TemplateProofs) => record.library.map(id => lemmaOf(problemById.get(id)!)!);

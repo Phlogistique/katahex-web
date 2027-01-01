@@ -795,7 +795,7 @@ ladder stone.
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
   back.
 
-215 templates have a page (2.9 MB, about 13 CPU hours to write: V1a, V2j, V2n and 5th row (c) take over 30 minutes each). The script skips the templates in
+217 templates have a page (3 MB, about 2 CPU hours to write: 4th row escape 15 alone takes 22 minutes). The script skips the templates in
 `proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
 finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
@@ -864,10 +864,14 @@ does both.
 `npm run check` runs the fast checks: the typecheck, the unit tests (`*.test.ts`, with vitest) and
 the regeneration of `kills.json` and `see-also.json`, which must come out unchanged. CI runs it on
 every push, and `node scripts/smoke.ts` on the built pages. `.github/workflows/template-checks.yml`
-runs the slow ones weekly: test-solver.ts, check-proofs.ts, and regenerating the proof pages and the
-proofs.
+runs the slow ones weekly: test-solver.ts, check-proofs.ts and regenerating the proof pages. Started
+by hand, it also regenerates the proofs, except weak pivot (b)'s (`TOO_LONG` in prove-catalogue.ts):
+start it after a change to the solver or to the catalogue's templates. A job whose data comes out
+different uploads `data.patch`. If the change is intended, apply each patch with
+`git apply --3way`. New proofs can change the larger templates' proofs, the proof pages and
+the golden file: start it again until nothing differs.
 
-- **Prove the templates** (about an hour). Proves the catalogue's templates smallest first,
+- **Prove the templates** (more than 6 hours). Proves the catalogue's templates smallest first,
   each with a library of the proven templates strictly smaller than itself, and writes
   `data/proved.json` (the proven catalogue ids) and `data/proofs/`, one file per template (a validity
   proof, and for each carrier cell or helper stone a proof that Blue wins once
@@ -965,6 +969,9 @@ against 87% overall, more on 14x14 and 19x19, and a bit shorter). The order bare
 top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked in 17% of human
 games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to 1.9 times as often.
 Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
+
+These counts say how often a template could matter, not how much it does. For how often its owner
+then loses it, and what that is worth trusting, see `notes/relevance.md`.
 
 ## Static wins
 
