@@ -197,6 +197,12 @@ export interface LemmaBook {
     patterns: Pattern[];
 }
 
+/**
+ * By card, arrival (see `defenceSetupOf`) and position, a digit per cell: Red's winning answers, then
+ * for a template with helper stones, those that keep every stone connected.
+ */
+export type Answers = Record<string, Record<string, Record<string, number[][]>>>;
+
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
 
@@ -243,7 +249,7 @@ export class CardEngine {
     /** Solvers for the links of a split, by goal and by what they know. */
     private links = new Map<string, Solver>();
     /** For a template with helper stones: the solver whose goal connects every stone. */
-    private allStones?: Solver;
+    readonly allStones?: Solver;
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
     private anyStone?: Solver;
 
@@ -271,6 +277,16 @@ export class CardEngine {
         this.knownPatterns = patternsOf(known);
         this.known = new Solver(region, goal, this.knownPatterns, false);
         this.known.lemmas = book.patterns;
+    }
+
+    /** Judges every answer in these positions from their stored winning answers, without a search. */
+    useAnswers(answers: Record<string, number[][]> = {}) {
+        for (const [position, lists] of Object.entries(answers)) {
+            const state = Uint8Array.from(position, Number);
+            lists.forEach((wins, k) => {
+                for (const i of emptyCells(state)) [this.full, this.allStones!][k].assume(withStone(state, i, RED), wins.includes(i));
+            });
+        }
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
