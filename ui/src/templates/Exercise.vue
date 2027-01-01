@@ -56,6 +56,8 @@ const emit = defineEmits<{
 }>();
 
 const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.card, task.arrival) : setupOf(task.card);
+/** Every card has one: cards.test.ts checks it. */
+const note = task.card.note!;
 const state = ref(setup.start.slice());
 const message = ref('');
 /** Under the instruction: what the pattern does. */
@@ -195,7 +197,7 @@ onBeforeMount(async () => {
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
-        aside.value = task.card.kind === 'template' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : task.card.note ?? '';
+        aside.value = task.card.kind === 'template' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
     }
     if (task.kind === 'defend') {
         state.value[task.intrusion!] = BLUE;
@@ -206,7 +208,7 @@ onBeforeMount(async () => {
         message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get ${ladder}` : ''}.`;
         showTries();
     } else if (task.kind === 'solve') {
-        message.value = task.card.note ?? 'Red to move: connect.';
+        message.value = note;
     } else if (task.kind === 'sequence') {
         const position = positionFromHexboard(task.card.hexboard);
         const red = new Set(position.red.map(hexKey));
@@ -215,14 +217,14 @@ onBeforeMount(async () => {
             .map(([k, label]) => ({ cell: setup.region.index.get(k)!, colour: red.has(k) ? RED : BLUE, label }))
             .sort((a, b) => Number(a.label) - Number(b.label));
         step = 0;
-        message.value = task.card.note ?? 'Play Red\'s moves.';
+        message.value = note;
         playBlueSteps();
     } else if (task.kind === 'cells') {
         targets.value = new Set(cellsOf(task.card, setup));
         const shaded = [...targets.value].some(i => setup.position.labels.get(hexKey(setup.region.hexes[i])) !== '*');
         const ask = `Find the ${targets.value.size} cells the diagram ${shaded ? 'shades red' : 'marks *'}, then press Check.`;
         // Most written notes already ask ("Find the dead cell").
-        message.value = /\bFind\b/.test(task.card.note ?? '') ? task.card.note! : `${task.card.note ?? ''} ${ask}`;
+        message.value = /\bFind\b/.test(note) ? note : `${note} ${ask}`;
     } else if (task.kind === 'kill') {
         killer = killerOf(task.card, setup);
         targets.value = new Set(targetsOf(task.card, setup));
@@ -760,7 +762,7 @@ const tapSequence = (i: number) => {
         message.value = `Not this one: Red plays ${expected.label} at the cell ringed in green. Go on from there.`;
     } else {
         rings.value = new Map();
-        message.value = task.card.note ?? 'Play Red\'s moves.';
+        message.value = note;
     }
     const next = state.value.slice();
     next[expected.cell] = RED;
