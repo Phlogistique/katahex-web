@@ -844,7 +844,10 @@ const checkCells = () => {
 const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = setup.region.at(h);
-    const label = shownLabel(setup.position.labels.get(k));
+    const drawn = setup.position.labels.get(k);
+    // A ladder escape's goal names its + cells. At the end of a line, a fork's own + marks replace them.
+    const plus = task.card.kind === 'escape' && drawn === '+' && i !== undefined && state.value[i] === EMPTY && ![...played.value.values()].includes('+');
+    const label = plus ? drawn : shownLabel(drawn);
     if (i === undefined) {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
