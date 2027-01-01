@@ -15,6 +15,7 @@ import { type Fluency, fluentNow } from './fluency.js';
 import { hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
+import { STORED } from './progress.js';
 import { useQueryParam } from './queryParam.js';
 import SavedProgress from './SavedProgress.vue';
 import { EMPTY } from './solver.js';
@@ -23,7 +24,7 @@ import StatsView from './StatsView.vue';
 
 /** Templates whose name says their shape: the player draws them whole. Others are drawn half given: the stones, or the carrier. */
 const DRAWN_WHOLE = new Set(['bridge', 'edge-ii', 'ziggurat', 'wheel', 'crescent', 'trapezoid']);
-const items = useLocalStorage<Record<string, ItemState>>('hex-templates-srs', {});
+const items = useLocalStorage<Record<string, ItemState>>(STORED.items, {});
 /** A template's carrier and stones items, which older versions saved, become its draw item: the one due first. */
 for (const [id, item] of Object.entries(items.value)) {
     const [card, kind, ...rest] = id.split('/');
@@ -31,8 +32,8 @@ for (const [id, item] of Object.entries(items.value)) {
     delete items.value[id];
     if (!items.value[`${card}/draw`] || item.due < items.value[`${card}/draw`].due) items.value[`${card}/draw`] = item;
 }
-const fluency = useLocalStorage<Record<string, Fluency>>('hex-templates-fluency', {});
-const introduced = useLocalStorage('hex-templates-introduced', new Set<string>());
+const fluency = useLocalStorage<Record<string, Fluency>>(STORED.fluency, {});
+const introduced = useLocalStorage(STORED.introduced, new Set<string>());
 
 const now = useTimestamp({ interval: 10_000 });
 const missingFor = (card: Card) => card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!);
@@ -40,7 +41,7 @@ const isUnlocked = (card: Card) => introduced.value.has(card.id) || !missingFor(
 const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsWith(`${card.id}/`));
 /** None for a card still to learn, even if the player has drawn it. */
 const dueOf = (card: Card) => introduced.value.has(card.id) ? itemsOf(card).filter(id => items.value[id].due <= now.value) : [];
-const dueCount = computed(() => CARDS.reduce((sum, card) => sum + dueOf(card).length, 0));
+const dueCount = computed(() => CARDS.flatMap(dueOf).length);
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
 /** The card list: by category, or all in the order they are taught, each after its prerequisites. */

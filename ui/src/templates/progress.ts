@@ -1,11 +1,14 @@
-/* The file the player's progress is exported to: what localStorage holds of it, by key. */
+/* The player's progress, in localStorage and in the file it is exported to. */
 import type { Fluency } from './fluency.js';
 import type { ItemState } from './srs.js';
 
+/** The localStorage key of each part. */
+export const STORED = { items: 'hex-templates-srs', fluency: 'hex-templates-fluency', introduced: 'hex-templates-introduced' };
+
 export interface Progress {
-    'hex-templates-srs': Record<string, ItemState>;
-    'hex-templates-fluency': Record<string, Fluency>;
-    'hex-templates-introduced': string[];
+    items: Record<string, ItemState>;
+    fluency: Record<string, Fluency>;
+    introduced: string[];
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -22,7 +25,7 @@ export const parseProgress = (text: string): Progress | null => {
         return null;
     }
     if (!isObject(file)) return null;
-    const { 'hex-templates-srs': items, 'hex-templates-fluency': fluency, 'hex-templates-introduced': introduced } = file;
+    const { items, fluency, introduced } = file;
     return isRecordOf(items, isItem) && isRecordOf(fluency, isFluency) && Array.isArray(introduced) && introduced.every(id => typeof id === 'string')
-        ? { 'hex-templates-srs': items, 'hex-templates-fluency': fluency, 'hex-templates-introduced': introduced } as Progress : null;
+        ? { items, fluency, introduced } as Progress : null;
 };

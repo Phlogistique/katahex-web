@@ -2,14 +2,13 @@
 /* Exports the player's progress to a file, and imports it in another browser. */
 import { useFileDialog } from '@vueuse/core';
 import { ref } from 'vue';
-import { parseProgress } from './progress.js';
+import { parseProgress, type Progress, STORED } from './progress.js';
 
 const props = defineProps<{ learned: number }>();
 const error = ref('');
 
 const save = () => {
-    const keys = ['hex-templates-srs', 'hex-templates-fluency', 'hex-templates-introduced'];
-    const progress = Object.fromEntries(keys.map(key => [key, JSON.parse(localStorage.getItem(key)!)]));
+    const progress = Object.fromEntries(Object.entries(STORED).map(([part, key]) => [part, JSON.parse(localStorage.getItem(key)!)]));
     const url = URL.createObjectURL(new Blob([JSON.stringify(progress)], { type: 'application/json' }));
     Object.assign(document.createElement('a'), { href: url, download: `hex-templates-${new Date().toISOString().slice(0, 10)}.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -21,8 +20,8 @@ onChange(async files => {
     if (!file) return;
     const progress = parseProgress(await file.text());
     error.value = progress ? '' : `${file.name} is not an export of this page.`;
-    if (!progress || !confirm(`Replace the progress in this browser (${props.learned} cards learned) with the file's (${progress['hex-templates-introduced'].length} learned)?`)) return;
-    for (const [key, value] of Object.entries(progress)) localStorage.setItem(key, JSON.stringify(value));
+    if (!progress || !confirm(`Replace the progress in this browser (${props.learned} cards learned) with the file's (${progress.introduced.length} learned)?`)) return;
+    for (const part of Object.keys(STORED) as (keyof Progress)[]) localStorage.setItem(STORED[part], JSON.stringify(progress[part]));
     // The page brings an older version's items up to date when it loads.
     location.reload();
 });
