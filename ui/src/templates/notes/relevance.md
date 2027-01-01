@@ -1,167 +1,150 @@
 # How relevant is a template to real games?
 
-Research note, January 2027. Nothing here is used by the trainer yet.
+Research note, January 2027. The trainer uses none of this. It replaces a first version whose main
+argument was wrong (see "What I withdraw").
 
-## Short answer
+## What to trust
 
-Our two statistics do not measure relevance, and "needed" and "attacked" can be shown not to. No
-replacement is proven yet. The best candidate is this: take the moves where a human lost winning
-chances, and count how many of those chances were lost because the human did not make the template,
-or wasted a move inside one already safe. A rented machine could run it on every human game, and we
-have a test that says whether to believe the result.
+- **No number here says what a template is worth.** That needs the price of losing it, which we do not have.
+- **"Attacked" and "needed" count chances to use a template.** That is one part of relevance. A high
+  count does not say that players get it wrong. A low count does not say it is useless: nobody is
+  attacked in a template they do not know how to make.
+- **The new count, templates lost per 100 games, is reliable as a count.** It is not a count of
+  mistakes: most of the time the owner played elsewhere, often on purpose.
+- **The best sign that a template is worth teaching** is that weak players answer wrongly inside it
+  and strong players do not. III1b, IV2a, IV2b, the crescent, the ziggurat and V2a show it clearly.
+- **Do not change the card order because of this.** The new count would leave the start as it is.
 
-Until then, use "attacked" only as an upper limit. A template attacked in 0.1% of games cannot
-matter much. A template attacked in 20% of games may still not matter at all.
+## The new count
 
-## What relevance should mean
+The opponent plays inside a template, and no simpler template connects the same stones. The owner
+replies, inside or elsewhere. The exact solver says on the template's own diagram whether the reply
+keeps it. If not, and if no other template connects the same stones, the template is lost.
 
-A template is worth learning next if, in your games, you would choose better moves by knowing it.
-There are three ways that can happen:
+I ran it on all 32,894 human games on 11x11 to 14x14 boards. "Per 100 games" means 100 games of one
+player. "Weak" and "strong" are the lowest and highest thirds of the games of players with at least
+10 games, by a strength fitted on all their results: 1,620 weak players and 703 strong ones. The
+ranges are 95% intervals, from drawing the games again at random 1,000 times.
 
-- You miss a move that makes the template, because you do not see that it connects.
-- The opponent attacks the template and you answer wrongly.
-- You spend a move to protect a template that needed no protection.
+Lost per 100 games, all players, then weak and strong:
 
-Each has a price: the winning chances after the better move, minus those after the move you played.
-Relevance is then the wins you lose per 100 games for lack of the template. Such a number cannot
-grow just because the board is empty: in a game, a player can only lose the chances they had.
-Below, a "point" is one percentage point of winning chances.
+- Bridge: 41.6 (40.6 to 42.5). Weak 28.8, strong 57.8.
+- Ziggurat: 14.7 (14.4 to 15.1). Weak 12.7, strong 16.7.
+- IV1a: 12.7 (12.4 to 13.0). Weak 8.6, strong 21.4.
+- Edge template II: 5.2 (5.0 to 5.5). Weak 6.5, strong 3.4.
+- V1a: at least 2.8. The solver could not judge 32% of the replies.
+- IV2b: 2.0 (1.9 to 2.1). Weak 2.5, strong 1.0.
+- IV2a: 1.6 (1.5 to 1.7). Weak 1.5, strong 2.1.
+- III1b: 1.4 (1.3 to 1.5). Weak 1.2, strong 1.0.
+- IV2d: 0.9 (0.9 to 1.0). Weak 0.9, strong 0.7.
+- 5th row pivot (second): at least 0.7, with 58% of the replies not judged.
+- 6th row pivot (first): unknown. The solver could not judge a single reply.
 
-It also depends on the player. What a beginner lacks is not what a strong player lacks.
+Ladder creation templates on rows 2 to 5 also rank high, up to 32.7 for the 5th row (a). There, "lost"
+only means that the owner gave up a promise of a ladder.
 
-## How to tell a good statistic from a bad one: false twins
+**It does not measure ignorance.** Strong players lose twice as many bridges per game as weak ones,
+because they are attacked in them more often. Over all templates, 77% of the losses come from a
+reply elsewhere. And in games played to the end, the stones were connected anyway in 47% of the losses:
+84% for III1b, 27% for the bridge. The opponent did not cut, or other stones helped.
 
-I made a false twin of each edge template: the same stones and the same cells, moved one row up
-from the edge. A false twin connects nothing. Nobody can learn anything from it. So:
+## What strong players do better
 
-- A good statistic gives a template clearly more than its false twin.
-- A statistic that gives both the same is measuring how often people play in that area.
+So I looked at the shares, and not at the counts.
 
-Three more checks, for a statistic that passes: two halves of the games should rank the templates
-the same way; the bridge and the ziggurat should come out high; and the templates it calls relevant
-should be those that strong players handle better than weak ones.
+**Giving up a template after an attack.** Of 67 templates with enough cases, strong players give up
+37 less often than weak players, and 12 more often, beyond chance. For IV2b it is 77% of attacks for weak players
+and 38% for strong ones; for III1b, 83% and 50%. For IV1a it goes the other way, 32% and 41%.
 
-## What fails the test
+**Answering inside, and wrongly.** Here the owner was at least playing there. Of their replies inside,
+this share lost the template, weak then strong:
 
-The counts come from every fourth human game on boards of 11x11 to 14x14: 8,224 games.
+- III1b: 73%, 40%.
+- IV2a: 50%, 20%.
+- IV2b: 40%, 11%.
+- IV2d: 22%, 5%.
+- Crescent: 19%, 3%.
+- V2a: 16%, 9%.
+- Ziggurat: 13%, 5%.
+- IV1a: 18%, 18%. Strong players are no better.
 
-**Attacked.** The 6th row pivot (first) is attacked in 15.6% of games, its false twin in 14.2%. IV1a
-is attacked in 48% of games, its false twin in 39%, even after I left out the places where a true
-template covers most of the same cells. The false twin of the 5th row pivot (first) gets 44%, the
-pivot itself 6.5%. So your suspicion was right: these counts say that people play near the edge.
-The current card order is built mainly on this number.
+Of 46 templates with enough cases, strong players do better in 24 and worse in 5.
 
-**Hindsight.** In games played to the end, is the winner's chain cut if you remove the stones they
-played inside the template? After an attack on the winner's template, yes in 97% of cases for the 6th
-row pivot, and in 98% for its false twin. For IV1a it is 93% for both. A chain must reach the edge
-somewhere, and a large template covers much of the edge.
+**The control.** I took the same template in the same place, with one cell already held by Blue, where that
+stone breaks it. There is no template to know here, so strong players should stand out less. They give up less
+often in 20 of the same 67 and more often in 15; inside, they are wrong less often in 19 of 46 and more often in 8. So the
+improvement on true templates is real, but part of it is general skill. III1b, IV2a, IV2b, the
+crescent, the ziggurat and V2a improve clearly more than their own control. IV2d does not (32% to 19%
+in its control).
 
-**Who wins afterwards.** Players who answer an attack on IV1a with a move that keeps it win 9 points
-more often than those who do not, with the players' strengths taken into account. For its false twin
-it is 10 points.
+Compare only these trends with the control, and not its levels. A template can be broken in many
+places, so the broken ones are more numerous. And Blue's stone may sit on the very cell that the
+right answer needs, so a wrong answer is more likely.
 
-**What the attack is worth, according to KataHex.** After an attack, I compared the best answer inside
-the template's cells with the best answer elsewhere, on 33 attacks per template. The difference is
-3.0 points for the 6th row pivot and 2.8 for its false twin, each give or take 1.
-With only the answers that the exact solver accepts, the result is no better: 1.7 points for IV1a, 3.0
-for its false twin. KataHex sees that the area matters, but that is not the same as the template.
+## What it gives for the card order
 
-**Wrong answers, priced.** I took attacks where the human answered inside the template and lost it by
-the solver's verdict, 24 for each of 10 templates. On average KataHex found the "wrong" answer 1 point worse
-than the right one, give or take 1. For false twins it was 4 points, give or take 3. Among the true
-templates, III2e (16 points) and the ziggurat (8) stand out, but 24 cases are few. Often the
-player wanted something other than the template's connection, and was right.
+I put the new count in place of "attacked" in `order.py`, without saving, and compared with the order it
+prints today.
 
-I did not run false twins through the static wins. That statistic has another problem: it starts
-where the game is already decided, so it says which templates finish games and not which decide them.
+- The first 13 measured cards stay the same, in the same order: bridge, edge template II, ziggurat, III1b, IV1a,
+  and so on to the 5th row ladder creation template (a). They are held there mainly by your choices, by what
+  other cards need, and by how many proofs use them.
+- Later, Tom's move and IV1d would move about 25 places back. Do not act on it: the solver could not
+  judge 46% of the replies in IV1d. V2a would move back 10 places.
+- III2c, III2d and the interior ziggurats would move forward.
+- With the weak players' numbers only, the order is almost the same.
 
-## What might work
+Counting only wrong answers inside would also push the ladder creation templates of rows 2 to 4 back,
+by up to 34 places, which fits what you would expect of a promise that is easily given up.
 
-**Wasted moves.** When a player moves inside their own template though nobody attacked it, how much
-did they lose, against KataHex's favourite move outside? On average 8.0 points for 9 true templates
-(216 cases) and 4.7 for 5 false twins (120 cases), each give or take 1. In all five pairs the true
-template is above its twin, which would happen once in 32 by luck. For the ziggurat it is 15 points
-against 6. For the 6th row pivot it is 5.6 against 4.0, too close to tell.
+## What it cannot see
 
-The habit is very common: when somebody finally plays inside a bridge, it is the owner, unprompted,
-in 41% of cases for the weakest third of players and in 13% for the strongest. For IV1a it is 40% and
-12%. False twins show a similar drop (45% and 13% for IV1a's), so this is a general lesson, "leave
-your connected stones alone", more than a fact about one template. The trainer does not drill it.
+- Whether losing the template mattered, or leaving it was right.
+- Templates a player failed to make, and moves wasted on a template that was safe.
+- Resignations just after the attack.
+- A connection through several templates, or through stones outside the diagram. Such a template
+  counts as lost though the stones are still connected.
+- The largest templates. Besides V1a, IV1d and the pivots of rows 5 and 6, several 5th and 6th row
+  ladder creation templates are mostly not judged, so their numbers are too low.
+- Ladder escapes and inferior cells. I left them out.
+- Players as individuals. I drew games again, not players, and a few people play very many games, so the true
+  uncertainty for strong players is larger than the ranges say.
 
-**Missed templates.** In positions still open, which templates would KataHex's favourite move have
-made that the human's move did not? IV1d stands out. In a first sample of 334 positions from as many
-games, only KataHex's move made it in 8 cases and only the human's in 1. In a second sample of 16
-whole games, only KataHex's move made it in 6 games, and only the human's in none. Its false twin
-had 3 against 4, then 4 against 1. V1a looked as good in the first sample (8 against 0), and the
-second did not confirm it (1 against 4). The 6th row pivot shows nothing: 3 against 4, then 3 against 3.
+One attack can lose several templates at once, so the counts must not be added up.
 
-**What strong players have learned.** This one needs no engine: how often do weak and strong players
-answer an attack inside a template with a move that loses it, on all 32,894 human games?
+## What I withdraw
 
-- III1b: 53% for the weakest third, 28% for the strongest. False twin: 39% and 35%.
-- 4th row pivot (second): 48% and 13%. False twin: 34% and 21%.
-- IV1b: 49% and 34%. False twin: 32% and 35%.
-- IV2a: 30% and 13%. False twin: 26% and 18%.
-- IV2b: 15% and 6%. False twin: 16% and 26%.
-- IV2d: 12% and 3%. False twin: 15% and 14%.
-- IV1a: 14% and 13%. False twin: 13% and 16%.
+The first version compared each template with a "false twin", the same shape one row higher. That
+is not a fair control: the twin still connects to row 2, and playing inside it is often useful. So it
+did not show that "attacked" is worthless, nor that "attacked" is an upper limit.
 
-It passes the test for these, but not everywhere: of 24 templates, the drop is larger than the
-false twin's for about 14. It tells what players learn, and not what it is worth.
+It also put forward two measures made with KataHex. Neither holds:
 
-## Recommendation
+- **Templates that KataHex makes and the human misses.** By my own test the ziggurat and IV1a failed, and
+  the note did not say so. IV1d, the one success, came only from moves 2 to 12 of the games: probably
+  KataHex's taste in openings.
+- **Moves wasted inside a safe template.** On matched pairs the difference was 3.1 points, give or
+  take 1.9. And in open positions such a move cost no more than any other move KataHex would not play
+  (15 points against 22).
 
-1. Do not use "needed" or "attacked" to say that a template is frequent or important. In the card
-   order, treat "attacked" as the upper limit described above.
-2. Run missed templates and wasted moves together on every human game, and read each template's
-   number next to its false twin's. Publish it only if it passes the checks above.
-3. If it passes, compute it separately for weak and strong players.
+The other KataHex comparisons had 24 to 33 cases per template. They settle nothing either way.
 
-The code is in `relevance/`. From `ui/`:
+## Next step
 
-    for s in attacks keep; do npx esbuild src/templates/notes/relevance/$s.ts --bundle --platform=node --outfile=build/$s.cjs; done
+Price a sample of the losses: for a few hundred per template, how much worse is the reply than the
+best move that keeps the template? That separates "left it on purpose" from "did not know", and needs
+KataHex on a rented graphics card. I would do it for the templates at the top of the list above only.
+
+## Running it
+
+The scripts are in `relevance/`. The games are PlayHex's export of 2026-12-27
+(https://playhex.org/export-data/). From `ui/`, without an engine:
+
+    for s in attacks verdicts; do npx esbuild src/templates/notes/relevance/$s.ts --bundle --platform=node --outfile=build/$s.cjs; done
     node build/attacks.cjs games.json.gz attacks.jsonl
-    for part in 0 1 2 3 4 5 6 7; do
-        python3 src/templates/notes/relevance/missed.py positions games.json.gz part$part.jsonl 40000 $part 8
-        node build/attacks.cjs part$part.jsonl made$part.jsonl
-    done
-    python3 src/templates/notes/relevance/missed.py report attacks.jsonl made*.jsonl
+    node build/verdicts.cjs attacks.jsonl verdicts.json 60
+    uv run --with numpy python src/templates/notes/relevance/lost.py games.json.gz attacks.jsonl verdicts.json lost.json
 
-For weak and strong players' answers, which takes about 15 minutes here and no engine: give
-`build/keep.cjs` a file `keep.json` and template ids, then run
-`misdefence.py games.json.gz attacks.jsonl keep.json`. The export of games is at
-https://playhex.org/export-data/ (I used the one of 2026-12-27).
-
-**Cost.** It takes about 47 evaluations of the net per game, so about 1.6 million in all. On one core of this
-busy machine an evaluation takes 0.3 to 0.5 seconds: about a week. The repository's README measured
-about 100 per second on a laptop's graphics chip: 4 to 5 hours. One rented consumer graphics card
-should need less than that, but I have not measured one. The engine and a stronger net are in
-the image that `server/Dockerfile` builds. Set `KATAHEX=/opt/katahex/katahex`,
-`NET=/opt/katahex/net.bin.gz`, `CONFIG=engine/cpp/configs/analysis_example.cfg` and `THREADS=64`. I ran
-this repository's own engine, and not that one. Before the full run, check on a few finished games
-that it gives the winner a high chance: a mix-up of the colours would not raise an error.
-
-## Cautions
-
-- **KataHex is far stronger than the players.** It calls most positions won or lost long before the
-  end. Where it gives a player between 80% and 99.9%, the human won only about 8 games in 10. So I
-  translate its number into a human's chances with a curve fitted on 569 attacked positions. All the points above
-  are in those units. In the net's own numbers, most attacks are worth nothing. The full run
-  should fit this curve again, on all positions, and perhaps for each level of player.
-- **One evaluation per position.** I used the net without search. Its favourite move can be wrong.
-- **Credit.** A good move often makes several templates, and each gets the full price. The numbers
-  compare templates, they do not add up. KataHex may also like the move for another reason, and
-  the false twin corrects for that only roughly.
-- **False twins are not perfect.** A stone on the 4th row with a false ziggurat often has a true IV1a
-  too. That makes the test harder to pass. Interior templates have no false twin yet, so nothing here
-  judges the bridge.
-- **Many comparisons.** With hundreds of templates, a few will beat their twins by luck. V1a shows it.
-
-## Still open
-
-- Rare templates: even every human game gives few cases. The 5th row pivot (second) did not appear
-  often enough to say anything. Games against bots are 15 times as many, but weaker bots make other
-  positions.
-- Ladder escapes and inferior cells: I left them out.
-- Whether a player who learns a template then plays better. That is the real proof, and it would
-  need the games of people who use the trainer.
+It took about 7 minutes, an hour and a half, and 2 minutes here, on a busy machine. The 60 is the number of seconds
+the solver may spend on each template. I gave V1a, IV1d and the 5th row pivots (first) and (second) 500.
+`lost.py` prints every template, with its control.
