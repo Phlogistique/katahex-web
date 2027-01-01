@@ -293,14 +293,14 @@ The goal is what the solver checks, and what the note of a template, a pivot or 
 says first (`goalText`). It comes from the claim's groups: `regionOf` joins the stones of each
 group in the solver's region. The claims were written from the diagrams by these rules, which the
 drawing exercise still uses to read the player's arrows. An arrow on a red stone says which side
-that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
-stones of one side are one group, and the goal is to connect the two sides.
+that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙)
+the other one. The stones of one side are one group, and the goal is to connect the two sides.
 
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
   edge." The owner decided this reading for multi-stone templates without an arrow.
 - **Arrows:** the stones marked ↑ must reach the edge, the other stones are helpers. "Connect the
   stone marked ↑ to the edge; keep the other red stones connected too if you can." With several ↑,
-  "Connect the stones marked ↑, joined outside the diagram, to the edge."
+  "Connect at least one of the stones marked ↑, joined outside the diagram, to the edge."
 - **No edge:** "Connect all the red stones to each other", or with arrows, one side to the other:
   "Connect the stone marked ↑ to the stone marked ↓" (King's bridge templates), "the stone marked
   ↖ to the stone marked ↘" (the hammock).

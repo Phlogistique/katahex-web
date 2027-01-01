@@ -142,7 +142,7 @@ export const goalText = (card: Card, k = 0): string => {
     const { red, joined, terminals, edge, labels, ladders } = positionOf(card, k);
     const named = (stones: Hex[], last = false) => {
         const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
-        return stones.length > 1 ? `the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
+        return stones.length > 1 ? `at least one of the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
     };
     const helpers = red.length > terminals.length;
     const keep = helpers ? '; keep the other red stones connected too if you can' : '';
