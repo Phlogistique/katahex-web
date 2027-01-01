@@ -147,25 +147,34 @@ const start = async (hash: string, card: Card | null, cards: Part[]) => {
     parts.value = cards;
     sessionSize.value = left.value;
     firstMoves = new Map();
+    ungraded = [];
     await advance();
 };
 
 const learn = (card: Card) => start(`#card/${card.id}`, card, [{ count: 0, tasks: async () => [{ card, kind: 'intro' }, ...await tasksOf(card)] }]);
 
-const practise = (card: Card) => start(`#card/${card.id}`, null, [{ count: 0, tasks: () => tasksOf(card) }]);
+const practise = (card: Card) => start(`#card/${card.id}`, null, [{ count: 0, tasks: () => learnedTasks(card) }]);
 
 const open = (card: Card) => introduced.value.has(card.id) ? practise(card) : learn(card);
 
 const reviewDue = () => start('#session', null, CARDS.map(card => ({ card, due: dueOf(card) })).filter(({ due }) => due.length)
     .map(({ card, due }) => ({ count: due.length, tasks: () => dueTasks(card, due) })));
 
-const dueTasks = async (card: Card, due: string[]) => {
-    const isDefence = (id: string) => id.startsWith(`${card.id}/defend/`);
-    // The player left the card before its defences, in an older version.
+const isDefence = (item: string) => item.split('/')[1] === 'defend';
+
+/** A learned card's exercises. An older version let the player leave before the defences and saved none of them: they are due now. */
+const learnedTasks = async (card: Card, defences = true) => {
     const undefended = !itemsOf(card).some(isDefence);
-    const listed = await tasksOf(card, undefended || due.some(isDefence));
-    const tasks = listed.filter(t => due.includes(t.item!) || undefended && !items.value[t.item!]);
-    saveUndone(tasks);
+    const tasks = await tasksOf(card, defences || undefended);
+    if (undefended) saveUndone(tasks.map(t => t.item!));
+    return tasks;
+};
+
+const dueTasks = async (card: Card, due: string[]) => {
+    const tasks = (await learnedTasks(card, due.some(isDefence))).filter(({ item }) => {
+        const saved = items.value[item!];
+        return saved && (saved.lastGrade === undefined || due.includes(item!));
+    });
     // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
     const reviewed = new Set(tasks.map(t => t.item));
     items.value = Object.fromEntries(Object.entries(items.value).filter(([id]) => !due.includes(id) || reviewed.has(id)));
@@ -195,6 +204,7 @@ const advance = async () => {
         throw error;
     }
     preparing.value = false;
+    if (task.value?.item && !items.value[task.value.item]) ungraded.push(task.value.item, ...settled);
     settled = [];
     task.value = queue.value.shift();
     taskNumber.value++;
@@ -220,13 +230,15 @@ const quit = () => {
 };
 
 /** Exercises of a learned card that the player has not done yet are due at once, even if the session stops here. */
-const saveUndone = (tasks: Task[]) => {
-    const undone = tasks.map(t => t.item!).filter(id => !items.value[id]);
+const saveUndone = (listed: string[]) => {
+    const undone = listed.filter(id => !items.value[id]);
     items.value = { ...items.value, ...Object.fromEntries(undone.map(id => [id, newItem()])) };
 };
 
 /** The items of the defences settled by the exercise on screen. */
 let settled: string[] = [];
+/** The items of the session's defences that the solver could not judge in time. */
+let ungraded: string[] = [];
 const settle = (tasks: Task[]) => {
     queue.value = queue.value.filter(q => !tasks.includes(q));
     settled.push(...tasks.map(t => t.item!));
@@ -244,7 +256,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
     if (learning?.id !== card.id) return;
     const after = afterLearning(introduced.value, items.value, card.id, grade, kind === 'defend', firstMoves.has(card.id));
     introduced.value = after.introduced;
-    if (after.introduced.has(card.id)) saveUndone(queue.value);
+    if (after.introduced.has(card.id)) saveUndone([...ungraded, ...queue.value.map(t => t.item!)]);
     if (!after.sentBack) return;
     learning = null;
     items.value = after.items;

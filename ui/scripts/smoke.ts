@@ -62,7 +62,7 @@ try {
     await page.evaluate(() => (window as unknown as { check: () => void }).check());
     await page.waitForFunction(() => !document.querySelector('.solver-bar'));
     const grades = await page.evaluate(() => localStorage['hex-templates-srs']);
-    if (grades !== '{}' || await page.getByRole('button', { name: 'Next' }).count()) throw new Error(`The answer left behind was graded: ${grades}`);
+    if (grades.includes('lastGrade') || await page.getByRole('button', { name: 'Next' }).count()) throw new Error(`The answer left behind was graded: ${grades}`);
 
     await page.getByRole('button', { name: '← cards' }).click();
     await page.getByRole('button', { name: 'Bridge', exact: true }).click();
