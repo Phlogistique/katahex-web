@@ -292,8 +292,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 259 cards: 144 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
-58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 261 cards: 144 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
+58 ladder escapes, 4 ladders, 9 puzzles, 1 sequence and 22 cells cards.
 
 ## Goals
 

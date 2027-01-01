@@ -5017,11 +5017,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Ladder_escape",
   "hexboard": {
-   "size": "13x13",
-   "contents": "R i2 B j2 R m2 B g3 B i3 R k3 R g4 B h4 R i4 R h5 B j5 B f7 R g7 B e8 R f8 E *:h8 R e9 B f9 B c10 R d10 B e10 E *:f10 R 3:g10 R b11 B c11 R d11 R e11 B 2:f11 R 1:g11 R b12 B c12 B d12 B e12"
+   "size": "7x4",
+   "edges": "bottom",
+   "visible": "c1 d1 b2--d2 a3--d3 a4--c4 a5--d5 a6--d6 a7--d7",
+   "contents": "R arrow(12):(a5 c1 b2 a3) c5 B b5 b3 a4 a6"
   },
-  "meaning": "Red has no 3rd row ladder escape, so Red 1 creates one by threatening to connect to the main group; after Red 3 Blue cannot stop both connections.",
-  "prerequisites": []
+  "claims": [{"connect": [["a5", "c1", "b2", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "Red had no escape for this 3rd row ladder, so Red made one while threatening to connect it to the stones above, and Blue has just cut the ladder off from it. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "fork"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "creating-a-ladder-escape-b",
@@ -5029,11 +5035,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Ladder_escape",
   "hexboard": {
-   "size": "13x13",
-   "contents": "R i2 B j2 R m2 B g3 B i3 R k3 R g4 B h4 R i4 R h5 B j5 B f7 R g7 B e8 R f8 E *:h8 R e9 B f9 R 7:h9 R d10 B e10 E *:f10 R 5:i10 R c11 B d11 B 6:g11 R 1:h11 R c12 R d12 R e12 R 3:f12 B 2:g12 B b13 B c13 B d13 B e13 B 4:f13"
+   "size": "7x7",
+   "edges": "bottom",
+   "visible": "c1 d1 b2--d2 a3--e3 a4--f4 a5--g5 a6--g6 a7--g7",
+   "contents": "R arrow(12):(b6 a6 c1 b2 a3) e4 d5 B b3 a4 b7 c6 c5 a7"
   },
-  "meaning": "Red 1 threatens to connect to the main group either through the 2nd row ladder or higher up; after Red 7, Red connects 5 back through either cell marked *.",
-  "prerequisites": []
+  "claims": [{"connect": [["b6", "a6", "c1", "b2", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "Red made an escape for this 2nd row ladder, and Blue's answers cut the ladder off from it. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "creating-a-ladder-escape-a"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "foldback",
