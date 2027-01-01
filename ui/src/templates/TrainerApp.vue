@@ -38,7 +38,8 @@ const now = useTimestamp({ interval: 10_000 });
 const missingFor = (card: Card) => card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!);
 const isUnlocked = (card: Card) => introduced.value.has(card.id) || !missingFor(card).length;
 const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsWith(`${card.id}/`));
-const dueOf = (card: Card) => itemsOf(card).filter(id => items.value[id].due <= now.value);
+/** None for a card still to learn, even if the player has drawn it. */
+const dueOf = (card: Card) => introduced.value.has(card.id) ? itemsOf(card).filter(id => items.value[id].due <= now.value) : [];
 const dueCount = computed(() => CARDS.reduce((sum, card) => sum + dueOf(card).length, 0));
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
@@ -111,8 +112,6 @@ const shuffle = <T,>(list: T[]) => {
 
 /** The card a session introduces for the first time: failing one of its exercises sends it back. */
 let learning: Card | null = null;
-/** What its drawing got: saved once the card is learned, which takes a defence if it has one. */
-let unsaved: Record<string, ItemState> = {};
 
 /** The cards still to come in the session. */
 interface Part { count: number; tasks: () => Promise<Task[]> }
@@ -141,7 +140,6 @@ const start = async (hash: string, card: Card | null, cards: Part[]) => {
     if (location.hash !== hash) history.pushState({ fromList: true }, '', hash);
     refused.value = undefined;
     learning = card;
-    unsaved = {};
     graded.value = { done: 0, passed: 0 };
     sentBack.value = false;
     solverWork.value.failure = null;
@@ -237,18 +235,16 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
     if (!queue.value.length) void prepareNext();
     graded.value = { done: graded.value.done + 1, passed: graded.value.passed + (grade >= 3 ? 1 : 0) };
     const { card, kind } = task.value!;
-    for (const item of reviewed) unsaved[item] = review(unsaved[item] ?? items.value[item], grade);
-    const learns = learning?.id === card.id;
-    if (learns && grade >= 3 && !introduced.value.has(card.id) && kind !== 'defend' && firstMoves.has(card.id)) return;
-    const next = { ...items.value, ...unsaved };
+    const next = { ...items.value };
+    for (const item of reviewed) next[item] = review(next[item], grade);
     // Never done and not graded with this exercise: Blue does not play them any more.
     for (const item of settled) if (next[item]?.lastGrade === undefined) delete next[item];
     items.value = next;
-    unsaved = {};
-    if (!learns) return;
-    const after = afterLearning(introduced.value, items.value, card.id, grade);
+    if (learning?.id !== card.id) return;
+    const after = afterLearning(introduced.value, items.value, card.id, grade, kind === 'defend', firstMoves.has(card.id));
     introduced.value = after.introduced;
-    if (!after.sentBack) return saveUndone(queue.value);
+    if (after.introduced.has(card.id)) saveUndone(queue.value);
+    if (!after.sentBack) return;
     learning = null;
     items.value = after.items;
     queue.value = [];
@@ -316,7 +312,7 @@ useEventListener('popstate', () => {
             </details>
             <details :open="opened.Statistics" @toggle="keepOpened('Statistics', $event)">
                 <summary><h2>Statistics</h2></summary>
-                <StatsView :items="items" :fluency="fluency" :now="now" />
+                <StatsView :items="items" :introduced="introduced" :fluency="fluency" :now="now" />
             </details>
             <details :open="opened['Saved progress']" @toggle="keepOpened('Saved progress', $event)">
                 <summary><h2>Saved progress</h2></summary>

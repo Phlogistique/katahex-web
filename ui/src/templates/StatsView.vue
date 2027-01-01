@@ -8,12 +8,12 @@ import { CARDS } from './cards.js';
 import { type Fluency, FLUENT_AFTER } from './fluency.js';
 import type { ItemState } from './srs.js';
 
-const props = defineProps<{ items: Record<string, ItemState>; fluency: Record<string, Fluency>; now: number }>();
+const props = defineProps<{ items: Record<string, ItemState>; introduced: Set<string>; fluency: Record<string, Fluency>; now: number }>();
 
 const DAY = 24 * 3600 * 1000;
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 const rows = computed(() => [{ id: 'direct', name: 'Direct connection' }, ...CARDS].flatMap(({ id, name }) => {
-    const items = Object.entries(props.items).filter(([item]) => item.startsWith(`${id}/`)).map(([, s]) => s);
+    const items = Object.entries(props.items).filter(([item]) => props.introduced.has(id) && item.startsWith(`${id}/`)).map(([, s]) => s);
     const fluency = props.fluency[id];
     if (!items.length && !fluency) return [];
     const due = items.filter(s => s.due <= props.now).length;

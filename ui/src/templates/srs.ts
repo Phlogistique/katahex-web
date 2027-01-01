@@ -58,13 +58,13 @@ export const defenceGrade = (mistakes: number, seconds: number, wasteful: boolea
     Math.min(gradeOf(mistakes, seconds, 2), wasteful ? 3 : 5) as Grade;
 
 /**
- * After an exercise of the card a session introduces: a pass introduces the card (unless it is a
- * drawing and the card has defences, see TrainerApp.vue), and a failure sends it back among the cards to learn,
- * without its items.
+ * After an exercise of the card a session introduces: the card counts as introduced once the
+ * player passes one of its defences, or any exercise if it has no defence. Failing an exercise
+ * sends the card back among the cards to learn, without its items.
  */
-export const afterLearning = (introduced: Set<string>, items: Record<string, ItemState>, id: string, grade: Grade) => {
+export const afterLearning = (introduced: Set<string>, items: Record<string, ItemState>, id: string, grade: Grade, isDefence: boolean, hasDefences: boolean) => {
     const others = [...introduced].filter(other => other !== id);
-    if (grade >= 3) return { introduced: new Set([...others, id]), items, sentBack: false };
+    if (grade >= 3) return { introduced: isDefence || !hasDefences ? new Set([...others, id]) : introduced, items, sentBack: false };
     const kept = Object.fromEntries(Object.entries(items).filter(([item]) => !item.startsWith(`${id}/`)));
     return { introduced: new Set(others), items: kept, sentBack: true };
 };
