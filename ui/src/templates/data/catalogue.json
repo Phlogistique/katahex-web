@@ -1727,7 +1727,7 @@
    "bridge",
    "edge-ii"
   ],
-  "exercise": "puzzle"
+  "drilledBy": "switchback-template-2-to-4-2"
  },
  {
   "id": "switchback-template-2-to-4-2",
@@ -1741,8 +1741,10 @@
    "contents": "R A:a3 R e1 E B:b1"
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "meaning": "This is a switchback: when a ladder cannot connect, Red plays ahead of it and turns it around. The ladder back is already connected to the edge, so Red connects if it meets the stones the first ladder came from.",
   "prerequisites": [
-   "switchback"
+   "bridge",
+   "edge-ii"
   ]
  },
  {
@@ -1876,7 +1878,7 @@
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3206,7 +3208,7 @@
   },
   "claims": [{"connect": [["d1"], "edge"]}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3280,7 +3282,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3386,7 +3388,7 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3402,7 +3404,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3534,7 +3536,7 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3598,7 +3600,7 @@
   "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["i1"], "edge"]}],
   "meaning": "Red gets at least a 3rd row ladder from the chosen stone and uses the other stone as a switchback to a 5th row ladder back towards it.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3769,7 +3771,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3825,7 +3827,7 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3887,7 +3889,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3903,7 +3905,7 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -4049,7 +4051,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5023,7 +5025,7 @@
   },
   "meaning": "The red stone ahead does not escape a 4th row ladder, but when Blue blocks it Red gets a foldback: a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5056,7 +5058,7 @@
   "meaning": "A single stone at D5 does not escape a 4th row ladder, but Blue's only winning move is to push, and Red still gets a foldback and a switchback.",
   "prerequisites": [
    "foldback",
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5088,7 +5090,7 @@
   },
   "meaning": "A stone at A3 in the acute corner turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5118,7 +5120,7 @@
   },
   "meaning": "A stone at A4 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5133,7 +5135,7 @@
   },
   "meaning": "With a foldback threat, a stone at A4 turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5148,7 +5150,7 @@
   },
   "meaning": "A stone at C4, with the shown support, turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5163,7 +5165,7 @@
   },
   "meaning": "A stone at A5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5178,7 +5180,7 @@
   },
   "meaning": "A stone at A5 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5193,7 +5195,7 @@
   },
   "meaning": "A stone at A5 turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5208,7 +5210,7 @@
   },
   "meaning": "A stone at A5 turns a 5th row ladder into a 7th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5223,7 +5225,7 @@
   },
   "meaning": "A stone at B5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5238,7 +5240,7 @@
   },
   "meaning": "A stone at B5 turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5253,7 +5255,7 @@
   },
   "meaning": "A stone at A6 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5268,7 +5270,7 @@
   },
   "meaning": "The red stones shown help a parallel ladder on the 2nd and 4th rows connect where there is not enough room for Tom's move.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5283,7 +5285,7 @@
   },
   "meaning": "A stone at B6 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5298,7 +5300,7 @@
   },
   "meaning": "A stone at B6 turns a 3rd row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5313,7 +5315,7 @@
   },
   "meaning": "A stone at C6 turns a 3rd row ladder into a 5th row ladder going back the other way; the shaded cells are not needed.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5328,7 +5330,7 @@
   },
   "meaning": "The red stone ahead escapes 2nd row ladders and also turns a 3rd row ladder into a 5th row ladder going back, much like the A3 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5343,7 +5345,7 @@
   },
   "meaning": "A stone at C5 turns a 2nd row ladder into a 4th row ladder going back the other way, even without C1.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5358,7 +5360,7 @@
   },
   "meaning": "A stone at C5 turns a 3rd row ladder into a 5th row ladder going back the other way, even without C1.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5373,7 +5375,7 @@
   },
   "meaning": "Against a stone at C5, Blue's best defence of the 4th row ladder is a; if Blue keeps pushing, Red plays x and y to form edge template V2d and gets the switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5388,7 +5390,7 @@
   },
   "meaning": "Blue cannot stop this switchback from a 2nd row ladder: with optimal play Red gets a terraced ladder on the 4th and 6th rows going back.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5403,7 +5405,7 @@
   },
   "meaning": "The 2nd row ladder carries a switchback threat because a switchback would connect at *; Red uses it to win with moves 3 to 7.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5419,7 +5421,7 @@
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {

@@ -47,8 +47,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
   blocks are drawn behind the ladder stone.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
-  defence. The switchback puzzle is played on its minimal carrier: the player pushes a 2nd row
-  ladder, switches back, and ladders along the 4th row back to the stone marked ↑.
+  defence.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
   the right one, ringed in green, and the line goes on.
 - **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
@@ -179,7 +178,7 @@ are drawn so that corner patterns read right.
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
 an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
-the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
+the trainer gives whatever the proofs say: Tom's move is a puzzle, the C4
 foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
 cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
 ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
@@ -280,8 +279,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 244 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 243 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 1 puzzle, 1 sequence and 22 cells cards.
 
 ## Goals
 
