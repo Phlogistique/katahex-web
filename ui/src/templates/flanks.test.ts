@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
 import { cardById } from './cards.js';
 import { CardEngine } from './engine.js';
-import { randomRun, withRun } from './flanks.js';
+import { RUNS, withRun } from './flanks.js';
 import { BLUE } from './solver.js';
 
 const card = cardById.get('capped-flank-long')!;
-const floors = ['F1 F1', 'F1 F2', 'F2 F1', 'F2 F2'];
 
+// Every 13th run: each of the eight shapes once, each turned differently.
 test('a ladder along red stones connects, whatever its pieces, and the player has to answer Blue', { timeout: 60000 }, () => {
-    for (const run of [...floors.flatMap((floor, k) => [`${floor} C1 ${k}`, `${floor} C2 ${11 - k}`]), ...Array.from({ length: 5 }, randomRun)]) {
+    for (const run of RUNS.filter((_, k) => k % 13 === 0)) {
         const engine = new CardEngine(withRun(card, run), ['bridge', ...card.prerequisites]);
         expect(engine.redWins(engine.setup.start, BLUE), run).toBe(true);
         const { region: { nbrs }, goal: [[ladder, floor]] } = engine.setup;

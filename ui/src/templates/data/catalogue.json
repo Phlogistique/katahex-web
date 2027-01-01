@@ -6075,11 +6075,12 @@
    "size": "6x9",
    "edges": "none",
    "visible": "area(a6,b6,g4,i2,i1,g1,d2,b3,a4)",
-   "contents": "R a4 a6 c5 e4 f4 h3 i2"
+   "contents": "R A:a4 a6 c5 e4 f4 h3 B:i2"
   },
   "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["e4"], ["f4"], ["h3"], ["i2"]]}],
-  "meaning": "A 2nd row ladder also runs along your own stones, even where they are a bridge apart: the board's edge is only the straightest row. The red stone ahead lets it connect. The exercise draws a new ladder each time.",
+  "meaning": "A is the ladder stone. A 2nd row ladder runs along any row of your own stones, even where two of them are a bridge apart; the edge is just one such row. The ladder connects when it reaches B. The exercise draws a new ladder each time.",
   "prerequisites": [
+   "ladder-row-2",
    "own-edge",
    "crescent",
    "trapezoid"

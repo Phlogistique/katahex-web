@@ -115,11 +115,11 @@ In order; each step stands alone and can be measured with `prove-catalogue`, `ch
 
 - **Every join:** give the solver the sub-solver join only where the chain finder fails and the position is near a leaf, or cache joins across the search, until the 6th row cards are no slower than 1.5 times; then make `checkProof`, the proof walkers (`explain-proofs.ts`) and the trainer treat a ladder with its join as a link (the trainer plays the join with the ladder's cells dimmed, rather than letting Blue take a ladder cell), and drop the lower bound in `test-solver.ts`.
 - **Lower-row use of every escape:** for each escape and each row j below its own, find the smallest n0(j) at which the row j test passes on n0 + ↑^(k−j) + P (lemma 3's jump), store it with the pattern, and let `escapeLinks` accept row j ladders from that distance. Then the creation templates that need two rows (see "Use as a lemma") can be links too, checked pass-robust on all their rows at once.
-- **Inland ladders, flanks, switchbacks, then foldbacks:** see "One statement for every ladder" below, a design that waits for the owner's choices.
+- **Inland ladders, flanks, switchbacks, then foldbacks:** see "One statement for every ladder" below. The owner agreed to it, and it is being built in steps (see "Decisions" there).
 - **Parallel ladders:** theorem 17 for the 2-4 parallel escapes, and an OR rule over their second-player connections.
 - **Bridge ladders,** once regions with two edges exist.
 
-## One statement for every ladder (design, nothing built)
+## One statement for every ladder (design, partly built)
 
 The question: edge ladders, ladders along one's own stones, HexWiki's capped flanks, switchbacks and foldbacks look like one idea. Can one statement cover them, so that the solver has one rule and the player one thing to learn? Yes. I checked the 2nd row by exhaustive play and most of the switchbacks with the solver (see "What I checked").
 
@@ -175,18 +175,18 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 
 ### What the player would do
 
-- **Run a ladder:** a flank of two to four pieces drawn at random, its cap, and the leading stone just placed. Blue moves, the player defends. The player learns to zip along any floor, at any length, rather than one diagram.
+- **Run a ladder** (built: the card "Ladder along your own stones", `flanks.ts`): a flank of three pieces drawn at random, at most one of them a bridge, its cap, and the leading stone just placed. Blue moves, the player defends. The player learns to run along any floor rather than one diagram.
 - **Does it run?** The same diagram, sometimes with the cap missing or a blue stone on the way. The player says whether the stone is connected. This drills the lack of an escape.
 - **Place the cap:** Red to move, find the cells where a stone makes the ladder run (the c10 move of HexWiki's usage example).
 - **Switchback:** a ladder comes in from a random distance. First drill: connect, or turn the ladder back. Second drill: the whole run, with a cap at the start, or without one and the question of whether it connects.
 
-### Choices for the owner
+### Decisions
 
-- **One word or several?** I would teach "a ladder runs along a floor; the edge is one floor", and keep flank, cap and switchback as names of pieces. The alternative is a flank category of its own next to the ladders.
-- **Which floors first?** I would build straight floors on rows 2 to 5 and climbing floors on the 2nd row only. Straight floors alone would cover most of what is played, with less code. 3rd row ladders on climbing floors need new theory.
-- **What does a switchback card promise?** I would have it promise the ladder back (the piece), at any distance, and drill the whole run as a second exercise. The alternative is a card that always includes the cap, which connects outright but hides that the ladder back can fail.
-- **What happens to the fixed-size cards?** The crescent, the trapezoid, the long ones, the scooter and the bicycle are flanks of one to four pieces. I would keep the crescent and the trapezoid as cards, and make the longer ones examples of the random exercise.
-- **Foldbacks:** later, once their diagrams are redrawn as pieces; or dropped, as the catalogue has five and they are game positions.
+- **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
+- **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row come first. 3rd row ladders on climbing floors need new theory.
+- **Switchback cards** should promise the ladder back (the piece), from a random distance. The full run is a second exercise.
+- **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle should give way to the random exercise, once the solver has a link for ladders along red stones.
+- **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.
 
 ## Earlier trials (definition 22)
 

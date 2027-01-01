@@ -56,10 +56,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   those missed in orange, the wrong ones in red. For dead cells, the trainer then says why they are
   dead. A card whose marked cells are all its empty cells
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
-- **Run.** A defence of a ladder along red stones that `flanks.ts` draws at random: two or three floor
-  stones, each touching the last one or a bridge away, then the stone that stops the ladder, turned
-  any way. Blue first blocks the ladder. All runs are one item. Three is the most for now: with
-  four bridges the solver can need over a minute.
+- **Run.** A defence of a ladder along red stones that `flanks.ts` draws at random: a row of
+  four red stones, with a bridge in it or not, then the stone that stops the ladder, turned any way.
+  Blue first blocks the ladder. All runs are one item, so they are all of similar length.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints

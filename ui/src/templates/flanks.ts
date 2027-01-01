@@ -20,13 +20,11 @@ const CAPS: Record<string, { stone: Cell; empty: Cell[] }> = {
     C2: { stone: [1, -2], empty: [[0, -1], [1, -1]] },
 };
 
-const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+/** Every run the exercise draws. With a second bridge, most of Blue's tries are at the bridges and the ladder is a side matter. */
+export const RUNS = ['F1 F1 F1', 'F2 F1 F1', 'F1 F2 F1', 'F1 F1 F2'].flatMap(floor =>
+    Object.keys(CAPS).flatMap(cap => ALL_SYMMETRIES.map((_, turn) => `${floor} ${cap} ${turn}`)));
 
-export const randomRun = () => [
-    ...Array.from({ length: pick([2, 3]) }, () => pick(Object.keys(FLOORS))),
-    pick(Object.keys(CAPS)),
-    pick([...ALL_SYMMETRIES.keys()]),
-].join(' ');
+export const randomRun = () => RUNS[Math.floor(Math.random() * RUNS.length)];
 
 /** The card with a run as its diagram: Red connects every stone. */
 export const withRun = (card: Card, code: string): Card => {
@@ -48,10 +46,10 @@ export const withRun = (card: Card, code: string): Card => {
     const all = turned([...red, ...empty]);
     const [left, top] = [0, 1].map(k => Math.min(...all.map(cell => cell[k])) - 1);
     const names = (cells: Cell[]) => turned(cells).map(([x, y]) => `${String.fromCharCode(96 + x - left)}${y - top}`);
-    const [cols, rows] = [0, 1].map(k => Math.max(...all.map(cell => cell[k])) - Math.min(...all.map(cell => cell[k])) + 1);
+    const [ladder, ...floor] = names(red), cap = floor.pop()!;
     return {
         ...card,
-        hexboard: `size="${rows}x${cols}" edges="none" visible="${names([...red, ...empty]).join(' ')}" contents="R ${names(red).join(' ')}"`,
+        hexboard: `size="20x20" edges="none" visible="${names([...red, ...empty]).join(' ')}" contents="R A:${ladder} ${floor.join(' ')} B:${cap}"`,
         claims: [{ connect: names(red).map(name => [name]) }],
     };
 };

@@ -138,7 +138,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 /** An entry's diagram as the attributes of a <hexboard> tag. */
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
-/** What Red must do in a template, a pivot or a ladder escape, for its claim `k`, as the trainer judges it. */
+/** What Red must do in a template, a pivot, a ladder escape or a run, for its claim `k`, as the trainer judges it. */
 export const goalText = (card: Card, k = 0): string => {
     const claim = card.claims[k];
     if ('escape' in claim) {
@@ -206,7 +206,7 @@ const ordered = (cards: Card[]): Card[] => {
     return result;
 };
 
-export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'pivot', 'escape'].includes(card.kind)
+export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'pivot', 'escape', 'run'].includes(card.kind)
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
