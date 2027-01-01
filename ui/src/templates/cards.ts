@@ -89,6 +89,7 @@ const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
     'inferior-cells': 'Inferior cells',
+    'bolstered-templates': 'Bolstered templates',
     'ladders': 'Ladders',
     'ladder-creation-templates': 'Ladder creation templates',
     'ladder-escape-templates': 'Ladder escapes',

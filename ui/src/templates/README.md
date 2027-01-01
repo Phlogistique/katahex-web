@@ -217,8 +217,8 @@ Several claims are stated each on its own: Red connects either stone at its choi
 the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
 so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
 in which an ↑ marks the claim's stone. An entry without claims states nothing the
-solver can check: numbered lines, whole-board diagrams, flank and bolstered templates,
-the inferior cells with no marked cells, the ladder escape diagrams with no + cells, and
+solver can check: numbered lines, whole-board diagrams, flank templates,
+the inferior cells about whole positions, the ladder escape diagrams with no + cells, and
 Selinger's ladders.
 
 The claims were written from what the code read in the diagrams until then (the rules under
@@ -259,8 +259,8 @@ Decisions about the data:
   the player would have nothing to find. An equivalent pattern where a stone may change colour has
   that stone's cell empty instead, a dead cell, since the player can only mark empty cells.
 - **No corner templates:** they come from the game of Y, where one group can connect to two edges
-  that meet at a corner. Every corner of a Hex board joins a red edge and a blue one. Flank and
-  bolstered templates are skipped.
+  that meet at a corner. Every corner of a Hex board joins a red edge and a blue one. Flank
+  templates are skipped.
 - **Texts never mention coordinates**, because the board shows none. 40 meanings were rewritten
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are
@@ -289,8 +289,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 269 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 47 cells cards.
+Today the trainer has 271 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 49 cells cards.
 
 ## Goals
 

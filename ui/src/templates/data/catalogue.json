@@ -5827,7 +5827,8 @@
    "visible": "a2 b1 b2 a3 c1",
    "contents": "R b1 a3 E x:a2 *:b2 R A:c1"
   },
-  "meaning": "A red stone at A bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and Blue's stone gains nothing.",
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
+  "meaning": "The red stone marked A bolsters one of this bridge's two cells: if Blue intrudes there, Red answers at the other and Blue's stone is dead. Find it.",
   "prerequisites": [
    "bridge"
   ]
@@ -5843,10 +5844,12 @@
    "visible": "a2 b1 b2 a3 c2",
    "contents": "R b1 a3 E x:a2 *:b2 B B:c2"
   },
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "A blue stone at B bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and the intrusion gains Blue nothing.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "vulnerable-cell-bridge"
  },
  {
   "id": "bolstered-red-c",
@@ -5859,10 +5862,12 @@
    "visible": "a2 b1 b2 a3 b3",
    "contents": "R b1 a3 E x:a2 *:b2 R C:b3"
   },
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "A red stone at C bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and Blue's stone gains nothing.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "bolstered-red-a"
  },
  {
   "id": "bolstered-bridge-both-sides-a",
@@ -5875,10 +5880,12 @@
    "visible": "a2 b2 c1 c2 b3 d2",
    "contents": "R c1 b3 E x:b2 y:c2 B d2 a2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "This bridge is bolstered on both sides, so Blue gains nothing by intruding at x or y: both cells are captured by Red.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "generous-capture-bridge"
  },
  {
   "id": "bolstered-bridge-both-sides-b",
@@ -5891,10 +5898,12 @@
    "visible": "a1 a2 b1 b2 a3 c2",
    "contents": "R b1 a3 E x:a2 y:b2 B c2 R a1"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "This bridge is bolstered on both sides, so Blue gains nothing by intruding at x or y: both cells are captured by Red.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "bolstered-trapezoid-a",
@@ -5907,6 +5916,7 @@
    "visible": "all",
    "contents": "R a1 a3 b3 c1 E *:c2 R c3"
   },
+  "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
   "meaning": "With the extra red stone the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
   "prerequisites": [
    "trapezoid"
@@ -5923,10 +5933,12 @@
    "visible": "-c3 d1 d3",
    "contents": "R a1 a3 b3 c1 E *:c2 B d2"
   },
+  "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
   "meaning": "With the blue stone at d2 the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
   "prerequisites": [
    "trapezoid"
-  ]
+  ],
+  "drilledBy": "generous-capture-trapezoid"
  },
  {
   "id": "capped-flank-f0-f1-c1",
