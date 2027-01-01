@@ -20,8 +20,10 @@
  *     scripts/check-proofs.ts checks them.
  *   - src/templates/data/creations.json: those pass-robust ladders, which make the template a
  *     lemma.
- * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json: every
- * position there takes the solver too long. Run from ui/ (it takes about an hour):
+ * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json or named by
+ * --add: every position there takes the solver too long. A proven one goes to proved-offline.json
+ * whatever its budget, as the trainer could not judge every answer in time, and its minimality proofs
+ * get only LARGE_BUDGET. Run from ui/ (it takes about an hour):
  *   npm run script prove-catalogue
  *
  * Templates are proved from the smallest up, each with the proven templates of fewer cells: a
@@ -40,6 +42,7 @@ const MAX_EMPTY = 40;
 /** Offline, so a minimality proof may search longer than the trainer would. Ladder escapes use it for their validity too. */
 const MINIMALITY_BUDGET = 10 * BUDGET;
 const OFFLINE_BUDGET = 100 * BUDGET;
+const LARGE_BUDGET = BUDGET / 10;
 const added = process.argv.find(arg => arg.startsWith('--add='))?.slice('--add='.length).split(',');
 const after = process.argv.find(arg => arg.startsWith('--after='))?.slice('--after='.length);
 const resumed = !!(added || after);
@@ -73,7 +76,8 @@ const start = after ? candidates.findIndex(({ card }) => card.id === after) + 1 
 for (const { card, size } of candidates.slice(start).filter(({ card }) => !added || added.includes(card.id))) {
     const { region, arrivals, cells, paths } = proofSetupOf(card);
     const empty = arrivals[0].start.filter(colour => colour === EMPTY).length;
-    if (empty > MAX_EMPTY && !PROVEN_OFFLINE.has(card.id) && !added?.includes(card.id)) continue;
+    const large = empty > MAX_EMPTY;
+    if (large && !PROVEN_OFFLINE.has(card.id) && !added?.includes(card.id)) continue;
     const library = lemmas.filter(l => l.size < size);
     // A solver per check: one solver's caches, never emptied, outgrow a Map over all the cells.
     const solverOf = (goal: Goal) => new Solver(region, goal, library.map(l => l.pattern));
@@ -97,6 +101,7 @@ for (const { card, size } of candidates.slice(start).filter(({ card }) => !added
     console.log(card.id, holds, empty, `${Math.round(performance.now() - begin)} ms`);
     if (!holds) continue;
     proved.add(card.id);
+    if (large) offline.add(card.id);
     const record: TemplateProofs = { library: library.map(l => l.id), valid: valid![0]!, minimal: {}, spare: [], undecided: [] };
     if (arrivals.length > 1) record.others = valid!.slice(1) as TemplateProofs['valid'][];
     const terminals = new Set(arrivals.flatMap(a => a.goal.flat()));
@@ -118,8 +123,8 @@ for (const { card, size } of candidates.slice(start).filter(({ card }) => !added
             }
             return undecided ? undefined : false;
         };
-        let undecided = needed(MINIMALITY_BUDGET) === undefined;
-        if (undecided && retried(card.id)) undecided = needed(OFFLINE_BUDGET) === undefined;
+        let undecided = needed(large ? LARGE_BUDGET : MINIMALITY_BUDGET) === undefined;
+        if (undecided && !large && retried(card.id)) undecided = needed(OFFLINE_BUDGET) === undefined;
         if (!(i in record.minimal)) (undecided ? record.undecided : record.spare).push(i);
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);

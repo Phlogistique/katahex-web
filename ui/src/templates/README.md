@@ -563,16 +563,24 @@ solver already does; it missed a threat built on a larger template.
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
 - V2g, V2h and V2j take up to 8 s for the first proof.
-- 43 catalogue templates and pivots are not proven within the trainer's budget: 29 edge templates
-  (IV1c, IV2n, two stones on the fifth row and most of rows 5 to 7, 24 to 98 empty cells) and 14
-  pivots (5th and 6th row, the two weak pivots, and two switchback templates). A full run skips
-  those with more than 40 empty cells. With 2,000,000 positions, 15 of them prove valid, from 3 s
-  (V1d) to 20 minutes (6th row pivot b): IV1c, IV2n, V1d, V2n, VI2a, two stones on the fifth
-  row, 5th row pivot b, 6th row pivots b, e, g and h, the two weak pivots, and switchbacks
-  2-to-4 (6) and 3-to-5 (1). V2m then proves in 0.6 s, with those as lemmas. 5th row pivot c, 6th
-  row pivots a, c, d and f, IV1e, IV1f, VI1a and V2o are not proven within 2,000,000 positions (an
-  hour to five hours each). A 7x7 whole-board position ("Tom's
-  move: bridge-first position") was still running after 15 minutes.
+- **43 catalogue templates and pivots get no card**, as the trainer could not judge the player's
+  answers: 29 edge templates (IV1c, IV2n, two stones on the fifth row and most of rows 5 to 7, 24 to
+  98 empty cells), 12 pivots (5th and 6th row, the two weak pivots) and 2 switchback templates.
+  - 15 are proven. V1d takes only 470 positions, and its proof has 8 answers, but on its 48 cells
+    Blue's cut after a wrong answer takes too long to find. The others take more than the trainer's
+    budget, up to 20 minutes (6th row pivot b): IV1c, IV2n, V2n, VI2a (37,000 positions), two
+    stones on the fifth row, 5th row pivot b, 6th row pivots b, e, g and h, the two weak pivots, and
+    switchbacks 2-to-4 (6) and 3-to-5 (1). All but VI2a are in `data/proved-offline.json`: its
+    minimality proofs would take hours.
+  - 5th row pivot c, 6th row pivots a, c, d and f, IV1e, IV1f, VI1a and V2o are not proven within
+    2,000,000 positions (an hour to five hours each). The others, all over 49 empty cells, are not
+    proven within 2,000 to 5,000 positions.
+  - **They look too long to learn.** For a player who knows every card, reads forks and splits the
+    connection in two, we looked for a defence with at most 3 hard answers in a row, the limit of
+    `learnability.md`. We found none for the proven ones we could measure: see "Cards too long to
+    learn" there.
+- A 7x7 whole-board position ("Tom's move: bridge-first position") was still running after 15
+  minutes.
 
 ## How the trainer judges and shortens a defence
 
