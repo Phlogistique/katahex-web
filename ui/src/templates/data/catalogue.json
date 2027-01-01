@@ -1921,7 +1921,7 @@
    "contents": "R b2 d2 E *:c2"
   },
   "claims": [{"find": ["c2"]}],
-  "meaning": "Find the dead cell.",
+  "meaning": "The red edge acts as a row of red stones. Find the dead cell.",
   "prerequisites": [
    "edge-ii"
   ],
@@ -2964,7 +2964,8 @@
   "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "fillin-crescent",
@@ -3119,7 +3120,8 @@
   "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-1"
  },
  {
   "id": "ladder-creation-template-5th-row-f",
@@ -3165,7 +3167,7 @@
   "prerequisites": [
    "dead-interior-1"
   ],
-  "exercise": "cells"
+  "drilledBy": "dead-interior-1"
  },
  {
   "id": "dead-cell-8",
@@ -3183,7 +3185,7 @@
   "prerequisites": [
    "dead-interior-1"
   ],
-  "exercise": "cells"
+  "drilledBy": "dead-cell-3"
  },
  {
   "id": "pivoting-template-5th-row-d",
@@ -3338,7 +3340,8 @@
   "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "king-a5-19",
@@ -3474,7 +3477,7 @@
   "prerequisites": [
    "dead-interior-1"
   ],
-  "exercise": "cells"
+  "drilledBy": "dead-cell-2"
  },
  {
   "id": "parallel-ladder-escape-2-4-c",
@@ -3595,7 +3598,8 @@
   "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-2"
  },
  {
   "id": "two-stones-on-the-fifth-row",
@@ -3736,7 +3740,8 @@
   "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-6"
  },
  {
   "id": "ladder-creation-template-5th-row-e",
@@ -3979,7 +3984,8 @@
   "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-7"
  },
  {
   "id": "pivoting-template-5th-row-c",
@@ -5494,9 +5500,9 @@
    "contents": "R c3 E *:d3"
   },
   "claims": [{"find": ["d3"]}],
-  "meaning": "Find the dead cell.",
+  "meaning": "Each edge acts as a row of stones of its colour. Find the dead cell.",
   "prerequisites": [
-   "dead-interior-1"
+   "dead-edge-1"
   ],
   "exercise": "cells"
  },
@@ -5907,7 +5913,7 @@
  },
  {
   "id": "bolstered-trapezoid-a",
-  "name": "Bolstered trapezoid (red stone at c3)",
+  "name": "Bolstered trapezoid (red stone)",
   "category": "bolstered-templates",
   "source": "https://www.hexwiki.net/index.php/Bolstered_template",
   "hexboard": {
@@ -5917,14 +5923,14 @@
    "contents": "R a1 a3 b3 c1 E *:c2 R c3"
   },
   "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
-  "meaning": "With the extra red stone the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
+  "meaning": "The extra red stone lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
   ]
  },
  {
   "id": "bolstered-trapezoid-b",
-  "name": "Bolstered trapezoid (blue stone at d2)",
+  "name": "Bolstered trapezoid (blue stone)",
   "category": "bolstered-templates",
   "source": "https://www.hexwiki.net/index.php/Bolstered_template",
   "hexboard": {
@@ -5934,7 +5940,7 @@
    "contents": "R a1 a3 b3 c1 E *:c2 B d2"
   },
   "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
-  "meaning": "With the blue stone at d2 the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
+  "meaning": "The blue stone lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
   ],
@@ -5955,7 +5961,8 @@
   "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "crescent"
  },
  {
   "id": "capped-flank-f0-f2-c2",
@@ -5972,7 +5979,8 @@
   "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "bicycle"
  },
  {
   "id": "capped-flank-long",
@@ -5989,7 +5997,8 @@
   "meaning": "A longer capped flank: Red connects J to it by climbing along it, and the cap acts like a ladder escape.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-1-template",
@@ -6005,8 +6014,9 @@
   "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["d5"], ["f4"], ["h3"], ["i2"]]}],
   "meaning": "A larger interior template built by connecting a stone to the jumping-off point of a capped flank: all the red stones are connected together.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
-  ]
+   "crescent"
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-2-template",
@@ -6022,7 +6032,7 @@
   "claims": [{"connect": [["c4"], ["c5"], ["d6"], ["e6"], ["g6"], ["h6"], ["j5"], ["l4"], ["m4"], ["n3"]]}],
   "meaning": "Two mirrored capped flanks overlap at the empty cell J: if Blue plays x Red plays J, and the other way round, so all the red stones are connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1",
+   "crescent",
    "span"
   ]
  },
@@ -6040,9 +6050,10 @@
   "claims": [{"connect": [["f4"], ["g4"], ["i3"], ["j2"], ["e2"], ["c3"], ["b4"]]}],
   "meaning": "Two capped flanks, one rotated by 180 degrees: if Blue plays at one cell marked J, Red plays the other, so all the red stones are connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1",
+   "crescent",
    "parallelogram"
-  ]
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-4-template-a",
@@ -6053,12 +6064,12 @@
    "size": "4x5",
    "edges": "none",
    "visible": "area(b2,a3,a4,c4,e2,e1,d1,c2)",
-   "contents": "R a3 A:a4 x:c4 A:e2 e1 E J:c2"
+   "contents": "R a3 a4 c4 e2 e1 E J:c2"
   },
   "claims": [{"connect": [["a3"], ["a4"], ["c4"], ["e2"], ["e1"]]}],
-  "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
+  "meaning": "A flank is a line of red stones, touching or joined by bridges, with free cells along one side: from the cell marked J, its jumping-off point, Red can climb along it with one threat after another. Here two flanks share J, and one more red stone completes the template.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
+   "crescent"
   ]
  },
  {
@@ -6075,8 +6086,9 @@
   "claims": [{"connect": [["b2"], ["a4"], ["b4"], ["c5"], ["e5"], ["g3"], ["h2"], ["h1"]]}],
   "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
-  ]
+   "crescent"
+  ],
+  "exercise": null
  },
  {
   "id": "flank-edge-template",
@@ -6092,7 +6104,7 @@
   "claims": [{"connect": [["b10"], ["b8"], ["c6"], ["c5"], ["c4"], ["d2"], ["e1"], "edge"]}],
   "meaning": "A large edge template built from schema E3 and a capped flank: the red stones connect to the bottom edge.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
+   "crescent"
   ]
  },
  {

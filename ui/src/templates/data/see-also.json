@@ -697,30 +697,7 @@
   "ladder-escape-2nd-row-13",
   "crescent"
  ],
- "capped-flank-f0-f2-c2": [
-  "fork"
- ],
- "capped-flank-long": [
-  "fork",
-  "crescent"
- ],
- "flank-method-1-template": [
-  "fork",
-  "crescent",
-  "scooter"
- ],
- "flank-method-3-template": [
-  "fork"
- ],
  "flank-method-4-template-a": [
   "trapezoid"
- ],
- "flank-method-4-template-b": [
-  "crescent",
-  "trapezoid",
-  "fork",
-  "hammock",
-  "scooter",
-  "trapezoid-extension"
  ]
 }

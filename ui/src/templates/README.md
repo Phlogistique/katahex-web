@@ -232,8 +232,10 @@ Several claims are stated each on its own: Red connects either stone at its choi
 the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
 so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
 in which an ↑ marks the claim's stone. An entry without claims states nothing the
-solver can check: numbered lines, whole-board diagrams, a few inferior cells entries about whole
-positions, the ladder escape diagrams with no + cells, and Selinger's ladders.
+solver can check: numbered lines, whole-board diagrams, six inferior cells entries (two dead cells
+that interact, cells that are not captured, the star decomposition, switch-domination, strong
+reversibility, an equivalence of two patterns), the ladder escape diagrams with no + cells, and
+Selinger's ladders.
 
 The claims were written from what the code read in the diagrams until then (the rules under
 "Goals" below), so every stored proof still holds. In the file, each entry's claims sit on one
@@ -268,15 +270,21 @@ Decisions about the data:
   the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
 - **In the domination patterns, Red has already played the dominating move,** marked A. Each card
-  asks for the cells A captures, which is what the solver proves.
+  asks for the cells A captures, which is what the solver proves. Six of them have the cells and the
+  stones of a captured cells card, so that card drills them (`drilledBy`).
 - **Dead cell diagrams show more cells than HexWiki's** where HexWiki's leave no other empty cell:
   the player would have nothing to find. An equivalent pattern where a stone may change colour has
   that stone's cell empty instead, a dead cell, since the player can only mark empty cells.
 - **No corner templates:** they come from the game of Y, where one group can connect to two edges
   that meet at a corner. Every corner of a Hex board joins a red edge and a blue one.
 - **A capped flank's diagram has a red stone at its jumping-off point J,** which HexWiki leaves
-  empty: the claim is that Red connects J once it has a stone there. The two flank templates
-  with no card are beyond the trainer's budget.
+  empty: the claim is that Red connects J once it has a stone there. The smallest two are the
+  crescent and the bicycle.
+- **The four long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
+  22 empty cells each needs 9 to 22 exercises and up to 23 seconds to judge an answer. Nor are they
+  lemmas: of the templates the trainer defends, only V2m has room for one, and its search takes as
+  many positions with them as without. The other two flank templates without a card are beyond the
+  trainer's budget.
 - **Texts never mention coordinates**, because the board shows none. 40 meanings were rewritten
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are
@@ -291,10 +299,11 @@ Decisions about the data:
 
 `cardOf` in `cards.ts`:
 
-- an entry with an `exercise` gets that card;
+- an entry with an `exercise` gets that card, or none if it is `null`;
 - a `find` claim makes a cells card if `kills.json` has a strategy for it (see "Kill strategies"
   below). Dead cells, and captured cells where Blue's first move needs no answer, have none: their
-  entries name the `cells` exercise, and `cards.test.ts` proves them;
+  entries name the `cells` exercise, and `cards.test.ts` proves them, along with the claims of the
+  entries another card drills;
 - an `escape` claim listed in `proved.json` makes an escape card, with a carrier item if its
   diagram marks a region;
 - a `connect` claim with a `pivot` makes a pivot card if proven; a switchback pivot card also gets
@@ -305,8 +314,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 278 cards: 145 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 49 cells cards.
+Today the trainer has 263 cards: 139 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 40 cells cards.
 
 ## Goals
 
@@ -878,7 +887,7 @@ proofs.
 
       npm run script bench-solver
 
-- **Kill strategies.** Writes `data/kills.json` (about 27 KB): for each position, Red's correct
+- **Kill strategies.** Writes `data/kills.json` (about 26 KB): for each position, Red's correct
   answers to each Blue move in the cells asked for, or "no answer needed". The search also lets Blue
   play in the claim's `space`, and lets Red answer nowhere else. A Blue chain counts as dead when all its
   non-red neighbours touch each other, directly or through another Blue group; cells the diagram

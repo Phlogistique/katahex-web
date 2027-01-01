@@ -78,8 +78,8 @@ export interface Entry {
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
     suspect?: string;
-    /** An exercise chosen by hand, given whatever the proofs say. */
-    exercise?: CardKind;
+    /** An exercise chosen by hand, given whatever the proofs say; null for none, as for a pattern too long to drill. */
+    exercise?: CardKind | null;
     /** The card that drills the same thing: the entry gets no card of its own. */
     drilledBy?: string;
 }
@@ -101,6 +101,9 @@ export const CATEGORIES: Record<string, string> = {
 
 /** Patterns whose point is the space a ladder needs: the player learns their carrier. */
 const SPACES = new Set(['ladder-creation-templates', 'ladder-escape-templates', 'switchbacks', 'foldbacks']);
+
+/** Whether an entry gets a card once its claim is proven. */
+export const wantsCard = (entry: Entry) => !entry.drilledBy && entry.exercise !== null;
 
 /**
  * The card a catalogue entry makes, or null if the trainer has no exercise for it. An entry gets
@@ -168,7 +171,7 @@ export const PROVEN_OFFLINE = new Set<string>(offlineIds);
 
 const fromCatalogue = (): Card[] => {
     const cards = (catalogue as Entry[])
-        .filter(entry => !entry.drilledBy)
+        .filter(wantsCard)
         .map(entry => cardOf(entry, id => PROVEN.has(id) || id in kills))
         .filter((card): card is Card => card !== null);
     const ids = new Set(cards.map(card => card.id));

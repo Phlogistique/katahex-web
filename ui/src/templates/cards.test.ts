@@ -1,6 +1,6 @@
 import { readdirSync } from 'fs';
 import { expect, test } from 'vitest';
-import { cardById, CARDS, problemById } from './cards.js';
+import { cardById, CARDS, type Entry, problemById, wantsCard } from './cards.js';
 import catalogue from './data/catalogue.json';
 import kills from './data/kills.json';
 import offline from './data/proved-offline.json';
@@ -28,6 +28,10 @@ test('every card has a text for its introduction', () => {
     expect(CARDS.filter(card => !card.note).map(card => card.id)).toEqual([]);
 });
 
+test('every card that drills another entry exists', () => {
+    expect((catalogue as Entry[]).filter(entry => entry.drilledBy && !cardById.has(entry.drilledBy)).map(entry => entry.id)).toEqual([]);
+});
+
 test('every diagram sets up', () => {
     for (const card of problemById.values()) expect(() => setupOf(card), card.id).not.toThrow();
 });
@@ -38,10 +42,11 @@ test('every proven template has a proof, and every proof a template', () => {
     expect(unknown(proofs)).toEqual([]);
 });
 
-test('the cells of a card without a kill exercise are dead, or captured for the domination examples', () => {
-    const unproven = [...problemById.values()].filter(card => card.category === 'Inferior cells' && !(card.id in kills)).filter(card => {
+test('the cells of an entry without a kill exercise are dead, or captured for the domination examples and the entries without a card', () => {
+    const captured = new Set((catalogue as Entry[]).filter(entry => !wantsCard(entry) || entry.id.startsWith('domination-example')).map(entry => entry.id));
+    const unproven = [...problemById.values()].filter(card => ['Inferior cells', 'Bolstered templates'].includes(card.category) && !(card.id in kills)).filter(card => {
         const killer = killerOf(card, setupOf(card));
-        return card.id.startsWith('domination-example') ? !killer.proof() : !killer.isDead();
+        return captured.has(card.id) ? !killer.proof() : !killer.isDead();
     });
     expect(unproven.map(card => card.id)).toEqual([]);
 });

@@ -98,7 +98,8 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
                 (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of {{ humanWins.games.toLocaleString('en') }} games between two humans).
             </p>
             <p><b>Recognized in wins</b>: the same proof, with the links that make up a template where it splits into them replaced by that template.</p>
-            <p><b>No exercise</b>: the trainer has no proof of the pattern yet, or cannot judge answers on it fast enough.</p>
+            <p><b>No exercise</b>: the trainer has no proof of the pattern yet, cannot judge answers on it fast enough,
+                would need too many exercises to drill it, or cannot check what it says, for instance that two positions are equivalent.</p>
         </details>
         <p class="controls">
             <label>Name <input v-model="search" type="search"></label>

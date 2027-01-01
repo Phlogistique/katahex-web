@@ -5,12 +5,15 @@
  *   npm run script prove-kills
  */
 import { writeFileSync } from 'fs';
-import { problemById } from '../src/templates/cards.js';
+import { cardOf, type Entry, wantsCard } from '../src/templates/cards.js';
+import catalogue from '../src/templates/data/catalogue.json';
 import { setupOf } from '../src/templates/engine.js';
 import { killerOf, type Proof, targetsOf } from '../src/templates/kill.js';
 
 const kills: Record<string, Proof> = {};
-for (const card of [...problemById.values()].filter(card => card.kind === 'cells')) {
+for (const entry of (catalogue as Entry[]).filter(wantsCard)) {
+    const card = cardOf(entry, () => true);
+    if (card?.kind !== 'cells') continue;
     const setup = setupOf(card);
     const killer = killerOf(card, setup);
     const proof = killer.proof();
