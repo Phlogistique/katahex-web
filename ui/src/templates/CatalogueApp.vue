@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /*
- * The list of templates: each pattern's diagram, how often it is needed and attacked in PlayHex
- * games (data/occurrence*.json, scripts/occurrence.ts), how often the first static proof of a won
- * game needs it, or shows it once links that make a template are replaced by it
- * (data/static-wins*.json, scripts/static-wins.ts), and links to its proof and to the
- * trainer's card.
+ * The list of templates, the whole catalogue: each pattern's diagram, how often it is needed and
+ * attacked in PlayHex games (data/occurrence*.json, scripts/occurrence.ts), how often the first
+ * static proof of a won game needs it, or shows it once links that make a template are replaced by
+ * it (data/static-wins*.json, scripts/static-wins.ts), and links to its exercise and its proof.
  */
 import { computed } from 'vue';
 import HexBoard, { diagramLook } from './HexBoard.vue';
-import { type Card, CATEGORY_ORDER, cardById, problemById } from './cards.js';
+import { type Card, CATEGORIES, CATEGORY_ORDER, cardById, type Entry, hexboardOf, problemById } from './cards.js';
+import catalogue from './data/catalogue.json';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
 import allWins from './data/static-wins.json';
@@ -50,29 +50,31 @@ const winRate = (card: Card, counts: Record<string, number>, games: number) =>
 const rows = computed(() => {
     const { occurrence, wins } = POPULATIONS[population.value];
     const words = search.value.toLowerCase().split(/\s+/);
-    const list = [...problemById.values()]
-        .filter(card => !category.value || card.category === category.value)
-        .filter(card => words.every(word => card.name.toLowerCase().includes(word)))
-        .map(card => {
+    const list = (catalogue as Entry[])
+        .filter(entry => !category.value || CATEGORIES[entry.category] === category.value)
+        .filter(entry => words.every(word => entry.name.toLowerCase().includes(word)))
+        .map(entry => {
+            const card = problemById.get(entry.id);
             // A cells pattern connects nothing: its counts are its diagram's (Fork's are the ziggurat's).
-            const counts = card.kind === 'cells' ? undefined : occurrence.patterns[card.id];
+            const counts = card?.kind === 'cells' ? undefined : occurrence.patterns[entry.id];
             return {
-                card,
+                entry,
+                exercise: cardById.get(entry.drilledBy ?? entry.id),
                 needed: rate(counts?.needed, occurrence.games),
                 attacked: rate(counts?.attacked, occurrence.games),
-                wins: winRate(card, wins.templates, wins.games),
-                recognized: winRate(card, wins.recognized, wins.games),
+                wins: card && winRate(card, wins.templates, wins.games),
+                recognized: card && winRate(card, wins.recognized, wins.games),
             };
         });
     const key = sort.value;
     return key === 'name'
-        ? list.sort((a, b) => a.card.name.localeCompare(b.card.name, 'en', { numeric: true }))
+        ? list.sort((a, b) => a.entry.name.localeCompare(b.entry.name, 'en', { numeric: true }))
         : list.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1));
 });
 
-const DIAGRAMS = new Map([...problemById.values()].map(card => {
-    const position = positionFromHexboard(card.hexboard);
-    return [card.id, { position, look: diagramLook(position, false) }];
+const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
+    const position = positionFromHexboard(hexboardOf(entry));
+    return [entry.id, { position, look: diagramLook(position, false) }];
 }));
 </script>
 
@@ -83,7 +85,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
         </header>
         <h1>Hex templates</h1>
         <details class="small">
-            <summary>How often each pattern occurs in real games: what the rates mean, and why some have no exercise</summary>
+            <summary>What the rates mean, and why some patterns have no exercise</summary>
             <p>
                 The rates are shares of the {{ allGames.games.toLocaleString('en') }} games of PlayHex's export
                 ({{ humanGames.games.toLocaleString('en') }} of them between two humans), for either player.
@@ -127,17 +129,17 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="row in rows" :key="row.card.id">
+                <tr v-for="row in rows" :key="row.entry.id">
                     <td class="diagram">
-                        <HexBoard :hexes="DIAGRAMS.get(row.card.id)!.position.hexes" :look="DIAGRAMS.get(row.card.id)!.look" :edge="DIAGRAMS.get(row.card.id)!.position.edge" :sides="DIAGRAMS.get(row.card.id)!.position.sides" :scale="0.8" />
+                        <HexBoard :hexes="DIAGRAMS.get(row.entry.id)!.position.hexes" :look="DIAGRAMS.get(row.entry.id)!.look" :edge="DIAGRAMS.get(row.entry.id)!.position.edge" :sides="DIAGRAMS.get(row.entry.id)!.position.sides" :scale="0.8" />
                     </td>
                     <td class="about">
-                        <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
-                        <span class="status">{{ row.card.category }}</span>
-                        <a v-if="cardById.has(row.card.id)" class="status" :href="`templates.html#card/${row.card.id}`">practise</a>
+                        <a :href="row.entry.source" target="_blank">{{ row.entry.name }}</a>
+                        <span class="status">{{ CATEGORIES[row.entry.category] }}</span>
+                        <a v-if="row.exercise" class="status" :href="`templates.html#card/${row.exercise.id}`">practise</a>
                         <span v-else class="status">no exercise</span>
-                        <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`">proof</a>
-                        <a v-if="POPULATIONS.humans.wins.recognized[row.card.id]" class="status" :href="`#game/${row.card.id}`">a human game it wins</a>
+                        <a v-if="EXPLAINED[row.entry.id]" class="status" :href="`#proof/${row.entry.id}`">proof</a>
+                        <a v-if="POPULATIONS.humans.wins.recognized[row.entry.id]" class="status" :href="`#game/${row.entry.id}`">a human game it wins</a>
                     </td>
                     <td v-for="(_, id) in COLUMNS" :key="id" class="rate" :class="{ sorted: sort === id }">{{ percent(row[id]) }}</td>
                 </tr>

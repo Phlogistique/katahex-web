@@ -147,7 +147,8 @@ All under `ui/src/templates/` unless noted.
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   introductions, every exercise, the defence loop.
-- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
+- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`): the
+  whole catalogue, each entry linked to its card (`templates.html#card/<id>`) or marked "no exercise",
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
   rates: they connect nothing.
@@ -255,8 +256,8 @@ Decisions about the data:
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
   the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
-- **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
-  too.
+- **Corner templates get no card** (they need two edges). Flank and bolstered templates get none
+  either.
 - **Texts never mention coordinates**, because the board shows none. 40 meanings were rewritten
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are

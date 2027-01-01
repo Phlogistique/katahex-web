@@ -83,8 +83,8 @@ export interface Entry {
     drilledBy?: string;
 }
 
-/** The catalogue's categories the trainer has exercises for, in the order its card list shows them. */
-const CATEGORIES: Record<string, string> = {
+/** The catalogue's categories, in the order the lists show them. The trainer has no exercise for the last three. */
+export const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
     'inferior-cells': 'Inferior cells',
@@ -94,6 +94,9 @@ const CATEGORIES: Record<string, string> = {
     'pivoting-templates': 'Pivoting templates',
     'switchbacks': 'Switchbacks',
     'foldbacks': 'Foldbacks',
+    'corner-templates': 'Corner templates',
+    'flank-templates': 'Flank templates',
+    'bolstered-templates': 'Bolstered templates',
 };
 
 /** Patterns whose point is the space a ladder needs: the player learns their carrier. */
@@ -199,7 +202,7 @@ export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'p
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
-/** The categories, in the order the trainer's card list shows them. */
+/** The categories' names, in that order. */
 export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
