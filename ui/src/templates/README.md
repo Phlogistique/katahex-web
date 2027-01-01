@@ -582,9 +582,9 @@ solver already does; it missed a threat built on a larger template.
 
 ### Speed
 
-- Each position costs 0.3 to 0.8 ms: 0.2 to 0.5 ms before any red group could play the edge, which
-  also makes some proofs shorter (V2h: 873 positions instead of 2,688). On `bench-solver.ts`, 1.3
-  times the time in all.
+- Each position cost 0.2 to 0.5 ms before any red group could play the edge, and costs up to 1.4
+  times as much since. Some proofs got shorter (V2h: 873 positions instead of 2,688), and
+  `bench-solver.ts` takes about the same time in all.
   The rest of the time is spread over the double links, the chain search, the red groups and the
   cut tests, none above 12% of the total.
 - The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's

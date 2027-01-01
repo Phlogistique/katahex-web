@@ -308,8 +308,8 @@ interface Attachment { groups: number[]; carrier: number[]; helper: boolean; pat
 /** A position as the chain finder reads it, the sets of cells as bitsets. */
 interface Board { state: Uint8Array; group: Int32Array; red: Int32Array; blue: Int32Array; floors: Floor[]; fits: Fit[] }
 
-/** The groups of `stones`, and of the floors that hold or touch every cell of `bottom`; null if `bottom` needs a floor and has none. */
-const joinedBy = (group: Int32Array, stones: number[], bottom: Int32Array | null, floors: Floor[]): number[] | null => {
+/** The groups of `stones`, `but` one, and of the floors that hold or touch every cell of `bottom`; null if `bottom` needs a floor and has none. */
+const joinedBy = (group: Int32Array, stones: number[], bottom: Int32Array | null, floors: Floor[], but = -1): number[] | null => {
     const groups: number[] = [];
     let holds = !bottom;
     if (bottom) for (const floor of floors) {
@@ -317,7 +317,7 @@ const joinedBy = (group: Int32Array, stones: number[], bottom: Int32Array | null
         holds = true;
         for (const g of floor.groups) if (!groups.includes(g)) groups.push(g);
     }
-    for (const i of stones) if (!groups.includes(group[i])) groups.push(group[i]);
+    for (const i of stones) if (i !== but && !groups.includes(group[i])) groups.push(group[i]);
     return holds ? groups : null;
 };
 
@@ -529,7 +529,12 @@ export class Solver {
         const pairs = (region.size + 1) ** 2;
         this.pairCount = new Int32Array(pairs);
         this.pairCells = new Int32Array(2 * pairs);
+        const bits = () => new Int32Array(this.library.words);
+        this.scratch = { mine: bits(), far: bits(), near: bits() };
     }
+
+    /** Bitsets that `attachments` fills anew on each call. */
+    private readonly scratch: { mine: Int32Array; far: Int32Array; near: Int32Array };
 
     private walls?: Walls[];
     /**
@@ -728,7 +733,7 @@ export class Solver {
             if (this.region.onEdge[i]) touching.push(n);
         });
         result.push(...doubles.map(link => ({ ...link, pattern: 'double' })));
-        const joined = new Set(doubles.map(link => link.groups.join()));
+        const joined = new Set(doubles.map(({ groups: [a, b] }) => a * (n + 1) + b));
         return [...result, ...this.orLinks(board, joined)];
     }
 
@@ -737,33 +742,34 @@ export class Solver {
      * touching them or through templates whose carriers do not overlap: its cells are that cell and
      * those carriers. Threats between the same two groups whose cells have none in common all
      * together join the groups: wherever Blue plays, Red plays one of the threats Blue missed.
-     * `joined`: the pairs of groups to leave out.
+     * `joined`: the pairs of groups to leave out, a < b as a * (n + 1) + b, n being the region's size.
      */
-    private orLinks(board: Board, joined: Set<string>): Link[] {
+    private orLinks(board: Board, joined: Set<number>): Link[] {
         const n = this.region.size;
-        const threats = new Map<string, number[][]>();
+        const threats = new Map<number, number[][]>();
         const partsOf = new Map<number[], (string | undefined)[]>();
-        const threat = (a: number, b: number, cells: number[], parts: (string | undefined)[]) => {
+        const threat = (a: number, b: number, m: number, one: Attachment, other?: Attachment) => {
             if (a === b) return;
-            const key = a < b ? `${a},${b}` : `${b},${a}`;
+            const key = Math.min(a, b) * (n + 1) + Math.max(a, b);
             if (joined.has(key)) return;
+            const cells = other ? [m, ...one.carrier, ...other.carrier] : [m, ...one.carrier];
             if (!threats.has(key)) threats.set(key, []);
             threats.get(key)!.push(cells);
-            partsOf.set(cells, parts);
+            partsOf.set(cells, [one.pattern, other?.pattern]);
         };
         for (let m = 0; m < n; m++) {
             if (board.state[m] !== EMPTY) continue;
-            const attached: { groups: number[]; carrier: number[]; pattern?: string }[] = [];
+            const attached: Attachment[] = [];
             for (const one of this.attachments(m, board)) {
                 if (!one.helper) attached.push(one);
                 // A stone on m as a helper joins the template's stones to each other.
-                else for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier], [one.pattern]);
+                else for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, m, one);
             }
             attached.forEach((one, i) => {
-                for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, [m, ...one.carrier], [one.pattern]);
+                for (const a of one.groups) for (const b of one.groups) if (a < b) threat(a, b, m, one);
                 for (const other of attached.slice(i + 1)) {
                     if (one.carrier.some(c => other.carrier.includes(c))) continue;
-                    for (const a of one.groups) for (const b of other.groups) threat(a, b, [m, ...one.carrier, ...other.carrier], [one.pattern, other.pattern]);
+                    for (const a of one.groups) for (const b of other.groups) threat(a, b, m, one, other);
                 }
             });
         }
@@ -784,7 +790,7 @@ export class Solver {
                 }
                 if (!common.length) {
                     const parts = [...new Set(chosen.flatMap(cells => partsOf.get(cells)!).filter(part => part !== undefined))];
-                    result.push({ groups: key.split(',').map(Number), carrier: [...new Set(chosen.flat())], pattern: 'or', threats: chosen, parts });
+                    result.push({ groups: [Math.floor(key / (n + 1)), key % (n + 1)], carrier: [...new Set(chosen.flat())], pattern: 'or', threats: chosen, parts });
                     break;
                 }
             }
@@ -802,15 +808,20 @@ export class Solver {
         const n = this.region.size;
         const { words, masks, instances, bottoms } = this.library;
         // The stone with the groups it touches, as a floor, and the other floors.
-        const mine: Floor = { groups: [], cells: new Int32Array(words) }, others: Floor[] = [];
+        const { mine: cells, far, near } = this.scratch;
+        cells.fill(0);
+        far.fill(0);
+        const mine: Floor = { groups: [], cells }, others: Floor[] = [];
         for (const j of this.region.graph[m]) if ((j === n || state[j] === RED) && !mine.groups.includes(group[j])) mine.groups.push(group[j]);
         for (const floor of floors) {
-            if (floor.groups.some(g => mine.groups.includes(g))) merge(mine.cells, floor.cells);
-            else others.push(floor);
+            const touched = floor.groups.some(g => mine.groups.includes(g));
+            merge(touched ? cells : far, floor.cells);
+            if (!touched) others.push(floor);
         }
-        if (this.inland) for (const i of [m, ...this.region.nbrs[m]]) mark(mine.cells, i);
+        if (this.inland) for (const i of [m, ...this.region.nbrs[m]]) mark(cells, i);
+        near.set(far);
+        merge(near, cells);
         const all = [mine, ...others];
-        const [far, near] = [others, all].map(list => list.reduce((cells, floor) => merge(cells, floor.cells), new Int32Array(words)));
         const result: Attachment[] = [{ groups: mine.groups, carrier: [], helper: false }];
         // Not if another joins as much through some of the same cells.
         const put = (instance: Instance, groups: number[], helper: boolean) => {
@@ -818,22 +829,23 @@ export class Solver {
             if (result.some(one => (helper || !one.helper) && groups.every(g => one.groups.includes(g)) && one.carrier.every(i => instance.carrier.includes(i)))) return;
             result.push({ groups, carrier: instance.carrier.filter(i => state[i] === EMPTY), helper, pattern: instance.pattern });
         };
-        for (const { other, ks } of this.library.byCell[m]) if (other === m || state[other] === RED) for (const k of ks) {
+        for (const { other, ks } of this.library.byCell[m]) {
+            if (other !== m && state[other] !== RED) continue;
             // A template whose one stone is m needs a floor that m does not touch.
-            const cells = other === m ? far : near;
-            let lacking = 0;
-            for (let w = 0, o = 3 * words * k; w < words; w++) {
-                const missing = masks[o + w] & ~red[w];
-                lacking |= (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) | masks[o + words + w] & blue[w]
-                    | masks[o + 2 * words + w] & ~cells[w];
+            const reach = other === m ? far : near;
+            search: for (const k of ks) {
+                for (let w = 0, o = 3 * words * k; w < words; w++) {
+                    if (masks[o + words + w] & blue[w] || masks[o + 2 * words + w] & ~reach[w]) continue search;
+                    const missing = masks[o + w] & ~red[w];
+                    if (w === m >> 5 ? missing & ~(1 << (m & 31)) : missing) continue search;
+                }
+                const instance = instances[k];
+                const groups = joinedBy(group, instance.red, instance.edge ? bottoms[k] : null, other === m ? others : all, m);
+                if (groups) put(instance, groups, !instance.red.includes(m));
             }
-            const instance = instances[k];
-            if (lacking) continue;
-            const groups = joinedBy(group, instance.red.filter(i => i !== m), instance.edge ? bottoms[k] : null, other === m ? others : all);
-            if (groups) put(instance, groups, !instance.red.includes(m));
         }
         // The stone as the floor of a template that fits.
-        for (const { instance, bottom, carrier, groups } of fits) if (bottom && within(bottom, mine.cells) && !carrier.includes(m)) put(instance, groups, false);
+        for (const { instance, bottom, carrier, groups } of fits) if (bottom && within(bottom, cells) && !carrier.includes(m)) put(instance, groups, false);
         return result;
     }
 
@@ -878,6 +890,7 @@ export class Solver {
     private escapeLinks(state: Uint8Array, group: Int32Array): Link[] {
         const result: Link[] = [];
         for (const escape of this.library.escapes) {
+            if (state[escape.red[0]] === BLUE || escape.carrier.some(i => state[i] === BLUE)) continue;
             const { row, step, down } = escape.ladder;
             const side = this.side(escape, group);
             if (escape.helpers.some(i => state[i] !== RED) || escape.grounded.some(i => group[i] !== side)) continue;
@@ -889,7 +902,6 @@ export class Solver {
                 return cells;
             };
             const cells = [escape.red[0], ...escape.carrier];
-            if (cells.some(i => state[i] === BLUE)) continue;
             for (let m = 0; ; m++) {
                 const [stone] = column(m, 0);
                 if (stone === -1 || state[stone] === BLUE) break;
