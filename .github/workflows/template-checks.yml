@@ -32,11 +32,14 @@ jobs:
       - run: npm run script -- ${{ matrix.script }}
         working-directory: ui
       - name: The generated data is unchanged
-        run: git add --intent-to-add src/templates/data && git diff --exit-code src/templates/data
-        working-directory: ui
-      - name: Keep the regenerated data, to commit it if the change is intended
+        run: |
+          git add --intent-to-add ui/src/templates/data
+          git diff HEAD ui/src/templates/data > data.patch
+          git diff HEAD --exit-code --stat=150 ui/src/templates/data
+      - name: Keep the change to the data, to commit it if it is intended
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: data-${{ strategy.job-index }}
-          path: ui/src/templates/data
+          path: data.patch
+          if-no-files-found: ignore
