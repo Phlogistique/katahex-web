@@ -60,29 +60,54 @@ struct Search {
 
     /**
      * A red stone on (x, k), k = 2 or 3, with every cell to its right clear. By the switchback, Blue to move, Red
-     * connects this stone to the edge, or connects "a" = (x, k+2) to it and leaves the cells to the left alone. So A
-     * is connected if it is in the small position where Red gets one of the two empty cells p and a, each joined to
-     * the edge, and where everything else to the right is Blue's.
+     * connects this stone to the edge, or connects "a" = (x, k+2) to it, and leaves the cells to the left alone. Blue
+     * decides which of the two, and when. Until then Blue may also play on the left, where Red answers.
      */
     Result ladder(Position p) {
         Cells blueCells = region & ~p.red & ~p.empty;
         if (p.empty & FAR) for (int k = 3; k >= (getenv("THIRD_ROW_ONLY") ? 3 : 2); k--) for (int x = 0; x <= 3; x++) {
-            Cells a = cell(x, k + 2), pCell = cell(x + 1, k - 1), ahead = FAR, left = 0;
+            Cells a = cell(x, k + 2), ahead = FAR, left = 0;
             for (int r = 1; r <= 5; r++) for (int c = 0; c < WIDTH; c++) {
                 if (c > x && (r <= k + 2 || c >= 3)) ahead |= cell(c, r);
                 if (c < x || (c == x && r >= k && r <= k + 2)) left |= cell(c, r);
             }
             if (k == 2) ahead |= cell(3, 5);
             if (!(p.red & cell(x, k)) || blueCells & (a | ahead)) continue;
-            Cells wall = cell(x + 1, k + 2);
-            for (int r = 1; r <= k + 1; r++) wall |= cell(x + 2, r);
-            Position q = { (p.red & left) | wall, (p.empty & left) | pCell | (a & ~p.red) };
-            for (int depth = 0; depth <= 7; depth++) {
-                Result result = ladders->blueToMove(q, depth);
-                if (result.wins) return { true, (result.used & left) | ((a | ahead) & p.empty), 0 };
-            }
+            // Red stones that join to the edge the ladder stone, or a.
+            Cells underStone = 0, besideA = cell(x + 1, k + 2);
+            for (int r = 1; r < k; r++) underStone |= cell(x + 1, r);
+            for (int r = 1; r <= k + 1; r++) besideA |= cell(x + 2, r);
+            unordered_map<pair<Cells, Cells>, Result, Hash> seen;
+            Result result = comesBack({ p.red & left, p.empty & left & ~a }, a, underStone, besideA, seen);
+            if (result.wins) return { true, result.used | ((a | ahead) & p.empty), 0 };
         }
         return { false, 0, 0 };
+    }
+
+    /** Whether A connects with the cells on the left, `p`, wherever and whenever Blue lets the switchback end. */
+    Result comesBack(Position p, Cells a, Cells underStone, Cells besideA, unordered_map<pair<Cells, Cells>, Result, Hash> &seen) {
+        auto key = make_pair(p.red, p.empty);
+        if (seen.count(key)) return seen[key];
+        Result result = { true, 0, 0 };
+        for (Cells joined : { underStone, besideA | a }) {
+            Result end = { false, 0, 0 };
+            for (int depth = 0; depth <= 7 && !end.wins; depth++) end = ladders->blueToMove({ p.red | joined, p.empty }, depth);
+            if (!end.wins) return seen[key] = end;
+            result.used |= end.used;
+        }
+        // An answer may need more cells, which Blue may take first.
+        for (Cells tried = 0; result.wins && result.used & ~tried;) {
+            Cells rest = result.used & ~tried, blue = rest & -rest;
+            tried |= blue;
+            Result answer = { false, 0, 0 };
+            for (Cells replies = p.empty & ~blue; replies && !answer.wins; replies &= replies - 1) {
+                Cells reply = replies & -replies;
+                answer = comesBack({ p.red | reply, p.empty & ~blue & ~reply }, a, underStone, besideA, seen);
+                answer.used |= reply;
+            }
+            result = { answer.wins, result.used | answer.used, 0 };
+        }
+        return seen[key] = result;
     }
 
     /** Whether Red wins with Blue to move, and at most `depth` more red stones. */
@@ -167,11 +192,17 @@ int main(int argc, char **argv) {
     }
     for (Cells rest = start.empty; rest; rest &= rest - 1) {
         Cells m = rest & -rest;
-        string blue = m == FAR ? "elsewhere" : nameOf(__builtin_ctzll(m)), reply = blue == "e2" ? "d2" : blue == "d3" ? "f2" : "d3";
+        string blue = m == FAR ? "elsewhere" : nameOf(__builtin_ctzll(m)), reply = blue == "d2" ? "e2" : blue == "e2" ? "d2" : blue == "d3" ? "f2" : "d3";
         int stones = Search(A, region, &small).stones(play(play(start, 'B', m), 'R', parse(reply.c_str())), 7);
         holds &= stones >= 0;
         printf("Blue %s, Red %s: %s\n", blue.c_str(), reply.c_str(), stones >= 0 ? "connects" : "FAILS");
     }
+    // Blue has cut the bridge from A to d3, and Red's stone on f1 is not joined to the edge.
+    Position cut = start;
+    for (string move : { "Bd2", "Rd3", "Be2" }) cut = play(cut, move[0], parse(move.c_str() + 1));
+    bool lost = Search(A, region, &small).stones(cut, 5) < 0;
+    holds &= lost;
+    printf("Blue d2, Red d3, Blue e2: %s\n", lost ? "Red does not connect within 5 stones" : "FAILS, as Red connects");
     puts(holds ? "Every check holds." : "Some check FAILS.");
     return !holds;
 }
