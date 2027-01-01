@@ -33,7 +33,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   fluently (see "Fluency" below), the links already on the board doing the rest. Each first
   intrusion is its own item, but only those that every easy answer needs (`intrusions` in
   `engine.ts`); later Blue moves follow the same rule. When no Blue move stops every easy answer,
-  the line is over, and the trainer shows them with a + each.
+  the line is over, and the trainer shows them with a ★ each.
   Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
@@ -611,9 +611,11 @@ solver already does; it missed a threat built on a larger template.
 
 ## How the trainer judges and shortens a defence
 
-The defence loop is in `TrainerApp.vue`. After each Red answer:
+The defence loop is in `Exercise.vue`. After each Red answer:
 
 1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed, except inferior ones (next step).
+   A second board shows why the move fails (`blueCut` in `engine.ts`): the moves of Blue's cut, and
+   the pairs of cells Red cannot both get.
 2. **Inferior answers.** If the answer wins but is dead, captured or dominated (every neighbour of
    it, except the better cell, is a neighbour of the better cell), or if another answer keeps more
    stones connected, the trainer says so, rings the better cells and caps the grade at 3. The owner
@@ -627,7 +629,7 @@ The defence loop is in `TrainerApp.vue`. After each Red answer:
    on a stack; the player defends each later, from the position where Blue had the choice ("Blue
    tries another move (N waiting)").
 
-A defence stops after 30 answers (`MAX_ANSWERS`).
+A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
 
 ### Known templates only
 

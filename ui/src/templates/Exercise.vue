@@ -24,7 +24,7 @@ import { CARDS, cardById, goalText } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
+import { type CardEngine, defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
 import { cellsOf, killerOf, type Proof, targetsOf } from './kill.js';
@@ -56,6 +56,8 @@ const emit = defineEmits<{
 }>();
 
 const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.card, task.arrival) : setupOf(task.card);
+/** Every card has one: cards.test.ts checks it. */
+const note = task.card.note!;
 const state = ref(setup.start.slice());
 const message = ref('');
 /** Under the instruction: what the pattern does. */
@@ -66,6 +68,8 @@ const rings = ref(new Map<number, string>());
 const tints = ref(new Map<number, string>());
 const legend = ref<{ colour: string; name: string; card?: Card }[]>([]);
 const lastBlue = ref<number>();
+/** After a losing answer: how Blue cuts. */
+const cut = shallowRef<ReturnType<CardEngine['blueCut']>>(null);
 let mistakes = 0;
 /** Answers that connected what they had to, but gave up stones that another answer kept. */
 let wasteful = 0;
@@ -122,6 +126,8 @@ const drawing = ref(new Map<string, Drawn>());
 const reveal = ref(false);
 /** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
+/** Under the instruction of a drawing: what each tap on a cell draws. */
+const taps = shallowRef<{ sign?: string; stone?: boolean; text: string }[]>([]);
 /** In the carrier exercise of a ladder escape: the row of the ladder, whose cells the player paints. */
 let ladderRow = 0;
 /** The diagonal the ladder comes in by: the leftmost one painted on its rows, as ladders arrive from the left. */
@@ -145,7 +151,8 @@ onBeforeMount(async () => {
     if (task.kind === 'intro') return;
     if (task.kind === 'draw') {
         drawHexes.value = blankBoard(setup);
-        message.value = `Draw ${task.card.name}: tap a cell once for the carrier (the empty cells the template needs), twice for a red stone; drag to colour several.`;
+        message.value = `Draw ${task.card.name}.`;
+        taps.value = [{ text: 'Tap once, or drag: the empty cells it needs' }, { stone: true, text: 'Tap twice: a red stone' }];
     } else if (task.kind === 'carrier') {
         const { position, region, start } = setup;
         const plus = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
@@ -166,12 +173,13 @@ onBeforeMount(async () => {
         drawHexes.value = [...blankBoard(setup), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map([...entry, ...lettered].map(h => [hexKey(h), 'carrier']));
         message.value = task.card.kind === 'escape'
-            ? `Paint the cells this escape needs, around its stones, for a ladder coming in on row ${ladderRow}: tap or drag. The + cells show where your carrier lets it come in.`
+            ? 'Paint the cells this escape needs: tap or drag.'
             : task.card.kind === 'pivot'
             ? 'Paint the cells this pattern needs: tap or drag.'
             : task.card.kind === 'template'
-            ? `Paint the carrier of ${task.card.name} around its stones: tap or drag.`
+            ? `Paint the empty cells that ${task.card.name} needs: tap or drag.`
             : 'Paint the cells this ladder stone needs empty, for a ladder going right: tap or drag.';
+        if (ladderRow) taps.value = [{ sign: '+', text: 'Where your cells let the ladder come in' }];
     } else if (task.kind === 'stones') {
         const { position, region, start } = setup;
         const marks = marksOf(position);
@@ -186,16 +194,16 @@ onBeforeMount(async () => {
         drawHexes.value = blankBoard(setup);
         drawing.value = new Map([...wanted.keys()].map(k => [k, 'carrier']));
         const [up, down] = glyphs();
-        const both = marks.up.length && marks.down.length ? `, a third time for ${down}` : '';
-        const mark = !markCount(marks) ? '' : `, again to mark it ${marks.up.length ? up : down}${both} (${markCount(marks) === 1 ? 'one stone has it' : `${markCount(marks)} stones have it`})`;
-        const place = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${task.card.name} on its carrier`;
-        message.value = task.card.kind === 'escape'
-            ? `${place}, for a ladder coming in by the + cells: tap a cell for a stone${mark}.`
-            : `${place}: tap a cell for a stone${mark}.`;
+        const count = markCount(marks), red = position.red.length;
+        const signs = [...marks.up.length ? [up] : [], ...marks.down.length ? [down] : []];
+        const marked = count ? `, ${red === 1 ? '' : `${count} of them `}marked ${signs.join(' or ')}` : '';
+        message.value = `Place the ${red === 1 ? 'red stone' : `${red} red stones`} of ${task.card.name}${marked}.`;
+        taps.value = ['Tap once', 'Tap twice', 'Tap three times'].slice(0, 1 + signs.length)
+            .map((tap, k) => ({ stone: true, sign: signs[k - 1], text: `${tap}: a red stone${k ? ` marked ${signs[k - 1]}` : ''}` }));
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
-        aside.value = task.card.kind === 'template' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : task.card.note ?? '';
+        aside.value = task.card.kind === 'template' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
     }
     if (task.kind === 'defend') {
         state.value[task.intrusion!] = BLUE;
@@ -206,7 +214,7 @@ onBeforeMount(async () => {
         message.value = `Blue intrudes. Keep Red connected${ladder ? `, or get ${ladder}` : ''}.`;
         showTries();
     } else if (task.kind === 'solve') {
-        message.value = task.card.note ?? 'Red to move: connect.';
+        message.value = note;
     } else if (task.kind === 'sequence') {
         const position = positionFromHexboard(task.card.hexboard);
         const red = new Set(position.red.map(hexKey));
@@ -215,14 +223,16 @@ onBeforeMount(async () => {
             .map(([k, label]) => ({ cell: setup.region.index.get(k)!, colour: red.has(k) ? RED : BLUE, label }))
             .sort((a, b) => Number(a.label) - Number(b.label));
         step = 0;
-        message.value = task.card.note ?? 'Play Red\'s moves.';
+        message.value = note;
         playBlueSteps();
     } else if (task.kind === 'cells') {
         targets.value = new Set(cellsOf(task.card, setup));
         const shaded = [...targets.value].some(i => setup.position.labels.get(hexKey(setup.region.hexes[i])) !== '*');
         const ask = `Find the ${targets.value.size} cells the diagram ${shaded ? 'shades red' : 'marks *'}, then press Check.`;
         // Most written notes already ask ("Find the dead cell").
-        message.value = /\bFind\b/.test(task.card.note ?? '') ? task.card.note! : `${task.card.note ?? ''} ${ask}`;
+        const asks = /\bFind\b/.test(note);
+        message.value = asks ? note : ask;
+        if (!asks) aside.value = note;
     } else if (task.kind === 'kill') {
         killer = killerOf(task.card, setup);
         targets.value = new Set(targetsOf(task.card, setup));
@@ -331,10 +341,11 @@ const redMove = async (i: number) => {
         const wins = await ringAnswers(before);
         await missPatterns(before, wins);
         const some = wins.length > 0 && await call('holdsSome', subject(), after);
-        busy.value = false;
         message.value = !wins.length ? 'Blue can now cut. Red had already lost here.'
             : some ? 'Blue can now cut a stone off. Your answer keeps some stones connected, but every stone of this template has to reach the edge. The moves that keep them all connected are ringed in green.'
             : 'Blue can now cut. The moves that keep Red connected are ringed in green.';
+        cut.value = await call('blueCut', subject(), after);
+        busy.value = false;
         seconds.push(took);
         finishDefence();
         return;
@@ -422,11 +433,15 @@ const showAnswers = async () => {
     finish(0);
 };
 
+interface Part { cells: number[]; name: string; card?: Card }
+
 /** Colours the templates and threats that connect Red, named in the legend; returns them. */
-const tintParts = (known: Known): { cells: number[]; name: string; card?: Card }[] => {
-    const partsOf = (k: Known): { cells: number[]; name: string; card?: Card }[] => k.chain
-        ? k.chain.links.map(link => ({ cells: link.carrier, name: patternName(link.pattern), card: cardById.get(link.pattern) }))
-        : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each + connects Red at once' }]
+const tintParts = (known: Known): Part[] => {
+    const part = (pattern: string, cells: number[]): Part => ({ cells, name: patternName(pattern), card: cardById.get(pattern) });
+    const partsOf = (k: Known): Part[] => k.chain
+        ? k.chain.links.flatMap(({ pattern, carrier, creation, creationCarrier }) => !creation ? [part(pattern, carrier)]
+            : [part(creation, creationCarrier!), part(pattern, carrier.filter(i => !creationCarrier!.includes(i)))])
+        : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each ★ connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
@@ -438,9 +453,9 @@ const tintParts = (known: Known): { cells: number[]; name: string; card?: Card }
 const showConnection = (known: Known): { cells: number[]; text: string } => {
     const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
     const parts = tintParts(known);
-    forksOf(known).forEach(t => played.value.set(t.move, '+'));
+    forksOf(known).forEach(t => played.value.set(t.move, '★'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
-        : known.fork ? 'A fork: each + connects Red at once with patterns you use fluently, and no Blue move stops them all.'
+        : known.fork ? 'A fork: each ★ connects Red at once with patterns you use fluently, and no Blue move stops them all.'
         : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
         : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
@@ -517,8 +532,16 @@ const lineOver = async () => {
     }
     // Only now: until the lemmas are found, a tap would play a Red move with no Blue move before it.
     busy.value = false;
-    if (seconds.length >= MAX_ANSWERS || !branches.length) return finishDefence();
-    branchWaiting.value = branches.length;
+    if (seconds.length < MAX_ANSWERS && branches.length) {
+        branchWaiting.value = branches.length;
+        return;
+    }
+    const left = branches.length + (parts?.branches.length ?? 0);
+    if (left) {
+        message.value += ` The exercise stops here, after ${seconds.length} answers: Blue had ${left} more move${left > 1 ? 's' : ''} to try.`;
+        showTries();
+    }
+    finishDefence();
 };
 
 /**
@@ -590,7 +613,7 @@ const nextBranch = () => {
     lastBlue.value = blue;
     tints.value = new Map();
     legend.value = [];
-    played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '+'));
+    played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '★'));
     branchWaiting.value = 0;
     newLemmas.value = new Set();
     message.value = 'Back to an earlier position: Blue tries this instead.';
@@ -760,7 +783,7 @@ const tapSequence = (i: number) => {
         message.value = `Not this one: Red plays ${expected.label} at the cell ringed in green. Go on from there.`;
     } else {
         rings.value = new Map();
-        message.value = task.card.note ?? 'Play Red\'s moves.';
+        message.value = note;
     }
     const next = state.value.slice();
     next[expected.cell] = RED;
@@ -835,7 +858,10 @@ const checkCells = () => {
 const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = setup.region.at(h);
-    const label = shownLabel(setup.position.labels.get(k));
+    const drawn = setup.position.labels.get(k);
+    // A ladder escape's goal names its + cells.
+    const plus = task.card.kind === 'escape' && drawn === '+' && i !== undefined && state.value[i] === EMPTY;
+    const label = plus ? drawn : shownLabel(drawn);
     if (i === undefined) {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
@@ -852,6 +878,15 @@ const lookPlay = (h: Hex): CellLook => {
         if (i === lastBlue.value && !look.ring) look.label = '•';
     }
     return look;
+};
+
+const lookCut = (h: Hex): CellLook => {
+    const look = { ...lookPlay(h), ring: undefined };
+    const i = setup.region.at(h);
+    if (i === undefined) return look;
+    const move = cut.value!.moves.indexOf(i), pair = cut.value!.pairs.findIndex(cells => cells.includes(i));
+    if (move >= 0) return { ...look, fill: move % 2 ? 'red' : 'blue', label: `${move + 1}` };
+    return pair < 0 ? look : { ...look, label: String.fromCharCode(97 + pair), tint: COLOURS[1] };
 };
 
 const lookDraw = (h: Hex): CellLook => {
@@ -918,6 +953,11 @@ const diagramKey = (s: Setup) => [
     <template v-else-if="task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones'">
         <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
         <p>{{ message }}</p>
+        <ul v-if="!finished" class="legend">
+            <li v-for="{ sign, stone, text } in taps" :key="text">
+                <span class="swatch" :class="stone ? 'stone' : 'carrier'">{{ sign }}</span>{{ text }}
+            </li>
+        </ul>
         <p v-if="aside" class="small">{{ aside }}</p>
         <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" />
         <p v-if="!finished">
@@ -929,6 +969,14 @@ const diagramKey = (s: Setup) => [
     <template v-else>
         <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" @tap="tap" />
         <p :class="{ busy }">{{ message }}</p>
+        <template v-if="cut">
+            <p>After your move, Blue cuts like this:</p>
+            <HexBoard :hexes="setup.position.hexes" :look="lookCut" :edge="setup.position.edge" :sides="setup.position.sides" />
+            <p class="small">
+                <template v-if="cut.pairs.length">If Red takes one of two cells with the same letter, Blue takes the other.</template>
+                {{ outside.size ? 'The dimmed cells and those' : 'The cells' }} outside the diagram count as Blue's.
+            </p>
+        </template>
         <p v-if="aside" class="small">{{ aside }}</p>
         <div v-if="tries.length" class="tries">
             <div v-for="(row, k) in tries" :key="k">
@@ -975,6 +1023,8 @@ const diagramKey = (s: Setup) => [
 
 <style>
 .busy { color: #777; }
+.swatch.carrier, .swatch.stone { flex: none; width: 1.4rem; height: 1.4rem; text-align: center; line-height: 1.4rem; background: #e2c48c; }
+.swatch.stone { border-radius: 50%; background: #d0312d; color: white; }
 .lemmas { margin-top: 1rem; }
 .lemmas ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .lemmas li { flex-direction: column; align-items: center; width: 9.5rem; border: none; font-size: 0.85rem; }

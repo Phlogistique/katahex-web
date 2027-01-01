@@ -115,6 +115,7 @@ const methods = {
     drawingWins: (cardId: string, stones: Hex[], carrier: Hex[], marks: Sides) => drawingWins(cardById.get(cardId)!, stones, carrier, marks),
     drawnEscapeWins: (cardId: string, carrier: Hex[], plus: Hex[]) => drawnEscapeWins(cardById.get(cardId)!, carrier, plus),
     holdsSome: (about: Subject, after: Uint8Array) => engine(about).holdsSome(masked(about, after)),
+    blueCut: (about: Subject, after: Uint8Array) => engine(about).blueCut(masked(about, after)),
     inferior: (about: Subject, before: Uint8Array, move: number) => engine(about).inferior(masked(about, before), move),
     completed: (about: Subject, before: Uint8Array, move: number) => engine(about).completed(masked(about, before), move),
     practised: (about: Subject, before: Uint8Array, move: number) => engine(about).practised(masked(about, before), move),
