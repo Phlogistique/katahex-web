@@ -37,7 +37,8 @@ const introduced = useLocalStorage('hex-templates-introduced', new Set<string>()
 const now = useTimestamp({ interval: 10_000 });
 const isUnlocked = (card: Card) => card.prerequisites.every(id => introduced.value.has(id));
 const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsWith(`${card.id}/`));
-const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.due <= now.value).map(([id]) => id));
+const dueOf = (card: Card) => itemsOf(card).filter(id => items.value[id].due <= now.value);
+const dueCount = computed(() => CARDS.reduce((sum, card) => sum + dueOf(card).length, 0));
 const nextNew = computed(() => CARDS.find(card => !introduced.value.has(card.id) && isUnlocked(card)));
 
 /** The card list: by category, or all in the order they are taught, each after its prerequisites. */
@@ -53,9 +54,9 @@ const keepOpened = (section: string, event: Event) => opened.value[section] = (e
 const describe = (card: Card) => {
     const missing = card.prerequisites.filter(id => !introduced.value.has(id)).map(id => cardById.get(id)!.name);
     if (!introduced.value.has(card.id)) return missing.length ? `after ${missing.join(', ')}` : 'new';
-    const states = itemsOf(card).map(id => items.value[id]);
-    const due = states.filter(s => s.due <= now.value).length;
+    const due = dueOf(card).length;
     if (due) return `${due} due`;
+    const states = itemsOf(card).map(id => items.value[id]);
     if (!states.length) return 'no exercise done';
     const next = Math.min(...states.map(s => s.due));
     const days = Math.max(1, Math.round((next - now.value) / 86400000));
@@ -71,15 +72,15 @@ const taskNumber = ref(0);
 /** Names the session to the solver, which keeps lemmas by session. */
 const session = ref(0);
 
-/** The items of a card, the first intrusions coming from the solver. */
-const tasksOf = async (card: Card): Promise<Task[]> => {
+/** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
+const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
     // A ladder escape is drawn half given, like a template: the stones, or the carrier.
     const spaceKind: Task['kind'] = card.kind === 'escape' && Math.random() < 0.5 ? 'stones' : 'carrier';
     const space = card.space ? [{ card, kind: spaceKind, item: `${card.id}/carrier` }] : [];
     if (card.kind === 'template' || card.kind === 'pivot' || card.kind === 'escape') {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
-        for (const arrival of escape ? escapeOf(card)!.drills : card.claims.keys()) {
+        for (const arrival of !defences ? [] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
             const subject = { session: session.value, cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
             const side = escape || arrival ? `${arrival}/` : '';
@@ -112,7 +113,12 @@ const shuffle = <T,>(list: T[]) => {
 /** The card a session introduces for the first time: failing one of its exercises sends it back. */
 let learning: Card | null = null;
 
-/** While the solver lists a session's exercises: up to a few seconds. */
+/** The cards still to come in the session. */
+interface Part { count: number; tasks: () => Promise<Task[]> }
+const parts = ref<Part[]>([]);
+/** The next card's exercises, asked for once the last exercise before them is graded. */
+let nextTasks: Promise<Task[]> | undefined;
+/** While the player waits for a card's exercises. */
 const preparing = ref(false);
 /** The exercises graded in the last session, and those passed. */
 const graded = ref({ done: 0, passed: 0 });
@@ -121,8 +127,9 @@ const learnedCount = computed(() => CARDS.filter(card => introduced.value.has(ca
 /** The card being learned failed: it goes back among the cards to learn. */
 const sentBack = ref(false);
 
-/** The session's exercises, for "exercise N of M". */
+/** The session's exercises, for "exercise N of M": for a card still to come, its due items. */
 const sessionSize = ref(0);
+const left = computed(() => parts.value.reduce((sum, part) => sum + part.count, queue.value.length));
 /** By card: its defences in the session, one for each of Blue's first moves. */
 let firstMoves = new Map<string, number>();
 
@@ -130,50 +137,62 @@ let firstMoves = new Map<string, number>();
 if (location.hash === '#session') history.replaceState(null, '', location.pathname + location.search);
 useEventListener('popstate', () => location.hash !== '#session' && quit());
 
-const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
+const start = async (card: Card | null, cards: Part[]) => {
     if (preparing.value) return;
-    preparing.value = true;
     history.pushState(null, '', `${location.search}#session`);
     learning = card;
     graded.value = { done: 0, passed: 0 };
     sentBack.value = false;
     session.value++;
     solverWork.value.failure = null;
+    parts.value = cards;
+    sessionSize.value = left.value;
+    firstMoves = new Map();
+    void call('forget');
+    await advance();
+};
+
+const learn = (card: Card) => start(card, [{ count: 0, tasks: async () => [{ card, kind: 'intro' }, ...await tasksOf(card)] }]);
+
+const practise = (card: Card) => start(null, [{ count: 0, tasks: () => tasksOf(card) }]);
+
+const reviewDue = () => start(null, CARDS.map(card => ({ card, due: dueOf(card) })).filter(({ due }) => due.length)
+    .map(({ card, due }) => ({ count: due.length, tasks: () => dueTasks(card, due) })));
+
+const dueTasks = async (card: Card, due: string[]) => {
+    const tasks = (await tasksOf(card, due.some(id => id.startsWith(`${card.id}/defend/`)))).filter(t => due.includes(t.item!));
+    // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
+    const reviewed = new Set(tasks.map(t => t.item));
+    items.value = Object.fromEntries(Object.entries(items.value).filter(([id]) => !due.includes(id) || reviewed.has(id)));
+    return tasks;
+};
+
+const prepareNext = () => {
+    nextTasks ??= parts.value[0]?.tasks();
+    // A failure is for `advance`, when the player gets there.
+    nextTasks?.catch(() => {});
+    return nextTasks;
+};
+
+const advance = async () => {
+    if (preparing.value) return;
+    preparing.value = true;
     try {
-        await call('forget');
-        queue.value = await tasks();
+        while (!queue.value.length && parts.value.length) {
+            const tasks = (await prepareNext())!;
+            // The player went back to the list meanwhile.
+            if (location.hash !== '#session') return;
+            nextTasks = undefined;
+            sessionSize.value += tasks.length - parts.value.shift()!.count;
+            queue.value = tasks;
+            for (const t of tasks) if (t.kind === 'defend') firstMoves.set(t.card.id, (firstMoves.get(t.card.id) ?? 0) + 1);
+        }
     } catch (error) {
         if (location.hash === '#session') leave();
         throw error;
     } finally {
         preparing.value = false;
     }
-    sessionSize.value = queue.value.length;
-    firstMoves = new Map();
-    for (const q of queue.value) if (q.kind === 'defend') firstMoves.set(q.card.id, (firstMoves.get(q.card.id) ?? 0) + 1);
-    // The player went back to the list meanwhile.
-    if (location.hash !== '#session') return quit();
-    advance();
-};
-
-const learn = (card: Card) => prepare(card, async () => [{ card, kind: 'intro' }, ...await tasksOf(card)]);
-
-const practise = (card: Card) => prepare(null, () => tasksOf(card));
-
-const reviewDue = () => prepare(null, async () => {
-    const due = new Set(dueItems.value);
-    const tasks: Task[] = [];
-    for (const card of CARDS) {
-        if (!itemsOf(card).some(id => due.has(id))) continue;
-        tasks.push(...(await tasksOf(card)).filter(t => t.item && due.has(t.item)));
-    }
-    // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
-    const reviewed = new Set(tasks.map(t => t.item));
-    items.value = Object.fromEntries(Object.entries(items.value).filter(([id]) => !due.has(id) || reviewed.has(id)));
-    return tasks;
-});
-
-const advance = () => {
     task.value = queue.value.shift();
     taskNumber.value++;
     if (!task.value) leave();
@@ -183,6 +202,8 @@ const leave = () => history.back();
 
 const quit = () => {
     queue.value = [];
+    parts.value = [];
+    nextTasks = undefined;
     task.value = undefined;
     now.value = Date.now();
 };
@@ -190,6 +211,7 @@ const quit = () => {
 const settle = (settled: Task[]) => queue.value = queue.value.filter(q => !settled.includes(q));
 
 const recordGrade = (grade: Grade, reviewed: string[]) => {
+    if (!queue.value.length) void prepareNext();
     graded.value = { done: graded.value.done + 1, passed: graded.value.passed + (grade >= 3 ? 1 : 0) };
     const next = { ...items.value };
     for (const item of reviewed) next[item] = review(next[item], grade);
@@ -221,7 +243,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
                 {{ learnedCount }} of {{ CARDS.length }} cards learned.
             </p>
             <p class="actions">
-                <button :disabled="!dueItems.length" @click="reviewDue">Review ({{ dueItems.length }} due)</button>
+                <button :disabled="!dueCount" @click="reviewDue">Review ({{ dueCount }} due)</button>
                 <button v-if="nextNew" @click="learn(nextNew)">Learn: {{ nextNew.name }}</button>
                 <button class="link" @click="inOrder = !inOrder">{{ inOrder ? 'Show by category' : 'Show in the order they are taught' }}</button>
             </p>
@@ -251,7 +273,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
             <header class="task-head">
                 <button class="link" @click="leave">← cards</button>
                 <span>{{ task.card.name }}</span>
-                <span class="left">exercise {{ sessionSize - queue.length }} of {{ sessionSize }}</span>
+                <span class="left">exercise {{ sessionSize - left }} of {{ sessionSize }}</span>
             </header>
 
             <Exercise :key="taskNumber" v-model:fluency="fluency" :task :session :introduced :sent-back="sentBack"
