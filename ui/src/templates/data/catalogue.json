@@ -3596,7 +3596,7 @@
    "contents": "R A:e1 B:i1"
   },
   "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["i1"], "edge"]}],
-  "meaning": "Red gets at least a 3rd row ladder from the chosen stone and uses the other stone as a switchback to a 5th row ladder back towards it.",
+  "meaning": "Red connects the chosen stone at once, or gets a 3rd or 2nd row ladder toward the other stone, which switches it back to the chosen stone along the 5th or 4th row. This works with any gap of two or more cells between the stones.",
   "prerequisites": [
    "switchback"
   ]
