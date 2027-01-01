@@ -190,7 +190,7 @@ level (`alternatives.json`). Since the effort depends on the order, the measure 
 
 ## Cards too long to learn
 
-Measured on 2027-01-01, on the pivots and templates that are proven but have no card. The player
+Measured on 2027-01-01, on 11 of the 15 pivots and templates that are proven but have no card. The player
 knows every card, reads forks of known cards, and splits the connection in two when known cards
 settle one link, pivots included. Blue plays the first intrusion that resists most. We searched for a
 strategy with at most 3 hard answers in a row (the level of the answer hierarchy).
@@ -203,7 +203,8 @@ strategy with at most 3 hard answers in a row (the level of the answer hierarchy
   3,000 positions per answer on the worst intrusion, the result is the same for the 6th row pivot
   (e) and the two switchbacks; on the others that search did not finish.
 - **V1d:** not settled. The only proof we have needs 8 answers, 5 of them in a row.
-- **IV1c:** not measured. VI2a's proof has 157 answers.
+- **Not measured:** IV1c, VI2a (its proof has 157 answers), two stones on the fifth row, and the 28
+  patterns without a card that are not proven.
 - **Played out,** keeping what earlier lines proved (as the trainer's lemmas do), the 6th row pivot
   (e) took 128 answers and switchback 3-to-5 (1) 146 before we stopped, against 16 on the 4th row
   pivot (a) and 24 on (b).
