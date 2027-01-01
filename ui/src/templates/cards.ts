@@ -54,7 +54,8 @@ export type Group = string[] | 'edge';
  *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
  *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
  *            Selinger's theorem 11 with this shift.
- *   find     These cells are the answer of a cells card (dead, captured, dominated...).
+ *   find     These cells are the answer of a cells card (dead, captured...). `space`: the other
+ *            cells Red's answers need to kill Blue's stones there (see kill.ts).
  *
  * An entry with several claims states each of them on its own: Red picks which stone to connect,
  * or which side to get a ladder on.
@@ -62,7 +63,7 @@ export type Group = string[] | 'edge';
 export type Claim =
     | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
     | { escape: string[]; grounded?: string[]; shift?: number }
-    | { find: string[] };
+    | { find: string[]; space?: string[] };
 
 export interface Entry {
     id: string;

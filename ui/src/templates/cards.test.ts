@@ -7,6 +7,7 @@ import offline from './data/proved-offline.json';
 import proved from './data/proved.json';
 import seeAlso from './data/see-also.json';
 import { setupOf } from './engine.js';
+import { killerOf } from './kill.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
 const duplicates = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -35,6 +36,14 @@ test('every proven template has a proof, and every proof a template', () => {
     const proofs = idsIn('proofs');
     expect([...proved, ...offline].filter(id => !proofs.includes(id))).toEqual([]);
     expect(unknown(proofs)).toEqual([]);
+});
+
+test('the cells of a card without a kill exercise are dead, or captured for the domination examples', () => {
+    const unproven = CARDS.filter(card => card.category === 'Inferior cells' && !(card.id in kills)).filter(card => {
+        const killer = killerOf(card, setupOf(card));
+        return card.id.startsWith('domination-example') ? !killer.proof() : !killer.isDead();
+    });
+    expect(unproven.map(card => card.id)).toEqual([]);
 });
 
 test('generated data names known cards', () => {

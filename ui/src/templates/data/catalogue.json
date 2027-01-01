@@ -1139,7 +1139,7 @@
    "visible": "-c3",
    "contents": "R a1 a3 c1 b3 S red:(a2 b1 b2) blue:c2 E a:a2 b:b1 c:b2 d:c2"
   },
-  "claims": [{"find": ["b1", "a2", "b2"]}],
+  "claims": [{"find": ["b1", "a2", "b2"], "space": ["c2"]}],
   "meaning": "In the trapezoid, Red can fill a, b and c by conceding d: pairing a with b and c with d keeps the four red stones connected.",
   "prerequisites": [
    "trapezoid"
@@ -2770,7 +2770,7 @@
    "size": "5x5",
    "contents": "B a3 R b4 c2 E *:b3"
   },
-  "claims": [{"find": ["b3"]}],
+  "claims": [{"find": ["b3"], "space": ["c3"]}],
   "meaning": "One cell of this bridge is vulnerable for Blue: if Blue plays there, Red answers next to it and Blue's stone is dead. So Blue should intrude at the other cell. Find the vulnerable cell.",
   "prerequisites": [
    "bridge",
@@ -2795,37 +2795,37 @@
  },
  {
   "id": "domination-example-2c",
-  "name": "Domination example: answering an intrusion at c",
+  "name": "Domination example: capturing three cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Domination",
   "hexboard": {
-   "size": "3x3",
+   "size": "3x5",
    "edges": "bottom",
-   "visible": "area(b2,a3,c3,c2)",
-   "contents": "R b2 S red:(a3 b3) E a:a3 b:b3 c:c2"
+   "contents": "R c2 A:d2 E *:b3--d3"
   },
-  "claims": [{"find": ["a3", "b3"]}],
-  "meaning": "If Blue plays a or b, Red can answer at c, which captures all five cells and so capture-dominates the plain reply.",
+  "claims": [{"find": ["b3", "c3", "d3"]}],
+  "meaning": "Red has just played A. Find the three cells it captures: A is at least as good for Red as playing any of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "exercise": "cells"
  },
  {
   "id": "domination-example-2d",
-  "name": "Domination example: answering an intrusion at d",
+  "name": "Domination example: capturing five cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Domination",
   "hexboard": {
-   "size": "3x4",
+   "size": "3x6",
    "edges": "bottom",
-   "visible": "area(b2,a3,d3,d2)",
-   "contents": "R b2 S red:(a3 b3) E a:a3 b:b3 c:c2 d:d2"
+   "contents": "R c2 A:e2 E *:(d2 b3--e3)"
   },
-  "claims": [{"find": ["a3", "b3"]}],
-  "meaning": "With more space, Red can answer at d, which captures all seven cells and dominates c, a and b.",
+  "claims": [{"find": ["d2", "b3", "c3", "d3", "e3"]}],
+  "meaning": "Red has just played A. Find the five cells it captures: A is at least as good for Red as playing any of them.",
   "prerequisites": [
    "domination-example-2c"
-  ]
+  ],
+  "exercise": "cells"
  },
  {
   "id": "pivoting-template-6th-row-a",
@@ -2907,10 +2907,10 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "area(d1,a4,d4)",
-   "contents": "R d1 b3 S red:c2--c4 blue:d3 E a:d2 b:d3 c:d4 d:c2 *:a4--b4"
+   "contents": "R d1 b3 S red:(c2--c4 a4 b4) blue:d3 E a:d2 b:d3 c:d4"
   },
-  "claims": [{"find": ["c2", "c3", "a4", "b4", "c4"]}],
-  "meaning": "In edge template IV2d, the three red-shaded cells are Red fillin with concession {b} or {a, c}; the cells marked * are already captured.",
+  "claims": [{"find": ["c2", "c3", "c4", "a4", "b4"], "space": ["d2", "d3", "d4"]}],
+  "meaning": "In edge template IV2d, Red can fill the red-shaded cells by conceding b, or both a and c: whatever Blue plays in the template, Red answers so that every blue stone on a red-shaded cell is dead.",
   "prerequisites": [
    "iv-2d"
   ]
@@ -2977,7 +2977,7 @@
    "visible": "-c3",
    "contents": "R a1 a3 b3 c2 S red:(a2 b2) blue:c1 E a:a2 b:b1 c:b2 d:c1"
   },
-  "claims": [{"find": ["a2", "b2"]}],
+  "claims": [{"find": ["a2", "b2"], "space": ["b1", "c1"]}],
   "meaning": "In the crescent, Red can fill a and c by conceding d: whatever Blue does, Red gets a result at least as good as the shaded assignment.",
   "prerequisites": [
    "crescent"
@@ -5505,7 +5505,6 @@
    "size": "4x4",
    "contents": "R c1 b3 d3 E *:b2 *:c2 B a4 b4"
   },
-  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "The cells marked * form part of a bridge, but they are not captured: Blue intrudes at the right-hand one and Red cannot both keep the bridge and block Blue.",
   "prerequisites": [
    "bridge"

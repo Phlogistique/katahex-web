@@ -180,7 +180,7 @@ are drawn so that corner patterns read right.
 an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
-foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
+foldback a sequence, the two forks and the cells with nothing to kill cells cards, and Selinger's ladders carrier
 cards. It has 397 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
 ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered
 and 9 flank templates.
@@ -209,7 +209,9 @@ named as in the diagram:
   convention, see `ladders.ts`). `grounded` lists stones joined to the edge outside the diagram;
   `"shift": 1` says the 5th row escape is proven by Selinger's theorem 11 with that shift (5th
   row escapes 6 and 7).
-- `{ "find": ["b5", "c5"] }`: the answer of a cells card.
+- `{ "find": ["b5", "c5"] }`: the answer of a cells card. If Red needs other cells to kill Blue's
+  stones there, `space` lists them: `{ "find": ["b3"], "space": ["c3"] }`, the vulnerable cell of a
+  bridge, which Red answers at the other one.
 
 Several claims are stated each on its own: Red connects either stone at its choice (two stones on
 the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
@@ -270,7 +272,8 @@ Decisions about the data:
 
 - an entry with an `exercise` gets that card;
 - a `find` claim makes a cells card if `kills.json` has a strategy for it (see "Kill strategies"
-  below);
+  below). Dead cells, and captured cells where Blue's first move needs no answer, have none: their
+  entries name the `cells` exercise, and `cards.test.ts` proves them;
 - an `escape` claim listed in `proved.json` makes an escape card, with a carrier item if its
   diagram marks a region;
 - a `connect` claim with a `pivot` makes a pivot card if proven; a switchback pivot card also gets
@@ -281,8 +284,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 244 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 248 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 26 cells cards.
 
 ## Goals
 
@@ -854,7 +857,8 @@ proofs.
       npm run script bench-solver
 
 - **Kill strategies.** Writes `data/kills.json` (about 27 KB): for each position, Red's correct
-  answers to each Blue move, or "no answer needed". A Blue chain counts as dead when all its
+  answers to each Blue move in the cells asked for, or "no answer needed". The search also lets Blue
+  play in the claim's `space`, and lets Red answer nowhere else. A Blue chain counts as dead when all its
   non-red neighbours touch each other, directly or through another Blue group; cells the diagram
   does not show count as empty, which makes the test stricter. Rerun after a change to cells cards.
 

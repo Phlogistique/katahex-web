@@ -1,6 +1,8 @@
 /*
- * Killing Blue's stones in cells Red has captured, or in a vulnerable cell: when Blue plays
- * there, Red answers so that Blue's stone can no longer help Blue.
+ * Killing Blue's stones in cells Red has captured: when Blue plays there, Red answers so that
+ * Blue's stone can no longer help Blue. For some cells, Red's answers also need the claim's
+ * `space`, as when Red answers a vulnerable cell of a bridge at the other one: Red must then
+ * hold them whatever Blue plays in that space too.
  *
  * A chain of blue stones there is dead if any two of its neighbours that are not red already
  * touch, directly or through another blue group: the chain then connects nothing new. Cells
@@ -18,23 +20,23 @@ import { hexOf } from './template.js';
 
 type Node = string;
 
-/** The cells a cells card asks for, from its claim. */
-export const targetsOf = (card: Card, { position, region }: Setup): number[] => {
+/** Cells of a cells card's claim: those it asks for, or its `space`. */
+export const targetsOf = (card: Card, { position, region }: Setup, part: 'find' | 'space' = 'find'): number[] => {
     const [claim] = card.claims;
-    return claim && 'find' in claim ? claim.find.map(name => region.at(hexOf(position, name))!) : [];
+    return claim && 'find' in claim ? (claim[part] ?? []).map(name => region.at(hexOf(position, name))!) : [];
 };
 
 export const killerOf = (card: Card, setup: Setup) => {
     const targets = targetsOf(card, setup);
+    /** Where Blue plays and Red answers. */
+    const played = [...targets, ...targetsOf(card, setup, 'space')];
     const diagram = parseHexboard(card.hexboard);
     const { region } = setup;
     const indexOf = (x: number, y: number) => region.at(fromDiagram(x, y, diagram.rows));
-    const side = (x: number, y: number) =>
-        x < 1 ? 'left' : x > diagram.cols ? 'right' : y < 1 ? 'top' : y > diagram.rows ? 'bottom' : null;
-    const nodeAt = (x: number, y: number): Node => {
-        const s = side(x, y);
-        return s && diagram.edges.has(s) ? s : `${x},${y}`;
-    };
+    /** The diagram's edge at a cell outside it, or else the cell. */
+    const nodeAt = (x: number, y: number): Node => [
+        x < 1 && 'left' as const, x > diagram.cols && 'right' as const, y < 1 && 'top' as const, y > diagram.rows && 'bottom' as const,
+    ].find(side => side && diagram.edges.has(side)) || `${x},${y}`;
     const neighbours = (node: Node): Node[] => {
         if (!/,/.test(node)) return [];
         const [x, y] = node.split(',').map(Number);
@@ -90,24 +92,20 @@ export const killerOf = (card: Card, setup: Setup) => {
         }
         return dead(state, chain);
     });
-    const full = (state: Uint8Array) => targets.every(i => state[i] !== EMPTY);
-    /** Red's answer to Blue's last move: in the targets, nowhere, or elsewhere if it kills at once. */
-    const allowed = (state: Uint8Array, red: number | null) => red === null || targets.includes(red) || allDead(withStone(state, red, RED));
+    /** Whether no stone in the targets can matter, whatever is played there. */
+    const isDead = () => allDead(targets.reduce((state, i) => withStone(state, i, BLUE), setup.start));
+    const full = (state: Uint8Array) => played.every(i => state[i] !== EMPTY);
     const memo = new Map<string, boolean>();
     /** Blue to move: Red ends with every blue stone in the targets dead. */
     const holds = (state: Uint8Array): boolean => {
         if (full(state)) return allDead(state);
         const k = state.join('');
-        if (!memo.has(k)) memo.set(k, targets.every(i => state[i] !== EMPTY || answersOf(withStone(state, i, BLUE)).length > 0));
+        if (!memo.has(k)) memo.set(k, played.every(i => state[i] !== EMPTY || answersOf(withStone(state, i, BLUE)).length > 0));
         return memo.get(k)!;
     };
-    /** Red's answers: in the targets or none, else elsewhere, as when Blue plays a vulnerable cell. */
-    const answersOf = (after: Uint8Array) => {
-        const wins = (red: number | null) => (red === null || after[red] === EMPTY) && allowed(after, red)
-            && holds(red === null ? after : withStone(after, red, RED));
-        const inside = [null, ...targets].filter(wins);
-        return inside.length ? inside : [...after.keys()].filter(wins);
-    };
+    /** Red's answers, null for none. */
+    const answersOf = (after: Uint8Array) => [null, ...played].filter(red =>
+        red === null ? holds(after) : after[red] === EMPTY && holds(withStone(after, red, RED)));
 
     /** A position as the stones played since the start, such as "b1B c1R". */
     const keyOf = (state: Uint8Array) => [...state.keys()].filter(i => state[i] !== setup.start[i])
@@ -119,8 +117,8 @@ export const killerOf = (card: Card, setup: Setup) => {
     };
     const play = (after: Uint8Array, red: string) => red === '-' ? after : withStone(after, cellOf(red), RED);
 
-    /** Red's answers in every position Red's answers lead to, or null if Blue gets through. */
-    const proof = (): Proof | null => {
+    /** Red's answers in every position they lead to when Blue plays in `cells`, or null if Blue gets through. */
+    const proof = (cells = played): Proof | null => {
         if (!holds(setup.start)) return null;
         const result: Proof = {};
         const queue = [setup.start];
@@ -128,7 +126,7 @@ export const killerOf = (card: Card, setup: Setup) => {
             const key = keyOf(state);
             if (full(state) || key in result) continue;
             result[key] = {};
-            for (const blue of targets.filter(i => state[i] === EMPTY)) {
+            for (const blue of cells.filter(i => state[i] === EMPTY)) {
                 const after = withStone(state, blue, BLUE);
                 const answers = answersOf(after).map(red => red === null ? '-' : nameOf(red));
                 result[key][nameOf(blue)] = answers;
@@ -140,19 +138,19 @@ export const killerOf = (card: Card, setup: Setup) => {
     /** Checks a proof position by position, without search. */
     const check = (p: Proof) => '' in p && Object.entries(p).every(([key, answers]) => {
         const state = stateOf(key);
-        return targets.every(blue => {
+        return played.every(blue => {
             if (state[blue] !== EMPTY) return true;
             const after = withStone(state, blue, BLUE);
             const list = answers[nameOf(blue)] ?? [];
             return list.length > 0 && list.every(red => {
                 const i = red === '-' ? null : cellOf(red);
-                if ((i !== null && after[i] !== EMPTY) || !allowed(after, i)) return false;
+                if (i !== null && !(played.includes(i) && after[i] === EMPTY)) return false;
                 const next = play(after, red);
                 return full(next) ? allDead(next) : keyOf(next) in p;
             });
         });
     });
-    return { proof, check, keyOf, cellOf, nameOf };
+    return { proof, check, isDead, keyOf, cellOf, nameOf };
 };
 
 /**
