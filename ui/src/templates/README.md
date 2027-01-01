@@ -456,9 +456,12 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   column of a pass-robust ladder creation template (see "Ladder creation templates"), joining the
   template's stones to the edge. The known solver uses the escapes and creation templates the
   player learned.
-- **Edge templates inland:** each edge template (not pivots or ladders) is also placed anywhere
-  in the region, in all 12 symmetries, where a row of red stones stands under its first row and
-  plays the edge. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
+- **Any red group plays the edge:** each edge template (not pivots or ladders) is placed anywhere
+  in the region, in all 12 symmetries. It holds if every cell of its bottom row touches, or is in,
+  one connected red group, or the board's edge: a stone there then touches that group as it would
+  the edge. If the bottom row needs two groups, one template that joins them through other cells
+  makes them one (the second interior ziggurat, whose bottom stones are a bridge apart). Blue's
+  walls still ask for a full row of blue stones. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
   solver treats as one group; edge templates, pivots and ladders are then also placed upside down
   against it. `scripts/static-wins.ts` uses it for the whole board.
   Instances are indexed by their first stone.
@@ -547,7 +550,9 @@ solver already does; it missed a threat built on a larger template.
 
 ### Speed
 
-- Each position costs 0.2 to 0.5 ms since template matching uses bitsets (0.4 to 1.1 ms before).
+- Each position costs 0.3 to 0.8 ms: 0.2 to 0.5 ms before any red group could play the edge, which
+  also makes some proofs shorter (V2h: 873 positions instead of 2,688). On `bench-solver.ts`, 1.3
+  times the time in all.
   The rest of the time is spread over the double links, the chain search, the red groups and the
   cut tests, none above 12% of the total.
 - The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's
@@ -936,7 +941,7 @@ some move makes one, or, with the loser to move, the loser's mustplay is empty. 
 walks each game back from its end while the position stays a static win, and records the
 templates of the earliest one's proof (for an empty mustplay, the threats that emptied it). A
 ladder link also counts as a use of Selinger's ladder L_k of its row.
-The edge templates are also used inland, against a wall of the winner's stones, and the edge
+The edge templates are also used against any group of the winner's stones, and the edge
 pivots and ladders against the top edge too.
 
 A position has many static proofs; the script takes the one that needs the least (`staticProof`

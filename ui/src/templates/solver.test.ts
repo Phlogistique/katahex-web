@@ -1,11 +1,12 @@
 /*
- * The solver's soundness against a plain minimax search, on random regions with an edge and
- * random stones (seeded): redWins agrees for both players to move, a chain means Red wins with
+ * The solver's soundness against a plain minimax search, on random regions with or without an edge
+ * and random stones (seeded): redWins agrees for both players to move, a chain means Red wins with
  * Blue to move, and Blue's bridge cuts and walls mean Blue wins with Red to move. Each with and
- * without the OR rule.
+ * without the OR rule. And the chain finder places an edge template against a red group.
  */
 import { expect, test } from 'vitest';
-import { allPatterns } from './engine.js';
+import { problemById } from './cards.js';
+import { allPatterns, lemmaOf, setupOf } from './engine.js';
 import type { Hex } from './geometry.js';
 import { BLUE, type Colour, EDGE, EMPTY, emptyCells, type Goal, opponent, RED, Region, Solver } from './solver.js';
 
@@ -37,7 +38,7 @@ const minimax = (solver: Solver, s: Uint8Array, toMove: Colour, memo: Map<string
     return memo.get(key)!;
 };
 
-/** A random connected region of 12 to 27 cells on rows 1 to 6, touching the edge. */
+/** A random connected region of 12 to 27 cells on rows 1 to 6, touching the edge if it has one. */
 const randomRegion = () => {
     const height = 2 + Math.floor(random() * 5), width = 3 + Math.floor(random() * 6), size = 12 + Math.floor(random() * 16);
     const cells = new Map<string, Hex>([['0,1', { c: 0, r: 1 }]]);
@@ -47,7 +48,7 @@ const randomRegion = () => {
         const o = { c: h.c + dc, r: h.r + dr };
         if (o.r >= 1 && o.r <= height && o.c + o.r / 2 >= -1 && o.c + o.r / 2 <= width) cells.set(`${o.c},${o.r}`, o);
     }
-    return new Region([...cells.values()], true);
+    return new Region([...cells.values()], random() < 0.7);
 };
 
 test('the solver agrees with a plain minimax search on random regions', () => {
@@ -59,7 +60,7 @@ test('the solver agrees with a plain minimax search on random regions', () => {
         if (inland.length < 2) continue;
         const [a, b] = [pick(inland), pick(inland)];
         if (a === b) continue;
-        const goal: Goal = pick([[[a, EDGE]], [[a, b, EDGE]], [[a, EDGE], [b, EDGE]], [[a, b]]]);
+        const goal: Goal = region.onEdge.some(Boolean) ? pick([[[a, EDGE]], [[a, b, EDGE]], [[a, EDGE], [b, EDGE]], [[a, b]]]) : [[a, b]];
         const solvers = [new Solver(region, goal, library), new Solver(region, goal, library, false)];
         for (let trial = 0; trial < 30; trial++) {
             const s = new Uint8Array(region.size);
@@ -81,3 +82,11 @@ test('the solver agrees with a plain minimax search on random regions', () => {
     }
     expect(failures).toEqual([]);
 }, 120000);
+
+test('the ziggurat connects to a red group that touches its whole bottom row', () => {
+    const library = ['bridge', 'ziggurat'].map(id => lemmaOf(problemById.get(id)!)!);
+    for (const id of ['interior-ziggurat', 'interior-ziggurat-2']) {
+        const { region, goal, start } = setupOf(problemById.get(id)!);
+        expect(new Solver(region, goal, library, false).chain(start)?.links.map(link => link.pattern), id).toEqual(['ziggurat']);
+    }
+});

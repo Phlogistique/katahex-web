@@ -316,24 +316,14 @@ export class CardEngine {
     }
 
     /**
-     * The known templates Red's move completes: stones and helpers all red, the move among them,
-     * nothing blue in the carrier, and joining groups that touch neither each other nor the edge. Bridges and edge
-     * template II, which nearly every move makes, are left out.
+     * The known templates Red's move completes: those that join two groups, or a group to the edge,
+     * and did not before. Bridges and edge template II, which nearly every move makes, are left out.
      */
     completed(before: Uint8Array, move: number): { pattern: string; carrier: number[] }[] {
-        const after = withStone(before, move, RED);
-        const { region } = this.setup;
-        const group = redGroups(region, after);
-        const edgeGroups = new Set(region.hexes.map((_, i) => i).filter(i => region.onEdge[i] && after[i] === RED).map(i => group[i]));
-        return this.known.library.instances.filter(instance => {
-            if (instance.pattern === 'bridge' || instance.pattern === 'edge-ii') return false;
-            const stones = [...instance.red, ...instance.helpers];
-            if (!stones.includes(move) || stones.some(i => after[i] !== RED)) return false;
-            if (instance.carrier.some(i => after[i] === BLUE)) return false;
-            const joined = new Set(instance.red.map(i => group[i]));
-            const reachesEdge = instance.edge && ![...joined].some(g => edgeGroups.has(g));
-            return joined.size > 1 || reachesEdge;
-        }).map(instance => ({ pattern: instance.pattern, carrier: instance.carrier.filter(i => after[i] === EMPTY) }));
+        const had = new Set(this.known.joining(before).map(fit => fit.instance));
+        return this.known.joining(withStone(before, move, RED))
+            .filter(({ instance }) => !had.has(instance) && instance.pattern !== 'bridge' && instance.pattern !== 'edge-ii')
+            .map(({ instance, carrier }) => ({ pattern: instance.pattern, carrier }));
     }
 
     /** After a losing answer: whether some of the stones to connect still reach the edge. */
