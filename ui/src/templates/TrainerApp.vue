@@ -162,9 +162,10 @@ const reviewDue = () => start('#session', null, CARDS.map(card => ({ card, due: 
 
 const dueTasks = async (card: Card, due: string[]) => {
     const isDefence = (id: string) => id.startsWith(`${card.id}/defend/`);
-    // No defence saved: the player left the card before its defences, in an older version.
-    const listed = await tasksOf(card, due.some(isDefence) || !itemsOf(card).some(isDefence));
-    const tasks = listed.filter(t => due.includes(t.item!) || !items.value[t.item!]);
+    // The player left the card before its defences, in an older version.
+    const undefended = !itemsOf(card).some(isDefence);
+    const listed = await tasksOf(card, undefended || due.some(isDefence));
+    const tasks = listed.filter(t => due.includes(t.item!) || undefended && !items.value[t.item!]);
     saveUndone(tasks);
     // A due item that no exercise reviews, such as an intrusion the solver no longer lists, would stay due forever.
     const reviewed = new Set(tasks.map(t => t.item));
@@ -195,6 +196,7 @@ const advance = async () => {
         throw error;
     }
     preparing.value = false;
+    settled = [];
     task.value = queue.value.shift();
     taskNumber.value++;
     if (!task.value) leave();
@@ -224,10 +226,11 @@ const saveUndone = (tasks: Task[]) => {
     items.value = { ...items.value, ...Object.fromEntries(undone.map(id => [id, newItem()])) };
 };
 
-const settle = (settled: Task[]) => {
-    queue.value = queue.value.filter(q => !settled.includes(q));
-    // Those never done may not come back: Blue does not play where the player is fluent.
-    items.value = Object.fromEntries(Object.entries(items.value).filter(([id, item]) => item.lastGrade !== undefined || !settled.some(t => t.item === id)));
+/** The items of the defences settled by the exercise on screen. */
+let settled: string[] = [];
+const settle = (tasks: Task[]) => {
+    queue.value = queue.value.filter(q => !tasks.includes(q));
+    settled.push(...tasks.map(t => t.item!));
 };
 
 const recordGrade = (grade: Grade, reviewed: string[]) => {
@@ -237,7 +240,10 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
     for (const item of reviewed) unsaved[item] = review(unsaved[item] ?? items.value[item], grade);
     const learns = learning?.id === card.id;
     if (learns && grade >= 3 && !introduced.value.has(card.id) && kind !== 'defend' && firstMoves.has(card.id)) return;
-    items.value = { ...items.value, ...unsaved };
+    const next = { ...items.value, ...unsaved };
+    // Never done and not graded with this exercise: Blue does not play them any more.
+    for (const item of settled) if (next[item]?.lastGrade === undefined) delete next[item];
+    items.value = next;
     unsaved = {};
     if (!learns) return;
     const after = afterLearning(introduced.value, items.value, card.id, grade);
