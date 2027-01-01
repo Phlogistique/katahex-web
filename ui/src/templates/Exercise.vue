@@ -326,8 +326,8 @@ const redMove = async (i: number) => {
     message.value = 'Checking...';
     const holds = await call('redWins', subject(), after, BLUE);
     if (holds === undefined) {
-        busy.value = false;
         const { wins } = await call('redAnswers', subject(), before);
+        busy.value = false;
         wins.forEach(w => rings.value.set(w, RIGHT));
         message.value = 'I could not check this move in time, so it does not count. Proven answers are ringed.';
         finish(null);
