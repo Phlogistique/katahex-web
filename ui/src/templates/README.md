@@ -33,7 +33,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   fluently (see "Fluency" below), the links already on the board doing the rest. Each first
   intrusion is its own item, but only those that every easy answer needs (`intrusions` in
   `engine.ts`); later Blue moves follow the same rule. When no Blue move stops every easy answer,
-  the line is over, and the trainer shows them with a + each.
+  the line is over, and the trainer shows them with a ★ each.
   Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.

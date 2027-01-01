@@ -441,7 +441,7 @@ const tintParts = (known: Known): Part[] => {
     const partsOf = (k: Known): Part[] => k.chain
         ? k.chain.links.flatMap(({ pattern, carrier, creation, creationCarrier }) => !creation ? [part(pattern, carrier)]
             : [part(creation, creationCarrier!), part(pattern, carrier.filter(i => !creationCarrier!.includes(i)))])
-        : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each + connects Red at once' }]
+        : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each ★ connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
     tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, COLOURS[k % COLOURS.length]] as const)));
@@ -453,9 +453,9 @@ const tintParts = (known: Known): Part[] => {
 const showConnection = (known: Known): { cells: number[]; text: string } => {
     const forksOf = (k: Known): { move: number }[] => k.fork ?? k.split?.flatMap(forksOf) ?? [];
     const parts = tintParts(known);
-    forksOf(known).forEach(t => played.value.set(t.move, '+'));
+    forksOf(known).forEach(t => played.value.set(t.move, '★'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
-        : known.fork ? 'A fork: each + connects Red at once with patterns you use fluently, and no Blue move stops them all.'
+        : known.fork ? 'A fork: each ★ connects Red at once with patterns you use fluently, and no Blue move stops them all.'
         : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
         : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
@@ -613,7 +613,7 @@ const nextBranch = () => {
     lastBlue.value = blue;
     tints.value = new Map();
     legend.value = [];
-    played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '+'));
+    played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '★'));
     branchWaiting.value = 0;
     newLemmas.value = new Set();
     message.value = 'Back to an earlier position: Blue tries this instead.';
@@ -854,8 +854,8 @@ const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = setup.region.at(h);
     const drawn = setup.position.labels.get(k);
-    // A ladder escape's goal names its + cells. At the end of a line, a fork's own + marks replace them.
-    const plus = task.card.kind === 'escape' && drawn === '+' && i !== undefined && state.value[i] === EMPTY && ![...played.value.values()].includes('+');
+    // A ladder escape's goal names its + cells.
+    const plus = task.card.kind === 'escape' && drawn === '+' && i !== undefined && state.value[i] === EMPTY;
     const label = plus ? drawn : shownLabel(drawn);
     if (i === undefined) {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
