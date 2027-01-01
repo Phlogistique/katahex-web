@@ -5097,11 +5097,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R h3 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1 e1 d2--f2 b3--f3 b4--f4 a5--f5",
+   "contents": "R A:b3 f3 E B:d1"
   },
-  "meaning": "A stone at A3 in the acute corner turns a 3rd row ladder into a 5th row ladder going back the other way.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5207,10 +5208,12 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x8",
-   "edges": "bottom right",
-   "contents": "R h2 a6 B b4 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:e3 B 6:e4 R 7:f4 B 8:f3 R 9:g1"
+   "edges": "bottom",
+   "visible": "g1 h1 g2 h2 e3--h3 e4--h4 b5--h5 a6--h6",
+   "contents": "R A:e3 h2 a6 E B:g1"
   },
-  "meaning": "A stone at A5 turns a 4th row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["e3"], "edge"], "pivot": "g1"}],
+  "meaning": "The red stone at the bottom left stands for a foldback threat: a 2nd row ladder running left would reach it.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5312,11 +5315,13 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R e1 R a4 B a5 R 1:b4 B 2:b5 R 3:c4 B 4:c5 R 5:e4 B 6:d4 R 7:f2"
+   "size": "6x5",
+   "edges": "bottom",
+   "visible": "d1 e1 d2 e2 d3 e3 b4--e4 b5--e5 a6--e6",
+   "contents": "R arrow(12):(b4 d1)"
   },
-  "meaning": "A stone at B6 turns a 3rd row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["b4", "d1"], "edge"]}],
+  "meaning": "Red needs only one of them: the lower one is the end of a 3rd row ladder coming from the left; from the upper one, a 6th row ladder runs back to the left.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5342,11 +5347,13 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x9",
-   "edges": "bottom right",
-   "contents": "R h3 B g5 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "d1 e1 d2--f2 b3--g3 b4--g4 a5--d5 f5 g5",
+   "contents": "R A:b3 f3 E B:d1"
   },
-  "meaning": "The red stone ahead escapes 2nd row ladders and also turns a 3rd row ladder into a 5th row ladder going back, much like the A3 switchback.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
+  "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5357,11 +5364,13 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R f1 B f5 R a4 B a5 R b4 B b5 R 1:c4 B 2:c5 R 3:e4 B 4:d4 R 5:e2 B 6:e3 R 7:g2 S h1 h2"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1 e1 c2--e2 c3--f3 a4--f4 a5--c5 e5 f5",
+   "contents": "R A:a4 d1 E B:c2"
   },
-  "meaning": "A stone at C5 turns a 2nd row ladder into a 4th row ladder going back the other way, even without C1.",
+  "claims": [{"connect": [["a4"], "edge"], "pivot": "c2"}],
+  "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]

@@ -226,6 +226,12 @@ Decisions about the data:
 
 - **Ladder creation template 4th row (e) is suspect**: against one Blue intrusion the solver finds
   no answer for Red under any ladder definition we tried (its `suspect` field gives the line).
+- **Corner switchbacks are pivots too**, cropped once the forced pushes are played: A is the last
+  ladder stone, B the stone that ends HexWiki's line, two columns further right, two rows higher.
+  Cells outside the diagram count as Blue's, so the corner's other edge needs nothing more, and
+  the cells above row k between A and B are left out: the ladder back must not rest on them
+  (Selinger's condition). This proves faster than the twelve templates' form below. The minimal
+  carriers drop a few empty cells of the wiki's diagrams.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
@@ -280,7 +286,7 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 243 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+Today the trainer has 248 cards: 139 templates (21 of them ladder creation templates), 23 pivots,
 58 ladder escapes, 4 ladders, 1 puzzle, 1 sequence and 22 cells cards.
 
 ## Goals
