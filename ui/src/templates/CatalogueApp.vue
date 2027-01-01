@@ -78,17 +78,21 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
             <a class="small" href="templates.html">← trainer</a>
         </header>
         <h1>Hex templates</h1>
-        <p class="small">
-            How often each pattern occurs in the {{ allGames.games.toLocaleString('en') }} games of PlayHex's export
-            ({{ humanGames.games.toLocaleString('en') }} of them between two humans), for either player.
-            <b>Needed for a threat</b>: games where, at some moment, the pattern is on the board and no simpler
-            template connects the same stones. <b>Attacked</b>: games where the opponent played inside it while it was
-            needed. <b>Needed for victory</b>: games that end in a win the solver proves without searching, and whose
-            first such proof needs the pattern: of the proofs there, the one that needs the earliest cards in the
-            trainer's order (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of
-            {{ humanWins.games.toLocaleString('en') }} games between two humans). <b>Recognized in wins</b>: the same proof, with the links that make up a
-            template where it splits into them replaced by that template.
-        </p>
+        <details class="small">
+            <summary>How often each pattern occurs in real games: what the rates mean</summary>
+            <p>
+                The rates are shares of the {{ allGames.games.toLocaleString('en') }} games of PlayHex's export
+                ({{ humanGames.games.toLocaleString('en') }} of them between two humans), for either player.
+            </p>
+            <p><b>Needed for a threat</b>: at some moment, the pattern is on the board and no simpler template connects the same stones.</p>
+            <p><b>Attacked</b>: the opponent played inside it while it was needed.</p>
+            <p>
+                <b>Needed for victory</b>: the game ends in a win the solver proves without searching, and the first such
+                proof needs the pattern: of the proofs there, the one that needs the earliest cards in the trainer's order
+                (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of {{ humanWins.games.toLocaleString('en') }} games between two humans).
+            </p>
+            <p><b>Recognized in wins</b>: the same proof, with the links that make up a template where it splits into them replaced by that template.</p>
+        </details>
         <p class="controls">
             <label>Games
                 <select v-model="population">
