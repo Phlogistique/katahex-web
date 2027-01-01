@@ -56,13 +56,19 @@ describe('afterLearning', () => {
     const item: ItemState = { easiness: 2.5, intervalDays: 0, due: 0, lastGrade: 0 };
     const items = { 'bridge/0': item, 'bridge/1': item, 'ziggurat/0': item };
 
-    test('passing introduces the card', () => {
-        const after = afterLearning(new Set(['ziggurat']), items, 'bridge', 3);
+    test('passing a defence introduces the card', () => {
+        const after = afterLearning(new Set(['ziggurat']), items, 'bridge', 3, true, true);
         expect(after).toEqual({ introduced: new Set(['ziggurat', 'bridge']), items, sentBack: false });
     });
 
+    test('passing another exercise introduces only a card without defences', () => {
+        const introduced = new Set(['ziggurat']);
+        expect(afterLearning(introduced, items, 'bridge', 5, false, true)).toEqual({ introduced, items, sentBack: false });
+        expect(afterLearning(introduced, items, 'bridge', 5, false, false).introduced).toEqual(new Set(['ziggurat', 'bridge']));
+    });
+
     test('failing sends the card back and forgets its items', () => {
-        const after = afterLearning(new Set(['bridge', 'ziggurat']), items, 'bridge', 2);
+        const after = afterLearning(new Set(['bridge', 'ziggurat']), items, 'bridge', 2, true, true);
         expect(after).toEqual({ introduced: new Set(['ziggurat']), items: { 'ziggurat/0': item }, sentBack: true });
     });
 });
