@@ -1877,6 +1877,7 @@
    "contents": "R A:a3 R e2 E B:b1"
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "meaning": "In an acute corner, this is the A3 switchback with an occupied corner.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3043,7 +3044,8 @@
   "meaning": "This empty area is enough for a parallel ladder on the 2nd and 4th rows arriving in the column marked + to connect at least one ladder stone to the bottom edge, by Tom's move.",
   "prerequisites": [
    "toms-move"
-  ]
+  ],
+  "drilledBy": "toms-move"
  },
  {
   "id": "ladder-escape-4th-row-2",
@@ -3281,6 +3283,7 @@
    "contents": "R A:a4 R e1 E B:b2"
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "meaning": "In an acute corner, this is the B5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3387,6 +3390,7 @@
    "contents": "R A:b3 R f1 E B:c1"
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3403,6 +3407,7 @@
    "contents": "R A:a4 R f1 E B:b2"
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3535,6 +3540,7 @@
    "contents": "R A:b3 R f2 E B:c1"
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "meaning": "In an acute corner, this is the A4 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -4527,6 +4533,7 @@
    "contents": "E +:a3 +:a4 +:a5 R e3 R f2"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
+  "meaning": "In an acute corner, 4th row joseki C leaves these two stones.",
   "prerequisites": []
  },
  {
@@ -4923,7 +4930,8 @@
   "prerequisites": [
    "edge-ii"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-2nd-row-2"
  },
  {
   "id": "ladder-escape-template-iva-2nd-row",
@@ -4940,7 +4948,8 @@
   "prerequisites": [
    "iv-1a"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-2nd-row-7"
  },
  {
   "id": "ladder-escape-template-iiia-4th-row",
@@ -4957,7 +4966,8 @@
   "prerequisites": [
    "ziggurat"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-4th-row-2"
  },
  {
   "id": "ladder-escape-template-iva-4th-row",
@@ -4975,7 +4985,8 @@
    "iv-1a",
    "bridge"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-4th-row-5"
  },
  {
   "id": "third-row-ladder-escape-two-stones",
@@ -4987,7 +4998,8 @@
    "contents": "R c2 B d2 B e2 R c3 B i3 R d4 R e4 R c5 B d5 B h5 B e6 R h6 R i6 R b7 R 2:c7 B a8 B 1:b8 B 3:c8"
   },
   "meaning": "The two red stones side by side ahead of the ladder escape Red's third row ladder: however Blue plays the ladder, Red connects to the bottom edge.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-escape-3rd-row-9"
  },
  {
   "id": "creating-a-ladder-escape-a",
@@ -5076,7 +5088,8 @@
   "prerequisites": [
    "span"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-3rd-row-7"
  },
  {
   "id": "switchback-a3",
@@ -5106,7 +5119,8 @@
   "meaning": "Even with part of the corner taken by Blue, the red stone ahead still gives a 2nd-to-4th row switchback, although it no longer escapes 2nd row ladders.",
   "prerequisites": [
    "switchback-a3"
-  ]
+  ],
+  "drilledBy": "switchback-template-2-to-4-1"
  },
  {
   "id": "switchback-a4-3-to-5",
@@ -5121,7 +5135,8 @@
   "meaning": "A stone at A4 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
-  ]
+  ],
+  "drilledBy": "switchback-template-3-to-5-2"
  },
  {
   "id": "switchback-a4-4-to-6",
@@ -5166,7 +5181,8 @@
   "meaning": "A stone at A5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
-  ]
+  ],
+  "drilledBy": "switchback-template-2-to-4-3"
  },
  {
   "id": "switchback-a5-3-to-5",
@@ -5181,7 +5197,8 @@
   "meaning": "A stone at A5 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
-  ]
+  ],
+  "drilledBy": "switchback-template-3-to-5-3"
  },
  {
   "id": "switchback-a5-4-to-6",
@@ -5226,7 +5243,8 @@
   "meaning": "A stone at B5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
-  ]
+  ],
+  "drilledBy": "switchback-template-2-to-4-4"
  },
  {
   "id": "switchback-b5-4-to-6",

@@ -277,7 +277,8 @@ Decisions about the data:
 - every other entry gets no card: the trainer shows nothing the solver has not proven. Templates
   and pivots in `proved-offline.json` are proven only with a budget far above the trainer's: the
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
-- an entry with `drilledBy` gets no card: the card it names drills the same thing.
+- an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
+  what remains once the entry's forced ladder pushes are played.
 
 Today the trainer has 243 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
 58 ladder escapes, 4 ladders, 1 puzzle, 1 sequence and 22 cells cards.
