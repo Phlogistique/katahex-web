@@ -135,9 +135,9 @@ All under `ui/src/templates/` unless noted.
   settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
   does a proven position give).
 - **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
-  call names the session, the card and what the player knows, so the order of calls does not matter.
-  The worker keeps each card's lemmas for the session. If it fails, the page says so, the calls it
-  had are rejected, and the next call starts a new worker.
+  call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
+  long as the session: when the player leaves, it stops and a new one starts. If it
+  fails, the page says so, the calls it had are rejected, and the next call starts a new worker.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
@@ -150,7 +150,7 @@ All under `ui/src/templates/` unless noted.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   sessions, and what is saved of them.
 - **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
-  the page its grade by an event, which Vue drops once the player has left.
+  the page its grade by an event.
 - **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
@@ -689,9 +689,9 @@ combines with templates and other lemmas by the AND rule, counts in Blue's mustp
 link in the "once your answers settle one part" mode. The legend names it "your lemma N".
 
 **Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
-next one (`forget` in `worker.ts`). Before, each exercise started with no proofs. The owner: "from
-the user's point of view, why would every first Blue stone come with different rules than every
-second Blue stone?"
+next one: the worker that keeps them stops with the session. Before, each exercise
+started with no proofs. The owner: "from the user's point of view, why would every first Blue stone
+come with different rules than every second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones

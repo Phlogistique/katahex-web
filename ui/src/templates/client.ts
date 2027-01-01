@@ -1,4 +1,4 @@
-/* Calls into the solver worker, one promise per call. */
+/* Calls into the solver worker, one promise per call. The worker lives as long as a session. */
 
 import { ref } from 'vue';
 import type { Methods } from './worker.js';
@@ -32,6 +32,15 @@ const startWorker = () => {
     return started;
 };
 let worker: Worker | undefined = startWorker();
+
+/** The session is over: its worker stops, its calls never settle, and a new worker gets ready for the next one. */
+export const endSession = () => {
+    worker?.terminate();
+    pending.clear();
+    solverWork.value.calls = 0;
+    solverWork.value.answers = null;
+    worker = startWorker();
+};
 
 export const call = <M extends keyof Methods>(method: M, ...args: Parameters<Methods[M]>) =>
     new Promise<Awaited<ReturnType<Methods[M]>>>((resolve, reject) => {

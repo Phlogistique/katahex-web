@@ -8,7 +8,7 @@ import { useEventListener, useLocalStorage } from '@vueuse/core';
 import { computed, ref, shallowRef } from 'vue';
 import Exercise, { type Task } from './Exercise.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
-import { call, solverWork } from './client.js';
+import { call, endSession, solverWork } from './client.js';
 import kills from './data/kills.json';
 import { defenceSetupOf, setupOf } from './engine.js';
 import { type Fluency, fluentNow } from './fluency.js';
@@ -64,8 +64,6 @@ const queue = ref<Task[]>([]);
 const task = shallowRef<Task>();
 /** Makes each exercise a component of its own, even if two in a row are of the same item. */
 const taskNumber = ref(0);
-/** Names the session to the solver, which keeps lemmas by session. */
-const session = ref(0);
 
 /** The items of a card, the first intrusions coming from the solver. */
 const tasksOf = async (card: Card): Promise<Task[]> => {
@@ -76,7 +74,7 @@ const tasksOf = async (card: Card): Promise<Task[]> => {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
         for (const arrival of escape ? escapeOf(card)!.drills : card.claims.keys()) {
-            const subject = { session: session.value, cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
+            const subject = { cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
             const side = escape || arrival ? `${arrival}/` : '';
             defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
@@ -133,22 +131,17 @@ const prepare = async (card: Card | null, tasks: () => Promise<Task[]>) => {
     learning = card;
     graded.value = { done: 0, passed: 0 };
     sentBack.value = false;
-    session.value++;
     solverWork.value.failure = null;
     try {
-        await call('forget');
         queue.value = await tasks();
     } catch (error) {
-        if (location.hash === '#session') leave();
+        leave();
         throw error;
-    } finally {
-        preparing.value = false;
     }
+    preparing.value = false;
     sessionSize.value = queue.value.length;
     firstMoves = new Map();
     for (const q of queue.value) if (q.kind === 'defend') firstMoves.set(q.card.id, (firstMoves.get(q.card.id) ?? 0) + 1);
-    // The player went back to the list meanwhile.
-    if (location.hash !== '#session') return quit();
     advance();
 };
 
@@ -178,6 +171,8 @@ const advance = () => {
 const leave = () => history.back();
 
 const quit = () => {
+    endSession();
+    preparing.value = false;
     queue.value = [];
     task.value = undefined;
     now.value = Date.now();
@@ -245,7 +240,7 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
                 <span class="left">exercise {{ sessionSize - queue.length }} of {{ sessionSize }}</span>
             </header>
 
-            <Exercise :key="taskNumber" v-model:fluency="fluency" :task :session :introduced :sent-back="sentBack"
+            <Exercise :key="taskNumber" v-model:fluency="fluency" :task :introduced :sent-back="sentBack"
                 :waiting="queue.filter(q => q.card.id === task!.card.id && q.kind === 'defend')" :first-moves="firstMoves.get(task.card.id) ?? 0"
                 @graded="recordGrade" @settled="settle" @next="advance" />
         </template>

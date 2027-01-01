@@ -1,6 +1,7 @@
 /*
  * The trainer's solver, off the main thread: some judgements search for a second or more.
- * Messages are calls that each name what they are about: nothing here depends on the calls before.
+ * Messages are calls that each name what they are about: nothing here depends on the calls before,
+ * but for the lemmas the player's lines proved. The worker lives as long as a session, and so do they.
  */
 
 import { cardById } from './cards.js';
@@ -11,8 +12,6 @@ import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
 
 /** What the player is judged on. */
 export interface Subject {
-    /** The lemmas that the player's lines prove are kept for the session. */
-    session: number;
     cardId: string;
     known: string[];
     /** For a ladder escape, which of its proof positions the defence starts from. */
@@ -25,7 +24,7 @@ export interface Subject {
 }
 
 const engines = new Map<string, CardEngine>();
-/** The lemmas the player's lines proved, by session and card. */
+/** The lemmas the player's lines proved, by card. */
 const books = new Map<string, LemmaBook>();
 const masked = ({ outside }: Subject, state: Uint8Array) => state.map((c, i) => c === EMPTY && outside?.includes(i) ? BLUE : c);
 
@@ -84,11 +83,10 @@ const startAnswers = (about: Subject, state: Uint8Array): Answers => {
     return answers;
 };
 
-const engine = ({ session, cardId, known, arrival, fluent, link }: Subject) => {
-    const bookKey = `${session}|${cardId}`;
-    const key = `${bookKey}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
-    if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
-    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival }));
+const engine = ({ cardId, known, arrival, fluent, link }: Subject) => {
+    const key = `${cardId}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
+    if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
+    if (!engines.has(key)) engines.set(key, new CardEngine(cardById.get(cardId)!, known, { link, book: books.get(cardId), arrival }));
     const result = engines.get(key)!;
     result.fluent = new Set(fluent);
     return result;
@@ -97,11 +95,6 @@ const engine = ({ session, cardId, known, arrival, fluent, link }: Subject) => {
 const wholeEngine = (about: Subject) => engine({ ...about, link: undefined });
 
 const methods = {
-    /** A new session: the lemmas of the last one are forgotten, and so are the engines that use them. */
-    forget() {
-        engines.clear();
-        books.clear();
-    },
     redWins: (about: Subject, state: Uint8Array, toMove: 1 | 2) => engine(about).redWins(masked(about, state), toMove),
     /** Finds Red's answers in the background, for `redAnswers` to return at once later. */
     warmUp(about: Subject, state: Uint8Array) {
