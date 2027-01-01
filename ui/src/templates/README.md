@@ -54,7 +54,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
   `*` or shades red (dead, captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
   "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,
-  those missed in orange, the wrong ones in red. A card whose marked cells are all its empty cells
+  those missed in orange, the wrong ones in red. For dead cells, the trainer then says why they are
+  dead. A card whose marked cells are all its empty cells
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
@@ -68,7 +69,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   blocks or yields, and Red pushes. The card's note, Selinger's definition, is not shown during the
   exercise, since it describes the answer.
 - **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells, shaded red, and the player
-  answers so that Blue's stone is dead, until no Blue move there needs an answer.
+  answers so that Blue's stone is dead, until no Blue move there needs an answer. Unless the claim has
+  a `space`, the trainer says that the answer is inside the shaded cells.
 
 ### Grades
 

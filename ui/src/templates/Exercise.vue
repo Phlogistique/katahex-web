@@ -733,7 +733,7 @@ const giveUp = () => {
     reveal.value = true;
     if (task.kind === 'carrier' || task.kind === 'stones') drawing.value = new Map(wanted);
     if (task.kind === 'cells') rings.value = new Map([...targets.value].map(i => [i, RIGHT]));
-    message.value = task.kind === 'cells' ? 'Here they are, ringed in green.' : 'Here it is:';
+    message.value = task.kind === 'cells' ? `Here they are, ringed in green.${whyDead()}` : 'Here it is:';
     finish(0);
 };
 
@@ -785,7 +785,8 @@ const playBlueKill = () => {
     next[killer.cellOf(blue)] = BLUE;
     state.value = next;
     lastBlue.value = killer.cellOf(blue);
-    message.value = 'Blue plays into the shaded cells. Answer so that Blue\'s stone is dead.';
+    const outside = targetsOf(task.card, setup, 'space').length > 0;
+    message.value = `Blue plays into the shaded cells. Answer ${outside ? '' : 'inside them '}so that Blue's stone is dead.`;
     shownAt = performance.now();
 };
 
@@ -806,6 +807,10 @@ const tapKill = (i: number) => {
     playBlueKill();
 };
 
+const whyDead = () => killerOf(task.card, setup).isDead()
+    ? ' A stone there is dead. Blue would connect nothing new with it: any two cells around it that are not red already touch each other, or the same blue stones.'
+    : '';
+
 const checkCells = () => {
     const took = elapsed();
     const found = [...targets.value].filter(i => marked.value.has(i));
@@ -821,7 +826,7 @@ const checkCells = () => {
         missed && `missed ${missed} (orange)`,
         extra.length && `marked ${extra.length} wrong (red)`,
     ];
-    message.value = right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`;
+    message.value = `${right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`}${whyDead()}`;
     finish(right ? gradeOf(0, took, 2 * targets.value.size) : 1);
 };
 
