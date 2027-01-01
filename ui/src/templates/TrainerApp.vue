@@ -16,6 +16,7 @@ import { hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { useQueryParam } from './queryParam.js';
+import SavedProgress from './SavedProgress.vue';
 import { EMPTY } from './solver.js';
 import { afterLearning, type Grade, type ItemState, review } from './srs.js';
 import StatsView from './StatsView.vue';
@@ -239,6 +240,10 @@ const recordGrade = (grade: Grade, reviewed: string[]) => {
             <details :open="opened.Statistics" @toggle="keepOpened('Statistics', $event)">
                 <summary><h2>Statistics</h2></summary>
                 <StatsView :items="items" :fluency="fluency" :now="now" />
+            </details>
+            <details :open="opened['Saved progress']" @toggle="keepOpened('Saved progress', $event)">
+                <summary><h2>Saved progress</h2></summary>
+                <SavedProgress :learned="learnedCount" />
             </details>
         </template>
 

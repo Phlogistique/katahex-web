@@ -145,6 +145,8 @@ All under `ui/src/templates/` unless noted.
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
 - **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
   shows it next to each card's own items.
+- **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
+  browser has; **`progress.ts`** checks that a file is such an export.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
