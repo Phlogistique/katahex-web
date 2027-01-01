@@ -72,7 +72,8 @@ export interface Entry {
     hexboard: Record<string, string>;
     /** None if the trainer and the solver cannot use the entry. */
     claims?: Claim[];
-    meaning: string;
+    /** The exercise's instruction, the pattern's definition, or a fact that the diagram and the goal (`goalText`) do not show. */
+    meaning?: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
     suspect?: string;
@@ -126,8 +127,18 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 /** An entry's diagram as the attributes of a <hexboard> tag. */
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
-/** Which red stones a template's defence must connect for its claim `k`, as the trainer judges it. */
+/** What Red must do in a template, a pivot or a ladder escape, for its claim `k`, as the trainer judges it. */
 export const goalText = (card: Card, k = 0): string => {
+    const claim = card.claims[k];
+    if ('escape' in claim) {
+        const row = ['2nd', '3rd', '4th', '5th'][claim.escape.length - 2];
+        return `Connect a ${row} row ladder, arriving from the left at the + cells, to the edge.`
+            + (claim.grounded ? ' The stone marked ↓ is already connected to the edge.' : '');
+    }
+    if ('connect' in claim && claim.pivot) {
+        return 'Connect A to the edge, or play B and connect it.'
+            + (card.category === CATEGORIES.switchbacks ? ' A is the end of a ladder coming from the left; from B, a ladder two rows higher runs back to the left.' : '');
+    }
     const { red, joined, terminals, edge, labels, ladders } = positionOf(card, k);
     const named = (stones: Hex[], last = false) => {
         const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
@@ -184,7 +195,7 @@ const ordered = (cards: Card[]): Card[] => {
     return result;
 };
 
-export const CARDS: Card[] = ordered(fromCatalogue().map(card => card.kind === 'template'
+export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'pivot', 'escape'].includes(card.kind)
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
