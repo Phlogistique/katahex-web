@@ -54,8 +54,8 @@ export const defenceGrade = (mistakes: number, seconds: number, wasteful: boolea
     Math.min(gradeOf(mistakes, seconds, 2), wasteful ? 3 : 5) as Grade;
 
 /**
- * After an exercise of the card a session introduces: the card counts as introduced once the
- * player passes one of its exercises, and failing one sends it back among the cards to learn,
+ * After an exercise of the card a session introduces: a pass introduces the card (unless it is a
+ * drawing and the card has defences, see TrainerApp.vue), and a failure sends it back among the cards to learn,
  * without its items.
  */
 export const afterLearning = (introduced: Set<string>, items: Record<string, ItemState>, id: string, grade: Grade) => {

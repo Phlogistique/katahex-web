@@ -112,6 +112,8 @@ const shuffle = <T,>(list: T[]) => {
 
 /** The card a session introduces for the first time: failing one of its exercises sends it back. */
 let learning: Card | null = null;
+/** What its drawing got: saved once the card is learned, which takes a defence if it has one. */
+let unsaved: Record<string, ItemState> = {};
 
 /** The cards still to come in the session. */
 interface Part { count: number; tasks: () => Promise<Task[]> }
@@ -141,6 +143,7 @@ const start = async (card: Card | null, cards: Part[]) => {
     if (preparing.value) return;
     history.pushState(null, '', `${location.search}#session`);
     learning = card;
+    unsaved = {};
     graded.value = { done: 0, passed: 0 };
     sentBack.value = false;
     session.value++;
@@ -213,11 +216,14 @@ const settle = (settled: Task[]) => queue.value = queue.value.filter(q => !settl
 const recordGrade = (grade: Grade, reviewed: string[]) => {
     if (!queue.value.length) void prepareNext();
     graded.value = { done: graded.value.done + 1, passed: graded.value.passed + (grade >= 3 ? 1 : 0) };
-    const next = { ...items.value };
-    for (const item of reviewed) next[item] = review(next[item], grade);
-    items.value = next;
-    if (learning?.id !== task.value!.card.id) return;
-    const after = afterLearning(introduced.value, items.value, learning.id, grade);
+    const { card, kind } = task.value!;
+    for (const item of reviewed) unsaved[item] = review(unsaved[item] ?? items.value[item], grade);
+    const learns = learning?.id === card.id;
+    if (learns && grade >= 3 && !introduced.value.has(card.id) && kind !== 'defend' && firstMoves.has(card.id)) return;
+    items.value = { ...items.value, ...unsaved };
+    unsaved = {};
+    if (!learns) return;
+    const after = afterLearning(introduced.value, items.value, card.id, grade);
     introduced.value = after.introduced;
     if (!after.sentBack) return;
     learning = null;

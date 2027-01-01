@@ -87,7 +87,8 @@ are deleted, the session stops, and "Learn" starts it again from the introductio
 learned, seen in a review, is not affected.
 
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
-once the player passes one of its exercises. Reading the introduction and leaving does not count.
+once the player passes one of its defences, or any exercise if it has no defence. Nothing is saved
+of a card the player leaves before that.
 
 ### Fluency
 
