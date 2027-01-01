@@ -181,9 +181,9 @@ an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a 
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
 foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
-cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
-ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
-17 corner and 9 flank templates.
+cards. It has 397 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
+ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered
+and 9 flank templates.
 
 23 entries, the core patterns from the bridge to the C4 foldback, were written by hand before the
 rest of the catalogue was built. The entries are in teaching order (see "Card order").
@@ -215,7 +215,7 @@ Several claims are stated each on its own: Red connects either stone at its choi
 the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
 so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
 in which an ↑ marks the claim's stone. An entry without claims states nothing the
-solver can check: numbered lines, corner and whole-board diagrams, flank and bolstered templates,
+solver can check: numbered lines, whole-board diagrams, flank and bolstered templates,
 the inferior cells with no marked cells, the ladder escape diagrams with no + cells, and
 Selinger's ladders.
 
@@ -251,8 +251,9 @@ Decisions about the data:
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
   the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
-- **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
-  too.
+- **No corner templates:** they come from the game of Y, where one group can connect to two edges
+  that meet at a corner. Every corner of a Hex board joins a red edge and a blue one. Flank and
+  bolstered templates are skipped.
 - **Texts never mention coordinates**, because the board shows none. 40 meanings were rewritten
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are
