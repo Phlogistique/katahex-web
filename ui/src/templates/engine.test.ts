@@ -108,7 +108,7 @@ test('a line the known templates settle is won', SLOW, () => {
     }
 });
 
-test.each(['ziggurat', 'edge-template-iv2f'])('in %s, Blue\'s cut holds whichever cell of each pair Red takes', SLOW, id => {
+test.each(['ziggurat', 'king-a5-10'])('in %s, Blue\'s cut holds whichever cell of each pair Red takes', SLOW, id => {
     const engine = new CardEngine(CARDS.find(card => card.id === id)!, []);
     const { region, goal, start } = engine.setup;
     const intrusions = engine.intrusions().map(i => withStone(start, i, BLUE));
