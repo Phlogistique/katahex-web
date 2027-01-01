@@ -3,11 +3,12 @@
  * The list of templates: each pattern's diagram, how often it is needed and attacked in PlayHex
  * games (data/occurrence*.json, scripts/occurrence.ts), how often the first static proof of a won
  * game needs it, or shows it once links that make a template are replaced by it
- * (data/static-wins*.json, scripts/static-wins.ts), and a link to its proof.
+ * (data/static-wins*.json, scripts/static-wins.ts), and links to its proof and to the
+ * trainer's card.
  */
 import { computed } from 'vue';
 import HexBoard, { diagramLook } from './HexBoard.vue';
-import { type Card, CATEGORY_ORDER, problemById } from './cards.js';
+import { type Card, CATEGORY_ORDER, cardById, problemById } from './cards.js';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
 import allWins from './data/static-wins.json';
@@ -82,7 +83,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
         </header>
         <h1>Hex templates</h1>
         <details class="small">
-            <summary>How often each pattern occurs in real games: what the rates mean</summary>
+            <summary>How often each pattern occurs in real games: what the rates mean, and why some have no exercise</summary>
             <p>
                 The rates are shares of the {{ allGames.games.toLocaleString('en') }} games of PlayHex's export
                 ({{ humanGames.games.toLocaleString('en') }} of them between two humans), for either player.
@@ -95,6 +96,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
                 (on a sample of {{ allWins.games.toLocaleString('en') }} games, and of {{ humanWins.games.toLocaleString('en') }} games between two humans).
             </p>
             <p><b>Recognized in wins</b>: the same proof, with the links that make up a template where it splits into them replaced by that template.</p>
+            <p><b>No exercise</b>: the trainer's solver cannot prove the pattern, or not fast enough to play against the learner.</p>
         </details>
         <p class="controls">
             <label>Name <input v-model="search" type="search"></label>
@@ -132,6 +134,8 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
                     <td class="about">
                         <a :href="row.card.source" target="_blank">{{ row.card.name }}</a>
                         <span class="status">{{ row.card.category }}</span>
+                        <a v-if="cardById.has(row.card.id)" class="status" :href="`templates.html#card/${row.card.id}`">practise</a>
+                        <span v-else class="status">no exercise</span>
                         <a v-if="EXPLAINED[row.card.id]" class="status" :href="`#proof/${row.card.id}`">proof</a>
                         <a v-if="POPULATIONS.humans.wins.recognized[row.card.id]" class="status" :href="`#game/${row.card.id}`">a human game it wins</a>
                     </td>
