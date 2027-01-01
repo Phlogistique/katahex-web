@@ -756,7 +756,7 @@ const giveUp = () => {
     reveal.value = true;
     if (task.kind === 'carrier' || task.kind === 'stones') drawing.value = new Map(wanted);
     if (task.kind === 'cells') rings.value = new Map([...targets.value].map(i => [i, RIGHT]));
-    message.value = task.kind === 'cells' ? `Here they are, ringed in green.${whyDead()}` : 'Here it is:';
+    message.value = task.kind === 'cells' ? `Here they are, ringed in green.${reason()}` : 'Here it is:';
     finish(0);
 };
 
@@ -830,7 +830,8 @@ const tapKill = (i: number) => {
     playBlueKill();
 };
 
-const whyDead = () => killerOf(task.card, setup).isDead()
+/** Why the cells of a cells card are its answer. */
+const reason = () => task.card.reason ? ` ${task.card.reason}` : killerOf(task.card, setup).isDead()
     ? ' Blue stones there would connect nothing new: around each group of them, any two cells that are not red already touch each other, or the same blue stones.'
     : '';
 
@@ -849,7 +850,7 @@ const checkCells = () => {
         missed && `missed ${missed} (orange)`,
         extra.length && `marked ${extra.length} wrong (red)`,
     ];
-    message.value = `${right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`}${whyDead()}`;
+    message.value = `${right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`}${reason()}`;
     finish(right ? gradeOf(0, took, 2 * targets.value.size) : 1);
 };
 
@@ -922,17 +923,17 @@ const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 
 /** What the colours of a diagram mean. */
 const diagramKey = (s: Setup) => [
-    'Beige: the pattern\'s empty cells (a template\'s carrier)',
-    s.position.hexes.map(diagramLook(s.position)).some(look => look.fill === 'off') && 'grey: outside it, Blue may own them',
-    s.position.edge && 'the red band: Red\'s edge',
-].filter(Boolean).join('; ') + '.';
+    task.card.kind !== 'cells' && 'Beige: the pattern\'s empty cells (a template\'s carrier).',
+    s.position.hexes.map(diagramLook(s.position)).some(look => look.fill === 'off') && 'Grey: cells outside the pattern, which Blue may own.',
+    s.position.edge && 'Red band: Red\'s edge.',
+].filter(Boolean).join(' ');
 </script>
 
 <template>
     <template v-if="task.kind === 'intro'">
         <HexBoard :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" :sides="setup.position.sides" />
         <p>{{ task.card.note }}</p>
-        <p class="small">{{ diagramKey(setup) }}</p>
+        <p v-if="diagramKey(setup)" class="small">{{ diagramKey(setup) }}</p>
         <p v-if="task.card.prerequisites.length" class="small">
             Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
         </p>

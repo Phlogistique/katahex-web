@@ -35,6 +35,7 @@ export interface Card {
     source: string;
     prerequisites: string[];
     note?: string;
+    reason?: string;
     claims: Claim[];
     /** A pivot or escape whose diagram marks the space it needs: the player also paints that space. */
     space?: boolean;
@@ -75,6 +76,8 @@ export interface Entry {
     claims?: Claim[];
     /** The exercise's instruction, the pattern's definition, or a fact that the diagram and the goal (`goalText`) do not show. */
     meaning?: string;
+    /** For a cells card: why these cells are the answer, said after it. */
+    reason?: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
     suspect?: string;
@@ -125,6 +128,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
+        reason: entry.reason,
         claims,
         space: (kind === 'pivot' || kind === 'escape') && SPACES.has(entry.category) && entry.hexboard.visible !== undefined,
     };

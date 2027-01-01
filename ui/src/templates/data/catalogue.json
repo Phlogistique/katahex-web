@@ -813,6 +813,7 @@
   },
   "claims": [{"find": ["e2", "c3", "d3", "e3", "b4", "c4", "d4", "e4"]}],
   "meaning": "Any edge template also works against your own stones: a connected red group acts like the edge if it touches every cell of the template's bottom row. Find the cells of the ziggurat that connects the lone stone to the row.",
+  "reason": "Each cell of its bottom row touches one of your stones, each end cell only an end stone. The mirrored ziggurat would need one that touches none.",
   "prerequisites": [
    "ziggurat"
   ],
