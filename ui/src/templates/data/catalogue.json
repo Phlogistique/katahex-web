@@ -5269,13 +5269,16 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R e2 S f1 R a3 B a4 R 1:b3 B 2:b4 R 3:d3 B 4:c3 R 5:d1 E a:c5 b:b5"
+   "edges": "bottom",
+   "visible": "-(a1--c1 f1 a2--c2 a3 a4)",
+   "contents": "R A:b3 e2 B b4 E B:d1"
   },
-  "meaning": "A stone at B5 turns a 4th row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1", "toMove": "red"}],
+  "meaning": "Blue has just blocked the 4th row ladder; move first. Connect A to the edge, or play B and connect it: from B, a ladder two rows higher runs back to the left.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
-  ]
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "switchback-a6-2-to-4",
