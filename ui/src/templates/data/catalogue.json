@@ -6068,21 +6068,23 @@
  },
  {
   "id": "capped-flank-long",
-  "name": "Capped flank F0+F2+F2+F3+F2+C1",
+  "name": "Ladder along your own stones",
   "category": "flank-templates",
   "source": "https://www.hexwiki.net/index.php/Flank",
   "hexboard": {
    "size": "6x9",
    "edges": "none",
    "visible": "area(a6,b6,g4,i2,i1,g1,d2,b3,a4)",
-   "contents": "R J:a4 A:a6 c5 e4 f4 B:h3 i2"
+   "contents": "R a4 a6 c5 e4 f4 h3 i2"
   },
   "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["e4"], ["f4"], ["h3"], ["i2"]]}],
-  "meaning": "A longer capped flank: Red connects J to it by climbing along it, and the cap acts like a ladder escape.",
+  "meaning": "A 2nd row ladder also runs along your own stones, even where they are a bridge apart: the board's edge is only the straightest row. The red stone ahead lets it connect. The exercise draws a new ladder each time.",
   "prerequisites": [
-   "bridge"
+   "own-edge",
+   "crescent",
+   "trapezoid"
   ],
-  "exercise": null
+  "exercise": "run"
  },
  {
   "id": "flank-method-1-template",

@@ -13,6 +13,7 @@
  *   sequence  Play Red's numbered moves; Blue's are played for you.
  *   carrier   Paint the space a pattern needs around its stones (ladders, ladder escapes, switchbacks...).
  *   cells     Find the marked cells (dead, captured...).
+ *   run       Defend a ladder along red stones, a new one each time (see flanks.ts).
  *
  * The cards are made from the catalogue (data/catalogue.json), by `cardOf`.
  */
@@ -24,7 +25,7 @@ import provenIds from './data/proved.json';
 import { type Hex, hexKey } from './geometry.js';
 import { positionOf } from './template.js';
 
-export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
+export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells' | 'run';
 
 export interface Card {
     id: string;

@@ -56,6 +56,10 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   those missed in orange, the wrong ones in red. For dead cells, the trainer then says why they are
   dead. A card whose marked cells are all its empty cells
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
+- **Run.** A defence of a ladder along red stones that `flanks.ts` draws at random: two or three floor
+  stones, each touching the last one or a bridge away, then the stone that stops the ladder, turned
+  any way. Blue first blocks the ladder. All runs are one item. Three is the most for now: with
+  four bridges the solver can need over a minute.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -141,6 +145,7 @@ All under `ui/src/templates/` unless noted.
   call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
   long as the session: when the player leaves, it stops and a new one starts. If it
   fails, the page says so, the calls it had are rejected, and the next call starts a new worker.
+- **`flanks.ts`** draws the ladders of the run exercise.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
@@ -294,7 +299,8 @@ Decisions about the data:
 - **A capped flank's diagram has a red stone at its jumping-off point J,** which HexWiki leaves
   empty: the claim is that Red connects J once it has a stone there. The smallest two are the
   crescent and the bicycle.
-- **The four long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
+- **The longest flank is a run card:** its exercise draws another flank each time (see "Run").
+- **The three other long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
   22 empty cells each needs 9 to 22 exercises and up to 23 seconds to judge an answer. Nor are they
   lemmas: of the templates the trainer defends, only V2m has room for one, and its search takes as
   many positions with them as without. The other two flank templates without a card are beyond the
@@ -329,8 +335,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 279 cards: 145 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
-58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence and 41 cells cards.
+Today the trainer has 280 cards: 145 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
+58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
 
 ## Goals
 

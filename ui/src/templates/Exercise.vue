@@ -10,6 +10,8 @@ export interface Task {
     intrusion?: number;
     /** For a ladder escape's defence: which of its proof positions it starts from. */
     arrival?: number;
+    /** For a `run` card: the ladder drawn for this exercise (see flanks.ts). */
+    run?: string;
 }
 </script>
 
@@ -25,6 +27,7 @@ import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
 import { type CardEngine, defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
+import { withRun } from './flanks.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
 import { cellsOf, killerOf, type Proof, targetsOf } from './kill.js';
@@ -55,7 +58,7 @@ const emit = defineEmits<{
     next: [];
 }>();
 
-const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.card, task.arrival) : setupOf(task.card);
+const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.run ? withRun(task.card, task.run) : task.card, task.arrival) : setupOf(task.card);
 /** Every card has one: cards.test.ts checks it. */
 const note = task.card.note!;
 const state = ref(setup.start.slice());
@@ -107,7 +110,7 @@ let shownAt = 0;
 
 let fluent = fluentNow(fluency.value, introduced);
 const subject = (): Subject => ({
-    cardId: task.card.id, known: [...introduced], arrival: task.arrival ?? 0, fluent,
+    cardId: task.card.id, known: [...introduced], arrival: task.arrival ?? 0, run: task.run, fluent,
     link: goal === setup.goal ? undefined : goal, outside: [...outside.value],
 });
 /** Also drops the card's waiting first intrusions that Blue no longer plays. */
