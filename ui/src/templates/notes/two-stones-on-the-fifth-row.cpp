@@ -164,6 +164,25 @@ struct Search {
     }
 };
 
+/**
+ * Red's second move in the note's strategy, by Blue's first move, Red's first and Blue's second; empty where the note
+ * gives none.
+ */
+string secondMove(const string &blue, const string &red, const string &next) {
+    // The halves of each bridge, then the end of the lower bridge and the step down if Blue takes that end.
+    struct Plan { vector<pair<string, string>> halves; string end, step; };
+    Plan plan = red == "d2" ? Plan{ { { "c3", "d3" } }, "c4", "d3" }
+        : red == "e2" ? Plan{ { { "d3", "e3" } }, "d4", "e3" }
+        : red == "f2" ? Plan{ { { "e3", "f3" }, { "e2", "f1" } }, "e4", "f3" }
+        : Plan{ { { "d2", "e2" } }, blue == "elsewhere" ? "c4" : "", blue == "elsewhere" ? "d4" : "" };
+    for (auto [one, other] : plan.halves) {
+        if (next == one && blue != other) return other;
+        if (next == other && blue != one) return one;
+    }
+    if (red == "f2" && next == "e5") return "f3";
+    return next == plan.end ? plan.step : plan.end;
+}
+
 /** The switchback condition: a ladder stone on (0, k), the other stone B on (ahead, 5), Blue to move. */
 bool switchback(int k, int ahead) {
     Cells a = cell(0, k + 2), b = cell(ahead, 5), clear = a | cell(0, 5);
@@ -190,17 +209,25 @@ int main(int argc, char **argv) {
         holds &= ok;
         printf("row %d ladder, switchback %d ahead: %s\n", k, ahead, ok ? "holds" : "FAILS");
     }
+    Search search(A, region, &small);
+    auto nameOfMove = [](Cells m) { return m == FAR ? string("elsewhere") : nameOf(__builtin_ctzll(m)); };
     for (Cells rest = start.empty; rest; rest &= rest - 1) {
-        Cells m = rest & -rest;
-        string blue = m == FAR ? "elsewhere" : nameOf(__builtin_ctzll(m)), reply = blue == "d2" ? "e2" : blue == "e2" ? "d2" : blue == "d3" ? "f2" : "d3";
-        int stones = Search(A, region, &small).stones(play(play(start, 'B', m), 'R', parse(reply.c_str())), 7);
-        holds &= stones >= 0;
-        printf("Blue %s, Red %s: %s\n", blue.c_str(), reply.c_str(), stones >= 0 ? "connects" : "FAILS");
+        string blue = nameOfMove(rest & -rest), reply = blue == "d2" ? "e2" : blue == "e2" ? "d2" : blue == "d3" ? "f2" : "d3";
+        Position first = play(play(start, 'B', rest & -rest), 'R', parse(reply.c_str()));
+        bool ok = search.stones(first, 7) >= 0;
+        string lost;
+        for (Cells others = first.empty; others; others &= others - 1) {
+            string next = nameOfMove(others & -others), second = secondMove(blue, reply, next);
+            if (second.empty() || search.stones(play(play(first, 'B', others & -others), 'R', parse(second.c_str())), 7) >= 0) continue;
+            lost += " " + next + " " + second;
+        }
+        holds &= ok && lost.empty();
+        printf("Blue %s, Red %s: %s%s\n", blue.c_str(), reply.c_str(), ok ? "connects" : "FAILS", lost.empty() ? "" : (", second moves that FAIL:" + lost).c_str());
     }
     // Blue has cut the bridge from A to d3, and Red's stone on f1 is not joined to the edge.
     Position cut = start;
     for (string move : { "Bd2", "Rd3", "Be2" }) cut = play(cut, move[0], parse(move.c_str() + 1));
-    bool lost = Search(A, region, &small).stones(cut, 5) < 0;
+    bool lost = search.stones(cut, 5) < 0;
     holds &= lost;
     printf("Blue d2, Red d3, Blue e2: %s\n", lost ? "Red does not connect within 5 stones" : "FAILS, as Red connects");
     puts(holds ? "Every check holds." : "Some check FAILS.");

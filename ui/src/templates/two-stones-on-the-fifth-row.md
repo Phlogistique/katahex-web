@@ -6,23 +6,24 @@ Cell names are those of the catalogue's diagram, where three empty cells separat
 
 - **The template holds for every gap of two or more.** One proof covers every gap from three up, and a separate one covers two. With a gap of one, Blue wins.
 - **HexWiki is right about the 3rd row ladder.** If Red has a 3rd row ladder with every cell ahead clear up to B, Blue cannot stop the ladder back on the 5th row. This is a theorem (below).
-- **HexWiki leaves out the 2nd row ladder.** In the lines we teach, Blue can hold Red to the 2nd row, and the way back is then on the 4th row. It still reaches A. After Blue d3, Blue can even hold f1, so that no ladder along the 5th row could reach A. This may be what the earlier agent saw.
+- **HexWiki leaves out the 2nd row ladder.** In the lines we teach, Blue can hold Red to the 2nd row, and the way back is then on the 4th row. It still reaches A.
 
 ## Red's strategy, in words
 
 For gaps of three or more.
 
 1. **Bridge from A straight down to the 3rd row (d3).** If Blue takes half of that bridge (d2 or e2), take the other half. If Blue takes d3, bridge down toward B instead (f2).
-   - After Blue d2, Red d3 loses to e2. After Blue e2, Red d3 loses to d2.
-2. **From a stone on the 4th row, bridge down again, to the 2nd row:** c4 after e2 d2, d4 after d2 e2, e4 after d3 f2. If Blue takes half of a bridge, take the other half.
+   - After Blue d2, Red d3 loses to e2, and after Blue e2 it loses to d2 (checked for gaps of two to six).
+2. **After d3,** if Blue's first move was far away, step straight down (c4), or d4 if Blue takes c4. If it was near, the answer depends on it: for example b4 after c5 d3 e5. If Blue takes half of the bridge, take the other half.
+3. **From a stone on the 4th row, bridge down again, to the 2nd row:** c4 after e2 d2, d4 after d2 e2, e4 after d3 f2. If Blue takes half of a bridge, take the other half.
    - If Blue takes the end of that bridge, step down to the 3rd row: d3 after c4, e3 after d4, f3 after e4.
    - One exception: after d3 f2 e5, play f3. Whether e4 also wins there is undecided.
-3. **Red then connects directly or gets a 3rd or 2nd row ladder toward B.** Push it until B is one column ahead of the ladder stone: f3 on the 3rd row or e4 on the 2nd, for B on i1.
-4. **Switch back then, at once:** one more push loses the switchback.
-   - From a 3rd row ladder, when Blue blocks f3 with f4, play h3 and go back along the 5th row from B. If Blue yields instead (f5, Red f4, Blue e5), play h4, on the 2nd row.
+4. **Red then connects directly or gets a 3rd or 2nd row ladder toward B.** Push it until B is one column ahead of the ladder stone: f3 on the 3rd row or e4 on the 2nd, for B on i1.
+5. **Switch back then, at once:** one more push loses the switchback.
+   - From a 3rd row ladder, when Blue blocks f3 with f4, play h3 and go back along the 5th row from B. If Blue yields instead (f5, Red f4, Blue e5), play h4, on the 2nd row, then h3 if Blue answers g4.
    - From a 2nd row ladder, when Blue blocks e4 with e5, play g4, then g2 if Blue answers f4, and go back along the 4th row.
 
-Each push on the way back threatens to join the ladder below. Blue moves far from A do not matter: A with d3 then connects without B. Red never needs to push A along the 5th row. A 4th row ladder is no use: B does not escape it, at least from one to three columns away with only the cells ahead clear.
+Each push on the way back threatens to join the ladder below. After a Blue move far from A, whenever Blue plays it, Red connects without B. A 4th row ladder is no use: B does not escape it, at least from one to three columns away with only the cells ahead clear.
 
 ## The proof for a gap of three or more
 
@@ -34,7 +35,7 @@ Each push on the way back threatens to join the ladder below. Blue moves far fro
 
 ## What is checked, and how
 
-- **Every gap from three up:** `notes/two-stones-on-the-fifth-row.cpp` searches the three switchback positions, then all of Blue's first moves against the replies above, and checks that it rejects the losing line d2 d3 e2. It uses neither the trainer's solver nor its templates, and takes a minute. The trainer's solver, with such ladders added as links, finds the same result in 189 positions.
+- **Every gap from three up:** `notes/two-stones-on-the-fifth-row.cpp` searches the three switchback positions, then all of Blue's first moves against the replies above, then Red's second moves above against all of Blue's. The example after c5 and the switchback moves are searched apart. It also checks that it rejects the losing line d2 d3 e2. It uses neither the trainer's solver nor its templates, and takes about a minute. The trainer's solver, with such ladders added as links, finds the same result in 189 positions.
 - **Gap of three:** also the stored proof, by the solver alone (1,392 and 1,480 positions, one proof per stone).
 - **Gap of two:** only the trainer's solver vouches for it, in 28,827 positions, so over the trainer's budget of 20,000. Not stored. The C++ program does not cover it, and nobody has checked that the strategy above explains it. After Blue d5 the line is long, because B is too close for the 2nd row switchback.
 - **Gap of one:** the solver finds that Blue wins.
