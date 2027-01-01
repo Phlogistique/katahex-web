@@ -146,8 +146,7 @@ const ends = computed(() => {
 /** The diagram's arrows and capital letters, which name the stones and cells the goal is about. */
 const marks = card ? positionFromHexboard(card.hexboard).labels : new Map<string, string>();
 const markOf = (h: Hex) => shownLabel(marks.get(hexKey(h)));
-const goal = card?.kind === 'template' ? goalText(card)
-    : card?.kind === 'pivot' ? 'Red connects A to the edge, or plays B and connects B.'
+const goal = card?.kind === 'template' || card?.kind === 'pivot' ? goalText(card)
     : 'A ladder arrives: Red connects the ringed ladder stone to the edge.';
 
 const lookThreat = (node: ExplainedNode, k: number, key: string) => (h: Hex): CellLook => {

@@ -33,7 +33,7 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   fluently (see "Fluency" below), the links already on the board doing the rest. Each first
   intrusion is its own item, but only those that every easy answer needs (`intrusions` in
   `engine.ts`); later Blue moves follow the same rule. When no Blue move stops every easy answer,
-  the line is over, and the trainer shows them with a + each.
+  the line is over, and the trainer shows them with a ★ each.
   Under the instruction, a smaller line recalls the goal ("Goal: Connect ...") or, for a pivot or
   a ladder escape, the card's note; drawings show it too. "Show me" rings the answers that keep
   Red connected and ends the exercise, as a failure (grade 0), like "Show me" on a drawing.
@@ -54,7 +54,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 - **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
   `*` or shades red (dead, captured or dominated cells, or the cells of a fork). A note that does not ask a question gets
   "Find the N cells the diagram shades red". After a mistake, the cells found are ringed in green,
-  those missed in orange, the wrong ones in red. A card whose marked cells are all its empty cells
+  those missed in orange, the wrong ones in red. For dead cells, the trainer then says why they are
+  dead. A card whose marked cells are all its empty cells
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
@@ -68,7 +69,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   blocks or yields, and Red pushes. The card's note, Selinger's definition, is not shown during the
   exercise, since it describes the answer.
 - **Kill.** On captured and vulnerable cell cards, Blue plays into the marked cells, shaded red, and the player
-  answers so that Blue's stone is dead, until no Blue move there needs an answer.
+  answers so that Blue's stone is dead, until no Blue move there needs an answer. Unless the claim has
+  a `space`, the trainer says that the answer is inside the shaded cells.
 
 ### Grades
 
@@ -77,13 +79,19 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 "fast" time. A defence grade is capped at 3 if the player gave a wasteful answer (see "Inferior
 answers" below). A grade under 3 makes the item due again in ten minutes.
 
+**Early reviews.** If the player passes an item before its due date, its interval and easiness
+change in proportion to the part of the interval waited: not at all if they practise again at once,
+by half at halfway. A failure counts in full at any time.
+
 **Learning failure.** When the player fails (grade under 3, "Show me" included) any exercise of a
 card they are learning for the first time, the card goes back among the cards to learn: its items
 are deleted, the session stops, and "Learn" starts it again from the introduction. A card already
 learned, seen in a review, is not affected.
 
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
-once the player passes one of its exercises. Reading the introduction and leaving does not count.
+once the player passes one of its defences, or any exercise if it has no defence. If the
+player leaves before that, "Learn" starts the card again. From then on, its exercises not done yet
+are due.
 
 ### Fluency
 
@@ -130,23 +138,30 @@ All under `ui/src/templates/` unless noted.
   their lines proved), and answers the trainer's questions (does this answer win, is the line
   settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
   does a proven position give).
-- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. The worker
-  keeps each card's lemmas for the session.
+- **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
+  call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
+  long as the session: when the player leaves, it stops and a new one starts. If it
+  fails, the page says so, the calls it had are rejected, and the next call starts a new worker.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
-  (`cardOf`), orders them (`ordered`) and prepends the goal sentence to every template note
-  (`goalText`).
+  (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
+  escape with its goal (`goalText`).
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
 - **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
   shows it next to each card's own items.
+- **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
+  browser has; **`progress.ts`** checks that a file is such an export.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
-  introductions, every exercise, the defence loop.
-- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
+  sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
+- **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
+  the page its grade by an event.
+- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`): the
+  whole catalogue, each entry linked to its card or marked "no exercise",
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
-  rates: they connect nothing.
+  rates (they connect nothing), nor do most entries without claims.
 - **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
   proof, recomposed (`catalogue.html#game/<id>`). **`staticWin.ts`** finds and chooses those
   proofs, and replays PlayHex games.
@@ -177,13 +192,13 @@ are drawn so that corner patterns read right.
 
 `data/catalogue.json` was built by a subagent from HexWiki, David King's page
 (https://www.drking.org.uk/hexagons/hex/templates.html) and Matthew Seymour's site. Each entry has
-an id, name, category, source, a `hexboard`, `claims`, a `meaning` text and prerequisites, and
+an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: Tom's move and the switchback are puzzles, the C4
-foldback a sequence, the two forks and two dead cells cells cards, and Selinger's ladders carrier
-cards. It has 414 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
-ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered,
-17 corner and 9 flank templates.
+foldback a sequence, the two forks and the cells with nothing to kill cells cards, and Selinger's ladders carrier
+cards. It has 397 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
+ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered
+and 9 flank templates.
 
 23 entries, the core patterns from the bridge to the C4 foldback, were written by hand before the
 rest of the catalogue was built. The entries are in teaching order (see "Card order").
@@ -209,15 +224,18 @@ named as in the diagram:
   convention, see `ladders.ts`). `grounded` lists stones joined to the edge outside the diagram;
   `"shift": 1` says the 5th row escape is proven by Selinger's theorem 11 with that shift (5th
   row escapes 6 and 7).
-- `{ "find": ["b5", "c5"] }`: the answer of a cells card.
+- `{ "find": ["b5", "c5"] }`: the answer of a cells card. If Red needs other cells to kill Blue's
+  stones there, `space` lists them: `{ "find": ["b3"], "space": ["c3"] }`, the vulnerable cell of a
+  bridge, which Red answers at the other one.
 
 Several claims are stated each on its own: Red connects either stone at its choice (two stones on
 the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
 so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
 in which an ↑ marks the claim's stone. An entry without claims states nothing the
-solver can check: numbered lines, corner and whole-board diagrams, flank and bolstered templates,
-the inferior cells with no marked cells, and the four ladder escape templates transcribed from
-HexWiki's "Ladder escape template" page, which mark no + cells.
+solver can check: numbered lines, whole-board diagrams, seven inferior cells entries (two dead cells
+that interact, cells that are not captured, the star decomposition, switch-domination, strong
+reversibility, two equivalences of patterns), the ladder escape diagrams with no + cells, and
+Selinger's ladders.
 
 The claims were written from what the code read in the diagrams until then (the rules under
 "Goals" below), so every stored proof still holds. In the file, each entry's claims sit on one
@@ -251,14 +269,30 @@ Decisions about the data:
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
   the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
-- **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
-  too.
+- **In the domination patterns, Red has already played the dominating move,** marked A. Each card
+  asks for the cells A captures, which is what the solver proves. Six of them have the cells and the
+  stones of a captured cells card, so that card drills them (`drilledBy`).
+  `capture-domination-1` does too, and keeps its card because it introduces domination.
+- **Dead cell diagrams show more cells than HexWiki's** where HexWiki's leave no other empty cell:
+  the player would have nothing to find. An equivalent pattern where a stone may change colour has
+  that stone's cell empty instead, a dead cell, since the player can only mark empty cells.
+- **No corner templates:** they come from the game of Y, where one group can connect to two edges
+  that meet at a corner. Every corner of a Hex board joins a red edge and a blue one.
+- **A capped flank's diagram has a red stone at its jumping-off point J,** which HexWiki leaves
+  empty: the claim is that Red connects J once it has a stone there. The smallest two are the
+  crescent and the bicycle.
+- **The four long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
+  22 empty cells each needs 9 to 22 exercises and up to 23 seconds to judge an answer. Nor are they
+  lemmas: of the templates the trainer defends, only V2m has room for one, and its search takes as
+  many positions with them as without. The other two flank templates without a card are beyond the
+  trainer's budget.
 - **Texts never mention coordinates**, because the board shows none. 40 meanings were rewritten
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are
   the names people search for.
-- **Sentences that only restate the goal were removed** from the meanings, because every template
-  note now starts with the goal (next section).
+- **Most entries have no `meaning`.** It is there only where it is the exercise's instruction or the
+  pattern's definition, or says something that neither the diagram, the colour key nor the
+  generated goal (see "Goals") does.
 - **Data fixes found along the way:** the acute corner entry lacked its `E` mode letter (its labels
   read as red stones), and the bridge's vulnerable cell is now marked with `*`.
 
@@ -266,9 +300,11 @@ Decisions about the data:
 
 `cardOf` in `cards.ts`:
 
-- an entry with an `exercise` gets that card;
+- an entry with an `exercise` gets that card, or none if it is `null`;
 - a `find` claim makes a cells card if `kills.json` has a strategy for it (see "Kill strategies"
-  below);
+  below). Dead cells, and captured cells where Blue's first move needs no answer, have none: their
+  entries name the `cells` exercise, and `cards.test.ts` proves them, along with the claims of the
+  entries another card drills;
 - an `escape` claim listed in `proved.json` makes an escape card, with a carrier item if its
   diagram marks a region;
 - a `connect` claim with a `pivot` makes a pivot card if proven; a switchback pivot card also gets
@@ -279,23 +315,23 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 244 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 22 cells cards.
+Today the trainer has 263 cards: 139 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 40 cells cards.
 
 ## Goals
 
-The goal is what the solver checks, and what the template's note says first (`goalText`). It
-comes from the claim's groups: `regionOf` joins the stones of each group in the solver's region.
-The claims were written from the diagrams by these rules, which the drawing exercise still uses
-to read the player's arrows. An arrow on a red stone says which side that stone is connected to
-outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙) the other one. The
-stones of one side are one group, and the goal is to connect the two sides.
+The goal is what the solver checks, and what the note of a template, a pivot or a ladder escape
+says first (`goalText`). It comes from the claim's groups: `regionOf` joins the stones of each
+group in the solver's region. The claims were written from the diagrams by these rules, which the
+drawing exercise still uses to read the player's arrows. An arrow on a red stone says which side
+that stone is connected to outside the diagram: ↑ (or ↗, ↖) the side opposite the edge, ↓ (or ↘, ↙)
+the other one. The stones of one side are one group, and the goal is to connect the two sides.
 
 - **No arrow:** every red stone must reach the edge, together. "Connect every red stone to the
   edge." The owner decided this reading for multi-stone templates without an arrow.
 - **Arrows:** the stones marked ↑ must reach the edge, the other stones are helpers. "Connect the
   stone marked ↑ to the edge; keep the other red stones connected too if you can." With several ↑,
-  "Connect the stones marked ↑, joined outside the diagram, to the edge."
+  "Connect at least one of the stones marked ↑, joined outside the diagram, to the edge."
 - **No edge:** "Connect all the red stones to each other", or with arrows, one side to the other:
   "Connect the stone marked ↑ to the stone marked ↓" (King's bridge templates), "the stone marked
   ↖ to the stone marked ↘" (the hammock).
@@ -403,12 +439,13 @@ learned and, after a session, the exercises passed in it.
 Every view has a URL and a history entry, so the browser's back and forward buttons move between
 them: the trainer's list and a session (`#session`, which a reload turns back into the list), the
 catalogue's choices (`?games=`, `?category=`, `?sort=`), a proof page and each position in it
-(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`).
+(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`). The catalogue's
+search is in the URL too (`?search=`), without a history entry per letter typed.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
 carrier, so a topological order exists; the proving script uses it (smallest first). The possible
-exception is templates about theorems on templates. 52 cards come before Tom's move, 33 of
+exception is templates about theorems on templates. 44 cards come before Tom's move, 23 of
 them templates.
 
 Notable prerequisites:
@@ -575,9 +612,11 @@ solver already does; it missed a threat built on a larger template.
 
 ## How the trainer judges and shortens a defence
 
-The defence loop is in `TrainerApp.vue`. After each Red answer:
+The defence loop is in `Exercise.vue`. After each Red answer:
 
 1. **The solver checks it wins.** If not, it is a mistake, and the winning answers are ringed, except inferior ones (next step).
+   A second board shows why the move fails (`blueCut` in `engine.ts`): the moves of Blue's cut, and
+   the pairs of cells Red cannot both get.
 2. **Inferior answers.** If the answer wins but is dead, captured or dominated (every neighbour of
    it, except the better cell, is a neighbour of the better cell), or if another answer keeps more
    stones connected, the trainer says so, rings the better cells and caps the grade at 3. The owner
@@ -591,7 +630,7 @@ The defence loop is in `TrainerApp.vue`. After each Red answer:
    on a stack; the player defends each later, from the position where Blue had the choice ("Blue
    tries another move (N waiting)").
 
-A defence stops after 30 answers (`MAX_ANSWERS`).
+A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
 
 ### Known templates only
 
@@ -680,9 +719,9 @@ combines with templates and other lemmas by the AND rule, counts in Blue's mustp
 link in the "once your answers settle one part" mode. The legend names it "your lemma N".
 
 **Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
-next one (`forget` in `worker.ts`). Before, each exercise started with no proofs. The owner: "from
-the user's point of view, why would every first Blue stone come with different rules than every
-second Blue stone?"
+next one: the worker that keeps them stops with the session. Before, each exercise
+started with no proofs. The owner: "from the user's point of view, why would every first Blue stone
+come with different rules than every second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
@@ -723,13 +762,13 @@ move known.
 
 `ui/scripts/see-also.ts` walks each template's stored proof and collects the smaller templates its
 lines end on (plus "Fork" when a leaf is a fork with Blue to move). It ignores templates with at
-most two empty cells (bridge, edge template II, F-2), which end almost every line. 97 of 121
+most two empty cells (bridge, edge template II, F-2), which end almost every line. 91 of 138
 templates get a list, shown in the introduction under "See also, the templates its defence ends
 on"; a tap shows that card's diagram and note below.
 
 Readings that are not about the proof are not found. For example III2e can be read as ladder
-creation from the ziggurat plus a 2nd row ladder escape, but ladder templates are not connection
-patterns for the solver, so III2e has no see-also. Such links would have to be written by hand.
+creation from the ziggurat plus a 2nd row ladder escape, but its stored proof uses neither, so
+III2e has no see-also. Such links would have to be written by hand.
 
 ## Proof page (prototype)
 
@@ -751,7 +790,7 @@ ladder stone.
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
   back.
 
-216 templates have a page (3 MB, about 2 CPU hours to write: 4th row escape 15 alone takes 22 minutes). The script skips the templates in
+217 templates have a page (3 MB, about 2 CPU hours to write: 4th row escape 15 alone takes 22 minutes). The script skips the templates in
 `proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
 finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
@@ -760,10 +799,10 @@ connect Red.
 
 ## Ladders and 3-terminal positions
 
-- **The owner wants the prover to use ladder templates:** a ladder plus a ladder escape (or plus a
-  switchback and an escape) connects. The prover should handle "this template gives a ladder in
-  this direction with this carrier" and "this template is an escape with this carrier" as concepts,
-  not by enumerating every creation, escape and distance.
+- **The prover uses ladders as concepts** (asked by the owner): "this template gives a ladder in
+  this direction" and "this template is an escape" are patterns, which the solver links at any
+  distance (see "The solver"), without enumerating every creation, escape and distance. It does not
+  yet link a ladder through a switchback to an escape.
 - **Escapes follow Selinger's convention.** The top `+` cell is where the ladder stone stands
   when the ladder reaches the escape (Selinger's L_k + P); the other `+` cells are the cells under
   it. The proofs first put the ladder stone one column further back, which proved Selinger's
@@ -855,8 +894,9 @@ differs.
 
       npm run script bench-solver
 
-- **Kill strategies.** Writes `data/kills.json` (about 27 KB): for each position, Red's correct
-  answers to each Blue move, or "no answer needed". A Blue chain counts as dead when all its
+- **Kill strategies.** Writes `data/kills.json` (about 26 KB): for each position, Red's correct
+  answers to each Blue move in the cells asked for, or "no answer needed". The search also lets Blue
+  play in the claim's `space`, and lets Red answer nowhere else. A Blue chain counts as dead when all its
   non-red neighbours touch each other, directly or through another Blue group; cells the diagram
   does not show count as empty, which makes the test stricter. Rerun after a change to cells cards.
 
@@ -1012,11 +1052,12 @@ Map over V2j's cells.
   positions, which lack the lemma's stones.
 - **Lemmas across sessions:** they could be kept in localStorage, by card.
 - **Hand-written see-also links** for readings like III2e.
-- **`data/proofs/` size:** 69 MB, almost all minimality proofs (weak pivot b alone 25 MB). It is
+- **`data/proofs/` size:** 112 MB, mostly minimality proofs (weak pivot b alone 25 MB). It is
   one file per template because GitHub refuses files over 100 MB. Positions could be shared
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
-- **Ladders as links in the solver**, and pivots as links (above).
+- **More ladder links:** lower-row use of escapes, inland ladders, switchbacks, foldbacks and
+  parallel ladders ("What is left" in `ladders-notes.md`).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.
 - **Precompute the proofs of slow puzzles** (Tom's move, 7 s), and an ordering of Blue's tries.

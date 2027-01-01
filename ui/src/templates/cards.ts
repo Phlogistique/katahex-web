@@ -54,7 +54,8 @@ export type Group = string[] | 'edge';
  *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
  *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
  *            Selinger's theorem 11 with this shift.
- *   find     These cells are the answer of a cells card (dead, captured, dominated...).
+ *   find     These cells are the answer of a cells card (dead, captured...). `space`: the other
+ *            cells Red's answers need to kill Blue's stones there (see kill.ts).
  *
  * An entry with several claims states each of them on its own: Red picks which stone to connect,
  * or which side to get a ladder on.
@@ -62,7 +63,7 @@ export type Group = string[] | 'edge';
 export type Claim =
     | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
     | { escape: string[]; grounded?: string[]; shift?: number }
-    | { find: string[] };
+    | { find: string[]; space?: string[] };
 
 export interface Entry {
     id: string;
@@ -72,21 +73,24 @@ export interface Entry {
     hexboard: Record<string, string>;
     /** None if the trainer and the solver cannot use the entry. */
     claims?: Claim[];
-    meaning: string;
+    /** The exercise's instruction, the pattern's definition, or a fact that the diagram and the goal (`goalText`) do not show. */
+    meaning?: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
     suspect?: string;
-    /** An exercise chosen by hand, given whatever the proofs say. */
-    exercise?: CardKind;
+    /** An exercise chosen by hand, given whatever the proofs say; null for none, as for a pattern too long to drill. */
+    exercise?: CardKind | null;
     /** The card that drills the same thing: the entry gets no card of its own. */
     drilledBy?: string;
 }
 
-/** The catalogue's categories the trainer has exercises for, in the order its card list shows them. */
-const CATEGORIES: Record<string, string> = {
+/** The catalogue's categories, in the order the lists show them. */
+export const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',
     'inferior-cells': 'Inferior cells',
+    'bolstered-templates': 'Bolstered templates',
+    'flank-templates': 'Flank templates',
     'ladders': 'Ladders',
     'ladder-creation-templates': 'Ladder creation templates',
     'ladder-escape-templates': 'Ladder escapes',
@@ -97,6 +101,9 @@ const CATEGORIES: Record<string, string> = {
 
 /** Patterns whose point is the space a ladder needs: the player learns their carrier. */
 const SPACES = new Set(['ladder-creation-templates', 'ladder-escape-templates', 'switchbacks', 'foldbacks']);
+
+/** Whether an entry gets a card once its claim is proven. */
+export const wantsCard = (entry: Entry) => !entry.drilledBy && entry.exercise !== null;
 
 /**
  * The card a catalogue entry makes, or null if the trainer has no exercise for it. An entry gets
@@ -126,12 +133,22 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 /** An entry's diagram as the attributes of a <hexboard> tag. */
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
-/** Which red stones a template's defence must connect for its claim `k`, as the trainer judges it. */
+/** What Red must do in a template, a pivot or a ladder escape, for its claim `k`, as the trainer judges it. */
 export const goalText = (card: Card, k = 0): string => {
+    const claim = card.claims[k];
+    if ('escape' in claim) {
+        const row = ['2nd', '3rd', '4th', '5th'][claim.escape.length - 2];
+        return `Connect a ${row} row ladder, arriving from the left at the + cells, to the edge.`
+            + (claim.grounded ? ' The stone marked ↓ is already connected to the edge.' : '');
+    }
+    if ('connect' in claim && claim.pivot) {
+        return 'Connect A to the edge, or play B and connect it.'
+            + (card.category === CATEGORIES.switchbacks ? ' A is the end of a ladder coming from the left; from B, a ladder two rows higher runs back to the left.' : '');
+    }
     const { red, joined, terminals, edge, labels, ladders } = positionOf(card, k);
     const named = (stones: Hex[], last = false) => {
         const glyphs = [...new Set(stones.map(h => labels.get(hexKey(h))))].join(' or ');
-        return stones.length > 1 ? `the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
+        return stones.length > 1 ? `at least one of the stones marked ${glyphs}, joined outside the diagram${last ? '' : ','}` : `the stone marked ${glyphs}`;
     };
     const helpers = red.length > terminals.length;
     const keep = helpers ? '; keep the other red stones connected too if you can' : '';
@@ -154,7 +171,7 @@ export const PROVEN_OFFLINE = new Set<string>(offlineIds);
 
 const fromCatalogue = (): Card[] => {
     const cards = (catalogue as Entry[])
-        .filter(entry => !entry.drilledBy)
+        .filter(wantsCard)
         .map(entry => cardOf(entry, id => PROVEN.has(id) || id in kills))
         .filter((card): card is Card => card !== null);
     const ids = new Set(cards.map(card => card.id));
@@ -184,11 +201,10 @@ const ordered = (cards: Card[]): Card[] => {
     return result;
 };
 
-export const CARDS: Card[] = ordered(fromCatalogue().map(card => card.kind === 'template'
+export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'pivot', 'escape'].includes(card.kind)
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 
-/** The categories, in the order the trainer's card list shows them. */
 export const CATEGORY_ORDER = Object.values(CATEGORIES);
 
 export const cardById = new Map(CARDS.map(card => [card.id, card]));
