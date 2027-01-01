@@ -112,7 +112,7 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
             <thead>
                 <tr>
                     <th colspan="2" />
-                    <th v-for="(label, id) in COLUMNS" :key="id" :class="{ sorted: sort === id }">{{ label }}</th>
+                    <th v-for="(label, id) in COLUMNS" :key="id" class="rate-head" :class="{ sorted: sort === id }">{{ label }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -144,8 +144,8 @@ const DIAGRAMS = new Map([...problemById.values()].map(card => {
 .catalogue .rate { text-align: right; white-space: nowrap; font-size: 0.85rem; color: #555; }
 .catalogue .sorted { color: #222; font-weight: 600; }
 @media (max-width: 36rem) {
-    .catalogue .diagram { width: 4.5rem; }
-    .catalogue .about { font-size: 0.85rem; }
-    .catalogue .about span { display: none; }
+    .catalogue .diagram { width: 8rem; }
+    /* Of the rates, a phone has room only for the one the list is sorted by. */
+    .catalogue :is(.rate, .rate-head):not(.sorted) { display: none; }
 }
 </style>
