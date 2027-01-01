@@ -5,7 +5,10 @@ template or elsewhere, loses it by the exact solver and no other template connec
 "Right" are the replies inside that keep it. Shares are of the replies the solver could judge.
 
 At the end it sorts the templates whose weak owners answer wrongly inside more often than strong ones,
-by whether the stones are connected less often at the end of the game after a wrong answer.
+by the cost of a wrong answer: in games played to the end, how much less often the stones end up
+connected than after a right answer to an attack on the same cell. The cells are averaged with the
+weight wrong x right / (wrong + right), from the number of answers of each kind: a cell counts more if
+it has many of both, and not at all if it has none of one.
 
     uv run --with numpy python lost.py <export.json.gz> <attacks.jsonl> <verdicts.json> <out.json>
 
@@ -25,7 +28,7 @@ import numpy as np
 RESAMPLINGS = 1000
 # A share of fewer replies than this, in either group of players, is not compared.
 ENOUGH = 50
-# Nor is how often the stones end up connected, after fewer wrong or right answers than this.
+# Nor is the cost, with fewer wrong or right answers than this on the cells that have both.
 ENOUGH_ENDINGS = 20
 # A template with a larger share of replies not judged is at best possible: those left out may differ.
 UNJUDGED = .05
@@ -81,8 +84,10 @@ def main(source, attacks, verdicts, out):
     print({level: (int(count.sum()), len(people[level])) for level, count in sides.items()}, '(player-games, players)')
 
     # For each template and level, by game.
-    columns = ['judged', 'lost', 'inside', 'wrong', 'unknown', 'wrongEnded', 'wrongJoined', 'rightEnded', 'rightJoined']
+    columns = ['judged', 'lost', 'inside', 'wrong', 'unknown']
     counts = collections.defaultdict(lambda: collections.defaultdict(lambda: np.zeros(len(columns), int)))
+    # And by attacked cell, in games played to the end: wrong answers, those with the stones connected at the end, and the same for right ones.
+    endings = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: np.zeros(4, int))))
     for line in open(attacks):
         row = json.loads(line)
         if row['reply'] is None:
@@ -98,12 +103,10 @@ def main(source, attacks, verdicts, out):
         lost = kept is False and not row['relinked']
         wrong, right = lost and inside, kept is True and inside
         game = number[row['game']]
-        ended = games[game]['outcome'] == 'path'
         for level in levels(players[game][row['player']]):
-            counts[name, level][game] += [
-                judged, lost, judged and inside, wrong, not judged,
-                wrong and ended, wrong and ended and row['joined'], right and ended, right and ended and row['joined'],
-            ]
+            counts[name, level][game] += [judged, lost, judged and inside, wrong, not judged]
+            if (wrong or right) and games[game]['outcome'] == 'path':
+                endings[name, level][row['attacked']][game] += [wrong, wrong and row['joined'], right, right and row['joined']]
 
     weights = np.random.default_rng(1).poisson(1, (RESAMPLINGS, len(games))).astype(np.float32)
     totals = {level: weights @ count for level, count in sides.items()}
@@ -120,6 +123,24 @@ def main(source, attacks, verdicts, out):
         """a - b and its standard error, or None if either has too few cases."""
         return (a[0] - b[0], float(np.std(a[1] - b[1]))) if min(a[2], b[2]) >= enough else None
 
+    def cost(by_cell):
+        """The cost of a wrong answer and its standard error, or None if there are too few cases."""
+        gaps, cells = [], []
+        for by_game in by_cell.values():
+            at, rows = np.array(list(by_game)), np.array(list(by_game.values()))
+            # The first line is the games as they are, the others the resamplings.
+            wrong, wrong_joined, right, right_joined = np.vstack([rows.sum(0), weights[:, at] @ rows]).T
+            if wrong[0] and right[0]:
+                both = np.maximum(1, wrong + right)
+                # Weight x (share connected after right - share after wrong), and the weight.
+                gaps.append(((right_joined * wrong - wrong_joined * right) / both, wrong * right / both))
+                cells.append((wrong[0], right[0]))
+        if not cells or min(np.sum(cells, 0)) < ENOUGH_ENDINGS:
+            return None
+        gap, weight = np.sum(gaps, 0)
+        costs = 100 * gap / np.maximum(1e-9, weight)
+        return float(costs[0]), float(np.std(costs[1:]))
+
     result = {}
     for name in {name for name, _ in counts}:
         levels_of, shares = {}, {}
@@ -130,13 +151,11 @@ def main(source, attacks, verdicts, out):
             at, rows = np.array(list(by_game)), np.array(list(by_game.values()))
             table, resampled = rows.sum(0), weights[:, at] @ rows
             shares[level] = {key: share(table, resampled, *parts) for key, parts in {
-                'lostShare': ('lost', 'judged'), 'wrongShare': ('wrong', 'inside'),
-                'afterWrong': ('wrongJoined', 'wrongEnded'), 'afterRight': ('rightJoined', 'rightEnded')}.items()}
+                'lostShare': ('lost', 'judged'), 'wrongShare': ('wrong', 'inside')}.items()}
             levels_of[level] = dict(zip(columns, map(int, table))) | {
                 f'{key}Per100': interval(100 * table[columns.index(key)] / sides[level].sum(), 100 * resampled[:, columns.index(key)] / totals[level])
                 for key in ('lost', 'wrong')} | {key: interval(*value[:2]) for key, value in shares[level].items()} | {
-                # How much less often the stones are connected at the end after a wrong answer.
-                'cost': difference(shares[level]['afterRight'], shares[level]['afterWrong'], ENOUGH_ENDINGS)}
+                'cost': cost(endings[name, level])}
         fall = {key: difference(shares['weak'][key], shares['strong'][key], ENOUGH) if 'weak' in shares and 'strong' in shares else None for key in ('lostShare', 'wrongShare')}
         result[name] = levels_of | {'fall': fall}
     json.dump(result, open(out, 'w'))
@@ -146,6 +165,9 @@ def main(source, attacks, verdicts, out):
 def report(result):
     def show(value, low, high):
         return f'{value:.2f} ({low:.2f} to {high:.2f})'
+
+    def points(change):
+        return 'not measured' if change is None else f'{change[0]:.0f} ± {change[1]:.0f} points'
 
     def clear(change):
         """1 or -1 if the change is over two standard errors, else 0."""
@@ -159,7 +181,7 @@ def report(result):
             if e:
                 print(f'  {"control, " if label != name else ""}{level}: lost {show(*e["lostPer100"])} per 100 games, {e["lostShare"][0]:.0f}% of {e["judged"]} replies; '
                       f'wrong {show(*e["wrongPer100"])}, {e["wrongShare"][0]:.0f}% of {e["inside"]} replies inside; {e["unknown"]} not judged; '
-                      f'connected at the end after wrong {e["afterWrong"][0]:.0f}% of {e["wrongEnded"]}, after right {e["afterRight"][0]:.0f}% of {e["rightEnded"]}')
+                      f'cost of a wrong answer {points(e["cost"])}')
     for key in ('lostShare', 'wrongShare'):
         for label, names in (('templates', true), ('their controls', [f'broken:{n}' for n in true if result[n]['fall'][key]])):
             changes = [result[n]['fall'][key] for n in names if n in result and result[n]['fall'][key]]
@@ -178,8 +200,7 @@ def report(result):
             weak, strong, control = result[name]['weak'], result[name]['strong'], result.get(f'broken:{name}', {})
             print(f'  {name}: wrong {weak["wrongShare"][0]:.0f}% of {weak["inside"]} weak, {strong["wrongShare"][0]:.0f}% of {strong["inside"]} strong '
                   f'(control {" ".join(f"{control[l]["wrongShare"][0]:.0f}% of {control[l]["inside"]}" for l in ("weak", "strong") if l in control)}); '
-                  f'connected at the end, weak: {weak["afterWrong"][0]:.0f}% of {weak["wrongEnded"]} after wrong, {weak["afterRight"][0]:.0f}% of {weak["rightEnded"]} after right; '
-                  f'strong: {strong["afterWrong"][0]:.0f}% of {strong["wrongEnded"]}, {strong["afterRight"][0]:.0f}% of {strong["rightEnded"]}')
+                  f'cost: weak {points(weak["cost"])}, strong {points(strong["cost"])}')
 
 
 if __name__ == '__main__':

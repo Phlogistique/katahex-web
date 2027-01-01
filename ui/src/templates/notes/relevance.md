@@ -8,11 +8,14 @@ Research note, January 2027. The trainer uses none of this.
 - **"Attacked" and "needed" count chances to use a template.** That is one part of relevance. A high
   count does not say that players get it wrong. A low count does not say it is useless: nobody is
   attacked in a template they do not know how to make.
-- **The count of templates lost per 100 games, is reliable as a count.** It is not a count of
+- **The count of templates lost per 100 games is reliable as a count.** It is not a count of
   mistakes: most of the time the owner played elsewhere, often on purpose.
-- **The best sign that a template is worth teaching** has two parts: weak players answer wrongly inside
-  it more often than strong ones, and after a wrong answer their stones end up connected less often.
-  The ziggurat, the crescent, III2d, III2b, IV2b, IV2d and V2a show both. III1b and IV2a do not.
+- **IV1a is a mistake that both weak and strong players make.** Of their answers inside it, 18% lose it, and
+  the mistake costs them the connection more often. No other template that simply connects is lost more often by a
+  wrong answer inside: 4.8 times per 100 games, against 3.6 for the ziggurat.
+- **Some templates are mistakes that strong players have learned to avoid.** The clearest that connect are the
+  ziggurat, the crescent, III2d, V2a and IV1a with large corner clipping (left). Four ladder creation templates
+  are also in that group, below. For III1b and IV2a, the wrong answers show no cost.
 - **Do not change the card order because of this.** The new count would leave the start as it is.
 
 ## Templates lost per 100 games
@@ -65,60 +68,62 @@ comparisons, one or two in each direction can be luck.
 Part of this is general skill. As a control, I took the same templates with one cell already held by Blue, where
 that stone breaks them. There too, strong players do better in 18 of 44, and worse in 8.
 
-**Does the wrong answer cost anything?** In games played to the end, I looked at whether the stones were
-connected at the end, after a wrong answer and after a right one. This sorts the 29 templates. Each line
-gives the share of wrong answers, weak then strong, then how often the weak players' stones ended up
-connected, after a wrong answer then after a right one.
+**Does the wrong answer cost anything?** I compared wrong and right answers to an attack on the same cell, in
+games played to the end: how much less often were the weak players' stones connected at the end after a
+wrong answer? That is the cost, in percentage points, give or take one standard error. Each cell
+of the template gives one difference. In their average, a cell counts more if it has many answers of both kinds
+(its weight is wrong x right / (wrong + right)), and not at all if it has only one kind.
 
-Supported: connected clearly less often after a wrong answer.
+The cost sorts the 29 templates. After each name: the share of wrong answers, weak then strong, then the cost.
 
-- Ziggurat: wrong 13%, 5%. Connected 49%, 86%.
-- Crescent: wrong 19%, 3%. Connected 29%, 90% (28 wrong answers).
-- III2d: wrong 25%, 3%. Connected 41%, 92%.
-- III2b: wrong 39%, 8%. Connected 51%, 82%.
-- IV2b: wrong 40%, 11%. Connected 50%, 69%.
-- IV2d: wrong 22%, 5%. Connected 20%, 42%.
-- V2a: wrong 16%, 9%. Connected 57%, 81%.
-- IV1a with large corner clipping (left): wrong 40%, 27%. Connected 11%, 52%.
-- 4th row pivot (second): wrong 58%, 31%. Connected 19%, 48%.
-- 4th row pivot (third): wrong 37%, 19%. Connected 34%, 60%.
+Supported, a cost over two standard errors:
+
+- Crescent: 19%, 3%. Cost 61 ± 9 (only 28 wrong answers).
+- III2d: 25%, 3%. Cost 50 ± 7.
+- IV1a with large corner clipping (left): 40%, 27%. Cost 47 ± 12.
+- Ziggurat: 13%, 5%. Cost 34 ± 2.
+- V2a: 16%, 9%. Cost 26 ± 8.
 - Ladder creation templates, where a wrong answer loses the promise of a ladder:
-  2nd row (a): wrong 26%, 4%. Connected 33%, 42%.
-  2nd row (b): wrong 32%, 18%. Connected 40%, 50%.
-  3rd row (a): wrong 29%, 9%. Connected 38%, 45%.
-  3rd row (b): wrong 18%, 14%. Connected 29%, 78%.
-  4th row (a): wrong 37%, 23%. Connected 31%, 44%.
-  4th row (e): wrong 44%, 20%. Connected 42%, 51%.
+  - 3rd row (b): 18%, 14%. Cost 46 ± 4.
+  - 4th row (a): 37%, 23%. Cost 12 ± 2.
+  - 2nd row (a): 26%, 4%. Cost 6 ± 2.
+  - 3rd row (a): 29%, 9%. Cost 6 ± 2.
 
-Possible: the cost is not clear, or fewer than 20 wrong or 20 right answers in finished games, or more than 5% of
-the replies not judged.
+Possible:
 
-- III2e: wrong 23%, 7%. Connected 31%, 39%.
-- V2b: wrong 39%, 18%. Connected 51%, 52%.
-- 3rd row pivot (second): wrong 54%, 39%. Connected 45%, 53%.
-- 6th row ladder creation (d): wrong 35%, 12%. Connected 29%, 37%.
-- Ladder creation from the ziggurat (left): wrong 48%, 17%. Connected 46%, 63%.
-- V1a: wrong 16%, 9%. Connected 41%, 61%. 32% of the replies not judged.
-- IV1d: wrong 12%, 8%. Connected 30%, 62%. 46% of the replies not judged.
-- IV2i, the interior ziggurat and V2e: under 20 wrong answers in finished games.
+- III2b: 39%, 8%. Cost 26 ± 13, just short of the rule.
+- IV2b: 40%, 11%. Cost 10 ± 10. It depends on the weights: 34 ± 13 if each cell counts by its wrong answers alone.
+- IV2d: 22%, 5%. Cost 12 ± 8.
+- 4th row pivot (second): 58%, 31%. Cost 3 ± 7.
+- Ladder creation, 2nd row (b): 32%, 18%. Cost 7 ± 5.
+- Ladder creation, 6th row (d): 35%, 12%. Cost 11 ± 7.
+- Ladder creation from the ziggurat (left): 48%, 17%. Cost 23 ± 14.
+- V1a (16%, 9%, cost 28 ± 7) and IV1d (12%, 8%, cost 44 ± 10) would be supported, but the solver did not judge
+  32% and 46% of the replies.
+- IV1b, IV2i, the interior ziggurat and V2e: too few cases for a cost (under 20 wrong or 20 right answers).
 
-No sign of a cost: connected at least as often after a wrong answer.
+No sign of a cost:
 
-- III1b: wrong 73%, 40%. Connected 79%, 66%. For strong players, 99% and 91%.
-- IV2a: wrong 50%, 20%. Connected 75%, 72%.
-- IV1b: wrong 63%, 46%. Connected 92%, 39%.
+- III1b: 73%, 40%. Cost -7 ± 12.
+- IV2a: 50%, 20%. Cost -4 ± 7.
+- III2e: 23%, 7%. Cost -12 ± 6.
+- V2b: 39%, 18%. Cost -12 ± 17.
+- 3rd row pivot (second): 54%, 39%. Cost -5 ± 7.
+- 4th row pivot (third): 37%, 19%. Cost -7 ± 9.
+- Ladder creation, 4th row (e): 44%, 20%. Cost 0 ± 6.
 
-For these, other stones nearby probably connect, outside the template's diagram. I did not check.
+"No sign" does not prove that there is no cost: for V2b and III1b the uncertainty is large. Other
+stones nearby may connect, outside the template's diagram. I did not check.
 
 Strong players are wrong more often in five: King a4-8 (44%, 61%), a5-9 (21%, 39%), a5-24 (19%, 40%), and the 5th
-row ladder creation templates (a) (38%, 41%) and (f) (30%, 52%). In the three King templates the weak players' stones
-are connected at least as often after a wrong answer, so these players probably wanted something else.
+row ladder creation templates (a) (38%, 41%) and (f) (30%, 52%). The three King templates show no clear cost, so
+these players may have wanted something else.
 
-Two limits. Right and wrong answers do not follow the same attacks: after an attack that threatens
-nothing, every answer is right. So part of the "cost" may come from harder positions. And a list made this way leaves
-out what everybody gets wrong. In IV1a, weak and strong players are both wrong 18% of the time, and the weak
-players' stones are connected 50% of the time after a wrong answer, 77% after a right one. That may be
-the best reason to teach it.
+**IV1a is in none of these groups**, because strong players are no better: 18% wrong for both. The cost is 25 ± 3
+for weak players and 19 ± 3 for strong ones.
+
+The same attacked cell is still not the same position: the stones around it differ, and a player may
+answer wrongly more often where the position is already bad.
 
 ## What it gives for the card order
 
@@ -158,18 +163,19 @@ still connects to row 2, and playing inside it is often useful.
 
 Two measures made with KataHex do not hold either:
 
-- **Templates that KataHex makes and the human misses.** The ziggurat and IV1a failed the
-  test. IV1d, the one success, came only from moves 2 to 12 of the games: probably
+- **Templates that KataHex makes and the human misses.** KataHex does not make the best known templates more
+  often. In the sample, only KataHex's move made a ziggurat in 11 positions, and only the human's in 17. For
+  IV1a it was 7 and 7. IV1d, the one success, came only from moves 2 to 12 of the games: probably
   KataHex's taste in openings.
-- **Moves wasted inside a safe template.** On matched pairs the difference was 3.1 points, give or
-  take 1.9. And in open positions such a move cost no more than any other move KataHex would not play
-  (15 points against 22).
+- **Moves wasted inside a safe template.** In open positions such a move cost no more than any other move
+  KataHex would not play (15 points against 22).
 
 ## Next step
 
 Price a sample of the losses: for a few hundred per template, how much worse is the reply than the
 best move that keeps the template? That separates "left it on purpose" from "did not know", and needs
-KataHex on a rented graphics card. I would do it for the templates at the top of the list above only.
+KataHex on a rented graphics card. I would do it for the
+supported group and IV1a, and for III1b as a check, since its wrong answers seem to cost nothing.
 
 ## Running it
 
