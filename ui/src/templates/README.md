@@ -220,8 +220,8 @@ the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose H
 so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
 in which an ↑ marks the claim's stone. An entry without claims states nothing the
 solver can check: numbered lines, corner and whole-board diagrams, flank and bolstered templates,
-the inferior cells with no marked cells, and the four ladder escape templates transcribed from
-HexWiki's "Ladder escape template" page, which mark no + cells.
+the inferior cells with no marked cells, the ladder escape diagrams with no + cells, and
+Selinger's ladders.
 
 The claims were written from what the code read in the diagrams until then (the rules under
 "Goals" below), so every stored proof still holds. In the file, each entry's claims sit on one
@@ -413,7 +413,7 @@ catalogue's choices (`?games=`, `?category=`, `?sort=`), a proof page and each p
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
 carrier, so a topological order exists; the proving script uses it (smallest first). The possible
-exception is templates about theorems on templates. 52 cards come before Tom's move, 33 of
+exception is templates about theorems on templates. 44 cards come before Tom's move, 23 of
 them templates.
 
 Notable prerequisites:
@@ -728,13 +728,13 @@ move known.
 
 `ui/scripts/see-also.ts` walks each template's stored proof and collects the smaller templates its
 lines end on (plus "Fork" when a leaf is a fork with Blue to move). It ignores templates with at
-most two empty cells (bridge, edge template II, F-2), which end almost every line. 97 of 121
+most two empty cells (bridge, edge template II, F-2), which end almost every line. 91 of 138
 templates get a list, shown in the introduction under "See also, the templates its defence ends
 on"; a tap shows that card's diagram and note below.
 
 Readings that are not about the proof are not found. For example III2e can be read as ladder
-creation from the ziggurat plus a 2nd row ladder escape, but ladder templates are not connection
-patterns for the solver, so III2e has no see-also. Such links would have to be written by hand.
+creation from the ziggurat plus a 2nd row ladder escape, but its stored proof uses neither, so
+III2e has no see-also. Such links would have to be written by hand.
 
 ## Proof page (prototype)
 
@@ -756,7 +756,7 @@ ladder stone.
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
   back.
 
-210 templates have a page (1.7 MB, about 13 CPU hours to write: V1a, V2j, V2n and 5th row (c) take over 30 minutes each). The script skips the templates in
+215 templates have a page (2.9 MB, about 13 CPU hours to write: V1a, V2j, V2n and 5th row (c) take over 30 minutes each). The script skips the templates in
 `proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
 finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
@@ -765,10 +765,10 @@ connect Red.
 
 ## Ladders and 3-terminal positions
 
-- **The owner wants the prover to use ladder templates:** a ladder plus a ladder escape (or plus a
-  switchback and an escape) connects. The prover should handle "this template gives a ladder in
-  this direction with this carrier" and "this template is an escape with this carrier" as concepts,
-  not by enumerating every creation, escape and distance.
+- **The prover uses ladders as concepts** (asked by the owner): "this template gives a ladder in
+  this direction" and "this template is an escape" are patterns, which the solver links at any
+  distance (see "The solver"), without enumerating every creation, escape and distance. It does not
+  yet link a ladder through a switchback to an escape.
 - **Escapes follow Selinger's convention.** The top `+` cell is where the ladder stone stands
   when the ladder reaches the escape (Selinger's L_k + P); the other `+` cells are the cells under
   it. The proofs first put the ladder stone one column further back, which proved Selinger's
@@ -1013,11 +1013,12 @@ Map over V2j's cells.
   positions, which lack the lemma's stones.
 - **Lemmas across sessions:** they could be kept in localStorage, by card.
 - **Hand-written see-also links** for readings like III2e.
-- **`data/proofs/` size:** 69 MB, almost all minimality proofs (weak pivot b alone 25 MB). It is
+- **`data/proofs/` size:** 112 MB, mostly minimality proofs (weak pivot b alone 25 MB). It is
   one file per template because GitHub refuses files over 100 MB. Positions could be shared
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
-- **Ladders as links in the solver**, and pivots as links (above).
+- **More ladder links:** lower-row use of escapes, inland ladders, switchbacks, foldbacks and
+  parallel ladders ("What is left" in `ladders-notes.md`).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.
 - **Precompute the proofs of slow puzzles** (Tom's move, 7 s), and an ordering of Blue's tries.
