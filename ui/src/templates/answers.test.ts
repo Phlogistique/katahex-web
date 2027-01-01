@@ -1,8 +1,7 @@
 /* The stored answers to the first positions (data/answers/) are about the cards as they are now. */
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { cardById } from './cards.js';
 import { type Answers, CardEngine } from './engine.js';
-import { BLUE, withStone } from './solver.js';
 
 const stored = Object.entries(import.meta.glob<Answers>('./data/answers/*.json', { import: 'default', eager: true })).flatMap(([file, arrivals]) =>
     Object.entries(arrivals).map(([arrival, answers]) => ({ id: file.slice('./data/answers/'.length, -'.json'.length), arrival: Number(arrival), answers })));
@@ -27,9 +26,21 @@ test.each(['toms-move', 'edge-template-v2g'])('the engine gives the stored answe
     }
 });
 
-test('answers stored before a card changed are not used', () => {
-    const engine = new CardEngine(cardById.get('ziggurat')!, []);
-    const state = withStone(engine.setup.start, engine.intrusions()[0], BLUE);
-    engine.useAnswers({ setup: 'older', positions: { [state.join('')]: [[]] } });
-    expect(engine.redAnswers(state).wins).not.toEqual([]);
+test('the solver still finds the answers stored for IV1a', SLOW, () => {
+    const { arrival, answers } = stored.find(({ id }) => id === 'iv-1a')!;
+    const [position, [wins]] = Object.entries(answers.positions)[0];
+    const engine = new CardEngine(cardById.get('iv-1a')!, [], { arrival });
+    expect(engine.redAnswers(Uint8Array.from(position, Number))).toEqual({ wins, unknown: [] });
+});
+
+test('answers stored for another goal are not used', SLOW, () => {
+    const { answers } = stored.find(({ id }) => id === 'edge-template-v2g')!;
+    const card = cardById.get('edge-template-v2g')!;
+    const [[stone, edge]] = new CardEngine(card, []).setup.goal;
+    for (const link of [[[stone, edge]], [[stone + 1, edge]]]) {
+        const engine = new CardEngine(card, [], { link });
+        const assume = vi.spyOn(engine.full, 'assume');
+        engine.useAnswers(answers);
+        expect(assume).not.toHaveBeenCalled();
+    }
 });

@@ -617,7 +617,8 @@ solver already does; it missed a threat built on a larger template.
 - **Stored answers.** `data/answers/` holds Red's winning answers in the first positions of the slow
   cards, a file per card: after each first intrusion, or at a puzzle's start. The worker judges the
   player's first answer from them without a search (`useAnswers` in `engine.ts`). On V2g, a right
-  answer played at once is judged in 0.1 s; BEFORE_TEXT
+  answer played at once is judged in 0.1 s, against 11 to 123 s without them on a busy machine with
+  4 processors (IV1a: 0.1 s against 1.2 to 1.7 s; Tom's move: 0.2 s against 4.4 s).
   A position that is not stored is searched as before. Later positions are not stored: in two lines
   of V2g, the answers to Blue's second move took 4 and 22 s of CPU.
 - A thin bar at the bottom of the page shows the solver working: the warm-up's progress, or a
@@ -636,15 +637,15 @@ solver already does; it missed a threat built on a larger template.
     Blue's cut after a wrong answer takes too long to find. The others take more than the trainer's
     budget, up to 20 minutes (6th row pivot b): IV1c, IV2n, V2n, VI2a (37,000 positions), two
     stones on the fifth row, 5th row pivot b, 6th row pivots b, e, g and h, the two weak pivots, and
-    switchbacks 2-to-4 (6) and 3-to-5 (1). All but VI2a are in `data/proved-offline.json`: its
-    minimality proofs would take hours.
+    switchbacks 2-to-4 (6) and 3-to-5 (1). All but V1d and VI2a are in `data/proved-offline.json`:
+    their minimality proofs would take hours.
   - 5th row pivot c, 6th row pivots a, c, d and f, IV1e, IV1f, VI1a and V2o are not proven within
     2,000,000 positions (an hour to five hours each). The others, all over 49 empty cells, are not
     proven within 2,000 to 5,000 positions.
-  - **They look too long to learn.** For a player who knows every card, reads forks and splits the
-    connection in two, we looked for a defence with at most 3 hard answers in a row, the limit of
-    `learnability.md`. We found none for the proven ones we could measure: see "Cards too long to
-    learn" there.
+  - **11 were measured, and look too long to learn:** the proven ones but V1d, IV1c, VI2a and two
+    stones on the fifth row. For a player who knows every card, reads forks and splits the connection
+    in two, we found no defence with at most 3 hard answers in a row, the limit of `learnability.md`
+    (see "Cards too long to learn" there). Nothing was measured on the 28 that are not proven.
 - A 7x7 whole-board position ("Tom's move: bridge-first position") was still running after 15
   minutes.
 

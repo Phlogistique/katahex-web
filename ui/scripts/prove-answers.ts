@@ -18,7 +18,7 @@ import { inShard } from './proofs.js';
 
 const DIR = 'src/templates/data/answers';
 /** About a second: the page finds the answers by itself in a position that takes no more searched positions. */
-const QUICK = 1000;
+const QUICK = 500;
 const args = process.argv.slice(2);
 
 const engineOf = (card: Card, arrival: number) => {
@@ -51,7 +51,8 @@ if (args[0] === '--position') {
         const before: Answers = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
         const answers: Answers = {};
         const save = () => {
-            const found = Object.entries(answers).filter(([, { positions }]) => Object.keys(positions).length);
+            const found = Object.entries(answers).filter(([, { positions }]) => Object.keys(positions).length)
+                .map(([arrival, { setup, positions }]) => [arrival, { setup, positions: Object.fromEntries(Object.entries(positions).sort()) }]);
             if (found.length) writeFileSync(file, `${JSON.stringify(Object.fromEntries(found))}\n`);
             else rmSync(file, { force: true });
         };
