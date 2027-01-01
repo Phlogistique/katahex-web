@@ -8,7 +8,7 @@ import { useEventListener, useLocalStorage, useTimestamp } from '@vueuse/core';
 import { computed, ref, shallowRef } from 'vue';
 import Exercise, { type Task } from './Exercise.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
-import { call, solverWork } from './client.js';
+import { call, endSession, solverWork } from './client.js';
 import kills from './data/kills.json';
 import { defenceSetupOf, setupOf } from './engine.js';
 import { type Fluency, fluentNow } from './fluency.js';
@@ -70,8 +70,6 @@ const queue = ref<Task[]>([]);
 const task = shallowRef<Task>();
 /** Makes each exercise a component of its own, even if two in a row are of the same item. */
 const taskNumber = ref(0);
-/** Names the session to the solver, which keeps lemmas by session. */
-const session = ref(0);
 
 /** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
 const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
@@ -82,7 +80,7 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
         for (const arrival of !defences ? [] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
-            const subject = { session: session.value, cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
+            const subject = { cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
             const side = escape || arrival ? `${arrival}/` : '';
             defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
@@ -146,12 +144,10 @@ const start = async (hash: string, card: Card | null, cards: Part[]) => {
     unsaved = {};
     graded.value = { done: 0, passed: 0 };
     sentBack.value = false;
-    session.value++;
     solverWork.value.failure = null;
     parts.value = cards;
     sessionSize.value = left.value;
     firstMoves = new Map();
-    void call('forget');
     await advance();
 };
 
@@ -185,24 +181,20 @@ const prepareNext = () => {
 
 const advance = async () => {
     if (preparing.value) return;
-    const asked = parts.value;
     preparing.value = true;
     try {
         while (!queue.value.length && parts.value.length) {
             const tasks = (await prepareNext())!;
-            // The player went back to the list meanwhile.
-            if (parts.value !== asked) return;
             nextTasks = undefined;
             sessionSize.value += tasks.length - parts.value.shift()!.count;
             queue.value = tasks;
             for (const t of tasks) if (t.kind === 'defend') firstMoves.set(t.card.id, (firstMoves.get(t.card.id) ?? 0) + 1);
         }
     } catch (error) {
-        if (parts.value === asked) leave();
+        leave();
         throw error;
-    } finally {
-        preparing.value = false;
     }
+    preparing.value = false;
     task.value = queue.value.shift();
     taskNumber.value++;
     if (!task.value) leave();
@@ -217,6 +209,8 @@ const leave = () => {
 };
 
 const quit = () => {
+    endSession();
+    preparing.value = false;
     queue.value = [];
     parts.value = [];
     nextTasks = undefined;
@@ -331,7 +325,7 @@ useEventListener('popstate', () => {
                 <span class="left">exercise {{ sessionSize - left }} of {{ sessionSize }}</span>
             </header>
 
-            <Exercise :key="taskNumber" v-model:fluency="fluency" :task :session :introduced :sent-back="sentBack"
+            <Exercise :key="taskNumber" v-model:fluency="fluency" :task :introduced :sent-back="sentBack"
                 :waiting="queue.filter(q => q.card.id === task!.card.id && q.kind === 'defend')" :first-moves="firstMoves.get(task.card.id) ?? 0"
                 @graded="recordGrade" @settled="settle" @next="advance" />
         </template>

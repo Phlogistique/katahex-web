@@ -16,8 +16,7 @@ export interface Task {
 <script setup lang="ts">
 /*
  * One exercise of a session, or a card's introduction. The component lives as long as the
- * exercise is on screen: Vue drops the events of an unmounted component, so an answer still
- * being checked when the player leaves is not graded.
+ * exercise is on screen.
  */
 import { computed, onBeforeMount, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
@@ -37,10 +36,8 @@ import type { Subject } from './worker.js';
 
 const KILLS: Record<string, Proof> = kills;
 
-const { task, session, introduced, waiting, firstMoves } = defineProps<{
+const { task, introduced, waiting, firstMoves } = defineProps<{
     task: Task;
-    /** See `Subject`. */
-    session: number;
     introduced: Set<string>;
     /** The card's other defences still to come in the session. */
     waiting: Task[];
@@ -106,7 +103,7 @@ let shownAt = 0;
 
 let fluent = fluentNow(fluency.value, introduced);
 const subject = (): Subject => ({
-    session, cardId: task.card.id, known: [...introduced], arrival: task.arrival ?? 0, fluent,
+    cardId: task.card.id, known: [...introduced], arrival: task.arrival ?? 0, fluent,
     link: goal === setup.goal ? undefined : goal, outside: [...outside.value],
 });
 /** Also drops the card's waiting first intrusions that Blue no longer plays. */
@@ -666,7 +663,10 @@ const checkDrawing = async () => {
         const plus = carrier.filter(h => h.r <= ladderRow && h.c + h.r === entryDiagonal.value);
         const own = position.region.find(h => position.labels.get(hexKey(h)) === '+')!;
         const later = entryDiagonal.value - own.c - own.r;
-        if (later > 0 && plus.length === ladderRow && await call('drawnEscapeWins', task.card.id, carrier, plus)) {
+        busy.value = true;
+        const wins = later > 0 && plus.length === ladderRow && await call('drawnEscapeWins', task.card.id, carrier, plus);
+        busy.value = false;
+        if (wins) {
             message.value = `That is a valid escape too, but in ${task.card.name} the ladder comes in ${later} column${later > 1 ? 's' : ''} further left. Try again.`;
             return;
         }
@@ -828,12 +828,11 @@ const checkCells = () => {
 /* ---- How cells look ---- */
 
 const lookPlay = (h: Hex): CellLook => {
-    const s = setup;
     const k = hexKey(h);
-    const i = s.region.at(h);
-    const label = shownLabel(s.position.labels.get(k));
+    const i = setup.region.at(h);
+    const label = shownLabel(setup.position.labels.get(k));
     if (i === undefined) {
-        const off = s.position.red.some(r => hexKey(r) === k) ? 'red' : s.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
+        const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
     }
     const look: CellLook = {
@@ -917,8 +916,8 @@ const diagramKey = (s: Setup) => [
         <p v-if="aside" class="small">{{ aside }}</p>
         <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" />
         <p v-if="!finished">
-            <button @click="checkDrawing">Check</button>
-            <button class="secondary" @click="giveUp">Show me</button>
+            <button :disabled="busy" @click="checkDrawing">Check</button>
+            <button class="secondary" :disabled="busy" @click="giveUp">Show me</button>
         </p>
     </template>
 
