@@ -1,6 +1,6 @@
 import { readdirSync } from 'fs';
 import { expect, test } from 'vitest';
-import { CARDS, problemById } from './cards.js';
+import { cardById, CARDS, problemById } from './cards.js';
 import catalogue from './data/catalogue.json';
 import kills from './data/kills.json';
 import offline from './data/proved-offline.json';
@@ -44,6 +44,16 @@ test('the cells of a card without a kill exercise are dead, or captured for the 
         return card.id.startsWith('domination-example') ? !killer.proof() : !killer.isDead();
     });
     expect(unproven.map(card => card.id)).toEqual([]);
+});
+
+test('each of the mutually dominating moves captures the other two', () => {
+    const card = cardById.get('mutual-domination')!;
+    const moves = ['c3', 'd3', 'c4'];
+    for (const a of moves) {
+        const find = moves.filter(other => other !== a);
+        const other = { ...card, hexboard: card.hexboard.replace(/A:.*(?=")/, `A:${a}`), claims: [{ find }] };
+        expect(killerOf(other, setupOf(other)).proof(), a).not.toBeNull();
+    }
 });
 
 test('generated data names known cards', () => {

@@ -2958,10 +2958,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d2 B e3 E +:c3 +:d3 *:b4"
+   "contents": "R c4 d2 B e3 R A:b4 E *:c3 *:d3"
   },
-  "claims": [{"find": ["b4"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -3113,10 +3113,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 d4 E +:c3 +:d3 *:d2"
+   "contents": "R b4 c4 d4 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -3322,10 +3322,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d4 B b3 E +:c3 +:d3 *:d2"
+   "contents": "R c4 d4 B b3 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -3576,10 +3576,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 e2 E +:c3 +:d3 *:d2"
+   "contents": "R b4 c4 e2 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -3717,10 +3717,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 d4 B c2 E +:c3 +:d3 *:e3"
+   "contents": "R b4 c4 d4 B c2 R A:e3 E *:c3 *:d3"
   },
-  "claims": [{"find": ["e3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -3958,10 +3958,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d4 B c2 b3 E +:c3 +:d3 *:e3"
+   "contents": "R c4 d4 B c2 b3 R A:e3 E *:c3 *:d3"
   },
-  "claims": [{"find": ["e3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -4219,10 +4219,10 @@
    "size": "4x5",
    "edges": "bottom",
    "visible": "area(c2,a4,d4,d2)",
-   "contents": "E +:b4 *:c3 +:c4"
+   "contents": "R A:c3 E *:b4 *:c4"
   },
-  "claims": [{"find": ["c3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["b4", "c4"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -4236,10 +4236,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b3 b4 d4 e3 E *:c3 *:d3 *:c4"
+   "contents": "R b3 b4 d4 e3 R A:c3 E *:d3 *:c4"
   },
-  "claims": [{"find": ["c3", "d3", "c4"]}],
-  "meaning": "Each of the three marked moves dominates the other two, so they are equally good for Red and Red only needs to consider one of them.",
+  "claims": [{"find": ["d3", "c4"]}],
+  "meaning": "Red has just played A. Find the two cells it captures. Either of them would capture A and the other, so the three moves are equally good.",
   "prerequisites": [
    "capture-domination-1"
   ]
@@ -5519,9 +5519,10 @@
    "size": "7x7",
    "edges": "none",
    "visible": "area(e2,c4,b4,b5,c6,e5,f4,f3)",
-   "contents": "R b4 b5 e5 f4 e3 B e2 d3 c6 E a:f3 b:c4 c:d4 d:e4 f:c5 g:d5"
+   "contents": "R b4 b5 e5 f4 e3 B e2 d3 c6 R A:d4 E *:c4 *:c5 *:d5 *:e4"
   },
-  "meaning": "With Red to move, c is the best way to connect the two red groups: c captures b, d, f and g and so dominates them all, while f would leave Blue a forcing move.",
+  "claims": [{"find": ["c4", "c5", "d5", "e4"]}],
+  "meaning": "Red wants to connect its two groups, and has just played A. Find the four cells it captures: A is at least as good for Red as playing any of them.",
   "prerequisites": [
    "capture-domination-1"
   ]
@@ -5751,9 +5752,10 @@
    "size": "3x4",
    "edges": "none",
    "visible": "-a1,b3,c1,d3",
-   "contents": "B a2 a3 c3 d1 d2 E X:b2 X:c2 Y:b1"
+   "contents": "B a2 a3 c3 d1 d2 Y:b1 E X:b2 X:c2"
   },
-  "meaning": "Both cells marked X are inferior for Red: after Blue Y, both are captured by Red, since Red gets at least one of them and kills the other.",
+  "claims": [{"find": ["b2", "c2"]}],
+  "meaning": "Once Blue plays Y, Red has captured both cells marked X. So before that, Red gains nothing by playing one of them.",
   "prerequisites": [
    "captured-ii"
   ]

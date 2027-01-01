@@ -253,6 +253,8 @@ Decisions about the data:
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
   the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
+- **In the domination patterns, Red has already played the dominating move,** marked A. Each card
+  asks for the cells A captures, which is what the solver proves.
 - **No corner templates:** they come from the game of Y, where one group can connect to two edges
   that meet at a corner. Every corner of a Hex board joins a red edge and a blue one. Flank and
   bolstered templates are skipped.
@@ -284,8 +286,8 @@ Decisions about the data:
   solver uses them, but they get no card, since the trainer could not answer a defence in time.
 - an entry with `drilledBy` gets no card: the card it names drills the same thing.
 
-Today the trainer has 248 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
-58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 26 cells cards.
+Today the trainer has 258 cards: 138 templates (21 of them ladder creation templates), 19 pivots,
+58 ladder escapes, 4 ladders, 2 puzzles, 1 sequence and 36 cells cards.
 
 ## Goals
 
