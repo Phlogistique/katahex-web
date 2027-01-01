@@ -87,7 +87,9 @@ are deleted, the session stops, and "Learn" starts it again from the introductio
 learned, seen in a review, is not affected.
 
 **Introduced.** A card counts as introduced (known to the solver, unlocking the cards after it)
-once the player passes one of its exercises. Reading the introduction and leaving does not count.
+once the player passes one of its defences, or any exercise if it has no defence. If the
+player leaves before that, "Learn" starts the card again. From then on, its exercises not done yet
+are due.
 
 ### Fluency
 
@@ -145,16 +147,19 @@ All under `ui/src/templates/` unless noted.
 - **`srs.ts`** is SuperMemo 2 and `gradeOf`.
 - **`fluency.ts`** keeps how fluently the player uses each pattern (see "Fluency"); **`StatsView.vue`**
   shows it next to each card's own items.
+- **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
+  browser has; **`progress.ts`** checks that a file is such an export.
 - **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
-  sessions, and what is saved of them.
+  sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
 - **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
   the page its grade by an event.
-- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`),
+- **`CatalogueApp.vue`** is the list of templates (`catalogue.html`, mounted by `catalogue.ts`): the
+  whole catalogue, each entry linked to its card or marked "no exercise",
   sortable by how often each is needed or attacked in real games, and by how often the first
   static proof of a won game needs it or shows it (see "Static wins"). Cells patterns show no
-  rates: they connect nothing.
+  rates (they connect nothing), nor do most entries without claims.
 - **`GameApp.vue`** shows a human game that a pattern wins, at the position of its first static
   proof, recomposed (`catalogue.html#game/<id>`). **`staticWin.ts`** finds and chooses those
   proofs, and replays PlayHex games.
@@ -259,8 +264,8 @@ Decisions about the data:
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
   the core ids. The three `fillin-*` entries stay: they are different exercises on the same
   diagrams.
-- **Corner templates are dropped** (they need two edges). Flank and bolstered templates are skipped
-  too.
+- **Corner templates get no card** (they need two edges). Flank and bolstered templates get none
+  either.
 - **Texts never mention coordinates**, because the board shows none. 40 meanings were rewritten
   ("the rightmost stone", "the red stone ahead of the ladder") and 15 cards renamed. Traditional
   names that contain coordinates, like "A3 switchback" or "D5 foldback", stay, because those are
@@ -412,7 +417,8 @@ learned and, after a session, the exercises passed in it.
 Every view has a URL and a history entry, so the browser's back and forward buttons move between
 them: the trainer's list and a session (`#session`, which a reload turns back into the list), the
 catalogue's choices (`?games=`, `?category=`, `?sort=`), a proof page and each position in it
-(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`).
+(`#proof/<id>/<groups>`), and a game page and each game (`#game/<id>/<game id>`). The catalogue's
+search is in the URL too (`?search=`), without a history entry per letter typed.
 
 The order is not a topological order of what the solver needs. It follows the declared
 prerequisites. Templates cannot prove each other in a circle, since a lemma must fit inside the
