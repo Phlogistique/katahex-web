@@ -5949,9 +5949,10 @@
    "size": "3x3",
    "edges": "none",
    "visible": "-c3",
-   "contents": "E J:a1 R A:a3 B:b3 c2"
+   "contents": "R J:a1 A:a3 B:b3 c2"
   },
-  "meaning": "A capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank, whatever Blue does.",
+  "claims": [{"connect": [["a1"], ["a3"], ["b3"], ["c2"]]}],
+  "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
   ]
@@ -5965,9 +5966,10 @@
    "size": "4x4",
    "edges": "none",
    "visible": "area(a2,a4,b4,d2,d1,b1)",
-   "contents": "E J:a2 R A:a4 B:c3 d1"
+   "contents": "R J:a2 A:a4 B:c3 d1"
   },
-  "meaning": "A capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank, whatever Blue does.",
+  "claims": [{"connect": [["a2"], ["a4"], ["c3"], ["d1"]]}],
+  "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
   ]
@@ -5981,9 +5983,10 @@
    "size": "6x9",
    "edges": "none",
    "visible": "area(a6,b6,g4,i2,i1,g1,d2,b3,a4)",
-   "contents": "E J:a4 R A:a6 c5 e4 f4 B:h3 i2"
+   "contents": "R J:a4 A:a6 c5 e4 f4 B:h3 i2"
   },
-  "meaning": "A longer capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank by climbing along it, with the cap acting like a ladder escape.",
+  "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["e4"], ["f4"], ["h3"], ["i2"]]}],
+  "meaning": "A longer capped flank: Red connects J to it by climbing along it, and the cap acts like a ladder escape.",
   "prerequisites": [
    "bridge"
   ]
@@ -5999,6 +6002,7 @@
    "visible": "area(a6,b6,e5,g4,i2,i1,g1,b3,a4)",
    "contents": "R J:a4 A:a6 c5 d5 f4 B:h3 i2"
   },
+  "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["d5"], ["f4"], ["h3"], ["i2"]]}],
   "meaning": "A larger interior template built by connecting a stone to the jumping-off point of a capped flank: all the red stones are connected together.",
   "prerequisites": [
    "capped-flank-f0-f1-c1"
@@ -6015,6 +6019,7 @@
    "visible": "area(c4,c6,i6,m4,n3,n2,k2,g4,f3,d3)",
    "contents": "R c4 B:c5 d6 A:e6 A:g6 h6 j5 l4 B:m4 n3 E x:f6 J:g4"
   },
+  "claims": [{"connect": [["c4"], ["c5"], ["d6"], ["e6"], ["g6"], ["h6"], ["j5"], ["l4"], ["m4"], ["n3"]]}],
   "meaning": "Two mirrored capped flanks overlap at the empty cell J: if Blue plays x Red plays J, and the other way round, so all the red stones are connected.",
   "prerequisites": [
    "capped-flank-f0-f1-c1",
@@ -6032,6 +6037,7 @@
    "visible": "area(b4,b5,d5,h4,j2,j1,h1,d2,c3)",
    "contents": "R A:f4 g4 B:i3 j2 A:e2 B:c3 b4 E J:e4 J:f2"
   },
+  "claims": [{"connect": [["f4"], ["g4"], ["i3"], ["j2"], ["e2"], ["c3"], ["b4"]]}],
   "meaning": "Two capped flanks, one rotated by 180 degrees: if Blue plays at one cell marked J, Red plays the other, so all the red stones are connected.",
   "prerequisites": [
    "capped-flank-f0-f1-c1",
@@ -6049,6 +6055,7 @@
    "visible": "area(b2,a3,a4,c4,e2,e1,d1,c2)",
    "contents": "R a3 A:a4 x:c4 A:e2 e1 E J:c2"
   },
+  "claims": [{"connect": [["a3"], ["a4"], ["c4"], ["e2"], ["e1"]]}],
   "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
   "prerequisites": [
    "capped-flank-f0-f1-c1"
@@ -6065,6 +6072,7 @@
    "visible": "area(a3,a4,b5,e5,h2,h1,g1,b2)",
    "contents": "R b2 a4 b4 A:c5 x:e5 A:g3 h2 h1 E J:e3 +:e2"
   },
+  "claims": [{"connect": [["b2"], ["a4"], ["b4"], ["c5"], ["e5"], ["g3"], ["h2"], ["h1"]]}],
   "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
   "prerequisites": [
    "capped-flank-f0-f1-c1"
@@ -6081,6 +6089,7 @@
    "visible": "area(e1,c3,b7,a11,d11,e7,f3,f1)",
    "contents": "R b10 A:b8 c6 c5 c4 B:d2 e1 E J:d8"
   },
+  "claims": [{"connect": [["b10"], ["b8"], ["c6"], ["c5"], ["c4"], ["d2"], ["e1"], "edge"]}],
   "meaning": "A large edge template built from schema E3 and a capped flank: the red stones connect to the bottom edge.",
   "prerequisites": [
    "capped-flank-f0-f1-c1"
