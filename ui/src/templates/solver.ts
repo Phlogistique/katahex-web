@@ -287,13 +287,15 @@ interface Link {
     threats?: number[][];
     /** A ladder link's creation template, if the ladder starts from one. */
     creation?: string;
+    /** That template's empty cells: part of `carrier`. */
+    creationCarrier?: number[];
     /** The templates an OR link's threats or a pivot's stone B join through. */
     parts?: string[];
 }
 
 export interface Chain {
     carrier: number[];
-    links: { pattern: string; carrier: number[]; groups: number[]; threats?: number[][]; creation?: string; parts?: string[] }[];
+    links: { pattern: string; carrier: number[]; groups: number[]; threats?: number[][]; creation?: string; creationCarrier?: number[]; parts?: string[] }[];
 }
 
 /** The link `ladder`: the empty cells Red's ladder still needs. */
@@ -472,7 +474,7 @@ export class Solver {
     constructor(
         readonly region: Region,
         readonly goal: Goal,
-        patterns: Pattern[],
+        private readonly patterns: Pattern[],
         /**
          * Whether to join two groups that two Red moves would each join, through cells that do not
          * overlap (the OR rule), two common empty neighbours being the simplest case.
@@ -487,16 +489,22 @@ export class Solver {
         const pairs = (region.size + 1) ** 2;
         this.pairCount = new Int32Array(pairs);
         this.pairCells = new Int32Array(2 * pairs);
-        // Blue's templates, for a goal that joins stones to the edge: cutting any one stone off
-        // the edge is enough, unless it is joined to another outside the region.
-        const [alternative] = goal;
-        if (goal.length === 1 && alternative.includes(EDGE) && region.onEdge.some(Boolean) && region.top === undefined) {
-            const blue = patterns.filter(p => p.kind === 'template' && !p.helpers?.length);
-            this.walls = alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
-        }
     }
 
-    private walls: Walls[] = [];
+    private walls?: Walls[];
+    /**
+     * Blue's templates, for a goal that joins stones to the edge: cutting any one stone off the
+     * edge is enough, unless it is joined to another outside the region. Built on first use: this
+     * is slow, and many solvers never search.
+     */
+    private buildWalls(): Walls[] {
+        const { region, goal } = this;
+        const [alternative] = goal;
+        if (goal.length !== 1 || !alternative.includes(EDGE) || !region.onEdge.some(Boolean) || region.top !== undefined) return [];
+        const blue = this.patterns.filter(p => p.kind === 'template' && !p.helpers?.length);
+        return alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
+    }
+
     private readonly alternatives: Alternative[];
 
     /**
@@ -539,7 +547,7 @@ export class Solver {
         let result = this.blueChains.get(key);
         if (result === undefined) {
             result = null;
-            for (const wall of this.walls) {
+            for (const wall of this.walls ??= this.buildWalls()) {
                 result = wall.chain(s);
                 if (result) break;
             }
@@ -806,7 +814,11 @@ export class Solver {
                     const all = [...cells, ...ladderCells, ...instance.carrier];
                     const groups = new Set([...instance.red.map(i => group[i]), side]);
                     if (groups.size > 1 && all.every(i => i !== -1 && state[i] !== BLUE)) {
-                        result.push({ groups: [...groups], carrier: [...new Set(all.filter(i => state[i] === EMPTY))], pattern: escape.pattern, creation: instance.pattern });
+                        const empty = (cells: number[]) => cells.filter(i => state[i] === EMPTY);
+                        result.push({
+                            groups: [...groups], carrier: [...new Set(empty(all))], pattern: escape.pattern,
+                            creation: instance.pattern, creationCarrier: empty(instance.carrier),
+                        });
                     }
                 }
                 if (state[stone] === EMPTY) {
@@ -922,7 +934,7 @@ export class Solver {
     private chainOf(found: ReturnType<Solver['chainPath']>): Chain | null {
         return found && {
             carrier: [...found.path.flatMap(link => link.carrier), ...found.open],
-            links: [...found.path.map(({ pattern, carrier, groups, threats, creation, parts }) => ({ pattern, carrier, groups, threats, creation, parts })), ...ladderLinks(found.open)],
+            links: [...found.path.map(({ pattern, carrier, groups, threats, creation, creationCarrier, parts }) => ({ pattern, carrier, groups, threats, creation, creationCarrier, parts })), ...ladderLinks(found.open)],
         };
     }
 

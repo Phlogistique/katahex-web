@@ -3,8 +3,9 @@
  * read, and prints how much smaller it is than the stored proof unfolded as a tree. Run from ui/:
  *   npm run script explain-proofs -- [--write] [id...]
  * With --write, it writes src/templates/data/explained/<id>.json, which the proof page
- * (ProofApp.vue) shows. Without ids, it takes every template but those in proved-offline.json and
- * those whose stored proof has more than MAX_STORED positions, which take minutes each.
+ * (ProofApp.vue) shows, and deletes the pages of templates no longer proven. Without ids, it takes
+ * every template but those in proved-offline.json and those whose stored proof has more than
+ * MAX_STORED positions, which take minutes each.
  *
  * A node is a position with Blue to move, keyed by its cells (0 empty, 1 Red, 2 Blue). It lists:
  *   - `threats`: a few of Red's threats (a move, and the templates it would complete) whose areas
@@ -25,7 +26,7 @@
  *   - `as`: a node whose fight another node of the same part shows: Red answers as there.
  * Positions reached in several ways are one node. The script ends by replaying the graph.
  */
-import { mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { problemById } from '../src/templates/cards.js';
 import offline from '../src/templates/data/proved-offline.json';
 import { proofSetupOf } from '../src/templates/engine.js';
@@ -425,7 +426,10 @@ const treeSize = (nodes: Map<string, ExplainedNode>, k: string, memo = new Map<s
 const proofs = readProofs();
 const write = process.argv.includes('--write');
 const ids = process.argv.slice(2).filter(a => a !== '--write');
-if (write) mkdirSync('src/templates/data/explained', { recursive: true });
+if (write) {
+    mkdirSync('src/templates/data/explained', { recursive: true });
+    for (const file of readdirSync('src/templates/data/explained')) if (!(file.replace(/\.json$/, '') in proofs)) rmSync(`src/templates/data/explained/${file}`);
+}
 for (const [id, record] of Object.entries(proofs)) {
     if (ids.length ? !ids.includes(id) : offline.includes(id) || Object.keys(record.valid).length > MAX_STORED) continue;
     const t0 = Date.now();

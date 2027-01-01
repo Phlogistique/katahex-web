@@ -10,9 +10,12 @@
  *     is tried again with OFFLINE_BUDGET; otherwise only those already in the file are.
  *     --add=id,id proves only those, with OFFLINE_BUDGET if needed, and adds them to the stored
  *     results, with every stored template smaller than each as its library. Templates tried with
- *     OFFLINE_BUDGET also get it for the minimality proofs that MINIMALITY_BUDGET leaves undecided.
+ *     OFFLINE_BUDGET also get it for their minimality proofs.
  *     --after=id goes on with the templates after that one, keeping the stored results: the
  *     results are saved after each template, so a run that stops can resume.
+ *     --shard=k/n proves again one template in n, except TOO_LONG, each with the stored smaller
+ *     templates as its library. If no shard changes the stored results, a full run would not
+ *     either: each template had the library that the full run would give it.
  *   - src/templates/data/proofs/<id>.json: for each proven template, Red's moves that win (validity),
  *     and for each empty cell, Blue's moves that win once Blue owns it (minimality); a red stone
  *     that is not a terminal is removed instead. For a ladder creation template, also Red's moves
@@ -23,7 +26,7 @@
  * Diagrams with more empty cells than MAX_EMPTY are skipped, unless in proved-offline.json or named by
  * --add: every position there takes the solver too long. A proven one goes to proved-offline.json
  * whatever its budget, as the trainer could not judge every answer in time, and its minimality proofs
- * get only LARGE_BUDGET. Run from ui/ (it takes about an hour):
+ * get only LARGE_BUDGET. Run from ui/ (more than 6 hours):
  *   npm run script prove-catalogue
  *
  * Templates are proved from the smallest up, each with the proven templates of fewer cells: a
@@ -36,23 +39,28 @@ import { BUDGET, lemmaWith, proofSetupOf, robustSetupOf, type TemplateProofs, wi
 import { escapeOf } from '../src/templates/ladders.js';
 import { BLUE, EMPTY, type Goal, type Pattern, RED, Solver } from '../src/templates/solver.js';
 import { positionOf } from '../src/templates/template.js';
-import { PROOFS, readProofs } from './proofs.js';
+import { inShard, PROOFS, readProofs, shard } from './proofs.js';
 
 const MAX_EMPTY = 40;
 /** Offline, so a minimality proof may search longer than the trainer would. Ladder escapes use it for their validity too. */
 const MINIMALITY_BUDGET = 10 * BUDGET;
 const OFFLINE_BUDGET = 100 * BUDGET;
 const LARGE_BUDGET = BUDGET / 10;
+/** Takes about 6 hours alone, GitHub's limit for a job: after a change that affects it, prove it with --add. */
+const TOO_LONG = 'weak-pivoting-template-b';
 const added = process.argv.find(arg => arg.startsWith('--add='))?.slice('--add='.length).split(',');
 const after = process.argv.find(arg => arg.startsWith('--after='))?.slice('--after='.length);
-const resumed = !!(added || after);
+if (shard && (added || after)) throw new Error('--shard goes without --add and --after');
+const resumed = !!(added || after || shard);
 const retried = (id: string) => process.argv.includes('--offline') || PROVEN_OFFLINE.has(id) || !!added?.includes(id);
 const entries = catalogue as Entry[];
 const isTemplate = (card: Card | null): card is Card => card?.kind === 'template' || card?.kind === 'pivot';
+// Not the entries too long to drill, nor those that show the same position as another template.
 const candidates = [
-    ...entries.map(entry => cardOf(entry, () => true)).filter(isTemplate),
+    ...entries.filter(entry => entry.exercise !== null && !(entry.drilledBy && PROVEN.has(entry.drilledBy))).map(entry => cardOf(entry, () => true)).filter(isTemplate),
     ...[...CARDS, ...SILENT_ESCAPES].filter(card => escapeOf(card)),
 ].map(card => ({ card, size: proofSetupOf(card).region.size })).sort((a, b) => a.size - b.size);
+const mine = candidates.filter(({ card }, i) => inShard(card, i) && !(shard && card.id === TOO_LONG));
 
 const proved = new Set<string>(resumed ? [...PROVEN, ...PROVEN_OFFLINE] : []);
 const offline = new Set<string>(resumed ? PROVEN_OFFLINE : []);
@@ -62,18 +70,25 @@ mkdirSync(PROOFS, { recursive: true });
 const lemmas: { size: number; id: string; pattern: Pattern }[] = resumed
     ? candidates.filter(({ card }) => card.id in proofs).map(({ card, size }) => ({ size, id: card.id, pattern: lemmaWith(card, proofs[card.id].robust ?? [])! })).filter(l => l.pattern)
     : [];
+// The first shard also drops the results of what is no longer a candidate; if all did, their patches would clash.
+const dropped = shard?.[0] === 1 ? Object.keys(proofs).filter(id => !candidates.some(({ card }) => card.id === id)) : [];
+if (shard) for (const id of [...mine.map(({ card }) => card.id), ...dropped]) {
+    proved.delete(id);
+    offline.delete(id);
+    delete proofs[id];
+    rmSync(`${PROOFS}/${id}.json`, { force: true });
+}
 // Saved after each proof, so that an interrupted run can go on with --after.
-const save = (id: string) => {
-    writeFileSync(`${PROOFS}/${id}.json`, `${JSON.stringify(proofs[id])}\n`);
+const save = () => {
     const list = (set: Set<string>) => `${JSON.stringify(entries.map(entry => entry.id).filter(id => set.has(id)), null, 1)}\n`;
     writeFileSync('src/templates/data/proved.json', list(new Set([...proved].filter(id => !offline.has(id)))));
     writeFileSync('src/templates/data/proved-offline.json', list(offline));
     const robust = entries.filter(entry => proofs[entry.id]?.robust?.length)
-        .map(entry => [entry.id, proofs[entry.id].robust!.map(({ claim, ladder, row }) => ({ claim, ladder, row }))]);
-    writeFileSync('src/templates/data/creations.json', `${JSON.stringify(Object.fromEntries(robust))}\n`);
+        .map(({ id }) => `${JSON.stringify(id)}: ${JSON.stringify(proofs[id].robust!.map(({ claim, ladder, row }) => ({ claim, ladder, row })))}`);
+    writeFileSync('src/templates/data/creations.json', `{\n${robust.join(',\n')}\n}\n`);
 };
 const start = after ? candidates.findIndex(({ card }) => card.id === after) + 1 : 0;
-for (const { card, size } of candidates.slice(start).filter(({ card }) => !added || added.includes(card.id))) {
+for (const { card, size } of mine.slice(start).filter(({ card }) => !added || added.includes(card.id))) {
     const { region, arrivals, cells, paths } = proofSetupOf(card);
     const empty = arrivals[0].start.filter(colour => colour === EMPTY).length;
     const large = empty > MAX_EMPTY;
@@ -123,8 +138,7 @@ for (const { card, size } of candidates.slice(start).filter(({ card }) => !added
             }
             return undecided ? undefined : false;
         };
-        let undecided = needed(large ? LARGE_BUDGET : MINIMALITY_BUDGET) === undefined;
-        if (undecided && !large && retried(card.id)) undecided = needed(OFFLINE_BUDGET) === undefined;
+        const undecided = needed(large ? LARGE_BUDGET : retried(card.id) ? OFFLINE_BUDGET : MINIMALITY_BUDGET) === undefined;
         if (!(i in record.minimal)) (undecided ? record.undecided : record.spare).push(i);
     }
     if (record.spare.length || record.undecided.length) console.log('  spare', record.spare, 'undecided', record.undecided);
@@ -138,7 +152,9 @@ for (const { card, size } of candidates.slice(start).filter(({ card }) => !added
     }
     if (sides.length) console.log('  pass-robust', record.robust?.map(({ claim, ladder, row }) => `${claim}.${ladder} row ${row}`));
     proofs[card.id] = record;
-    save(card.id);
+    writeFileSync(`${PROOFS}/${card.id}.json`, `${JSON.stringify(record)}\n`);
+    save();
     const pattern = lemmaWith(card, record.robust ?? []);
-    if (pattern) lemmas.push({ size, id: card.id, pattern });
+    if (pattern && !shard) lemmas.push({ size, id: card.id, pattern });
 }
+save();

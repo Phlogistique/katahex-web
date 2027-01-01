@@ -1,6 +1,6 @@
 # The template trainer's slow checks, too long to run on every push (pages.yml runs the fast
-# ones): the whole solver test, every stored proof, and the generated data that takes an hour or
-# more to regenerate, which must come out unchanged.
+# ones): the whole solver test, every stored proof, and the proof pages, which must come out
+# unchanged. Started by hand, it also regenerates the proofs, which must come out unchanged too.
 name: template-checks
 
 on:
@@ -14,12 +14,18 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # GitHub's limit for a job: prove-catalogue needs more than 5 hours.
+    # GitHub's limit for a job.
     timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
-        script: [test-solver, check-proofs, explain-proofs --write, prove-catalogue]
+        script: >-
+          ${{ fromJSON(format('["test-solver", "explain-proofs --write", "check-proofs --shard=1/2", "check-proofs --shard=2/2"{0}]',
+          github.event_name == 'workflow_dispatch' && ', "prove-catalogue --shard=1/8", "prove-catalogue --shard=2/8", "prove-catalogue --shard=3/8",
+          "prove-catalogue --shard=4/8", "prove-catalogue --shard=5/8", "prove-catalogue --shard=6/8",
+          "prove-catalogue --shard=7/8", "prove-catalogue --shard=8/8"' || '')) }}
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,11 +38,14 @@ jobs:
       - run: npm run script -- ${{ matrix.script }}
         working-directory: ui
       - name: The generated data is unchanged
-        run: git add --intent-to-add src/templates/data && git diff --exit-code src/templates/data
-        working-directory: ui
-      - name: Keep the regenerated data, to commit it if the change is intended
+        run: |
+          git add --intent-to-add ui/src/templates/data
+          git diff HEAD ui/src/templates/data > data.patch
+          git diff HEAD --exit-code --stat=150 ui/src/templates/data
+      - name: Keep the change to the data, to commit it if it is intended
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: data-${{ strategy.job-index }}
-          path: ui/src/templates/data
+          path: data.patch
+          if-no-files-found: ignore

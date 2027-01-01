@@ -89,6 +89,7 @@ Every ladder concept below is a pattern with a statement, a finite test that pro
 
 - **Statement:** P is a 2-to-4 switchback if, in L2 + ↑ + ↑ + n + P for every n, Red connects the ladder stone, or plays the switchback cell "a" (row 4, two columns ahead of the ladder stone) connected to the edge without using the gap cells "b" (the column between, rows 3 and 4) or anything left of them. Theorem 12: n = 0 suffices; theorem 13: n = 0 and 1 for 3-to-5 switchbacks.
 - **The trainer's cards differ:** they are pivots, A the ladder stone in a column before the + column, B the upper gap cell, with the weak pivot goal. That is a sound statement but not Selinger's, and it holds at one distance only.
+- **A lone stone on the 5th row** is a switchback of both kinds at any distance, which proves the template "two stones on the fifth row" for every gap: see `two-stones-on-the-fifth-row.md`.
 - **Use:** a switchback's value is the ladder back, between the incoming ladder's stones (the top group, an inland edge at row 2) and the stone on "a" (the bottom group). Using it needs ladders against an inland edge.
 
 ### Foldback (my definition, a choice for the owner)
@@ -101,8 +102,8 @@ HexWiki only describes foldbacks ("a ladder changes direction and turns into a l
 - **Alternatives:**
   - a foldback as a pivot, like the switchback cards: "connect the ladder stone, or play F and join it". Simple, but the returning ladder's cells are not part of the statement, so the lemma cannot be used;
   - a foldback as an escape whose carrier includes the space under the incoming ladder and an escape for the returning ladder: a plain escape, but one pattern per combination of foldback and returning escape;
-  - only the move sequences HexWiki shows, as sequence cards, which is what the catalogue has now.
-- **The catalogue's foldbacks are game diagrams near Blue's edge** (the right edge), not patterns: each needs its + cells chosen by hand before any of this applies.
+  - only the move sequences HexWiki shows, as sequence cards.
+- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
 
 ### Bridge ladder
 
@@ -140,8 +141,7 @@ Before the trainer's definition, a working copy tried "definition 22": Blue to m
 
 The owner delegated these questions to the quality campaign's lead, to be revisited later, possibly with a second opinion. Each decision keeps the trainer as it is and defers work that has no use yet.
 
-- **Foldback definition:** foldbacks stay sequence cards, as in the catalogue now. The returning-ladder definition above is the intended one once foldbacks become patterns, since it is the only alternative that gives a lemma. Nothing uses a foldback as a lemma before inland ladders and Selinger's switchbacks exist ("What is left"), and the catalogue has a single foldback card, a game diagram.
-- **4-to-2 and 5-to-3 foldback tests:** not proven or sought now, for the same reason. When foldbacks become patterns, check the 4-to-2 test with the solver up to some n before relying on it.
+- **Foldback definition:** the returning-ladder definition above, since it is the only alternative that gives a lemma.
+- **4-to-2 and 5-to-3 foldback tests:** not proven or sought now, because no lemma needs a foldback at every distance yet. Check the 4-to-2 test with the solver up to some n before relying on it.
 - **Finite test for creation templates:** pass-robustness is the test. It is sufficient, all 25 proven templates pass it with all their rows at once (fewer one row at a time, see "Use as a lemma"), and the lemma needs exactly that property. A test that is also necessary would not change any card.
-- **+ cells of foldback diagrams:** none, since foldbacks stay sequence cards.
 - **General join:** not implemented. It made the 6th row cards 3 to 4 times slower and proved nothing new. The chain-of-four join stays, with the lower bound in `test-solver.ts`. Revisit only if a card fails to prove because of a join the chain finder misses.

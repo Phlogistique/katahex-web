@@ -1,16 +1,17 @@
 /*
  * Checks the proofs in src/templates/data/proofs/ (see prove-catalogue.ts) by plain play, as
  * `Solver.checkProof` says: each template with the templates its proofs name. Run from ui/:
- *   npm run script check-proofs
+ *   npm run script check-proofs -- [--shard=k/n]
  */
 import { problemById } from '../src/templates/cards.js';
 import { proofSetupOf, robustSetupOf, withoutCell } from '../src/templates/engine.js';
 import { BLUE, RED, Solver } from '../src/templates/solver.js';
-import { libraryOf, readProofs } from './proofs.js';
+import { inShard, libraryOf, readProofs } from './proofs.js';
 
-const proofs = readProofs();
+const proofs = Object.entries(readProofs()).filter(inShard);
 let failures = 0;
-for (const [id, record] of Object.entries(proofs)) {
+for (const [id, record] of proofs) {
+    const begin = performance.now();
     const { region, arrivals, paths } = proofSetupOf(problemById.get(id)!);
     const library = libraryOf(record);
     const solverOf = (k: number) => new Solver(region, arrivals[k].goal, library);
@@ -28,8 +29,8 @@ for (const [id, record] of Object.entries(proofs)) {
         const { region, start, goal } = robustSetupOf(problemById.get(id)!, side);
         if (!new Solver(region, goal, library).checkProof(start, BLUE, RED, proof)) wrong.push(`pass-robust ${side.claim}.${side.ladder} row ${side.row}`);
     }
-    if (wrong.length) console.log(id, 'does not check:', wrong.join(', '));
+    console.log(id, wrong.length ? `does not check: ${wrong.join(', ')}` : 'checks', `${Math.round(performance.now() - begin)} ms`);
     failures += wrong.length;
 }
-console.log(Object.keys(proofs).length, 'templates,', failures, 'failures');
+console.log(proofs.length, 'templates,', failures, 'failures');
 process.exit(failures ? 1 : 0);

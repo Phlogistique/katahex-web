@@ -248,9 +248,14 @@ const fingerprint = (id: string, record: TemplateProofs) => {
         const result = solver.tryRedWins(without, BLUE, GOLDEN_NODES);
         return [cell, result ?? null, solver.nodes - nodes, result === undefined ? null : hash(solver.proofOf(without, BLUE))];
     });
-    // The known solver's chains, as the trainer shows them: after each Red move, and each Blue move.
+    // The known solver's chains, after each Red move, and each Blue move: what the rules
+    // join through which cells, without the details links carry for the static wins.
     const known = new Solver(region, goal, patterns, false);
-    const chains = emptyCells(start).map(i => [i, known.chain(withStone(start, i, RED)), solver.blueChain(withStone(start, i, BLUE))]);
+    const redChain = (s: Uint8Array) => {
+        const chain = known.chain(s);
+        return chain && { carrier: chain.carrier, links: chain.links.map(({ pattern, carrier, threats, creation }) => ({ pattern, carrier, threats, creation })) };
+    };
+    const chains = emptyCells(start).map(i => [i, redChain(withStone(start, i, RED)), solver.blueChain(withStone(start, i, BLUE))]);
     return { valid, nodes: validNodes, proof: hash(solver.proofOf(start, BLUE)), minimal, chains: hash(chains) };
 };
 

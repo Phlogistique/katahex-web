@@ -608,7 +608,8 @@
   "claims": [{"find": ["b5", "c5"]}],
   "meaning": "Find the cells Red has captured: if Blue plays one, Red plays the other and Blue's stone is dead.",
   "prerequisites": [
-   "edge-ii"
+   "edge-ii",
+   "dead-interior-1"
   ]
  },
  {
@@ -1139,7 +1140,7 @@
    "visible": "-c3",
    "contents": "R a1 a3 c1 b3 S red:(a2 b1 b2) blue:c2 E a:a2 b:b1 c:b2 d:c2"
   },
-  "claims": [{"find": ["b1", "a2", "b2"]}],
+  "claims": [{"find": ["b1", "a2", "b2"], "space": ["c2"]}],
   "meaning": "In the trapezoid, Red can fill a, b and c by conceding d: pairing a with b and c with d keeps the four red stones connected.",
   "prerequisites": [
    "trapezoid"
@@ -1727,7 +1728,7 @@
    "bridge",
    "edge-ii"
   ],
-  "exercise": "puzzle"
+  "drilledBy": "switchback-template-2-to-4-2"
  },
  {
   "id": "switchback-template-2-to-4-2",
@@ -1741,8 +1742,10 @@
    "contents": "R A:a3 R e1 E B:b1"
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "meaning": "This is a switchback: when a ladder cannot connect, Red plays ahead of it and turns it around. The ladder back is already connected to the edge, so Red connects if it meets the stones the first ladder came from. In an acute corner, this is the A4 switchback.",
   "prerequisites": [
-   "switchback"
+   "bridge",
+   "edge-ii"
   ]
  },
  {
@@ -1875,8 +1878,9 @@
    "contents": "R A:a3 R e2 E B:b1"
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "meaning": "In an acute corner, this is the A3 switchback with an occupied corner.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -1921,7 +1925,7 @@
    "contents": "R b2 d2 E *:c2"
   },
   "claims": [{"find": ["c2"]}],
-  "meaning": "Find the dead cell.",
+  "meaning": "The red edge acts as a row of red stones. Find the dead cell.",
   "prerequisites": [
    "edge-ii"
   ],
@@ -2770,7 +2774,7 @@
    "size": "5x5",
    "contents": "B a3 R b4 c2 E *:b3"
   },
-  "claims": [{"find": ["b3"]}],
+  "claims": [{"find": ["b3"], "space": ["c3"]}],
   "meaning": "One cell of this bridge is vulnerable for Blue: if Blue plays there, Red answers next to it and Blue's stone is dead. So Blue should intrude at the other cell. Find the vulnerable cell.",
   "prerequisites": [
    "bridge",
@@ -2795,37 +2799,37 @@
  },
  {
   "id": "domination-example-2c",
-  "name": "Domination example: answering an intrusion at c",
+  "name": "Domination example: capturing three cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Domination",
   "hexboard": {
-   "size": "3x3",
+   "size": "3x5",
    "edges": "bottom",
-   "visible": "area(b2,a3,c3,c2)",
-   "contents": "R b2 S red:(a3 b3) E a:a3 b:b3 c:c2"
+   "contents": "R c2 A:d2 E *:b3--d3"
   },
-  "claims": [{"find": ["a3", "b3"]}],
-  "meaning": "If Blue plays a or b, Red can answer at c, which captures all five cells and so capture-dominates the plain reply.",
+  "claims": [{"find": ["b3", "c3", "d3"]}],
+  "meaning": "Red has just played A. Find the three cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. If Blue plays a second one, Red takes the last cell and both blue stones are dead.",
   "prerequisites": [
-   "captured-ii"
-  ]
+   "capture-domination-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "domination-example-2d",
-  "name": "Domination example: answering an intrusion at d",
+  "name": "Domination example: capturing five cells",
   "category": "inferior-cells",
   "source": "https://www.hexwiki.net/index.php/Domination",
   "hexboard": {
-   "size": "3x4",
+   "size": "3x6",
    "edges": "bottom",
-   "visible": "area(b2,a3,d3,d2)",
-   "contents": "R b2 S red:(a3 b3) E a:a3 b:b3 c:c2 d:d2"
+   "contents": "R c2 A:e2 E *:(d2 b3--e3)"
   },
-  "claims": [{"find": ["a3", "b3"]}],
-  "meaning": "With more space, Red can answer at d, which captures all seven cells and dominates c, a and b.",
+  "claims": [{"find": ["d2", "b3", "c3", "d3", "e3"]}],
+  "meaning": "Red has just played A. Find the five cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. Red answers each later one, and every blue stone there ends up dead.",
   "prerequisites": [
    "domination-example-2c"
-  ]
+  ],
+  "exercise": "cells"
  },
  {
   "id": "pivoting-template-6th-row-a",
@@ -2907,10 +2911,10 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "area(d1,a4,d4)",
-   "contents": "R d1 b3 S red:c2--c4 blue:d3 E a:d2 b:d3 c:d4 d:c2 *:a4--b4"
+   "contents": "R d1 b3 S red:(c2--c4 a4 b4) blue:d3 E a:d2 b:d3 c:d4"
   },
-  "claims": [{"find": ["c2", "c3", "a4", "b4", "c4"]}],
-  "meaning": "In edge template IV2d, the three red-shaded cells are Red fillin with concession {b} or {a, c}; the cells marked * are already captured.",
+  "claims": [{"find": ["c2", "c3", "c4", "a4", "b4"], "space": ["d2", "d3", "d4"]}],
+  "meaning": "In edge template IV2d, Red can fill the red-shaded cells by conceding b, or both a and c: whatever Blue plays in the template, Red answers so that every blue stone on a red-shaded cell is dead.",
   "prerequisites": [
    "iv-2d"
   ]
@@ -2958,13 +2962,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d2 B e3 E +:c3 +:d3 *:b4"
+   "contents": "R c4 d2 B e3 R A:b4 E *:c3 *:d3"
   },
-  "claims": [{"find": ["b4"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "fillin-crescent",
@@ -2977,7 +2982,7 @@
    "visible": "-c3",
    "contents": "R a1 a3 b3 c2 S red:(a2 b2) blue:c1 E a:a2 b:b1 c:b2 d:c1"
   },
-  "claims": [{"find": ["a2", "b2"]}],
+  "claims": [{"find": ["a2", "b2"], "space": ["b1", "c1"]}],
   "meaning": "In the crescent, Red can fill a and c by conceding d: whatever Blue does, Red gets a result at least as good as the shaded assignment.",
   "prerequisites": [
    "crescent"
@@ -3041,7 +3046,8 @@
   "meaning": "This empty area is enough for a parallel ladder on the 2nd and 4th rows arriving in the column marked + to connect at least one ladder stone to the bottom edge, by Tom's move.",
   "prerequisites": [
    "toms-move"
-  ]
+  ],
+  "drilledBy": "toms-move"
  },
  {
   "id": "ladder-escape-4th-row-2",
@@ -3113,13 +3119,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 d4 E +:c3 +:d3 *:d2"
+   "contents": "R b4 c4 d4 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-1"
  },
  {
   "id": "ladder-creation-template-5th-row-f",
@@ -3161,8 +3168,11 @@
    "contents": "R c2 b3 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "drilledBy": "dead-edge-1"
  },
  {
   "id": "dead-cell-8",
@@ -3176,8 +3186,11 @@
    "contents": "B c2 d2 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "drilledBy": "dead-cell-3"
  },
  {
   "id": "pivoting-template-5th-row-d",
@@ -3206,7 +3219,7 @@
   },
   "claims": [{"connect": [["d1"], "edge"]}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3260,12 +3273,14 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 a2 b3 c3",
    "contents": "B a3 R b1 c1 c2 E *:b2"
   },
   "claims": [{"find": ["b2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "switchback-template-2-to-4-4",
@@ -3279,8 +3294,9 @@
    "contents": "R A:a4 R e1 E B:b2"
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "meaning": "In an acute corner, this is the B5 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3306,12 +3322,14 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 b1 b3 c3",
    "contents": "B a2 a3 R c1 c2 E *:b2"
   },
   "claims": [{"find": ["b2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "capture-domination-7",
@@ -3322,13 +3340,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d4 B b3 E +:c3 +:d3 *:d2"
+   "contents": "R c4 d4 B b3 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "king-a5-19",
@@ -3385,8 +3404,9 @@
    "contents": "R A:b3 R f1 E B:c1"
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3401,8 +3421,9 @@
    "contents": "R A:a4 R f1 E B:b2"
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3460,8 +3481,11 @@
    "contents": "B c2 R d3 E *:c3"
   },
   "claims": [{"find": ["c3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the dead cell.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "drilledBy": "dead-cell-2"
  },
  {
   "id": "parallel-ladder-escape-2-4-c",
@@ -3469,14 +3493,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x2",
+   "size": "4x6",
    "edges": "bottom",
-   "visible": "-b3 b4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 R b1"
+   "visible": "-(a1 a2 b1 b2 f3 f4)",
+   "contents": "R arrow(12):(c1 a3) f1 B a4 c2"
   },
-  "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
-  "meaning": "Works as a 2nd-to-4th row switchback, and escapes 2-4 parallel ladders, only when the ladder arrives at distance 2 or more from the + column.",
-  "prerequisites": []
+  "claims": [{"connect": [["c1", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "The same as 2-4 parallel ladder escape (b), with the stone ahead one row higher.",
+  "prerequisites": [
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "parallel-ladder-escape-2-4-b"
  },
  {
   "id": "king-a6-1",
@@ -3533,8 +3560,9 @@
    "contents": "R A:b3 R f2 E B:c1"
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "meaning": "In an acute corner, this is the A4 switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3576,13 +3604,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 e2 E +:c3 +:d3 *:d2"
+   "contents": "R b4 c4 e2 R A:d2 E *:c3 *:d3"
   },
-  "claims": [{"find": ["d2"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-2"
  },
  {
   "id": "two-stones-on-the-fifth-row",
@@ -3596,9 +3625,9 @@
    "contents": "R A:e1 B:i1"
   },
   "claims": [{"connect": [["e1"], "edge"]}, {"connect": [["i1"], "edge"]}],
-  "meaning": "Red gets at least a 3rd row ladder from the chosen stone and uses the other stone as a switchback to a 5th row ladder back towards it.",
+  "meaning": "Red connects the chosen stone at once, or gets a 3rd or 2nd row ladder toward the other stone, which switches it back to the chosen stone along the 5th or 4th row. This works with any gap of two or more cells between the stones.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3685,14 +3714,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "4x2",
+   "size": "4x6",
    "edges": "bottom",
-   "visible": "-b3 b4",
-   "contents": "E +:a1 +:a2 +:a3 +:a4 R b2"
+   "visible": "-(a1 a2 b1 b2 f3 f4)",
+   "contents": "R arrow(12):(c1 a3) f2 B a4 c2"
   },
-  "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
-  "meaning": "Works as a 2nd-to-4th row switchback, and escapes 2-4 parallel ladders, only when the ladder arrives at distance 2 or more from the + column.",
-  "prerequisites": []
+  "claims": [{"connect": [["c1", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "A 2nd and 4th row parallel ladder, and a red stone ahead that escapes neither ladder on its own. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "switchback-template-2-to-4-2"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "pivoting-template-6th-row-f",
@@ -3717,13 +3749,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b4 c4 d4 B c2 E +:c3 +:d3 *:e3"
+   "contents": "R b4 c4 d4 B c2 R A:e3 E *:c3 *:d3"
   },
-  "claims": [{"find": ["e3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-6"
  },
  {
   "id": "ladder-creation-template-5th-row-e",
@@ -3769,7 +3802,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3825,8 +3858,9 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-a3"
  },
  {
   "id": "edge-template-iv1c",
@@ -3887,7 +3921,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3903,7 +3937,7 @@
   },
   "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -3914,12 +3948,14 @@
   "hexboard": {
    "size": "3x4",
    "edges": "none",
-   "visible": "-a1 d3 c1 b3",
    "contents": "R b1 a2 a3 B d1 d2 c3 E *:b2 *:c2"
   },
   "claims": [{"find": ["b2", "c2"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Find the two dead cells.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "edge-template-vii1a",
@@ -3958,13 +3994,14 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R c4 d4 B c2 b3 E +:c3 +:d3 *:e3"
+   "contents": "R c4 d4 B c2 b3 R A:e3 E *:c3 *:d3"
   },
-  "claims": [{"find": ["e3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["c3", "d3"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
-  ]
+  ],
+  "drilledBy": "captured-cell-7"
  },
  {
   "id": "pivoting-template-5th-row-c",
@@ -4049,7 +4086,7 @@
   },
   "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -4219,10 +4256,10 @@
    "size": "4x5",
    "edges": "bottom",
    "visible": "area(c2,a4,d4,d2)",
-   "contents": "E +:b4 *:c3 +:c4"
+   "contents": "R A:c3 E *:b4 *:c4"
   },
-  "claims": [{"find": ["c3"]}],
-  "meaning": "With Red to move, the move at * capture-dominates the moves marked +: playing * captures the + cells, so Red never needs to consider them.",
+  "claims": [{"find": ["b4", "c4"]}],
+  "meaning": "Red has just played A. Find the two cells it captures: A is at least as good for Red as playing either of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -4236,10 +4273,10 @@
    "size": "5x6",
    "edges": "none",
    "visible": "area(c1,a3,a5,d5,f3,f1)",
-   "contents": "R b3 b4 d4 e3 E *:c3 *:d3 *:c4"
+   "contents": "R b3 b4 d4 e3 R A:c3 E *:d3 *:c4"
   },
-  "claims": [{"find": ["c3", "d3", "c4"]}],
-  "meaning": "Each of the three marked moves dominates the other two, so they are equally good for Red and Red only needs to consider one of them.",
+  "claims": [{"find": ["d3", "c4"]}],
+  "meaning": "Red has just played A. Find the two cells it captures. Either of them would capture A and the other, so the three moves are equally good.",
   "prerequisites": [
    "capture-domination-1"
   ]
@@ -4490,14 +4527,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x5",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "-a1 a2 b1 e4 e5 a3--a5 e3",
-   "contents": "E +:b2--b5 R d1 e1 B d2"
+   "visible": "-(a1--a3 b1 b2 c1 d1 g3 g4 g5)",
+   "contents": "R arrow(12):(c2 a4) f1 g1 B a5 c3 f2"
   },
-  "claims": [{"escape": ["b5", "b4", "b3", "b2"]}],
-  "meaning": "A parallel ladder on the 2nd and 4th rows arriving in the column marked + connects at least one ladder stone to the bottom edge with these stones.",
-  "prerequisites": []
+  "claims": [{"connect": [["c2", "a4"], "edge"], "toMove": "red"}],
+  "meaning": "A 2nd and 4th row parallel ladder, with red stones ahead on the 5th row. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "toms-move"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "ladder-escape-2nd-row-12",
@@ -4525,6 +4565,7 @@
    "contents": "E +:a3 +:a4 +:a5 R e3 R f2"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
+  "meaning": "In an acute corner, 4th row joseki C leaves these two stones.",
   "prerequisites": []
  },
  {
@@ -4753,9 +4794,10 @@
    "size": "5x8",
    "edges": "bottom",
    "visible": "-(a1--a4 b2 b1 c1 g1 h1 h2)",
-   "contents": "R arrow(12):c2 b3 e3 1:e1 B c3 a5 d4 E *:f2"
+   "contents": "R arrow(12):c2 b3 e3 e1 B c3 a5 d4"
   },
-  "meaning": "If the end of the 2nd row ladder is not yet under the end of the 4th row ladder, Red can first play the bridge at 1; Red then answers any intrusion other than * by playing at *.",
+  "claims": [{"connect": [["c2"], "edge"]}],
+  "meaning": "Tom's move and Blue's answer are played, but the 2nd row ladder has not reached the cell below the end of the 4th row ladder yet: Red can play the bridge on top first. A single reply then answers nearly every intrusion.",
   "prerequisites": [
    "toms-move"
   ]
@@ -4921,7 +4963,8 @@
   "prerequisites": [
    "edge-ii"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-2nd-row-2"
  },
  {
   "id": "ladder-escape-template-iva-2nd-row",
@@ -4938,7 +4981,8 @@
   "prerequisites": [
    "iv-1a"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-2nd-row-7"
  },
  {
   "id": "ladder-escape-template-iiia-4th-row",
@@ -4955,7 +4999,8 @@
   "prerequisites": [
    "ziggurat"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-4th-row-2"
  },
  {
   "id": "ladder-escape-template-iva-4th-row",
@@ -4973,7 +5018,8 @@
    "iv-1a",
    "bridge"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-4th-row-5"
  },
  {
   "id": "third-row-ladder-escape-two-stones",
@@ -4985,7 +5031,8 @@
    "contents": "R c2 B d2 B e2 R c3 B i3 R d4 R e4 R c5 B d5 B h5 B e6 R h6 R i6 R b7 R 2:c7 B a8 B 1:b8 B 3:c8"
   },
   "meaning": "The two red stones side by side ahead of the ladder escape Red's third row ladder: however Blue plays the ladder, Red connects to the bottom edge.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "ladder-escape-3rd-row-9"
  },
  {
   "id": "creating-a-ladder-escape-a",
@@ -4993,11 +5040,17 @@
   "category": "ladder-escape-templates",
   "source": "https://www.hexwiki.net/index.php/Ladder_escape",
   "hexboard": {
-   "size": "13x13",
-   "contents": "R i2 B j2 R m2 B g3 B i3 R k3 R g4 B h4 R i4 R h5 B j5 B f7 R g7 B e8 R f8 E *:h8 R e9 B f9 B c10 R d10 B e10 E *:f10 R 3:g10 R b11 B c11 R d11 R e11 B 2:f11 R 1:g11 R b12 B c12 B d12 B e12"
+   "size": "7x4",
+   "edges": "bottom",
+   "visible": "c1 d1 b2--d2 a3--d3 a4--c4 a5--d5 a6--d6 a7--d7",
+   "contents": "R arrow(12):(a5 c1 b2 a3) B b3 a4 a6"
   },
-  "meaning": "Red has no 3rd row ladder escape, so Red 1 creates one by threatening to connect to the main group; after Red 3 Blue cannot stop both connections.",
-  "prerequisites": []
+  "claims": [{"connect": [["a5", "c1", "b2", "a3"], "edge"], "toMove": "red"}],
+  "meaning": "This 3rd row ladder has no escape: make one while threatening to connect it to the stones above. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "fork"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "creating-a-ladder-escape-b",
@@ -5009,7 +5062,8 @@
    "contents": "R i2 B j2 R m2 B g3 B i3 R k3 R g4 B h4 R i4 R h5 B j5 B f7 R g7 B e8 R f8 E *:h8 R e9 B f9 R 7:h9 R d10 B e10 E *:f10 R 5:i10 R c11 B d11 B 6:g11 R 1:h11 R c12 R d12 R e12 R 3:f12 B 2:g12 B b13 B c13 B d13 B e13 B 4:f13"
   },
   "meaning": "Red 1 threatens to connect to the main group either through the 2nd row ladder or higher up; after Red 7, Red connects 5 back through either cell marked *.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "creating-a-ladder-escape-a"
  },
  {
   "id": "foldback",
@@ -5017,13 +5071,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x11",
-   "edges": "bottom right",
-   "contents": "R h1 B b3 c3 R d1 B e1 R d2 B d3 R e2 B d5 R e3 B f4 R g3 B g4 R 9:d4 B 10:c5 R 11:c4"
+   "size": "5x8",
+   "edges": "bottom",
+   "visible": "d1--f1 c2--g2 c3--h3 b4--h4 a5--h5",
+   "contents": "R arrow(12):c2 f1 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "meaning": "The red stone ahead does not escape a 4th row ladder, but when Blue blocks it Red gets a foldback: a 2nd row ladder going back the other way.",
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "meaning": "The stone ahead does not escape the 4th row ladder, but it gives a foldback: when Blue blocks the ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "foldback-c4"
   ]
  },
  {
@@ -5056,8 +5112,9 @@
   "meaning": "A single stone at D5 does not escape a 4th row ladder, but Blue's only winning move is to push, and Red still gets a foldback and a switchback.",
   "prerequisites": [
    "foldback",
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "foldback"
  },
  {
   "id": "near-ladder-escape-joseki-c",
@@ -5074,7 +5131,8 @@
   "prerequisites": [
    "span"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "drilledBy": "ladder-escape-3rd-row-7"
  },
  {
   "id": "switchback-a3",
@@ -5082,13 +5140,14 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R h3 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1 e1 d2--f2 b3--f3 b4--f4 a5--f5",
+   "contents": "R A:b3 f3 E B:d1"
   },
-  "meaning": "A stone at A3 in the acute corner turns a 3rd row ladder into a 5th row ladder going back the other way.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5104,7 +5163,8 @@
   "meaning": "Even with part of the corner taken by Blue, the red stone ahead still gives a 2nd-to-4th row switchback, although it no longer escapes 2nd row ladders.",
   "prerequisites": [
    "switchback-a3"
-  ]
+  ],
+  "drilledBy": "switchback-template-2-to-4-1"
  },
  {
   "id": "switchback-a4-3-to-5",
@@ -5118,8 +5178,9 @@
   },
   "meaning": "A stone at A4 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-3-to-5-2"
  },
  {
   "id": "switchback-a4-4-to-6",
@@ -5133,7 +5194,7 @@
   },
   "meaning": "With a foldback threat, a stone at A4 turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5148,7 +5209,7 @@
   },
   "meaning": "A stone at C4, with the shown support, turns a 4th row ladder into a 6th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5163,8 +5224,9 @@
   },
   "meaning": "A stone at A5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-2-to-4-3"
  },
  {
   "id": "switchback-a5-3-to-5",
@@ -5178,8 +5240,9 @@
   },
   "meaning": "A stone at A5 turns a 3rd row ladder into a 5th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-3-to-5-3"
  },
  {
   "id": "switchback-a5-4-to-6",
@@ -5188,12 +5251,15 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x8",
-   "edges": "bottom right",
-   "contents": "R h2 a6 B b4 R 1:c3 B 2:c4 R 3:d3 B 4:d4 R 5:e3 B 6:e4 R 7:f4 B 8:f3 R 9:g1"
+   "edges": "bottom",
+   "visible": "g1 h1 g2 h2 e3--h3 e4--h4 b5--h5 a6--h6",
+   "contents": "R A:e3 h2 a6 E B:g1"
   },
-  "meaning": "A stone at A5 turns a 4th row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["e3"], "edge"], "pivot": "g1"}],
+  "meaning": "The red stone at the bottom left stands for a foldback threat: a 2nd row ladder running left would reach it.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2",
+   "foldback-c4"
   ]
  },
  {
@@ -5208,7 +5274,7 @@
   },
   "meaning": "A stone at A5 turns a 5th row ladder into a 7th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5223,8 +5289,9 @@
   },
   "meaning": "A stone at B5 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "drilledBy": "switchback-template-2-to-4-4"
  },
  {
   "id": "switchback-b5-4-to-6",
@@ -5233,12 +5300,14 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R e2 S f1 R a3 B a4 R 1:b3 B 2:b4 R 3:d3 B 4:c3 R 5:d1 E a:c5 b:b5"
+   "edges": "bottom",
+   "visible": "-(a1--c1 f1 a2--c2 a3 a4)",
+   "contents": "R A:b3 e2 B b4 E B:d1"
   },
-  "meaning": "A stone at B5 turns a 4th row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1", "toMove": "red"}],
+  "meaning": "Blue has just blocked the 4th row ladder; move first. Connect A to the edge, or play B and connect it: from B, a ladder two rows higher runs back to the left.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5253,7 +5322,7 @@
   },
   "meaning": "A stone at A6 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5263,13 +5332,17 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R f1 b3 a4 a5 1:d4 3:e4 5:d2 B b4 a6 2:c5 4:c4"
+   "edges": "bottom",
+   "visible": "-(a1--a3 b1 b2)",
+   "contents": "R arrow(12):b3 a4 a5 f1 B b4 a6"
   },
-  "meaning": "The red stones shown help a parallel ladder on the 2nd and 4th rows connect where there is not enough room for Tom's move.",
+  "claims": [{"connect": [["b3"], "edge"], "toMove": "red"}],
+  "meaning": "There is not enough room here for Tom's move, but the red stone ahead helps. Connect the stone marked with an arrow to the edge.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2",
+   "toms-move"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "switchback-b6-2-to-4",
@@ -5283,7 +5356,7 @@
   },
   "meaning": "A stone at B6 turns a 2nd row ladder into a 4th row ladder going back the other way.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5292,13 +5365,15 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "contents": "R e1 R a4 B a5 R 1:b4 B 2:b5 R 3:c4 B 4:c5 R 5:e4 B 6:d4 R 7:f2"
+   "size": "6x5",
+   "edges": "bottom",
+   "visible": "d1 e1 d2 e2 d3 e3 b4--e4 b5--e5 a6--e6",
+   "contents": "R arrow(12):(b4 d1)"
   },
-  "meaning": "A stone at B6 turns a 3rd row ladder into a 6th row ladder going back the other way.",
+  "claims": [{"connect": [["b4", "d1"], "edge"]}],
+  "meaning": "Red needs only one of them: the lower one is the end of a 3rd row ladder coming from the left; from the upper one, a 6th row ladder runs back to the left.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5313,7 +5388,7 @@
   },
   "meaning": "A stone at C6 turns a 3rd row ladder into a 5th row ladder going back the other way; the shaded cells are not needed.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5322,13 +5397,15 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x9",
-   "edges": "bottom right",
-   "contents": "R h3 B g5 R 1:b3 B 2:b4 R 3:c3 B 4:c4 R 5:d3 B 6:d4 R 7:g2 B 8:e3 R 9:f1"
+   "size": "5x7",
+   "edges": "bottom",
+   "visible": "d1 e1 d2--f2 b3--g3 b4--g4 a5--d5 f5 g5",
+   "contents": "R A:b3 f3 E B:d1"
   },
-  "meaning": "The red stone ahead escapes 2nd row ladders and also turns a 3rd row ladder into a 5th row ladder going back, much like the A3 switchback.",
+  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
+  "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5337,13 +5414,15 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x8",
-   "edges": "bottom right",
-   "contents": "R f1 B f5 R a4 B a5 R b4 B b5 R 1:c4 B 2:c5 R 3:e4 B 4:d4 R 5:e2 B 6:e3 R 7:g2 S h1 h2"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1 e1 c2--e2 c3--f3 a4--f4 a5--c5 e5 f5",
+   "contents": "R A:a4 d1 E B:c2"
   },
-  "meaning": "A stone at C5 turns a 2nd row ladder into a 4th row ladder going back the other way, even without C1.",
+  "claims": [{"connect": [["a4"], "edge"], "pivot": "c2"}],
+  "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5358,7 +5437,7 @@
   },
   "meaning": "A stone at C5 turns a 3rd row ladder into a 5th row ladder going back the other way, even without C1.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5373,7 +5452,7 @@
   },
   "meaning": "Against a stone at C5, Blue's best defence of the 4th row ladder is a; if Blue keeps pushing, Red plays x and y to form edge template V2d and gets the switchback.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5388,7 +5467,7 @@
   },
   "meaning": "Blue cannot stop this switchback from a 2nd row ladder: with optimal play Red gets a terraced ladder on the 4th and 6th rows going back.",
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5398,13 +5477,16 @@
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
    "size": "7x7",
-   "edges": "all",
-   "contents": "R a5 a6 b3 b4 b6 e2 B a7 b5 b7 d3 e3 f6 E *:c4 R c6 B c7 R 3:e6 B 4:d6 R 5:f4 B 6:e4 R 7:g2"
+   "edges": "bottom",
+   "visible": "-(a1--a4 b1 b2 c1--e1 c2 d2 c3)",
+   "contents": "R arrow(12):(c6 e2 f1) a5 a6 b3 b4 b6 B a7 b5 b7 c7 d3 e3 f6"
   },
-  "meaning": "The 2nd row ladder carries a switchback threat because a switchback would connect at *; Red uses it to win with moves 3 to 7.",
+  "claims": [{"connect": [["c6", "e2", "f1"], "edge"], "toMove": "red"}],
+  "meaning": "The 2nd row ladder carries the threat of a switchback. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
   "prerequisites": [
-   "switchback"
-  ]
+   "switchback-template-2-to-4-2"
+  ],
+  "exercise": "puzzle"
  },
  {
   "id": "switchback-template-2-to-4-8",
@@ -5419,7 +5501,7 @@
   },
   "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
   "prerequisites": [
-   "switchback"
+   "switchback-template-2-to-4-2"
   ]
  },
  {
@@ -5428,13 +5510,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x7",
-   "edges": "bottom right",
-   "contents": "R g1 g3 R a2 B a3 R b2 B b3 R 1:c2 B 2:c3 R 3:d2 B 4:e4 R 5:d3 B 6:c5 R 7:c4"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1--f1 c2--f2 c3--f3 b4--f4 a5--f5",
+   "contents": "R arrow(12):c2 f1 f3 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "meaning": "The two red stones ahead give a foldback from a 4th row ladder to a 2nd row ladder going the other way; if Blue does not play 4 and 6, Red connects outright.",
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5443,13 +5527,15 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x7",
-   "edges": "bottom right",
-   "contents": "R g1 g3 R a1 B a2 R b1 B b2 R c1 B c2 R 1:d1 B 2:d2 R 3:e1 B 4:e2 R 5:f1 B 6:e4 R 7:f2 B 8:f5 R 9:e3"
+   "size": "5x6",
+   "edges": "bottom",
+   "visible": "d1--f1 d2--f2 c3--f3 b4--f4 a5--f5",
+   "contents": "R arrow(12):d1 f1 f3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
   },
-  "meaning": "With stones at A3 and A5, a 5th row ladder folds back into a 3rd row ladder going the other way.",
+  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}]}],
+  "meaning": "A foldback: when Blue blocks the 5th row ladder, Red gets a 3rd row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5459,12 +5545,14 @@
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
    "size": "6x7",
-   "edges": "bottom right",
-   "contents": "R g2 g4 R a1 B a2 R b1 B b2 R c1 B c2 R 1:d1 B 2:d2 R 3:e1 B 4:e3 R 5:e2 B 6:d4 R 7:d3"
+   "edges": "bottom",
+   "visible": "f1 g1 f2 g2 d3--g3 c4--g4 b5--f5 a6--f6",
+   "contents": "R arrow(12):f1 g2 g4 S red:(d3 c4 b5 a6) E arrow(9):(d3 c4 b5 a6)"
   },
-  "meaning": "With the same two stones one row higher, a 6th row ladder folds back into a 4th row ladder going the other way.",
+  "claims": [{"connect": [["f1"], "edge"], "ladders": [{"arrow": "←", "cells": ["d3", "c4", "b5", "a6"]}]}],
+  "meaning": "A foldback: when Blue blocks the 6th row ladder, Red gets a 4th row ladder going back the other way.",
   "prerequisites": [
-   "foldback"
+   "foldback-c4"
   ]
  },
  {
@@ -5479,8 +5567,11 @@
    "contents": "R c3 E *:d3"
   },
   "claims": [{"find": ["d3"]}],
-  "meaning": "The cell marked * is dead: no stone placed there can affect the outcome, so it can be filled with either colour. The other empty cells are shown only for context.",
-  "prerequisites": []
+  "meaning": "Each edge acts as a row of stones of its colour. Find the dead cell.",
+  "prerequisites": [
+   "dead-edge-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "dead-cells-interaction",
@@ -5505,7 +5596,6 @@
    "size": "4x4",
    "contents": "R c1 b3 d3 E *:b2 *:c2 B a4 b4"
   },
-  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "The cells marked * form part of a bridge, but they are not captured: Blue intrudes at the right-hand one and Red cannot both keep the bridge and block Blue.",
   "prerequisites": [
    "bridge"
@@ -5520,9 +5610,10 @@
    "size": "7x7",
    "edges": "none",
    "visible": "area(e2,c4,b4,b5,c6,e5,f4,f3)",
-   "contents": "R b4 b5 e5 f4 e3 B e2 d3 c6 E a:f3 b:c4 c:d4 d:e4 f:c5 g:d5"
+   "contents": "R b4 b5 e5 f4 e3 B e2 d3 c6 R A:d4 E *:c4 *:c5 *:d5 *:e4"
   },
-  "meaning": "With Red to move, c is the best way to connect the two red groups: c captures b, d, f and g and so dominates them all, while f would leave Blue a forcing move.",
+  "claims": [{"find": ["c4", "c5", "d5", "e4"]}],
+  "meaning": "Red wants to connect its two groups, and has just played A. Find the four cells it captures: A is at least as good for Red as playing any of them.",
   "prerequisites": [
    "capture-domination-1"
   ]
@@ -5563,13 +5654,15 @@
   "hexboard": {
    "size": "3x3",
    "edges": "none",
-   "visible": "-a1 a3 b1 c3",
-   "contents": "B c1 b3 R a2 E X:c2 Y:b2"
+   "contents": "B c1 b3 A:c2 R a2 E *:b2"
   },
-  "meaning": "In a bridge peep, a blue stone at X would kill Y, so from both players' point of view X dominates Y.",
+  "claims": [{"find": ["b2"]}],
+  "meaning": "In this bridge peep, Blue has just played A. Find the cell it kills: for both players, A is at least as good a move.",
   "prerequisites": [
-   "bridge"
-  ]
+   "bridge",
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "equivalent-patterns-1",
@@ -5582,10 +5675,12 @@
    "visible": "area(a2,c2,c1,b1)",
    "contents": "R a2 b1 c1 c2 B b2"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone without changing the position: this is the useless triangle.",
   "prerequisites": [
    "dead-interior-1"
-  ]
+  ],
+  "drilledBy": "dead-interior-1"
  },
  {
   "id": "equivalent-patterns-2",
@@ -5595,11 +5690,14 @@
   "hexboard": {
    "size": "3x4",
    "edges": "none",
-   "visible": "-a1 a3 b3 d3",
-   "contents": "R a2 b1 c1 d1 d2 c3 B b2 c2"
+   "contents": "R a2 b1 c1 d1 d2 c3 E *:b2 *:c2"
   },
-  "meaning": "The two blue stones at b2 and c2 can both be replaced by red stones without changing the position.",
-  "prerequisites": []
+  "claims": [{"find": ["b2", "c2"]}],
+  "meaning": "Find the two dead cells: blue stones there can be replaced by red ones without changing the position.",
+  "prerequisites": [
+   "dead-interior-1"
+  ],
+  "exercise": "cells"
  },
  {
   "id": "equivalent-patterns-3",
@@ -5612,8 +5710,10 @@
    "visible": "-a1 a3 c2 c3",
    "contents": "R a2 b1 c1 B b2 b3"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone (b3 stays blue) without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "dead-cell-2"
  },
  {
   "id": "equivalent-patterns-4",
@@ -5626,8 +5726,10 @@
    "visible": "-a1 a2 c2 c3",
    "contents": "B a3 R b1 c1 B b2 b3"
   },
+  "claims": [{"find": ["b2"]}],
   "meaning": "The blue stone at b2 can be replaced by a red stone (a3 and b3 stay blue) without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "dead-cell-3"
  },
  {
   "id": "equivalent-patterns-5",
@@ -5640,8 +5742,10 @@
    "visible": "area(a1,a3,c1)",
    "contents": "R a1--c1 a3"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "The empty cells inside this red triangle can all be filled with red: the pattern is equivalent to a solid red area.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-1"
  },
  {
   "id": "equivalent-patterns-5a",
@@ -5666,8 +5770,10 @@
    "edges": "none",
    "contents": "R a1 a3 b1 b3"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "The empty cells a2 and b2 between these four red stones can be filled with red without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-2"
  },
  {
   "id": "equivalent-patterns-7",
@@ -5680,8 +5786,10 @@
    "visible": "-a1",
    "contents": "R a2--b1--d1--d2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "The empty cells inside this red ring can all be filled with red: the pattern is equivalent to a solid red area.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-5"
  },
  {
   "id": "equivalent-patterns-8",
@@ -5694,8 +5802,10 @@
    "visible": "area(a2,b3,d2,c1)",
    "contents": "R c1 b3 B a2 d2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "Red can fill b2 and c2 between these red and blue stones without changing the position.",
-  "prerequisites": []
+  "prerequisites": [],
+  "drilledBy": "captured-cell-4"
  },
  {
   "id": "equivalent-patterns-9",
@@ -5708,9 +5818,10 @@
    "visible": "area(a3,e3,e1,c1)",
    "contents": "R a3--e3 c1--e1 B c2 d2"
   },
-  "meaning": "Generalization of example 5 for any length: the empty cells inside the red outline can all be filled with red.",
+  "claims": [{"find": ["b2", "c2", "d2", "e2"]}],
+  "meaning": "Red has captured everything inside its outline, the blue stones too.",
   "prerequisites": [
-   "equivalent-patterns-5"
+   "captured-ii"
   ]
  },
  {
@@ -5734,14 +5845,15 @@
   "source": "https://www.hexwiki.net/index.php/Useless_triangle",
   "hexboard": {
    "size": "7x7",
-   "contents": "R c5 d7 f7 B b5 c4 d4 d5 e7 E *:b6 *:c6 *:e6 *:f6"
+   "contents": "R d7 f7 B b5 c4 d4 d5 E *:c5 *:e7 *:g7"
   },
-  "claims": [{"find": ["b6", "c6", "e6", "f6"]}],
-  "meaning": "A stone whose only two empty neighbours are adjacent to each other lies in a useless triangle: here one red stone and one blue stone each lie in one. The cells marked * are the empty cells of the two triangles.",
+  "claims": [{"find": ["c5", "e7", "g7"]}],
+  "meaning": "A stone whose only two empty neighbours touch each other lies in a useless triangle: it is dead. Find the two cells where a stone would lie in one, and the dead cell in the corner.",
   "prerequisites": [
    "dead-interior-1"
   ],
-  "transcribed": true
+  "transcribed": true,
+  "exercise": "cells"
  },
  {
   "id": "inferiority-example-1",
@@ -5752,9 +5864,10 @@
    "size": "3x4",
    "edges": "none",
    "visible": "-a1,b3,c1,d3",
-   "contents": "B a2 a3 c3 d1 d2 E X:b2 X:c2 Y:b1"
+   "contents": "B a2 a3 c3 d1 d2 Y:b1 E X:b2 X:c2"
   },
-  "meaning": "Both cells marked X are inferior for Red: after Blue Y, both are captured by Red, since Red gets at least one of them and kills the other.",
+  "claims": [{"find": ["b2", "c2"]}],
+  "meaning": "Once Blue plays Y, Red has captured both cells marked X. So before that, Red gains nothing by playing one of them.",
   "prerequisites": [
    "captured-ii"
   ]
@@ -5786,9 +5899,11 @@
    "visible": "a2 b1 b2 a3 c1",
    "contents": "R b1 a3 E x:a2 *:b2 R A:c1"
   },
-  "meaning": "A red stone at A bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and Blue's stone gains nothing.",
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
+  "meaning": "The red stone marked A bolsters one of this bridge's two cells: if Blue intrudes there, Red answers at the other and Blue's stone is dead. Find it.",
   "prerequisites": [
-   "bridge"
+   "bridge",
+   "dead-interior-1"
   ]
  },
  {
@@ -5802,10 +5917,12 @@
    "visible": "a2 b1 b2 a3 c2",
    "contents": "R b1 a3 E x:a2 *:b2 B B:c2"
   },
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "A blue stone at B bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and the intrusion gains Blue nothing.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "vulnerable-cell-bridge"
  },
  {
   "id": "bolstered-red-c",
@@ -5818,10 +5935,12 @@
    "visible": "a2 b1 b2 a3 b3",
    "contents": "R b1 a3 E x:a2 *:b2 R C:b3"
   },
+  "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "A red stone at C bolsters the exposed intrusion point *: if Blue intrudes at *, Red answers at x and Blue's stone gains nothing.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "bolstered-red-a"
  },
  {
   "id": "bolstered-bridge-both-sides-a",
@@ -5834,10 +5953,12 @@
    "visible": "a2 b2 c1 c2 b3 d2",
    "contents": "R c1 b3 E x:b2 y:c2 B d2 a2"
   },
+  "claims": [{"find": ["b2", "c2"]}],
   "meaning": "This bridge is bolstered on both sides, so Blue gains nothing by intruding at x or y: both cells are captured by Red.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "generous-capture-bridge"
  },
  {
   "id": "bolstered-bridge-both-sides-b",
@@ -5850,30 +5971,33 @@
    "visible": "a1 a2 b1 b2 a3 c2",
    "contents": "R b1 a3 E x:a2 y:b2 B c2 R a1"
   },
+  "claims": [{"find": ["a2", "b2"]}],
   "meaning": "This bridge is bolstered on both sides, so Blue gains nothing by intruding at x or y: both cells are captured by Red.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "captured-cell-3"
  },
  {
   "id": "bolstered-trapezoid-a",
-  "name": "Bolstered trapezoid (red stone at c3)",
+  "name": "Bolstered trapezoid (red stone)",
   "category": "bolstered-templates",
   "source": "https://www.hexwiki.net/index.php/Bolstered_template",
   "hexboard": {
    "size": "3x3",
    "edges": "none",
    "visible": "all",
-   "contents": "R a1 a3 b3 c1 E *:c2 R c3"
+   "contents": "R a1 a3 b3 c1 A:c3"
   },
-  "meaning": "With the extra red stone the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
+  "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
+  "meaning": "The red stone marked A lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
   ]
  },
  {
   "id": "bolstered-trapezoid-b",
-  "name": "Bolstered trapezoid (blue stone at d2)",
+  "name": "Bolstered trapezoid (blue stone)",
   "category": "bolstered-templates",
   "source": "https://www.hexwiki.net/index.php/Bolstered_template",
   "hexboard": {
@@ -5882,248 +6006,12 @@
    "visible": "-c3 d1 d3",
    "contents": "R a1 a3 b3 c1 E *:c2 B d2"
   },
-  "meaning": "With the blue stone at d2 the trapezoid's exposed intrusion point is bolstered, and its whole carrier is captured by Red.",
+  "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
+  "meaning": "The blue stone lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
-  ]
- },
- {
-  "id": "corner-template-0",
-  "name": "Corner template (one stone, 1)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "4x4",
-   "edges": "bottom right",
-   "visible": "area(d2,b4,d4)",
-   "contents": "R c3 S d4"
-  },
-  "meaning": "A single red stone connects to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-1",
-  "name": "Corner template (one stone, 2)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5)",
-   "contents": "R d3"
-  },
-  "meaning": "A single red stone connects to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-2",
-  "name": "Corner template (two stones, 3)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5)",
-   "contents": "R d3 R c4 S d4 d5 e4 e5"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-3",
-  "name": "Corner template (two stones, 4)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5)",
-   "contents": "R d3 R c4 S e3"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-4",
-  "name": "Corner template (two stones, 5)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "5x5",
-   "edges": "bottom right",
-   "visible": "area(e2,b5,e5) -e2 b5",
-   "contents": "R d3 R c4"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-5",
-  "name": "Corner template (two stones, 6)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "visible": "area(f2,b6,f6)",
-   "contents": "R e3 R d4 S f4--f6"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-6",
-  "name": "Corner template (two stones, 7)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "6x6",
-   "edges": "bottom right",
-   "visible": "area(f2,b6,f6) -f2",
-   "contents": "R e3 R d4"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-7",
-  "name": "Corner template (two stones, 8)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7) -g2",
-   "contents": "R f3 R e4"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-8",
-  "name": "Corner template (two stones, 9)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7)",
-   "contents": "R e4 R d5 S f6 f7 g6 g7"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-9",
-  "name": "Corner template (two stones, 10)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7)",
-   "contents": "R e4 R d5 S g5"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-10",
-  "name": "Corner template (two stones, 11)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "7x7",
-   "edges": "bottom right",
-   "visible": "area(g2,b7,g7) -g2 f3 b7",
-   "contents": "R e4 R d5"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-11",
-  "name": "Corner template (two stones, 12)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "8x8",
-   "edges": "bottom right",
-   "visible": "area(h2,b8,h8)",
-   "contents": "R f4 R e5 S h7 h8"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-12",
-  "name": "Corner template (two stones, 13)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "8x8",
-   "edges": "bottom right",
-   "visible": "area(h2,b8,h8)",
-   "contents": "R f4 R e5 S h5 h8"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-13",
-  "name": "Corner template (two stones, 14)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "8x8",
-   "edges": "bottom right",
-   "visible": "area(h2,b8,h8) -h2 g3",
-   "contents": "R f4 R e5 S h8"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-14",
-  "name": "Corner template (two stones, 15)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "9x9",
-   "edges": "bottom right",
-   "visible": "area(i2,b9,i9)",
-   "contents": "R f5 R e6 S h8 h9 i8 i9"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-15",
-  "name": "Corner template (two stones, 16)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "9x9",
-   "edges": "bottom right",
-   "visible": "area(i2,b9,i9)",
-   "contents": "R f5 R e6 S i7"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
- },
- {
-  "id": "corner-template-16",
-  "name": "Corner template (two stones, 17)",
-  "category": "corner-templates",
-  "source": "https://www.hexwiki.net/index.php/Corner_template",
-  "hexboard": {
-   "size": "9x9",
-   "edges": "bottom right",
-   "visible": "area(i2,b9,i9) -i2 h3 b9 c8",
-   "contents": "R f5 R e6"
-  },
-  "meaning": "These two red stones connect to both the bottom and the right edge (a corner template from the game of Y).",
-  "prerequisites": []
+  ],
+  "drilledBy": "generous-capture-trapezoid"
  },
  {
   "id": "capped-flank-f0-f1-c1",
@@ -6134,12 +6022,14 @@
    "size": "3x3",
    "edges": "none",
    "visible": "-c3",
-   "contents": "E J:a1 R A:a3 B:b3 c2"
+   "contents": "R J:a1 A:a3 B:b3 c2"
   },
-  "meaning": "A capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank, whatever Blue does.",
+  "claims": [{"connect": [["a1"], ["a3"], ["b3"], ["c2"]]}],
+  "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "crescent"
  },
  {
   "id": "capped-flank-f0-f2-c2",
@@ -6150,12 +6040,14 @@
    "size": "4x4",
    "edges": "none",
    "visible": "area(a2,a4,b4,d2,d1,b1)",
-   "contents": "E J:a2 R A:a4 B:c3 d1"
+   "contents": "R J:a2 A:a4 B:c3 d1"
   },
-  "meaning": "A capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank, whatever Blue does.",
+  "claims": [{"connect": [["a2"], ["a4"], ["c3"], ["d1"]]}],
+  "meaning": "A capped flank: a red stone at its jumping-off point J connects to it.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "bicycle"
  },
  {
   "id": "capped-flank-long",
@@ -6166,12 +6058,14 @@
    "size": "6x9",
    "edges": "none",
    "visible": "area(a6,b6,g4,i2,i1,g1,d2,b3,a4)",
-   "contents": "E J:a4 R A:a6 c5 e4 f4 B:h3 i2"
+   "contents": "R J:a4 A:a6 c5 e4 f4 B:h3 i2"
   },
-  "meaning": "A longer capped flank: if Red plays at the empty jumping-off point J, Red can connect J to the flank by climbing along it, with the cap acting like a ladder escape.",
+  "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["e4"], ["f4"], ["h3"], ["i2"]]}],
+  "meaning": "A longer capped flank: Red connects J to it by climbing along it, and the cap acts like a ladder escape.",
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-1-template",
@@ -6184,10 +6078,12 @@
    "visible": "area(a6,b6,e5,g4,i2,i1,g1,b3,a4)",
    "contents": "R J:a4 A:a6 c5 d5 f4 B:h3 i2"
   },
+  "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["d5"], ["f4"], ["h3"], ["i2"]]}],
   "meaning": "A larger interior template built by connecting a stone to the jumping-off point of a capped flank: all the red stones are connected together.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
-  ]
+   "crescent"
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-2-template",
@@ -6200,9 +6096,10 @@
    "visible": "area(c4,c6,i6,m4,n3,n2,k2,g4,f3,d3)",
    "contents": "R c4 B:c5 d6 A:e6 A:g6 h6 j5 l4 B:m4 n3 E x:f6 J:g4"
   },
+  "claims": [{"connect": [["c4"], ["c5"], ["d6"], ["e6"], ["g6"], ["h6"], ["j5"], ["l4"], ["m4"], ["n3"]]}],
   "meaning": "Two mirrored capped flanks overlap at the empty cell J: if Blue plays x Red plays J, and the other way round, so all the red stones are connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1",
+   "crescent",
    "span"
   ]
  },
@@ -6217,26 +6114,29 @@
    "visible": "area(b4,b5,d5,h4,j2,j1,h1,d2,c3)",
    "contents": "R A:f4 g4 B:i3 j2 A:e2 B:c3 b4 E J:e4 J:f2"
   },
+  "claims": [{"connect": [["f4"], ["g4"], ["i3"], ["j2"], ["e2"], ["c3"], ["b4"]]}],
   "meaning": "Two capped flanks, one rotated by 180 degrees: if Blue plays at one cell marked J, Red plays the other, so all the red stones are connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1",
+   "crescent",
    "parallelogram"
-  ]
+  ],
+  "exercise": null
  },
  {
   "id": "flank-method-4-template-a",
-  "name": "Interior template from two capped flanks and a stone (method 4, first)",
+  "name": "Two flanks and a stone",
   "category": "flank-templates",
   "source": "https://www.hexwiki.net/index.php/Flank",
   "hexboard": {
    "size": "4x5",
    "edges": "none",
    "visible": "area(b2,a3,a4,c4,e2,e1,d1,c2)",
-   "contents": "R a3 A:a4 x:c4 A:e2 e1 E J:c2"
+   "contents": "R a3 a4 c4 e2 e1 E J:c2"
   },
-  "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
+  "claims": [{"connect": [["a3"], ["a4"], ["c4"], ["e2"], ["e1"]]}],
+  "meaning": "Two short flanks, each of two touching stones, share the cell marked J: a red stone there has a bridge to each of them.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
+   "crescent"
   ]
  },
  {
@@ -6250,10 +6150,12 @@
    "visible": "area(a3,a4,b5,e5,h2,h1,g1,b2)",
    "contents": "R b2 a4 b4 A:c5 x:e5 A:g3 h2 h1 E J:e3 +:e2"
   },
+  "claims": [{"connect": [["b2"], ["a4"], ["b4"], ["c5"], ["e5"], ["g3"], ["h2"], ["h1"]]}],
   "meaning": "Two capped flanks share the empty jumping-off point J, with an extra red stone at x: Red answers each intrusion so that all the red stones stay connected.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
-  ]
+   "crescent"
+  ],
+  "exercise": null
  },
  {
   "id": "flank-edge-template",
@@ -6266,9 +6168,10 @@
    "visible": "area(e1,c3,b7,a11,d11,e7,f3,f1)",
    "contents": "R b10 A:b8 c6 c5 c4 B:d2 e1 E J:d8"
   },
+  "claims": [{"connect": [["b10"], ["b8"], ["c6"], ["c5"], ["c4"], ["d2"], ["e1"], "edge"]}],
   "meaning": "A large edge template built from schema E3 and a capped flank: the red stones connect to the bottom edge.",
   "prerequisites": [
-   "capped-flank-f0-f1-c1"
+   "crescent"
   ]
  },
  {
@@ -6278,10 +6181,16 @@
   "source": "https://www.hexwiki.net/index.php/Ladder_escape_fork",
   "hexboard": {
    "size": "7x7",
-   "contents": "R a2 f2 g2 a3 a4 a5 a6 b6 B b2 c3 e4 b5 d5 g6 a7 b7 R 1:c6 B 2:c7 R 3:e6 E *:f4 *:d6"
+   "edges": "bottom",
+   "visible": "-(a1--g1)",
+   "contents": "R arrow(12):(b6 f2) g2 a2 a3 a4 a5 a6 B b2 c3 e4 b5 d5 g6 a7 b7"
   },
-  "meaning": "Red pushes the 2nd row ladder only as far as needed, then plays the pivot stone 3, which both acts as a ladder escape and threatens to connect to the red stones at the top right: Blue cannot stop both (the cells marked *).",
-  "prerequisites": [],
+  "claims": [{"connect": [["b6", "f2"], "edge"], "toMove": "red"}],
+  "meaning": "The 2nd row ladder has no escape ahead. The stones marked with an arrow are joined outside the diagram: connect them to the edge.",
+  "prerequisites": [
+   "fork"
+  ],
+  "exercise": "puzzle",
   "transcribed": true
  }
 ]
