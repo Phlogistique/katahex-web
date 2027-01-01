@@ -5,18 +5,22 @@
  *   npm run script prove-kills
  */
 import { writeFileSync } from 'fs';
-import { problemById } from '../src/templates/cards.js';
+import { cardOf, type Entry, wantsCard } from '../src/templates/cards.js';
+import catalogue from '../src/templates/data/catalogue.json';
 import { setupOf } from '../src/templates/engine.js';
-import { killerOf, type Proof } from '../src/templates/kill.js';
+import { killerOf, type Proof, targetsOf } from '../src/templates/kill.js';
 
 const kills: Record<string, Proof> = {};
-for (const card of [...problemById.values()].filter(card => card.kind === 'cells')) {
-    const killer = killerOf(card, setupOf(card));
+for (const entry of (catalogue as Entry[]).filter(wantsCard)) {
+    const card = cardOf(entry, () => true);
+    if (card?.kind !== 'cells') continue;
+    const setup = setupOf(card);
+    const killer = killerOf(card, setup);
     const proof = killer.proof();
-    // Cells already dead need no answer: nothing to teach.
-    if (!proof || Object.values(proof['']).every(answers => answers.includes('-'))) continue;
+    // Cells that need no answer at first have no kill exercise: cards.test.ts proves their claims.
+    if (!proof || Object.values(proof[''] ?? {}).every(answers => answers.includes('-'))) continue;
     if (!killer.check(proof)) throw new Error(`${card.id}: the proof does not check`);
-    kills[card.id] = proof;
-    console.log(card.id, Object.keys(proof).length, 'positions');
+    kills[card.id] = killer.proof(targetsOf(card, setup))!;
+    console.log(card.id, Object.keys(kills[card.id]).length, 'positions');
 }
 writeFileSync('src/templates/data/kills.json', `${JSON.stringify(kills)}\n`);
