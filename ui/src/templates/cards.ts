@@ -83,7 +83,7 @@ export interface Entry {
     drilledBy?: string;
 }
 
-/** The catalogue's categories, in the order the lists show them. The trainer has no exercise for the last three. */
+/** The catalogue's categories, in the order the lists show them. */
 export const CATEGORIES: Record<string, string> = {
     'edge-templates': 'Edge templates',
     'interior-templates': 'Interior templates',

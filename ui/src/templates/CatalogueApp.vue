@@ -120,7 +120,7 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
                 </select>
             </label>
         </p>
-        <p v-if="!rows.length">No pattern{{ category && ' of this category' }} has this name.</p>
+        <p v-if="!rows.length">No pattern matches.</p>
         <table v-else>
             <thead>
                 <tr>
@@ -157,6 +157,8 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
 .catalogue th { position: sticky; top: 0; background: #fbfaf6; font-size: 0.8rem; font-weight: normal; color: #555; text-align: right; vertical-align: bottom; padding: 0.3rem 0 0.3rem 0.5rem; }
 .catalogue td { border-bottom: 1px solid #eee; padding: 0.3rem 0 0.3rem 0.5rem; }
 .catalogue .diagram { width: 9rem; padding-left: 0; }
+/* Otherwise a long name without spaces squeezes the diagrams on a phone. */
+.catalogue .about { overflow-wrap: anywhere; }
 .catalogue .about a, .catalogue .about span { display: block; }
 .catalogue .rate { text-align: right; white-space: nowrap; font-size: 0.85rem; color: #555; }
 .catalogue .sorted { color: #222; font-weight: 600; }
