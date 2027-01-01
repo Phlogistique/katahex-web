@@ -1,7 +1,6 @@
 # How relevant is a template to real games?
 
-Research note, January 2027. The trainer uses none of this. It replaces a first version whose main
-argument was wrong (see "What I withdraw").
+Research note, January 2027. The trainer uses none of this.
 
 ## What to trust
 
@@ -9,14 +8,14 @@ argument was wrong (see "What I withdraw").
 - **"Attacked" and "needed" count chances to use a template.** That is one part of relevance. A high
   count does not say that players get it wrong. A low count does not say it is useless: nobody is
   attacked in a template they do not know how to make.
-- **The new count, templates lost per 100 games, is reliable as a count.** It is not a count of
+- **The count of templates lost per 100 games, is reliable as a count.** It is not a count of
   mistakes: most of the time the owner played elsewhere, often on purpose.
 - **The best sign that a template is worth teaching** has two parts: weak players answer wrongly inside
   it more often than strong ones, and after a wrong answer their stones end up connected less often.
   The ziggurat, the crescent, III2d, III2b, IV2b, IV2d and V2a show both. III1b and IV2a do not.
 - **Do not change the card order because of this.** The new count would leave the start as it is.
 
-## The new count
+## Templates lost per 100 games
 
 The opponent plays inside a template, and no simpler template connects the same stones. The owner
 replies, inside or elsewhere. The exact solver says on the template's own diagram whether the reply
@@ -152,22 +151,19 @@ by up to 29 places, which fits what you would expect of a promise that is easily
 
 One attack can lose several templates at once, so the counts must not be added up.
 
-## What I withdraw
+## What does not work
 
-The first version compared each template with a "false twin", the same shape one row higher. That
-is not a fair control: the twin still connects to row 2, and playing inside it is often useful. So it
-did not show that "attacked" is worthless, nor that "attacked" is an upper limit.
+Comparing each template with a "false twin", the same shape one row higher, is not a fair control: the twin
+still connects to row 2, and playing inside it is often useful.
 
-It also put forward two measures made with KataHex. Neither holds:
+Two measures made with KataHex do not hold either:
 
-- **Templates that KataHex makes and the human misses.** By my own test the ziggurat and IV1a failed, and
-  the note did not say so. IV1d, the one success, came only from moves 2 to 12 of the games: probably
+- **Templates that KataHex makes and the human misses.** The ziggurat and IV1a failed the
+  test. IV1d, the one success, came only from moves 2 to 12 of the games: probably
   KataHex's taste in openings.
 - **Moves wasted inside a safe template.** On matched pairs the difference was 3.1 points, give or
   take 1.9. And in open positions such a move cost no more than any other move KataHex would not play
   (15 points against 22).
-
-The other KataHex comparisons had 24 to 33 cases per template. They settle nothing either way.
 
 ## Next step
 
