@@ -608,7 +608,8 @@
   "claims": [{"find": ["b5", "c5"]}],
   "meaning": "Find the cells Red has captured: if Blue plays one, Red plays the other and Blue's stone is dead.",
   "prerequisites": [
-   "edge-ii"
+   "edge-ii",
+   "dead-interior-1"
   ]
  },
  {
@@ -2804,7 +2805,7 @@
    "contents": "R c2 A:d2 E *:b3--d3"
   },
   "claims": [{"find": ["b3", "c3", "d3"]}],
-  "meaning": "Red has just played A. Find the three cells it captures: A is at least as good for Red as playing any of them.",
+  "meaning": "Red has just played A. Find the three cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. If Blue plays a second one, Red takes the last cell and both blue stones are dead.",
   "prerequisites": [
    "captured-ii"
   ],
@@ -2821,7 +2822,7 @@
    "contents": "R c2 A:e2 E *:(d2 b3--e3)"
   },
   "claims": [{"find": ["d2", "b3", "c3", "d3", "e3"]}],
-  "meaning": "Red has just played A. Find the five cells it captures: A is at least as good for Red as playing any of them.",
+  "meaning": "Red has just played A. Find the five cells it captures: A is at least as good for Red as playing any of them. Red need not answer a first blue stone there. Red answers each later one, and every blue stone there ends up dead.",
   "prerequisites": [
    "domination-example-2c"
   ],
@@ -3167,7 +3168,7 @@
   "prerequisites": [
    "dead-interior-1"
   ],
-  "drilledBy": "dead-interior-1"
+  "drilledBy": "dead-edge-1"
  },
  {
   "id": "dead-cell-8",
@@ -5691,8 +5692,7 @@
    "contents": "R a1 b1 B b2"
   },
   "meaning": "Red stones at a1 and b1 with a blue stone at b2 in the corner are equivalent to a blue corner: with example 4, it shows that the opening a1 + b1 loses for Red on a board 3x3 or bigger.",
-  "prerequisites": [],
-  "drilledBy": "captured-b2-four-cells"
+  "prerequisites": []
  },
  {
   "id": "equivalent-patterns-6",
@@ -5836,7 +5836,8 @@
   "claims": [{"find": ["b2"], "space": ["a2"]}],
   "meaning": "The red stone marked A bolsters one of this bridge's two cells: if Blue intrudes there, Red answers at the other and Blue's stone is dead. Find it.",
   "prerequisites": [
-   "bridge"
+   "bridge",
+   "dead-interior-1"
   ]
  },
  {
@@ -5920,10 +5921,10 @@
    "size": "3x3",
    "edges": "none",
    "visible": "all",
-   "contents": "R a1 a3 b3 c1 E *:c2 R c3"
+   "contents": "R a1 a3 b3 c1 A:c3"
   },
   "claims": [{"find": ["a2", "b1", "b2", "c2"]}],
-  "meaning": "The extra red stone lets Red capture the trapezoid's whole carrier.",
+  "meaning": "The red stone marked A lets Red capture the trapezoid's whole carrier.",
   "prerequisites": [
    "trapezoid"
   ]
@@ -6057,17 +6058,17 @@
  },
  {
   "id": "flank-method-4-template-a",
-  "name": "Interior template from two capped flanks and a stone (method 4, first)",
+  "name": "Two capped flanks and a stone",
   "category": "flank-templates",
   "source": "https://www.hexwiki.net/index.php/Flank",
   "hexboard": {
    "size": "4x5",
    "edges": "none",
    "visible": "area(b2,a3,a4,c4,e2,e1,d1,c2)",
-   "contents": "R a3 a4 c4 e2 e1 E J:c2"
+   "contents": "R a3 a4 A:c4 e2 e1 E J:c2"
   },
   "claims": [{"connect": [["a3"], ["a4"], ["c4"], ["e2"], ["e1"]]}],
-  "meaning": "A flank is a line of red stones, touching or joined by bridges, with free cells along one side: from the cell marked J, its jumping-off point, Red can climb along it with one threat after another. Here two flanks share J, and one more red stone completes the template.",
+  "meaning": "A flank is a line of red stones, touching or joined by bridges, with free cells along one side: from the cell marked J, its jumping-off point, Red can climb along it with one threat after another. It is capped if a red stone at its far end connects the climb. Here two capped flanks share J, and the red stone marked A completes the template.",
   "prerequisites": [
    "crescent"
   ]

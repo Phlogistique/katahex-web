@@ -232,9 +232,9 @@ Several claims are stated each on its own: Red connects either stone at its choi
 the fifth row, and the edge templates IV2k, IV3c, V2e, V2f, V2g and V2i, whose HexWiki text says
 so), or Red picks the side of its ladder. Each claim is a separate proof and a separate exercise,
 in which an ↑ marks the claim's stone. An entry without claims states nothing the
-solver can check: numbered lines, whole-board diagrams, six inferior cells entries (two dead cells
+solver can check: numbered lines, whole-board diagrams, seven inferior cells entries (two dead cells
 that interact, cells that are not captured, the star decomposition, switch-domination, strong
-reversibility, an equivalence of two patterns), the ladder escape diagrams with no + cells, and
+reversibility, two equivalences of patterns), the ladder escape diagrams with no + cells, and
 Selinger's ladders.
 
 The claims were written from what the code read in the diagrams until then (the rules under
@@ -272,6 +272,7 @@ Decisions about the data:
 - **In the domination patterns, Red has already played the dominating move,** marked A. Each card
   asks for the cells A captures, which is what the solver proves. Six of them have the cells and the
   stones of a captured cells card, so that card drills them (`drilledBy`).
+  `capture-domination-1` does too, and keeps its card because it introduces domination.
 - **Dead cell diagrams show more cells than HexWiki's** where HexWiki's leave no other empty cell:
   the player would have nothing to find. An equivalent pattern where a stone may change colour has
   that stone's cell empty instead, a dead cell, since the player can only mark empty cells.
