@@ -1,6 +1,7 @@
 /*
  * Spaced repetition, SuperMemo 2: each item has an easiness factor and an interval, and a review
  * graded 0 to 5 sets the next one. A grade under 3 starts the item over, due again in ten minutes.
+ * On a pass before the due date, both change in proportion to the part of the interval waited.
  *
  * Grades come from what the player did, not from a button: a mistake is a 1 (2 if it was the
  * only one), and a clean answer is a 5, 4 or 3 depending on how long the player took.
@@ -8,8 +9,7 @@
 
 export interface ItemState {
     easiness: number;
-    /** Successful reviews in a row. */
-    repetitions: number;
+    /** 0 for an item to start over; can be fractional. */
     intervalDays: number;
     due: number;
     lastGrade: number;
@@ -21,14 +21,20 @@ const DAY = 24 * 3600 * 1000;
 const RELEARN_DELAY = 10 * 60 * 1000;
 
 export const review = (item: ItemState | undefined, grade: Grade, now = Date.now()): ItemState => {
-    const previous = item ?? { easiness: 2.5, repetitions: 0, intervalDays: 0, due: now, lastGrade: 0 };
+    const previous = item ?? { easiness: 2.5, intervalDays: 0, due: now };
     const easiness = Math.max(1.3, previous.easiness + 0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02));
-    if (grade < 3) {
-        return { easiness, repetitions: 0, intervalDays: 0, due: now + RELEARN_DELAY, lastGrade: grade };
-    }
-    const repetitions = previous.repetitions + 1;
-    const intervalDays = repetitions === 1 ? 1 : repetitions === 2 ? 6 : Math.round(previous.intervalDays * easiness);
-    return { easiness, repetitions, intervalDays, due: now + intervalDays * DAY, lastGrade: grade };
+    if (grade < 3) return { easiness, intervalDays: 0, due: now + RELEARN_DELAY, lastGrade: grade };
+    const interval = previous.intervalDays;
+    const onTime = interval === 0 ? 1 : Math.max(6, Math.round(interval * easiness));
+    const waited = interval - (previous.due - now) / DAY;
+    const credit = interval === 0 ? 1 : Math.min(1, Math.max(0, waited / interval));
+    const intervalDays = interval + (onTime - interval) * credit;
+    return {
+        easiness: previous.easiness + (easiness - previous.easiness) * credit,
+        intervalDays,
+        due: now + intervalDays * DAY,
+        lastGrade: grade,
+    };
 };
 
 /**

@@ -77,6 +77,10 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
 "fast" time. A defence grade is capped at 3 if the player gave a wasteful answer (see "Inferior
 answers" below). A grade under 3 makes the item due again in ten minutes.
 
+**Early reviews.** If the player passes an item before its due date, its interval and easiness
+change in proportion to the part of the interval waited: not at all if they practise again at once,
+by half at halfway. A failure counts in full at any time.
+
 **Learning failure.** When the player fails (grade under 3, "Show me" included) any exercise of a
 card they are learning for the first time, the card goes back among the cards to learn: its items
 are deleted, the session stops, and "Learn" starts it again from the introduction. A card already
