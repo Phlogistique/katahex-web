@@ -126,6 +126,8 @@ const drawing = ref(new Map<string, Drawn>());
 const reveal = ref(false);
 /** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
+/** Under the instruction of a drawing: what each tap on a cell draws. */
+const taps = shallowRef<{ sign?: string; stone?: boolean; text: string }[]>([]);
 /** In the carrier exercise of a ladder escape: the row of the ladder, whose cells the player paints. */
 let ladderRow = 0;
 /** The diagonal the ladder comes in by: the leftmost one painted on its rows, as ladders arrive from the left. */
@@ -149,7 +151,8 @@ onBeforeMount(async () => {
     if (task.kind === 'intro') return;
     if (task.kind === 'draw') {
         drawHexes.value = blankBoard(setup);
-        message.value = `Draw ${task.card.name}: tap a cell once for the carrier (the empty cells the template needs), twice for a red stone; drag to colour several.`;
+        message.value = `Draw ${task.card.name}.`;
+        taps.value = [{ text: 'Tap once, or drag: the empty cells it needs' }, { stone: true, text: 'Tap twice: a red stone' }];
     } else if (task.kind === 'carrier') {
         const { position, region, start } = setup;
         const plus = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
@@ -170,12 +173,13 @@ onBeforeMount(async () => {
         drawHexes.value = [...blankBoard(setup), ...position.red.filter(h => !near.has(hexKey(h)))];
         drawing.value = new Map([...entry, ...lettered].map(h => [hexKey(h), 'carrier']));
         message.value = task.card.kind === 'escape'
-            ? `Paint the cells this escape needs, around its stones, for a ladder coming in on row ${ladderRow}: tap or drag. The + cells show where your carrier lets it come in.`
+            ? 'Paint the cells this escape needs: tap or drag.'
             : task.card.kind === 'pivot'
             ? 'Paint the cells this pattern needs: tap or drag.'
             : task.card.kind === 'template'
-            ? `Paint the carrier of ${task.card.name} around its stones: tap or drag.`
+            ? `Paint the empty cells that ${task.card.name} needs: tap or drag.`
             : 'Paint the cells this ladder stone needs empty, for a ladder going right: tap or drag.';
+        if (ladderRow) taps.value = [{ sign: '+', text: 'Where your cells let the ladder come in' }];
     } else if (task.kind === 'stones') {
         const { position, region, start } = setup;
         const marks = marksOf(position);
@@ -190,12 +194,12 @@ onBeforeMount(async () => {
         drawHexes.value = blankBoard(setup);
         drawing.value = new Map([...wanted.keys()].map(k => [k, 'carrier']));
         const [up, down] = glyphs();
-        const both = marks.up.length && marks.down.length ? `, a third time for ${down}` : '';
-        const mark = !markCount(marks) ? '' : `, again to mark it ${marks.up.length ? up : down}${both} (${markCount(marks) === 1 ? 'one stone has it' : `${markCount(marks)} stones have it`})`;
-        const place = `Place ${position.red.length > 1 ? `the ${position.red.length} red stones` : 'the red stone'} of ${task.card.name} on its carrier`;
-        message.value = task.card.kind === 'escape'
-            ? `${place}, for a ladder coming in by the + cells: tap a cell for a stone${mark}.`
-            : `${place}: tap a cell for a stone${mark}.`;
+        const count = markCount(marks), red = position.red.length;
+        const signs = [...marks.up.length ? [up] : [], ...marks.down.length ? [down] : []];
+        const marked = count ? `, ${red === 1 ? '' : `${count} of them `}marked ${signs.join(' or ')}` : '';
+        message.value = `Place the ${red === 1 ? 'red stone' : `${red} red stones`} of ${task.card.name}${marked}.`;
+        taps.value = ['Tap once', 'Tap twice', 'Tap three times'].slice(0, 1 + signs.length)
+            .map((tap, k) => ({ stone: true, sign: signs[k - 1], text: `${tap}: a red stone${k ? ` marked ${signs[k - 1]}` : ''}` }));
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
@@ -226,7 +230,9 @@ onBeforeMount(async () => {
         const shaded = [...targets.value].some(i => setup.position.labels.get(hexKey(setup.region.hexes[i])) !== '*');
         const ask = `Find the ${targets.value.size} cells the diagram ${shaded ? 'shades red' : 'marks *'}, then press Check.`;
         // Most written notes already ask ("Find the dead cell").
-        message.value = /\bFind\b/.test(note) ? note : `${note} ${ask}`;
+        const asks = /\bFind\b/.test(note);
+        message.value = asks ? note : ask;
+        if (!asks) aside.value = note;
     } else if (task.kind === 'kill') {
         killer = killerOf(task.card, setup);
         targets.value = new Set(targetsOf(task.card, setup));
@@ -943,6 +949,11 @@ const diagramKey = (s: Setup) => [
     <template v-else-if="task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones'">
         <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
         <p>{{ message }}</p>
+        <ul v-if="!finished" class="legend">
+            <li v-for="{ sign, stone, text } in taps" :key="text">
+                <span class="swatch" :class="stone ? 'stone' : 'carrier'">{{ sign }}</span>{{ text }}
+            </li>
+        </ul>
         <p v-if="aside" class="small">{{ aside }}</p>
         <HexBoard v-if="reveal && task.kind === 'draw'" :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" />
         <p v-if="!finished">
@@ -1008,6 +1019,8 @@ const diagramKey = (s: Setup) => [
 
 <style>
 .busy { color: #777; }
+.swatch.carrier, .swatch.stone { flex: none; width: 1.4rem; height: 1.4rem; text-align: center; line-height: 1.4rem; background: #e2c48c; }
+.swatch.stone { border-radius: 50%; background: #d0312d; color: white; }
 .lemmas { margin-top: 1rem; }
 .lemmas ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .lemmas li { flex-direction: column; align-items: center; width: 9.5rem; border: none; font-size: 0.85rem; }
