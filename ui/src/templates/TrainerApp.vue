@@ -11,6 +11,7 @@ import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
 import { call, endSession, solverWork } from './client.js';
 import kills from './data/kills.json';
 import { defenceSetupOf, setupOf } from './engine.js';
+import { randomRun, withRun } from './flanks.js';
 import { type Fluency, fluentNow } from './fluency.js';
 import { hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
@@ -92,6 +93,13 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
         const kind = DRAWN_WHOLE.has(card.id) ? 'draw' : Math.random() < 0.5 ? 'carrier' : 'stones';
         const draw = card.kind === 'template' ? [{ card, kind: kind as Task['kind'], item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend.flat())];
+    }
+    if (card.kind === 'run') {
+        const run = randomRun();
+        // Blue blocks the ladder: it plays between the ladder stone and the floor's first stone.
+        const { region: { nbrs }, goal: [[ladder, floor]] } = setupOf(withRun(card, run));
+        const intrusion = nbrs[ladder].find(i => nbrs[floor].includes(i));
+        return [{ card, kind: 'defend', intrusion, run, item: `${card.id}/defend/run` }];
     }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const kill = card.id in kills ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];

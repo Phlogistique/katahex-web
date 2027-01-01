@@ -802,6 +802,24 @@
   ]
  },
  {
+  "id": "own-edge",
+  "name": "Your own stones as an edge",
+  "category": "interior-templates",
+  "source": "https://www.hexwiki.net/index.php/Interior_template",
+  "hexboard": {
+   "size": "5x6",
+   "edges": "none",
+   "contents": "R d2 b5 c5 d5"
+  },
+  "claims": [{"find": ["e2", "c3", "d3", "e3", "b4", "c4", "d4", "e4"]}],
+  "meaning": "Any edge template also works against your own stones: a connected red group acts like the edge if it touches every cell of the template's bottom row. Find the cells of the ziggurat that connects the lone stone to the row.",
+  "reason": "Each cell of its bottom row touches one of your stones, each end cell only an end stone. The mirrored ziggurat would need one that touches none.",
+  "prerequisites": [
+   "ziggurat"
+  ],
+  "exercise": "cells"
+ },
+ {
   "id": "interior-ziggurat",
   "name": "Interior ziggurat",
   "category": "interior-templates",
@@ -813,9 +831,8 @@
    "contents": "R c1 a4 b4 c4"
   },
   "claims": [{"connect": [["c1"], ["a4"], ["b4"], ["c4"]]}],
-  "meaning": "A solid row of red stones acts like an edge.",
   "prerequisites": [
-   "ziggurat"
+   "own-edge"
   ],
   "transcribed": true
  },
@@ -2124,7 +2141,7 @@
   "claims": [{"connect": [["c1"], ["a4"], ["c4"], ["b5"]]}],
   "meaning": "The bottom stones are linked by a bridge or touch, and each cell of the ziggurat's bottom row touches one of them, so they act like an edge.",
   "prerequisites": [
-   "ziggurat"
+   "own-edge"
   ],
   "transcribed": true
  },
@@ -6051,21 +6068,24 @@
  },
  {
   "id": "capped-flank-long",
-  "name": "Capped flank F0+F2+F2+F3+F2+C1",
+  "name": "Ladder along your own stones",
   "category": "flank-templates",
   "source": "https://www.hexwiki.net/index.php/Flank",
   "hexboard": {
    "size": "6x9",
    "edges": "none",
    "visible": "area(a6,b6,g4,i2,i1,g1,d2,b3,a4)",
-   "contents": "R J:a4 A:a6 c5 e4 f4 B:h3 i2"
+   "contents": "R A:a4 a6 c5 e4 f4 h3 B:i2"
   },
   "claims": [{"connect": [["a4"], ["a6"], ["c5"], ["e4"], ["f4"], ["h3"], ["i2"]]}],
-  "meaning": "A longer capped flank: Red connects J to it by climbing along it, and the cap acts like a ladder escape.",
+  "meaning": "A is the ladder stone. A 2nd row ladder runs along any row of your own stones, even where two of them are a bridge apart; the edge is just one such row. The ladder connects when it reaches B. The exercise draws a new ladder each time.",
   "prerequisites": [
-   "bridge"
+   "ladder-row-2",
+   "own-edge",
+   "crescent",
+   "trapezoid"
   ],
-  "exercise": null
+  "exercise": "run"
  },
  {
   "id": "flank-method-1-template",

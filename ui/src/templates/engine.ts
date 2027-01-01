@@ -250,6 +250,8 @@ export class CardEngine {
      */
     fluent = new Set<string>();
     private knownPatterns: Pattern[];
+    /** Whether the player has learned that their own stones can play the edge. */
+    private inland: boolean;
     /** Solvers for the links of a split, by goal and by what they know. */
     private links = new Map<string, Solver>();
     /** For a template with helper stones: the solver whose goal connects every stone. */
@@ -279,7 +281,8 @@ export class CardEngine {
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
         this.knownPatterns = patternsOf(known);
-        this.known = new Solver(region, goal, this.knownPatterns, false);
+        this.inland = knownIds.includes('own-edge');
+        this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;
     }
 
@@ -344,24 +347,14 @@ export class CardEngine {
     }
 
     /**
-     * The known templates Red's move completes: stones and helpers all red, the move among them,
-     * nothing blue in the carrier, and joining groups that touch neither each other nor the edge. Bridges and edge
-     * template II, which nearly every move makes, are left out.
+     * The known templates Red's move completes: those that join two groups, or a group to the edge,
+     * and did not before. Bridges and edge template II, which nearly every move makes, are left out.
      */
     completed(before: Uint8Array, move: number): { pattern: string; carrier: number[] }[] {
-        const after = withStone(before, move, RED);
-        const { region } = this.setup;
-        const group = redGroups(region, after);
-        const edgeGroups = new Set(region.hexes.map((_, i) => i).filter(i => region.onEdge[i] && after[i] === RED).map(i => group[i]));
-        return this.known.library.instances.filter(instance => {
-            if (instance.pattern === 'bridge' || instance.pattern === 'edge-ii') return false;
-            const stones = [...instance.red, ...instance.helpers];
-            if (!stones.includes(move) || stones.some(i => after[i] !== RED)) return false;
-            if (instance.carrier.some(i => after[i] === BLUE)) return false;
-            const joined = new Set(instance.red.map(i => group[i]));
-            const reachesEdge = instance.edge && ![...joined].some(g => edgeGroups.has(g));
-            return joined.size > 1 || reachesEdge;
-        }).map(instance => ({ pattern: instance.pattern, carrier: instance.carrier.filter(i => after[i] === EMPTY) }));
+        const had = new Set(this.known.joining(before).map(fit => fit.instance));
+        return this.known.joining(withStone(before, move, RED))
+            .filter(({ instance }) => !had.has(instance) && instance.pattern !== 'bridge' && instance.pattern !== 'edge-ii')
+            .map(({ instance, carrier }) => ({ pattern: instance.pattern, carrier }));
     }
 
     /** After a losing answer: whether some of the stones to connect still reach the edge. */
@@ -637,7 +630,7 @@ export class CardEngine {
         if (goal === this.setup.goal) return this.known;
         const key = JSON.stringify(goal);
         if (!this.links.has(key)) {
-            const solver = new Solver(this.setup.region, goal, this.knownPatterns, false);
+            const solver = new Solver(this.setup.region, goal, this.knownPatterns, false, this.inland);
             solver.lemmas = this.book.patterns;
             this.links.set(key, solver);
         }

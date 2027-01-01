@@ -115,10 +115,78 @@ In order; each step stands alone and can be measured with `prove-catalogue`, `ch
 
 - **Every join:** give the solver the sub-solver join only where the chain finder fails and the position is near a leaf, or cache joins across the search, until the 6th row cards are no slower than 1.5 times; then make `checkProof`, the proof walkers (`explain-proofs.ts`) and the trainer treat a ladder with its join as a link (the trainer plays the join with the ladder's cells dimmed, rather than letting Blue take a ladder cell), and drop the lower bound in `test-solver.ts`.
 - **Lower-row use of every escape:** for each escape and each row j below its own, find the smallest n0(j) at which the row j test passes on n0 + ↑^(k−j) + P (lemma 3's jump), store it with the pattern, and let `escapeLinks` accept row j ladders from that distance. Then the creation templates that need two rows (see "Use as a lemma") can be links too, checked pass-robust on all their rows at once.
-- **Inland ladders:** let ladder links run along a row of red stones, as `inland` does for templates, and let pivot joins use any chain. That makes switchbacks useful.
-- **Switchbacks per Selinger, then foldbacks:** re-encode the switchback cards with the switchback condition, certify them with theorems 12 and 13, and walk through them as transformers; then the foldbacks above.
+- **Inland ladders, flanks, switchbacks, then foldbacks:** see "One statement for every ladder" below. The owner agreed to it, and it is being built in steps (see "Decisions" there).
 - **Parallel ladders:** theorem 17 for the 2-4 parallel escapes, and an OR rule over their second-player connections.
 - **Bridge ladders,** once regions with two edges exist.
+
+## One statement for every ladder (design, partly built)
+
+The question: edge ladders, ladders along one's own stones, HexWiki's capped flanks, switchbacks and foldbacks look like one idea. Can one statement cover them, so that the solver has one rule and the player one thing to learn? Yes. I checked the 2nd row by exhaustive play and most of the switchbacks with the solver (see "What I checked").
+
+### The statement
+
+A ladder is a fight between two red groups: the **runner** A, whose stone P leads, and the **floor** F, which P runs along. The board's edge is a red group like any other. Red wants to join A and F.
+
+- **Live 2nd row ladder:** Blue to move, and one empty cell x touches both P and F. Red threatens x. Nothing else is asked: not that F is straight, nor that it is the edge.
+- **Live ladder on row 3 to 5:** Selinger's L_k, where each cell of its bottom row touches F. That is the condition the solver now uses for edge templates.
+- **Piece:** a pattern with an entry (a live ladder, or just A's stones), and perhaps exits (live ladders). Its statement: with Blue to move at the entry, Red joins A and F inside the piece, or reaches an exit. If Blue passes once, Red must join them ("pass-robust", as for creation templates).
+- **Chain of pieces:** put each piece's entry on the exit before it. If the pieces share no cell but the ladder's own, and the last has no exit, then A and F are connected, whatever the number of pieces. Proof: Red answers in the piece Blue plays in. A Blue move in a later piece is a pass in the current one, so Red joins at once. With no pass, the ladder reaches the next piece untouched.
+
+An exit names its runner, floor, row and direction. What we have today differs only in its entry and its exits:
+
+- **Plain template:** no ladder in, none out.
+- **Ladder creation template:** A's stones in, a ladder out.
+- **Empty column along the edge:** a ladder in, the same ladder out one column further. This is why a ladder may have any length.
+- **Flank piece** (HexWiki's F1, F2, F3): the same, along red stones. F1 is the empty column. F2 and F3 follow a floor that climbs by a bridge.
+- **Ladder escape, or cap** (C1 to C4): a ladder in, none out.
+- **Switchback:** a ladder in, and a ladder out that runs back two rows higher. Runner and floor swap: the new leading stone is joined to the old floor, and runs along the old runner's stones.
+- **Foldback:** a ladder in, and a ladder out that runs back two rows lower. Runner and floor stay, only the row and the direction change.
+
+So the owner's reading of the switchback holds: it is an escape and a creation in one. The distance of the incoming ladder needs no proof of its own, since the empty columns are pieces. The returning ladder runs over the stones the first one left, and needs a cap: a place where the old runner's group rises across the two rows above its ladder. A ladder that started from a stone on the 4th row or higher often has one at its start. Without a cap the switchback connects nothing.
+
+**From the 3rd row up, Blue can drop the ladder to a lower row.** An exit is then a set of ladders, and the next piece must hold for each. Selinger's theorems 5, 8 and 11 do this for empty columns along a straight floor, so today's escape proofs stay as they are, and they also hold along a straight row of red stones. I know of no theory for 3rd row ladders along a floor that climbs.
+
+**Not covered:** parallel ladders (two entries at once), and bridge ladders, whose outcome depends on a second edge.
+
+### What I checked
+
+- **2nd row pieces, by exhaustive play with no template:** F1, F2 and F3 take a ladder in and give it out, and need every cell of their diagrams. C1, C2 and C3 cap it. C4 caps it only if the cell between its two floor stones (b3 in HexWiki's diagram) is not Blue's. F2 fails if Blue already owns both cells of its bridge.
+- **Switchback cards, with the solver:** the pivot cards prove "connect A, or play B and connect it". I asked for more: that the cell under B, next to A, is then still empty (so a ladder runs back), and that the piece is pass-robust. 9 of the 12 hold as drawn, within 6,000 positions. 2-to-4 (6) and (8) fail, and 3-to-5 (1) exceeds 30,000 positions. I do not know yet whether their diagrams lack cells or the statement asks too much of them.
+- **Foldbacks:** not tried. Their diagrams are game positions with no entry marked.
+
+### How often it occurs
+
+I replayed 25,895 games between humans on 9x9 to 19x19 boards, those of `static-wins-humans-games.jsonl`. It keeps only games that end in a static win, so these are shares of decided games. A push counts if Blue answers at once in the one cell between the stone and the floor. Only 2nd row ladders are counted.
+
+- **Ladders played, 3 pushes or more:** 5.3% of games along the edge, 3.3% along the player's own stones. With 2 pushes or more, 11% and 28%; with 4 or more, 2.7% and 1.0%.
+- **Floors that bend or climb:** 0.7% of games with 3 pushes or more. The straight floor is the common case.
+- **Capped flanks on the board** (leading stone, floor and cap in place, every cell empty): 18% of games have one of at least one piece, which the crescent and the trapezoid already cover, 5.0% one of two or more, 1.8% of three or more, 0.3% of five or more. This says that the pattern stood there, not that it mattered.
+
+So from 3 pushes up, ladders along one's own stones are played about half as often as edge ladders. This supports the owner's impression. I looked at four runs of 4 or 5 pushes, and they are real ladders. A run of two pushes may be a chance exchange, so the 28% is an upper bound.
+
+### What the solver needs
+
+- **The pieces as data:** F1 to F3 and the caps as entries with their claims, proven and checked like creation templates (`robustSetupOf` already adds the pass). Switchback claims name their exit.
+- **One walk instead of `escapeLinks`:** start from each stone with a live ladder, or from a creation template's exit, try the pieces whose entry fits, and go on from their exits, never using a cell twice, until a piece without an exit. The result is one link that joins A and F and needs every cell walked. Floors are matched as edge templates are now, in all 12 directions.
+- **Floors of two groups:** the stones of a climbing floor are a bridge apart, and a piece's bottom row may need both groups, as in the second interior ziggurat. A template that joins the two groups through cells the piece does not use makes them one floor. I tried this for edge templates and removed it, since it named that card's connection but changed almost no search. Climbing floors need it.
+- **Stones not yet on the board:** after a switchback the floor includes the stones the first ladder will have placed. The walk adds them, and Blue's blocks, before it goes on.
+- **Limits:** at most one switchback or foldback per walk, and 2nd row ladders only along climbing floors.
+- **Checks:** extend the ladder part of `scripts/test-solver.ts` (links against a plain minimax) to walks of up to three pieces, and time it with `bench-solver`. A walk should be cheap to reject, since few stones have a live ladder, but this is not measured.
+
+### What the player would do
+
+- **Run a ladder** (built: the card "Ladder along your own stones", `flanks.ts`): a flank of three pieces drawn at random, at most one of them a bridge, its cap, and the leading stone just placed. Blue moves, the player defends. The player learns to run along any floor rather than one diagram.
+- **Does it run?** The same diagram, sometimes with the cap missing or a blue stone on the way. The player says whether the stone is connected. This drills the lack of an escape.
+- **Place the cap:** Red to move, find the cells where a stone makes the ladder run (the c10 move of HexWiki's usage example).
+- **Switchback:** a ladder comes in from a random distance. First drill: connect, or turn the ladder back. Second drill: the whole run, with a cap at the start, or without one and the question of whether it connects.
+
+### Decisions
+
+- **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
+- **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row come first. 3rd row ladders on climbing floors need new theory.
+- **Switchback cards** should promise the ladder back (the piece), from a random distance. The full run is a second exercise.
+- **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle should give way to the random exercise, once the solver has a link for ladders along red stones.
+- **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.
 
 ## Earlier trials (definition 22)
 

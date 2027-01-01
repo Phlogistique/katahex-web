@@ -10,6 +10,8 @@ export interface Task {
     intrusion?: number;
     /** For a ladder escape's defence: which of its proof positions it starts from. */
     arrival?: number;
+    /** For a `run` card: the ladder drawn for this exercise (see flanks.ts). */
+    run?: string;
 }
 </script>
 
@@ -25,6 +27,7 @@ import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
 import { type CardEngine, defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Setup, setupOf, type Sides } from './engine.js';
+import { withRun } from './flanks.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
 import { cellsOf, killerOf, type Proof, targetsOf } from './kill.js';
@@ -55,7 +58,7 @@ const emit = defineEmits<{
     next: [];
 }>();
 
-const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.card, task.arrival) : setupOf(task.card);
+const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.run ? withRun(task.card, task.run) : task.card, task.arrival) : setupOf(task.card);
 /** Every card has one: cards.test.ts checks it. */
 const note = task.card.note!;
 const state = ref(setup.start.slice());
@@ -107,7 +110,7 @@ let shownAt = 0;
 
 let fluent = fluentNow(fluency.value, introduced);
 const subject = (): Subject => ({
-    cardId: task.card.id, known: [...introduced], arrival: task.arrival ?? 0, fluent,
+    cardId: task.card.id, known: [...introduced], arrival: task.arrival ?? 0, run: task.run, fluent,
     link: goal === setup.goal ? undefined : goal, outside: [...outside.value],
 });
 /** Also drops the card's waiting first intrusions that Blue no longer plays. */
@@ -203,7 +206,7 @@ onBeforeMount(async () => {
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
-        aside.value = task.card.kind === 'template' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
+        aside.value = task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
     }
     if (task.kind === 'defend') {
         state.value[task.intrusion!] = BLUE;
@@ -324,7 +327,11 @@ const redMove = async (i: number) => {
     state.value = after;
     busy.value = true;
     message.value = 'Checking...';
-    const holds = await call('redWins', subject(), after, BLUE);
+    let holds = await call('redWins', subject(), after, BLUE);
+    if (holds !== true && parts) {
+        leaveSplit();
+        holds = await call('redWins', subject(), after, BLUE);
+    }
     if (holds === undefined) {
         const { wins } = await call('redAnswers', subject(), before);
         busy.value = false;
@@ -426,6 +433,7 @@ const missPatterns = async (before: Uint8Array, wins: number[]) => {
 /** In a defence or a puzzle: the player gives up, and sees the answers. */
 const showAnswers = async () => {
     busy.value = true;
+    leaveSplit();
     message.value = 'Looking for the moves that keep Red connected...';
     await missPatterns(state.value, await ringAnswers(state.value));
     busy.value = false;
@@ -517,6 +525,26 @@ const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: st
     }
     await blueIntrudes(start, known.mustplay, `${text}Blue intrudes.`);
     return true;
+};
+
+/**
+ * Red may still win the card where it loses the link: the whole goal is defended again, on the
+ * whole board. The link's lines become part of the line that led to the split.
+ */
+const leaveSplit = () => {
+    if (!parts) return;
+    for (let n = node; n; n = n.parent) {
+        n.goal = setup.goal;
+        parts.cells.forEach(c => n!.cells.add(c));
+        if (!n.parent) {
+            n.parent = parts.node;
+            break;
+        }
+    }
+    branches.unshift(...parts.branches);
+    parts = null;
+    goal = setup.goal;
+    outside.value = new Set();
 };
 
 /** A line is over: next comes another of Blue's tries, or the end. */
@@ -756,7 +784,7 @@ const giveUp = () => {
     reveal.value = true;
     if (task.kind === 'carrier' || task.kind === 'stones') drawing.value = new Map(wanted);
     if (task.kind === 'cells') rings.value = new Map([...targets.value].map(i => [i, RIGHT]));
-    message.value = task.kind === 'cells' ? `Here they are, ringed in green.${whyDead()}` : 'Here it is:';
+    message.value = task.kind === 'cells' ? `Here they are, ringed in green.${reason()}` : 'Here it is:';
     finish(0);
 };
 
@@ -830,7 +858,8 @@ const tapKill = (i: number) => {
     playBlueKill();
 };
 
-const whyDead = () => killerOf(task.card, setup).isDead()
+/** Why the cells of a cells card are its answer. */
+const reason = () => task.card.reason ? ` ${task.card.reason}` : killerOf(task.card, setup).isDead()
     ? ' Blue stones there would connect nothing new: around each group of them, any two cells that are not red already touch each other, or the same blue stones.'
     : '';
 
@@ -849,7 +878,7 @@ const checkCells = () => {
         missed && `missed ${missed} (orange)`,
         extra.length && `marked ${extra.length} wrong (red)`,
     ];
-    message.value = `${right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`}${whyDead()}`;
+    message.value = `${right ? 'Correct.' : `Not quite: ${parts.filter(Boolean).join(', ')}.`}${reason()}`;
     finish(right ? gradeOf(0, took, 2 * targets.value.size) : 1);
 };
 
@@ -922,17 +951,17 @@ const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 
 /** What the colours of a diagram mean. */
 const diagramKey = (s: Setup) => [
-    'Beige: the pattern\'s empty cells (a template\'s carrier)',
-    s.position.hexes.map(diagramLook(s.position)).some(look => look.fill === 'off') && 'grey: outside it, Blue may own them',
-    s.position.edge && 'the red band: Red\'s edge',
-].filter(Boolean).join('; ') + '.';
+    task.card.kind !== 'cells' && 'Beige: the pattern\'s empty cells (a template\'s carrier).',
+    s.position.hexes.map(diagramLook(s.position)).some(look => look.fill === 'off') && 'Grey: cells outside the pattern, which Blue may own.',
+    s.position.edge && 'Red band: Red\'s edge.',
+].filter(Boolean).join(' ');
 </script>
 
 <template>
     <template v-if="task.kind === 'intro'">
         <HexBoard :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" :sides="setup.position.sides" />
         <p>{{ task.card.note }}</p>
-        <p class="small">{{ diagramKey(setup) }}</p>
+        <p v-if="diagramKey(setup)" class="small">{{ diagramKey(setup) }}</p>
         <p v-if="task.card.prerequisites.length" class="small">
             Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
         </p>

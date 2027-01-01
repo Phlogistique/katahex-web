@@ -13,6 +13,7 @@
  *   sequence  Play Red's numbered moves; Blue's are played for you.
  *   carrier   Paint the space a pattern needs around its stones (ladders, ladder escapes, switchbacks...).
  *   cells     Find the marked cells (dead, captured...).
+ *   run       Defend a ladder along red stones, a new one each time (see flanks.ts).
  *
  * The cards are made from the catalogue (data/catalogue.json), by `cardOf`.
  */
@@ -24,7 +25,7 @@ import provenIds from './data/proved.json';
 import { type Hex, hexKey } from './geometry.js';
 import { positionOf } from './template.js';
 
-export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells';
+export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells' | 'run';
 
 export interface Card {
     id: string;
@@ -35,6 +36,7 @@ export interface Card {
     source: string;
     prerequisites: string[];
     note?: string;
+    reason?: string;
     claims: Claim[];
     /** A pivot or escape whose diagram marks the space it needs: the player also paints that space. */
     space?: boolean;
@@ -75,6 +77,8 @@ export interface Entry {
     claims?: Claim[];
     /** The exercise's instruction, the pattern's definition, or a fact that the diagram and the goal (`goalText`) do not show. */
     meaning?: string;
+    /** For a cells card: why these cells are the answer, said after it. */
+    reason?: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
     suspect?: string;
@@ -125,6 +129,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
         source: entry.source,
         prerequisites: entry.prerequisites,
         note: entry.meaning,
+        reason: entry.reason,
         claims,
         space: (kind === 'pivot' || kind === 'escape') && SPACES.has(entry.category) && entry.hexboard.visible !== undefined,
     };
@@ -133,7 +138,7 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 /** An entry's diagram as the attributes of a <hexboard> tag. */
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
-/** What Red must do in a template, a pivot or a ladder escape, for its claim `k`, as the trainer judges it. */
+/** What Red must do in a template, a pivot, a ladder escape or a run, for its claim `k`, as the trainer judges it. */
 export const goalText = (card: Card, k = 0): string => {
     const claim = card.claims[k];
     if ('escape' in claim) {
@@ -201,7 +206,7 @@ const ordered = (cards: Card[]): Card[] => {
     return result;
 };
 
-export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'pivot', 'escape'].includes(card.kind)
+export const CARDS: Card[] = ordered(fromCatalogue().map(card => ['template', 'pivot', 'escape', 'run'].includes(card.kind)
     ? { ...card, note: [goalText(card), card.note].filter(Boolean).join(' ') }
     : card));
 

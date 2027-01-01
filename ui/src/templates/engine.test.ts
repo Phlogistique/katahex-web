@@ -145,3 +145,12 @@ test.each(['ziggurat', 'king-a5-10'])('in %s, Blue\'s cut holds whichever cell o
         }
     }
 });
+
+test('a red group plays the edge only once the card that explains it is known', () => {
+    const connects = (known: string[]) => {
+        const engine = new CardEngine(CARDS.find(card => card.id === 'interior-ziggurat')!, known);
+        return engine.knownStatus(engine.setup.start).chain !== null;
+    };
+    expect(connects(['bridge', 'ziggurat'])).toBe(false);
+    expect(connects(['bridge', 'ziggurat', 'own-edge'])).toBe(true);
+});

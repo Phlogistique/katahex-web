@@ -56,6 +56,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   those missed in orange, the wrong ones in red. For dead cells, the trainer then says why they are
   dead. A card whose marked cells are all its empty cells
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
+- **Run.** A defence of a ladder along red stones that `flanks.ts` draws at random: a row of
+  four red stones, with a bridge in it or not, then the stone that stops the ladder, turned any way.
+  Blue first blocks the ladder. All runs are one item, so they are all of similar length.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -141,6 +144,7 @@ All under `ui/src/templates/` unless noted.
   call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
   long as the session: when the player leaves, it stops and a new one starts. If it
   fails, the page says so, the calls it had are rejected, and the next call starts a new worker.
+- **`flanks.ts`** draws the ladders of the run exercise.
 - **`kill.ts`** judges the kill exercise from stored strategies.
 - **`cards.ts`** turns catalogue entries into cards
   (`cardOf`), orders them (`ordered`) and starts the note of every template, pivot and ladder
@@ -194,8 +198,9 @@ are drawn so that corner patterns read right.
 an id, name, category, source, a `hexboard`, `claims`, prerequisites, perhaps a `meaning` text, and
 `suspect` when we think the entry is wrong, saying why. `exercise` names an exercise chosen by hand, which
 the trainer gives whatever the proofs say: the positions where Red moves first are puzzles, the C4
-foldback a sequence, the two forks and the cells with nothing to kill cells cards, and Selinger's ladders carrier
-cards. It has 397 entries today: 126 edge templates, 27 interior, 21 pivoting, 4 ladders, 27
+foldback a sequence, the two forks, the red row that plays the edge and the cells with nothing to kill cells
+cards, and Selinger's ladders carrier
+cards. It has 398 entries today: 126 edge templates, 28 interior, 21 pivoting, 4 ladders, 27
 ladder creation, 77 ladder escape, 35 switchbacks, 5 foldbacks, 59 inferior cells, 7 bolstered
 and 9 flank templates.
 
@@ -293,7 +298,8 @@ Decisions about the data:
 - **A capped flank's diagram has a red stone at its jumping-off point J,** which HexWiki leaves
   empty: the claim is that Red connects J once it has a stone there. The smallest two are the
   crescent and the bicycle.
-- **The four long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
+- **The longest flank is a run card:** its exercise draws another flank each time (see "Run").
+- **The three other long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
   22 empty cells each needs 9 to 22 exercises and up to 23 seconds to judge an answer. Nor are they
   lemmas: of the templates the trainer defends, only V2m has room for one, and its search takes as
   many positions with them as without. The other two flank templates without a card are beyond the
@@ -328,8 +334,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 278 cards: 145 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
-58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence and 40 cells cards.
+Today the trainer has 280 cards: 145 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
+58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
 
 ## Goals
 
@@ -501,9 +507,12 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   column of a pass-robust ladder creation template (see "Ladder creation templates"), joining the
   template's stones to the edge. The known solver uses the escapes and creation templates the
   player learned.
-- **Edge templates inland:** each edge template (not pivots or ladders) is also placed anywhere
-  in the region, in all 12 symmetries, where a row of red stones stands under its first row and
-  plays the edge. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
+- **Any red group plays the edge:** each edge template (not pivots or ladders) is placed anywhere
+  in the region, in all 12 symmetries. It holds if every cell of its bottom row touches, or is in,
+  one connected red group, or the board's edge: a stone there then touches that group as it would
+  the edge. The solver that knows only the player's patterns does this once the card "Your own
+  stones as an edge" (`own-edge`) is introduced; before, only the board's edge counts. Blue's
+  walls still ask for a full row of blue stones. A region can also have a top edge (`topRow` in `Region`), a row of red stones the
   solver treats as one group; edge templates, pivots and ladders are then also placed upside down
   against it. `scripts/static-wins.ts` uses it for the whole board.
   Instances are indexed by their first stone.
@@ -592,7 +601,9 @@ solver already does; it missed a threat built on a larger template.
 
 ### Speed
 
-- Each position costs 0.2 to 0.5 ms since template matching uses bitsets (0.4 to 1.1 ms before).
+- Each position cost 0.2 to 0.5 ms before any red group could play the edge, and costs up to 1.4
+  times as much since. Some proofs got shorter (V2h: 873 positions instead of 2,688), and
+  `bench-solver.ts` takes about the same time in all.
   The rest of the time is spread over the double links, the chain search, the red groups and the
   cut tests, none above 12% of the total.
 - The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's
@@ -1027,7 +1038,7 @@ some move makes one, or, with the loser to move, the loser's mustplay is empty. 
 walks each game back from its end while the position stays a static win, and records the
 templates of the earliest one's proof (for an empty mustplay, the threats that emptied it). A
 ladder link also counts as a use of Selinger's ladder L_k of its row.
-The edge templates are also used inland, against a wall of the winner's stones, and the edge
+The edge templates are also used against any group of the winner's stones, and the edge
 pivots and ladders against the top edge too.
 
 A position has many static proofs; the script takes the one that needs the least (`staticProof`

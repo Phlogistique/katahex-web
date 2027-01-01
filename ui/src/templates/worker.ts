@@ -8,6 +8,7 @@ import { cardById } from './cards.js';
 import answerCosts from './data/answer-costs.json';
 import { type Answers as StoredAnswers, CardEngine, drawingWins, drawnEscapeWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
+import { withRun } from './flanks.js';
 import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
 
 /** What the player is judged on. */
@@ -16,6 +17,8 @@ export interface Subject {
     known: string[];
     /** For a ladder escape, which of its proof positions the defence starts from. */
     arrival: number;
+    /** For a `run` card: the ladder drawn for this exercise. */
+    run?: string;
     /** See `CardEngine.fluent`. */
     fluent: string[];
     /** While one link of a split is played: its goal, and the empty cells outside it, which count as Blue's. */
@@ -26,7 +29,7 @@ export interface Subject {
 const STORED = import.meta.glob<StoredAnswers>('./data/answers/*.json', { import: 'default', eager: true });
 
 const engines = new Map<string, CardEngine>();
-/** The lemmas the player's lines proved, by card. */
+/** The lemmas the player's lines proved, by card and run. */
 const books = new Map<string, LemmaBook>();
 const masked = ({ outside }: Subject, state: Uint8Array) => state.map((c, i) => c === EMPTY && outside?.includes(i) ? BLUE : c);
 
@@ -85,11 +88,12 @@ const startAnswers = (about: Subject, state: Uint8Array): Answers => {
     return answers;
 };
 
-const engine = ({ cardId, known, arrival, fluent, link }: Subject) => {
-    const key = `${cardId}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
-    if (!books.has(cardId)) books.set(cardId, { lemmas: [], patterns: [] });
+const engine = ({ cardId, known, arrival, run, fluent, link }: Subject) => {
+    const bookKey = `${cardId}|${run}`;
+    const key = `${bookKey}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
+    if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
     if (!engines.has(key)) {
-        const made = new CardEngine(cardById.get(cardId)!, known, { link, book: books.get(cardId), arrival });
+        const made = new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival });
         made.useAnswers(STORED[`./data/answers/${cardId}.json`]?.[arrival]);
         engines.set(key, made);
     }
