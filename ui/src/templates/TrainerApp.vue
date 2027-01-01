@@ -4,7 +4,7 @@
  * several items, each scheduled on its own: drawing it, and defending it against each first
  * intrusion. Grades come from mistakes and from how long each answer took.
  */
-import { useEventListener, useLocalStorage } from '@vueuse/core';
+import { useEventListener, useLocalStorage, useTimestamp } from '@vueuse/core';
 import { computed, ref, shallowRef } from 'vue';
 import Exercise, { type Task } from './Exercise.vue';
 import { type Card, CARDS, cardById, CATEGORY_ORDER } from './cards.js';
@@ -33,7 +33,7 @@ for (const [id, item] of Object.entries(items.value)) {
 const fluency = useLocalStorage<Record<string, Fluency>>('hex-templates-fluency', {});
 const introduced = useLocalStorage('hex-templates-introduced', new Set<string>());
 
-const now = ref(Date.now());
+const now = useTimestamp({ interval: 10_000 });
 const isUnlocked = (card: Card) => card.prerequisites.every(id => introduced.value.has(id));
 const itemsOf = (card: Card) => Object.keys(items.value).filter(id => id.startsWith(`${card.id}/`));
 const dueItems = computed(() => Object.entries(items.value).filter(([, s]) => s.due <= now.value).map(([id]) => id));
