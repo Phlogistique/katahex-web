@@ -59,8 +59,8 @@ const random = (() => {
 })();
 
 const all = CARDS.map(card => card.id);
-/** Small template cards whose goal is plain terminals, with random positions from each. */
-const cases = CARDS.filter(card => card.kind === 'template').flatMap(card => {
+/** Small template and pivot cards whose goal is plain terminals, with random positions from each. */
+const cases = CARDS.filter(card => card.kind === 'template' || card.kind === 'pivot').flatMap(card => {
     const { start, goal } = setupOf(card);
     const empties = emptyCells(start);
     if (empties.length > MAX_EMPTY + 4 || goal.flat().some(t => t < EDGE)) return [];
@@ -106,4 +106,21 @@ test('a line the known templates settle is won', SLOW, () => {
             expect(minimax(engine.setup.region, engine.setup.goal, s.slice(), BLUE), `${card} ${s.join('')}`).toBe(true);
         }
     }
+});
+
+test('a position a split leaves one link to defend is won', SLOW, () => {
+    const pivots = cases.filter(({ engine }) => engine.setup.goal.length > 1);
+    let splits = 0;
+    for (const { card, engine, s } of pivots) for (const b of emptyCells(s)) for (const r of emptyCells(s)) {
+        if (b === r) continue;
+        const after = Object.assign(s.slice(), { [b]: BLUE, [r]: RED });
+        const split = engine.settledLink(after);
+        if (!split) continue;
+        splits++;
+        const { region, goal } = engine.setup;
+        expect(minimax(region, goal, after.slice(), BLUE), `${card} ${after.join('')}`).toBe(true);
+        for (const i of split.area) after[i] = BLUE;
+        expect(minimax(region, split.other, after, BLUE), `${card} ${after.join('')}`).toBe(true);
+    }
+    expect(splits).toBeGreaterThan(20);
 });

@@ -363,7 +363,7 @@ export class CardEngine {
     /** The status for a goal, also trying to split it in two links up to `splits` deep. */
     private statusOf(goal: Goal, state: Uint8Array, splits: number): Known {
         const whole = this.settled(this.knownSolver(goal), state);
-        if (whole.chain || whole.fork || !splits || goal.length !== 1) return whole;
+        if (whole.chain || whole.fork || !splits) return whole;
         for (const [one, other] of this.links2(goal, state)) {
             const a = this.statusOf(one, state, splits - 1);
             if (!settles(a)) continue;
@@ -376,11 +376,17 @@ export class CardEngine {
         return whole;
     }
 
-    /** Ways to split a goal in two links, through each red group that is not one of its ends. */
+    /**
+     * Ways to split a goal in two links, through each red group x that is not one of its ends. With
+     * several alternatives, such as a pivot's, one link joins x to a stone they name, or to the edge,
+     * and the other is the goal with x in its place.
+     */
     private links2(goal: Goal, state: Uint8Array): [Goal, Goal][] {
-        if (goal.length !== 1) return [];
-        const [[first, ...rest]] = goal;
-        return middleStones(this.setup.region, state, goal[0]).map(x => [[[first, x]], [[x, ...rest]]]);
+        const ends = [...new Set(goal.flat())].filter(t => t === EDGE || state[t] === RED);
+        return middleStones(this.setup.region, state, ends).flatMap((x): [Goal, Goal][] => {
+            if (goal.length === 1) return [[[[goal[0][0], x]], [[x, ...goal[0].slice(1)]]]];
+            return ends.map(t => [[[t, x]], [...goal, ...goal.filter(a => a.includes(t)).map(a => a.map(end => end === t ? x : end))]]);
+        });
     }
 
     /**

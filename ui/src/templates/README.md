@@ -636,6 +636,11 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
   the other link still wins with that area given to Blue, the area is dimmed and Blue attacks only
   the other link. It was a setting, "Split defences into parts", until the measurements below
   showed it never costs answers.
+- **Pivots and ladder creation templates split too.** Their goal has alternatives: A to the edge, or
+  B to the edge. If a red group X is joined to A, Blue attacks "X to the edge, or B to the edge"; if X
+  is joined to the edge, Blue attacks "A to X, or B to X". With these splits, the longest run of hard
+  answers we find in a defence (see "Answer hierarchy" in `learnability.md`) drops from 3 to 2 on the
+  4th row pivot (b) and from 1 to 0 on (c); it stays at 2 on (a).
 
 A version where the player first proved a link chosen by the trainer, with the area built from
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
