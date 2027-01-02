@@ -11,11 +11,11 @@
 import { useEventListener } from '@vueuse/core';
 import { computed, ref, shallowRef, watch } from 'vue';
 import HexBoard, { type CellLook, fillOf, shownLabel } from './HexBoard.vue';
-import { cardById, goalText, problemById } from './cards.js';
+import { cardById, goalText, ladderGoal, problemById } from './cards.js';
 import { proofSetupOf } from './engine.js';
 import { EXPLAINED, type Explained, type ExplainedNode } from './explained.js';
 import { type Hex, hexKey } from './geometry.js';
-import { BLUE, EMPTY } from './solver.js';
+import { BLUE, EDGE, EMPTY, RED } from './solver.js';
 import ProofLinks from './ProofLinks.vue';
 import { COLOURS } from './proofLegend.js';
 import { positionFromHexboard } from './template.js';
@@ -137,17 +137,24 @@ const toEdge = computed(() => {
     return !!part && graph.value!.goals![part].every(alternative => alternative.includes(-1));
 });
 
+/** Whether a ladder would do for the current position's link: its goal then also names cells to keep empty. */
+const orLadder = computed(() => {
+    const part = current.value?.node.part;
+    return !!part && graph.value!.goals![part].flat().some(t => t < EDGE);
+});
+
 /** The red stones the current position's goal joins, when it is a link of a split, or a ladder escape's ladder stone. */
 const ends = computed(() => {
     const part = current.value?.node.part ?? (card?.kind === 'escape' ? 0 : undefined);
-    return new Set(part === undefined ? [] : graph.value!.goals![part].flat().filter(t => t >= 0));
+    const state = cells(current.value?.key ?? '');
+    return new Set(part === undefined ? [] : graph.value!.goals![part].flat().filter(t => state[t] === RED));
 });
 
-/** The diagram's arrows and capital letters, which name the stones and cells the goal is about. */
+/** The diagram's arrows and capital letters, which name the stones and cells the goal is about: not an escape's →, where the ladder stands. */
 const marks = card ? positionFromHexboard(card.hexboard).labels : new Map<string, string>();
-const markOf = (h: Hex) => shownLabel(marks.get(hexKey(h)));
+const markOf = (h: Hex) => card?.kind === 'escape' && marks.get(hexKey(h)) === '→' ? undefined : shownLabel(marks.get(hexKey(h)));
 const goal = card?.kind === 'template' || card?.kind === 'pivot' ? goalText(card)
-    : 'A ladder arrives: Red connects the ringed ladder stone to the edge.';
+    : card && `A ladder arrives, its stone ringed. ${ladderGoal(card)}`;
 
 const lookThreat = (node: ExplainedNode, k: number, key: string) => (h: Hex): CellLook => {
     const i = setup!.region.at(h)!;
@@ -199,7 +206,7 @@ const reachedOtherwise = computed(() => {
             <p v-if="current.steps.length === 1">{{ goal }}</p>
             <HexBoard :hexes="setup.region.hexes" :look="look" :edge="edge" @tap="tap" />
             <p v-if="current.node.part" class="small">
-                This position proves one link only: Red connects the ringed stones{{ toEdge ? ' to the edge' : '' }}.
+                This position proves one link only: Red connects the ringed stones{{ toEdge ? ' to the edge' : '' }}{{ orLadder ? ', or gets a ladder' : '' }}.
                 Grey cells belong to the other link.
             </p>
             <p v-if="moved.size" class="small">
