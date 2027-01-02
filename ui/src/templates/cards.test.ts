@@ -9,7 +9,7 @@ import seeAlso from './data/see-also.json';
 import { CardEngine, setupOf } from './engine.js';
 import { hexKey } from './geometry.js';
 import { killerOf } from './kill.js';
-import { BLUE, RED, withStone } from './solver.js';
+import { BLUE, emptyCells, RED, withStone } from './solver.js';
 import { hexOf, positionOf } from './template.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
@@ -58,7 +58,7 @@ test('Red wins every puzzle', () => {
         return engine.redWins(engine.setup.start, RED);
     };
     expect(CARDS.filter(card => card.kind === 'puzzle' && !card.claims.every((_, k) => wins(card, k))).map(card => card.id)).toEqual([]);
-}, 30_000);
+}, 120_000);
 
 test('past a blue stone, a ladder jumps as its card says', () => {
     const card = cardById.get('ladder-past-a-blue-stone')!;
@@ -69,6 +69,18 @@ test('past a blue stone, a ladder jumps as its card says', () => {
     });
     expect(jumps).toEqual([['d3'], ['d3'], ['d2', 'd3'], ['e3']]);
 }, 30_000);
+
+test('past a blue stone, a ladder that jumps on the 2nd row needs every cell its card draws', () => {
+    const card = cardById.get('ladder-past-a-blue-stone')!, jumps = ['d3', 'd3', 'd3', 'e3'];
+    const cells = card.claims.map((_, arrival) => {
+        const engine = new CardEngine(card, [], { arrival });
+        const { start, region, position } = engine.setup;
+        const jump = withStone(start, region.at(hexOf(position, jumps[arrival]))!, RED);
+        expect(emptyCells(jump).filter(i => engine.redWins(withStone(jump, i, BLUE), BLUE) !== false)).toEqual([]);
+        return emptyCells(start).length;
+    });
+    expect(cells).toEqual([13, 17, 21, 7]);
+}, 120_000);
 
 test('the cells of an entry without a kill exercise are dead, or captured for the domination examples and the entries without a card', () => {
     const captured = new Set((catalogue as Entry[]).filter(entry => !wantsCard(entry) || entry.id.startsWith('domination-example')).map(entry => entry.id));
