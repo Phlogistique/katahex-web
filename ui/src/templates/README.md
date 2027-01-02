@@ -50,7 +50,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   ladder and no run that connects the ladder back.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence. A puzzle with several claims has one exercise for each, and a claim may have its own
-  diagram: "Ladder past a blue stone" has the red stone ahead at four distances. A puzzle's `reason`
+  diagram: "Ladder past a blue stone" has the red stone ahead at four distances. There Blue plays a single line,
+  his hardest moves, since the lesson is the first move. A puzzle's `reason`
   gives the rule in the introduction, and again once the exercise is over.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
   the right one, ringed in green, and the line goes on.

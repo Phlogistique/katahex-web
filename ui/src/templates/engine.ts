@@ -749,7 +749,7 @@ export class CardEngine {
     }
 
     /**
-     * In a full run, Blue's move: the one that leaves Red the fewest right answers, as far as `ms`
+     * Blue's move when he plays a single line: the one that leaves Red the fewest right answers, as far as `ms`
      * allow. Those next to Red's last stone are judged first.
      */
     hardest(state: Uint8Array, mustplay: number[], last: number, ms = 2000): number {

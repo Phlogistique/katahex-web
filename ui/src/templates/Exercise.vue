@@ -289,6 +289,8 @@ const COLOURS = ['#ff9f45', '#b39ddb', '#ffee58', '#a1887f', '#9e9e9e'];
 const TURNED = 'Red turns the ladder back. It now runs to the left, along the red stones, until it meets the stones it came from.';
 /** The legend's name for the ladder back of a switchback. */
 const LADDER_BACK = 'the ladder back';
+/** Whether Blue plays a single line, his hardest moves: in a full run, and in a puzzle with several diagrams, whose lesson is the first move. */
+const oneLine = !!task.run || task.kind === 'solve' && task.card.claims.length > 1;
 const isRoom = (h: Hex) => isRoomIn(setup, h);
 /** The ladder back's cells and their colour, once Red has it. */
 const back = ref(new Map<string, string>());
@@ -430,7 +432,7 @@ const redMove = async (i: number) => {
     }
     // A switchback's line goes on until Red has turned the ladder: Blue plays his best move.
     const rest = [...after.keys()].filter(c => after[c] === EMPTY && !parts.some(part => part.carrier.includes(c)));
-    await blueIntrudes(after, i, easy ? rest : open, parts, `${remark}Blue intrudes again.`, !!task.run || easy);
+    await blueIntrudes(after, i, easy ? rest : open, parts, `${remark}Blue intrudes again.`, oneLine || easy);
 };
 
 /** Rings Red's winning answers, but dead and dominated ones, which would be marked down too; returns every winning answer. */
@@ -545,14 +547,14 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
 };
 
 /**
- * Blue's move after Red's `last`, its other tries kept for later. A full run is one line: Blue has
- * no other tries there, so it proves no lemma. `parts`: the settled parts, already shown.
+ * Blue's move after Red's `last`, its other tries kept for later. With `oneLine`, Blue has no other
+ * tries, so the line proves no lemma. `parts`: the settled parts, already shown.
  */
-const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string, oneLine: boolean) => {
-    const [b, ...others] = oneLine ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
+const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string, hardestOnly: boolean) => {
+    const [b, ...others] = hardestOnly ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
     // Blue's tries cover the cells every easy answer needs; elsewhere, one of the threats stays.
     const cover = await call('threatCover', subject(), after);
-    if (!task.run) node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
+    if (!oneLine) node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
     for (const other of others) {
         const branch = after.slice();
         branch[other] = BLUE;
@@ -1005,7 +1007,7 @@ const diagramKey = (s: Setup) => [
             <HexBoard :hexes="peek.setup.position.hexes" :look="diagramLook(peek.setup.position)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" />
             <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
         </template>
-        <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
+        <p v-if="task.card.source"><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
         <button @click="$emit('next')">Start</button>
     </template>
 

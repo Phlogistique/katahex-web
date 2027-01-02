@@ -136,7 +136,8 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
                         <HexBoard :hexes="DIAGRAMS.get(row.entry.id)!.position.hexes" :look="DIAGRAMS.get(row.entry.id)!.look" :edge="DIAGRAMS.get(row.entry.id)!.position.edge" :sides="DIAGRAMS.get(row.entry.id)!.position.sides" :scale="0.8" />
                     </td>
                     <td class="about">
-                        <a :href="row.entry.source" target="_blank">{{ row.entry.name }}</a>
+                        <a v-if="row.entry.source" :href="row.entry.source" target="_blank">{{ row.entry.name }}</a>
+                        <span v-else>{{ row.entry.name }}</span>
                         <span class="status">{{ CATEGORIES[row.entry.category] }}</span>
                         <a v-if="row.exercise" class="status" :href="`templates.html#card/${row.exercise.id}`">practise</a>
                         <span v-else class="status">no exercise</span>

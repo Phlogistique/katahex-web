@@ -33,7 +33,7 @@ export interface Card {
     category: string;
     kind: CardKind;
     hexboard: string;
-    source: string;
+    source?: string;
     prerequisites: string[];
     note?: string;
     reason?: string;
@@ -73,7 +73,7 @@ export interface Entry {
     id: string;
     name: string;
     category: string;
-    source: string;
+    source?: string;
     hexboard: Record<string, string>;
     /** None if the trainer and the solver cannot use the entry. */
     claims?: Claim[];

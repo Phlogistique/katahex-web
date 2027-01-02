@@ -439,7 +439,6 @@
   "id": "ladder-past-a-blue-stone",
   "name": "Ladder past a blue stone",
   "category": "ladders",
-  "source": "https://www.hexwiki.net/index.php/Ladder",
   "hexboard": {
    "size": "4x6",
    "edges": "bottom",
@@ -452,8 +451,8 @@
    {"connect": [["b1"], "edge"], "toMove": "red", "hexboard": {"size": "4x8", "edges": "bottom", "visible": "-(a1--a4 h1)", "contents": "R arrow(12):b1 b2 b3 g2 B b4 c4"}},
    {"connect": [["b1"], "edge"], "toMove": "red", "hexboard": {"size": "4x5", "edges": "bottom", "visible": "-(a1--a4 c1--e1)", "contents": "R arrow(12):b1 b2 b3 d2 B b4 c4"}}
   ],
-  "meaning": "Red's 2nd row ladder runs to the right and meets a blue stone on the 1st row. Red to move: connect the stone marked ↑, which is connected upwards, to the edge, with the help of the red stone ahead.",
-  "reason": "Pushing once more loses: the blue stone is already where Blue needs it. So Red jumps ahead on the 2nd row, leaving one cell empty; the red stone ahead is what makes that jump work. If only one cell separates the red stone ahead from Red's wall, she leaves two cells empty. In a game, push until Blue's stones touch the one in the way, then jump.",
+  "meaning": "Red's 2nd row ladder runs to the right and meets a blue stone on the 1st row. Further along, Red has a stone on the 3rd row. Red to move: connect the stone marked ↑, which is connected upwards, to the edge.",
+  "reason": "Pushing once more loses: the blue stone is already where Blue needs it. So Red jumps ahead on the 2nd row, leaving one cell empty; the stone ahead on the 3rd row is what makes that jump work. If only one cell separates the stone ahead from Red's other stones, she leaves two cells empty. Sometimes another jump works too, and the exercise accepts it. In a game, push until Blue's stones touch the one in the way, then jump.",
   "prerequisites": [
    "ladder-row-2",
    "ladder-escape-2nd-row-3"
