@@ -21,8 +21,9 @@
  *
  * A switchback takes the same ladder, and Red may also turn it back: join B to the edge, the cell
  * two rows above the ladder and two columns ahead of its stone, while the two cells between them
- * (the gap) are not Blue's. A ladder then runs back from B along the ladder's own stones. The
- * columns in between are k + 2 high. Selinger's theorems 12 and 13 reduce every n to n = 0 on row
+ * (the gap) are not Blue's, or after the ladder back's first push: Blue has the gap's lower cell,
+ * Red the upper one. A ladder then runs back from B along the ladder's own stones. The columns in
+ * between are k + 2 high. Selinger's theorems 12 and 13 reduce every n to n = 0 on row
  * 2, and to n = 0 and 1 on row 3.
  */
 
@@ -47,7 +48,7 @@ export interface Escape {
     arrivals: Arrival[];
     /** The arrivals the player defends, in order: the ladder stone on the top + cell, then the longest ladder on the escape's row. */
     drills: number[];
-    /** A switchback's ladders 0 to 3 columns before the + column, or 0 and 1 on row 3, where longer ones take minutes to judge: the player defends one of them. */
+    /** A switchback's ladders by their distance before the + column: the player defends one of them. */
     distances?: Arrival[];
     /** The diagram's own cells but the + cells, which are the ladder's: those the minimality proofs test. */
     own: number[];
@@ -68,11 +69,11 @@ export const escapeOf = (card: Card): Escape | null => {
 };
 
 /**
- * The full runs of a switchback: the ladder's distance, then how many rows above its own the cap
- * stands. On row 3 only from distance 0: the solver takes minutes to judge an answer from the next.
+ * The full runs of a switchback, or none for another card: the ladder's distance, then how many
+ * rows above its own the cap stands.
  */
-export const switchbackRuns = ({ pattern, distances }: Escape) =>
-    (pattern.ladder.row === 2 ? distances! : [0]).flatMap((_, m) => [1, 2].map(cap => `${m} ${cap}`));
+export const switchbackRuns = (card: Card) =>
+    (escapeOf(card)?.distances ?? []).flatMap((_, m) => [1, 2].map(cap => `${m} ${cap}`));
 
 /**
  * The card with a full run as its diagram: the ladder has pushed twice, from a stone below a red
@@ -102,8 +103,8 @@ export const withSwitchbackRun = (card: Card, code: string): Card => {
 };
 
 /** The escape of a diagram, given its + cells, its stones marked ↓ and its shift: see `escapeOf`. */
-export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: Hex[], shift: number, switchback = false): Escape | null => {
-    const row = plus.length, height = switchback ? row + 2 : row;
+export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: Hex[], shift: number, switchback?: number): Escape | null => {
+    const row = plus.length, turns = switchback !== undefined, height = turns ? row + 2 : row;
     if (!ROWS.includes(row) || plus.some(h => h.c + h.r !== plus[0].c + plus[0].r || h.r > row)) return null;
     const step = { c: -1, r: 0 }, down = { c: 1, r: -1 };
     const stone = plus.find(h => h.r === row)!;
@@ -120,7 +121,7 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
     const arrival = (k: number, m: number) => ({ red: cell(m, k), empty: needs(m, k) });
     const ladders = row === 2 ? [0] : row === 3 ? [0, 1] : rows(row === 4 ? 7 : shift + 3).map(m => m - 1);
     const proven = ladders.length;
-    if (switchback && row === 2) ladders.push(1, 2, 3);
+    while (turns && ladders.length <= switchback) ladders.push(ladders.length);
     const positions = ladders.map(m => arrival(row, m));
     if (row === 5) positions.push(arrival(4, shift), arrival(4, shift + 1), arrival(3, shift), arrival(2, shift));
     const window = [...new Map(positions.flatMap(p => [p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
@@ -139,7 +140,7 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
     const isIn = (h: Hex) => region.at(h) !== undefined;
     // The two cells between a ladder stone m columns before the + column and B, then B.
     const turn = (m: number) => [cell(m - 1, row + 1), cell(m - 1, row + 2), cell(m - 2, row + 2)];
-    if (switchback && !turn(0).every(isIn)) return null;
+    if (turns && !turn(0).every(isIn)) return null;
     const all = positions.map(({ red, empty }, m): Arrival => {
         const start = base.slice();
         for (const h of empty) start[at(h)] = EMPTY;
@@ -148,9 +149,9 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
         const behind = [1, 2].map(k => add(red, k, step));
         const ladder = { red: behind, blue: behind.map(h => add(h, 1, down)) };
         const goal: Goal = [[at(red), EDGE]];
-        if (!switchback) return { start, goal, ladder };
+        if (!turns) return { start, goal, ladder };
         const [low, high, b] = turn(m).map(at);
-        goal.push([b, EDGE, clear(low), clear(high)]);
+        goal.push([b, EDGE, clear(low), clear(high)], [b, high, EDGE]);
         let after = start;
         const pushed = rows(m).map(k => {
             after = after.slice();
@@ -160,13 +161,13 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
         });
         return { start, goal, ladder, pushed };
     });
-    const arrivals = switchback ? all.slice(0, proven) : all;
+    const arrivals = turns ? all.slice(0, proven) : all;
     const stones = new Set([stone, ...position.red, ...position.blue, ...ground].map(hexKey));
     const carrier = [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h)));
     return {
         region,
         arrivals,
-        ...switchback ? { distances: all, pivot: { id, kind: 'pivot', red: [stone], helpers: position.red, carrier, edge: true, pivot: turn(0)[2] } } : {},
+        ...turns ? { distances: all.slice(0, switchback + 1), pivot: { id, kind: 'pivot', red: [stone], helpers: position.red, carrier, edge: true, pivot: turn(0)[2] } } : {},
         drills: [...new Set([0, ladders.length - 1])],
         own: position.region.filter(h => h.c + h.r !== stone.c + stone.r).map(at),
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),

@@ -61,7 +61,7 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
         hexes: [...hexes.values()],
         red: [...diagram.red, ...ladder.red.filter(outside)],
         blue: [...diagram.blue, ...ladder.blue.filter(outside)],
-        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B'), [hexKey(stone), '↑'], ...goal.slice(1).map(([b]): [string, string] => [hexKey(region.hexes[b]), 'B'])]),
+        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B'), [hexKey(stone), '↑'], ...goal.slice(1, 2).map(([b]): [string, string] => [hexKey(region.hexes[b]), 'B'])]),
         terminals: [stone],
         up: [stone],
         down: [],

@@ -269,18 +269,22 @@ Decisions about the data:
 - **Ladder escape diagrams have Blue's last ladder stone removed**, so that it is Blue's turn and
   the solver can check them like any template. The last red ladder stone carries the ↑, and the
   4th row ones got back the empty cells below the ladder.
-- **Switchback templates are escapes that may turn the ladder back** (`"switchback": true`): the
-  ladder arrives at the + cells from any distance, and Red connects it, or joins B to the edge while
-  neither of the two cells between B and the ladder is Blue's, so that a ladder two rows higher runs
-  back. Selinger's theorems 12 and 13 leave one distance to prove on the 2nd row, two on the 3rd
-  (see `ladders.ts`). HexWiki's cells are enough for all of them, and 2-to-4 (6) needs 8 fewer.
-  This covers ten of the twelve templates and the A3 switchback. Three others stay pivots, a weaker
-  claim without the ladder back: 2-to-4 (8), B3 and C5 without c1, whose cells do not give it.
-  3-to-5 (1) is a pivot because the solver does not decide the longer ladder within 30,000
-  positions, and A5 because Selinger has no such theorem for a 4th row ladder.
-- **A switchback card draws the ladder's distance,** 0 to 3 columns on the 2nd row, 0 or 1 on the
-  3rd. Longer 3rd row ladders hold too, but the solver takes minutes to judge the player's answers.
-  The 3rd row runs start from distance 0 for the same reason.
+- **Switchback templates are escapes that may turn the ladder back** (a `switchback` in the claim):
+  the ladder arrives at the + cells from any distance, and Red connects it, or joins B to the edge so
+  that a ladder two rows higher can run back: neither of the two cells between B and the ladder is
+  Blue's, or Blue has the lower one and Red the upper one, after the ladder back's first push. This is
+  what Red needs to connect with a red stone above the ladder stone. Selinger's theorems 12 and 13
+  leave one distance to prove on the 2nd row, two on the 3rd (see `ladders.ts`). The cells above the
+  ladder in the + column belong to longer ladders, so the diagrams leave them out.
+- **Cells of two switchbacks:** 2-to-4 (6) has one cell that HexWiki's leaves out, and 9 fewer
+  otherwise. HexWiki's holds too, but takes the solver too long for a card. The A3 switchback and
+  3-to-5 (1) have the same smallest cells, so the A3 card drills both.
+- **Two switchbacks stay pivots,** a weaker claim without the ladder back: B3 without c1, where the
+  solver does not decide the longer ladder within 30,000 positions, and A5, because Selinger has no
+  such theorem for a 4th row ladder.
+- **A switchback card draws the ladder's distance,** from 0 to the number in its claim: 3 columns at
+  most on the 2nd row, 1 on the 3rd. The number is as high as the page can judge the answers in a few
+  seconds, except the first ones, which are stored (see `prove-answers`).
 - **Second-order templates were removed** (six, one of them a ladder creation template). Their
   meaning says Red stays connected "even if Blue moves twice"; the solver only proves one Blue
   move, so the cards claimed more than was proven.
@@ -342,8 +346,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 276 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 13 pivots,
-58 ladder escapes, 11 switchbacks, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
+Today the trainer has 276 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 11 pivots,
+58 ladder escapes, 13 switchbacks, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
 
 ## Goals
 
@@ -644,15 +648,15 @@ solver already does; it missed a threat built on a larger template.
   7 s; the trainer warms the solver up when an exercise starts, after which an answer takes under
   15 ms.
 - V2g, V2h and V2j take up to 8 s for the first proof.
-- **42 catalogue templates and pivots get no card**, as the trainer could not judge the player's
+- **41 catalogue templates and pivots get no card**, as the trainer could not judge the player's
   answers: 29 edge templates (IV1c, IV2n, two stones on the fifth row and most of rows 5 to 7, 24 to
-  98 empty cells), 12 pivots (5th and 6th row, the two weak pivots) and a switchback template.
-  - 14 are proven. V1d takes only 470 positions, and its proof has 8 answers, but on its 48 cells
+  98 empty cells) and 12 pivots (5th and 6th row, the two weak pivots).
+  - 13 are proven. V1d takes only 470 positions, and its proof has 8 answers, but on its 48 cells
     Blue's cut after a wrong answer takes too long to find. The others take more than the trainer's
     budget, up to 20 minutes (6th row pivot b): IV1c, IV2n, V2n, VI2a (37,000 positions), two
-    stones on the fifth row, 5th row pivot b, 6th row pivots b, e, g and h, the two weak pivots, and
-    switchback 3-to-5 (1). All but V1d and VI2a are in `data/proved-offline.json`:
-    their minimality proofs would take hours.
+    stones on the fifth row, 5th row pivot b, 6th row pivots b, e, g and h and the two weak
+    pivots. All but V1d and VI2a are in `data/proved-offline.json`: their minimality proofs would
+    take hours.
   - 5th row pivot c, 6th row pivots a, c, d and f, IV1e, IV1f, VI1a and V2o are not proven within
     2,000,000 positions (an hour to five hours each). The others, all over 49 empty cells, are not
     proven within 2,000 to 5,000 positions.

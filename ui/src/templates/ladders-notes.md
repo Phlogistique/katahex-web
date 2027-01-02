@@ -88,7 +88,8 @@ Every ladder concept below is a pattern with a statement, a finite test that pro
 ### Switchback (Selinger)
 
 - **Statement:** P is a 2-to-4 switchback if, in L2 + ↑ + ↑ + n + P for every n, Red connects the ladder stone, or plays the switchback cell "a" (row 4, two columns ahead of the ladder stone) connected to the edge without using the gap cells "b" (the column between, rows 3 and 4) or anything left of them. Theorem 12: n = 0 suffices; theorem 13: n = 0 and 1 for 3-to-5 switchbacks.
-- **The trainer's cards differ:** they are pivots, A the ladder stone in a column before the + column, B the upper gap cell, with the weak pivot goal. That is a sound statement but not Selinger's, and it holds at one distance only.
+- **The trainer's cards** state this, with B for "a" and one more case: Blue may have the lower gap cell if Red has the upper one, as the ladder back has then been pushed by one. So the statement holds exactly when Red connects with a red stone right above the ladder stone: on 13 switchbacks I compared the two on every answer to the first blocks, at distances 0 and 1 where the solver was fast enough, and they agree.
+- **Blue in the ladder back's way first:** it does not help Blue. If Blue plays a stone there, Red can answer with one right above the ladder stone, or beside it. With the red stone that stops the ladder back 5 columns behind, the solver finds that Red still connects all 13.
 - **A lone stone on the 5th row** is a switchback of both kinds at any distance, which proves the template "two stones on the fifth row" for every gap: see `two-stones-on-the-fifth-row.md`.
 - **A blue stone in the way, or a floor of red stones that goes up or down,** often raises a ladder by a row or two instead of stopping it: see `notes/ladder-prices.md`.
 - **Use:** a switchback's value is the ladder back, between the incoming ladder's stones (the top group, an inland edge at row 2) and the stone on "a" (the bottom group). Using it needs ladders against an inland edge.
@@ -152,8 +153,8 @@ So the owner's reading of the switchback holds: it is an escape and a creation i
 ### What I checked
 
 - **2nd row pieces, by exhaustive play with no template:** F1, F2 and F3 take a ladder in and give it out, and need every cell of their diagrams. C1, C2 and C3 cap it. C4 caps it only if the cell between its two floor stones (b3 in HexWiki's diagram) is not Blue's. F2 fails if Blue already owns both cells of its bridge.
-- **Switchback templates, with the solver:** ten of the twelve, and the A3 switchback, hold as a ladder in and a ladder out, also if Red passes once. HexWiki's cells are enough, and 2-to-4 (6) needs 8 fewer. 2-to-4 (8) fails in its own cells, and so do the two corner switchbacks without c1, B3 and C5. 3-to-5 (1) holds for the shortest ladder, and is undecided within 30,000 positions for the next one.
-- **The distance, with the solver:** the 2nd row ones also hold 1, 2 and 3 columns away, as theorem 12 says.
+- **Switchback templates, with the solver:** all twelve hold as a ladder in and a ladder out, and so do the A3 switchback, which has the same smallest cells as 3-to-5 (1), and C5 without c1. B3 without c1 holds for the shortest ladder, and is undecided within 30,000 positions for the next one.
+- **The distance, with the solver:** 2-to-4 (1) to (7) also hold 1, 2 and 3 columns away, as theorem 12 says, and so does C5 without c1. 2-to-4 (8) holds 1 column away, and is undecided beyond.
 - **Foldbacks:** not tried. Their diagrams are game positions with no entry marked.
 
 ### How often it occurs
