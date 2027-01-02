@@ -512,7 +512,8 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   player learned.
 - **Ladders run along red stones:** a 2nd row ladder along a red group joins it, whatever its length,
   if the ladder ends where its stone touches the group, or a red stone ahead that the group already
-  joins (`Solver.runLinks`). The group may climb by a bridge on the way. The known solver does this
+  joins (`Solver.runLinks`). The floor may go on along any red group
+  a bridge away from it, and the ladder stone may step or jump by a bridge to follow. The known solver does this
   once the card "Ladder along your own stones" is introduced. Stored proofs do not use it.
 - **Any red group plays the edge:** each edge template (not pivots or ladders) is placed anywhere
   in the region, in all 12 symmetries. It holds if every cell of its bottom row touches, or is in,

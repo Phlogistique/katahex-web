@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { cardById } from './cards.js';
+import { cardById, type Entry, problemById } from './cards.js';
+import catalogue from './data/catalogue.json';
 import { allPatterns, CardEngine, setupOf } from './engine.js';
 import { RUNS, withRun } from './flanks.js';
 import { BLUE, Solver } from './solver.js';
@@ -15,8 +16,9 @@ test('a ladder along red stones connects, whatever its pieces, and the player ha
         expect(engine.intrusions(), run).toContain(nbrs[ladder].find(i => nbrs[floor].includes(i)));
     }
     const [pattern] = allPatterns().filter(p => p.kind === 'run');
-    for (const run of RUNS) {
-        const { region, start, goal } = setupOf(withRun(card, run));
-        expect(new Solver(region, goal, [pattern], false).chain(start), run).not.toBeNull();
+    const drilled = (catalogue as Entry[]).filter(entry => entry.drilledBy === card.id).map(entry => problemById.get(entry.id)!);
+    for (const one of [...drilled, ...RUNS.map(run => withRun(card, run))]) {
+        const { region, start, goal } = setupOf(one);
+        expect(new Solver(region, goal, [pattern], false).chain(start), one.hexboard).not.toBeNull();
     }
 });

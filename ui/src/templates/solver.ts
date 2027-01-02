@@ -84,15 +84,10 @@ export type Pattern = {
 } & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] }
     | { kind: 'creation'; ladders: (Ladder & { stone: Hex })[] } | { kind: 'run' });
 
-/** The six directions, turning. */
-const RING: Hex[] = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]].map(([c, r]) => ({ c, r }));
-
 export class Region {
     readonly index = new Map<string, number>();
     readonly nbrs: number[][];
     readonly onEdge: boolean[];
-    /** By cell, its neighbours in each of the six directions, in turning order; -1 outside. */
-    readonly ring: number[][];
     /** The edge's node in the connectivity graphs: one past the last cell. */
     readonly edgeNode: number;
     /** Neighbours in the connectivity graph, the edge's node included. */
@@ -116,7 +111,6 @@ export class Region {
     constructor(readonly hexes: Hex[], hasEdge: boolean, joined: Hex[][] = [], readonly topRow?: number) {
         hexes.forEach((h, i) => this.index.set(hexKey(h), i));
         this.nbrs = hexes.map(h => neighbours(h).map(n => this.at(n)).filter((i): i is number => i !== undefined));
-        this.ring = hexes.map(h => RING.map(d => this.at(add(h, 1, d)) ?? -1));
         this.onEdge = hexes.map(h => hasEdge && h.r === 1);
         this.edgeNode = hexes.length;
         if (topRow !== undefined) this.top = hexes.findIndex(h => h.r === topRow);
@@ -947,65 +941,81 @@ export class Solver {
      * 2nd row ladders along a floor, a red group (`escapeLinks` has those along the edge). The
      * ladder stone P and the floor both touch the empty cell x, where Blue must play. Red then plays
      * a cell next to P that touches the floor through another empty cell, and so on, until it
-     * touches the floor. If Blue plays anywhere else, Red joins the floor at x.
+     * touches the floor, or a red stone that the floor already joins. If Blue plays anywhere else,
+     * Red joins the floor at x.
      *
-     * The floor may climb to a red stone a bridge away from the one under x: that step is HexWiki's
-     * flank piece F2, and needs all its cells.
+     * The floor may go on along any red group a bridge away from it, and the ladder stone may step
+     * or jump by a bridge to follow.
      */
     private runLinks(board: Board): Link[] {
         const { state, group, floors } = board;
-        const { ring } = this.region;
+        const { nbrs } = this.region;
         const pattern = this.library.run;
         if (pattern === undefined) return [];
         const result: Link[] = [];
         const holds = (floor: Floor, i: number) => (floor.cells[i >> 5] >> (i & 31) & 1) !== 0;
-        /** `way`: the direction from the ladder stone P to x. */
-        interface Step { stone: number; way: number; floor: Floor; used: number[]; joined: number[] }
-        const steps: { stone: number; way: number; x: number }[] = [];
-        for (let stone = 0; stone < state.length; stone++) {
-            if (state[stone] === RED) ring[stone].forEach((x, way) => { if (x >= 0 && state[x] === EMPTY) steps.push({ stone, way, x }); });
-        }
+        const touches = (i: number, floor: Floor) => nbrs[i].some(j => state[j] === RED && floor.groups.includes(group[j]));
+        const empties = emptyCells(state);
+        /** The floors that share two empty cells or more with a floor, and those cells. */
+        const beside = new Map<Floor, { to: Floor; between: number[] }[]>();
+        const besideOf = (floor: Floor) => {
+            if (!beside.has(floor)) beside.set(floor, floors.map(to => ({ to, between: empties.filter(i => holds(floor, i) && holds(to, i)) })).filter(({ to, between }) => to !== floor && between.length > 1));
+            return beside.get(floor)!;
+        };
+        /** Red to answer Blue at x with a cell next to `stone`. */
+        interface Step { stone: number; x: number; floor: Floor; used: number[]; joined: Floor[] }
         // The first floor is the edge.
         for (const start of floors) for (const from of floors.slice(1)) {
             if (start.groups.some(g => from.groups.includes(g))) continue;
-            const queue: Step[] = steps.filter(({ stone, x }) => holds(from, x) && start.groups.includes(group[stone]))
-                .map(({ stone, way, x }) => ({ stone, way, floor: from, used: [x], joined: from.groups }));
-            const seen = new Set<number>();
-            search: for (const { stone, way, floor, used, joined } of queue) {
-                const free = (i: number) => i >= 0 && state[i] === EMPTY && !used.includes(i);
-                for (const next of this.region.nbrs[stone]) {
-                    if (!free(next) || seen.has(next)) continue;
-                    if (this.region.nbrs[next].some(i => state[i] === RED && floor.groups.includes(group[i]))) {
-                        result.push({ groups: [...start.groups, ...joined], carrier: [...used, next], pattern });
-                        break search;
-                    }
+            const queue: Step[] = [];
+            for (let stone = 0; stone < state.length; stone++) {
+                if (state[stone] === RED && start.groups.includes(group[stone])) {
+                    for (const x of nbrs[stone]) if (state[x] === EMPTY && holds(from, x)) queue.push({ stone, x, floor: from, used: [x], joined: [from] });
                 }
-                for (const next of this.region.nbrs[stone]) {
-                    if (!free(next) || seen.has(next)) continue;
-                    const way = ring[next].findIndex(x => free(x) && holds(floor, x));
-                    if (way < 0) continue;
-                    seen.add(next);
-                    queue.push({ stone: next, way, floor, used: [...used, next, ring[next][way]], joined });
-                }
-                const x = ring[stone][way], under = ring[x][way];
-                // The ladder runs into a red stone that x and one more cell already join to the floor.
-                for (const last of this.region.nbrs[x]) {
-                    if (!free(last) || !holds(floor, last)) continue;
-                    const ahead = this.region.nbrs[x].find(i => state[i] === RED && !floor.groups.includes(group[i])
-                        && this.region.nbrs[stone].includes(i) && this.region.nbrs[last].includes(i));
-                    if (ahead === undefined) continue;
-                    result.push({ groups: [...new Set([...start.groups, ...joined, group[ahead]])], carrier: [...used, last], pattern });
+            }
+            const seen = new Set<string>();
+            search: for (const { stone, x, floor, used, joined } of queue) {
+                const free = (i: number) => state[i] === EMPTY && !used.includes(i);
+                const near = nbrs[stone].filter(free);
+                const groups = [...start.groups, ...joined.flatMap(f => f.groups)];
+                for (const next of near) if (joined.some(f => touches(next, f))) {
+                    result.push({ groups, carrier: [...used, next], pattern });
                     break search;
                 }
-                if (under < 0 || state[under] !== RED || !floor.groups.includes(group[under])) continue;
-                for (const side of [(way + 1) % 6, (way + 5) % 6]) {
-                    const at = (i: number, d: number) => i < 0 ? -1 : ring[i][d];
-                    const beside = at(stone, side), above = at(beside, (way + 3) % 6), next = at(above, side);
-                    const cells = [above, beside, at(beside, way), at(under, side), next, at(next, way)];
-                    const top = at(at(next, way), way);
-                    const climbed = floors.find(other => top >= 0 && state[top] === RED && other.groups.includes(group[top]));
-                    if (!climbed || climbed === floor || climbed === start || !cells.every(free)) continue;
-                    queue.push({ stone: next, way, floor: climbed, used: [...used, ...cells], joined: [...joined, ...climbed.groups] });
+                for (const last of nbrs[x]) {
+                    if (!free(last) || !holds(floor, last)) continue;
+                    const ahead = nbrs[x].find(i => state[i] === RED && nbrs[stone].includes(i) && nbrs[last].includes(i));
+                    if (ahead === undefined) continue;
+                    result.push({ groups: [...new Set([...groups, group[ahead]])], carrier: [...used, last], pattern });
+                    break search;
+                }
+                const go = (next: number, cells: number[], to: Floor) => {
+                    const key = `${next} ${floors.indexOf(to)}`;
+                    const beyond = nbrs[next].find(i => free(i) && !cells.includes(i) && holds(to, i));
+                    if (beyond === undefined || seen.has(key)) return;
+                    seen.add(key);
+                    queue.push({ stone: next, x: beyond, floor: to, used: [...used, ...cells, beyond], joined: to === floor ? joined : [...joined, to] });
+                };
+                for (const next of near) go(next, [next], floor);
+                // Another group a bridge away from the floor: the ladder goes on along it, by a bridge of its own if need be.
+                for (const { to, between } of besideOf(floor)) {
+                    if (to === start || joined.includes(to)) continue;
+                    const shared = between.filter(free);
+                    if (shared.length < 2) continue;
+                    for (const next of near) {
+                        const pair = shared.filter(i => i !== next);
+                        if (pair.length < 2) continue;
+                        if (touches(next, to)) {
+                            result.push({ groups: [...groups, ...to.groups], carrier: [...used, next, ...pair.slice(0, 2)], pattern });
+                            break search;
+                        }
+                        go(next, [next, ...pair.slice(0, 2)], to);
+                    }
+                    for (const next of new Set(near.flatMap(i => nbrs[i]))) {
+                        if (!free(next) || nbrs[stone].includes(next)) continue;
+                        const jump = near.filter(i => nbrs[next].includes(i)), pair = shared.filter(i => i !== next && !jump.includes(i));
+                        if (jump.length > 1 && pair.length > 1) go(next, [next, ...jump, ...pair.slice(0, 2)], to);
+                    }
                 }
             }
         }

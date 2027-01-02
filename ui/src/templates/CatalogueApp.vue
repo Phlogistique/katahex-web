@@ -43,9 +43,9 @@ const category = useQueryParam('category', '');
 const rate = (count: number | undefined, total: number | undefined) => count === undefined || !total ? undefined : count / total;
 const percent = (x: number | undefined) => x === undefined ? '–' : x > 0 && x < 0.0001 ? '<0.01%' : `${(100 * x).toFixed(x < 0.01 ? 2 : 1)}%`;
 
-/** Only patterns the solver uses as links can be in a proof, and the ladders L_k that ladder links use. */
+/** Only patterns the solver uses as links can be in a proof, and the ladders L_k that ladder links use. The stored statistics are older than the run card. */
 const winRate = (card: Card, counts: Record<string, number>, games: number) =>
-    lemmaOf(card) ? rate(counts[card.id] ?? 0, games) : card.category === 'Ladders' ? rate(counts[card.id], games) : undefined;
+    lemmaOf(card) && card.kind !== 'run' ? rate(counts[card.id] ?? 0, games) : card.category === 'Ladders' ? rate(counts[card.id], games) : undefined;
 
 const rows = computed(() => {
     const { occurrence, wins } = POPULATIONS[population.value];
