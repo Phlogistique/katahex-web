@@ -91,7 +91,7 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
         for (const arrival of !defences ? [] : distances ? [Math.floor(Math.random() * distances.length)] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
             const subject = { cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
-            const side = !distances && (escape || arrival) ? `${arrival}/` : '';
+            const side = distances ? 'turn/' : escape || arrival ? `${arrival}/` : '';
             // The cells next to a switchback's ladder are named by their place from its stone, so that the distance does not change the item.
             const ladder = s.position.terminals[0];
             const nameOf = (h: Hex) => distances && h.c + h.r <= ladder.c + ladder.r + 1 ? `ladder/${hexKey({ c: h.c + arrival, r: h.r })}` : hexKey(h);

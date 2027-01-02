@@ -276,9 +276,10 @@ Decisions about the data:
   what Red needs to connect with a red stone above the ladder stone. Selinger's theorems 12 and 13
   leave one distance to prove on the 2nd row, two on the 3rd (see `ladders.ts`). The cells above the
   ladder in the + column belong to longer ladders, so the diagrams leave them out.
-- **Cells of two switchbacks:** 2-to-4 (6) has one cell that HexWiki's leaves out, and 9 fewer
-  otherwise. HexWiki's holds too, but takes the solver too long for a card. The A3 switchback and
-  3-to-5 (1) have the same smallest cells, so the A3 card drills both.
+- **Cells of two switchbacks:** 2-to-4 (6) has one cell that HexWiki's leaves out, and leaves
+  out 8 of HexWiki's, besides the two above the ladder in the + column. HexWiki's holds too, but
+  takes the solver too long for a card. The A3 switchback and 3-to-5 (1) have the same smallest
+  cells, so the A3 card drills both.
 - **Two switchbacks stay pivots,** a weaker claim without the ladder back: B3 without c1, where the
   solver does not decide the longer ladder within 30,000 positions, and A5, because Selinger has no
   such theorem for a 4th row ladder.
