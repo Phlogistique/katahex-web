@@ -287,6 +287,9 @@ export class CardEngine {
             this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], allPatterns());
         }
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
+        // The run of a switchback or a foldback comes after the card's other exercises.
+        const own = cardById.get(card.id);
+        if (card.kind === 'run' && own && own.kind !== 'run') known.push(own);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
         this.knownPatterns = patternsOf(known);

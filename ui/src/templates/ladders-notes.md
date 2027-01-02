@@ -105,7 +105,7 @@ HexWiki only describes foldbacks ("a ladder changes direction and turns into a l
   - a foldback as a pivot, like the switchback cards: "connect the ladder stone, or play F and join it". Simple, but the returning ladder's cells are not part of the statement, so the lemma cannot be used;
   - a foldback as an escape whose carrier includes the space under the incoming ladder and an escape for the returning ladder: a plain escape, but one pattern per combination of foldback and returning escape;
   - only the move sequences HexWiki shows, as sequence cards.
-- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. The player also runs three of them in full, from up to two columns further left: see "Foldbacks" below. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
+- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. The player also runs three of them in full, from up to one column further left: see "Foldbacks" below. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
 
 ### Bridge ladder
 

@@ -5119,10 +5119,11 @@
    "visible": "d1--e1 c2--f2 c3--g3 b4--g4 a5--g5",
    "contents": "R arrow(12):c2 e1 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distance": 2}],
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distance": 1}],
   "meaning": "The stone ahead does not escape the 4th row ladder, but it gives a foldback: when Blue blocks the ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "foldback-c4"
+   "foldback-c4",
+   "ladder-escape-2nd-row-2"
   ]
  },
  {
@@ -5561,7 +5562,8 @@
   "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distance": 1}],
   "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
-   "foldback-c4"
+   "foldback-c4",
+   "ladder-escape-2nd-row-2"
   ]
  },
  {
@@ -5575,10 +5577,11 @@
    "visible": "d1--e1 d2--e2 c3--e3 b4--e4 a5--e5",
    "contents": "R arrow(12):d1 e1 e3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
   },
-  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}], "distance": 2}],
+  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}], "distance": 1}],
   "meaning": "A foldback: when Blue blocks the 5th row ladder, Red gets a 3rd row ladder going back the other way.",
   "prerequisites": [
-   "foldback-c4"
+   "foldback-c4",
+   "ladder-escape-3rd-row-1"
   ]
  },
  {

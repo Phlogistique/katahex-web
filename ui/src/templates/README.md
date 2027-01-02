@@ -265,9 +265,10 @@ Decisions about the data:
   ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
   introduction. In the D5 and the 5th to 3rd row foldbacks, the ladder stone stands one column closer
   to the stones ahead than in HexWiki's diagrams, which drops a column of cells.
-- **The ladder comes from further away only in a foldback's run.** The cards hold there too if the
-  row above the ladder is empty, but the solver takes up to minutes to judge some answers, so the
-  other exercises keep the diagram's distance. The `distance` of the claim is the furthest run.
+- **The ladder comes from further away only in a foldback's run,** and by one column at most. The
+  cards hold at two columns too if the row above the ladder is empty, but a run then asks for up to
+  30 answers, and the solver takes minutes to judge some of them in D5. The `distance` of the
+  claim is the furthest run.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
