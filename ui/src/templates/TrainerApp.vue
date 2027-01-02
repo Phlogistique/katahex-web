@@ -177,7 +177,7 @@ const isDefence = (item: string) => item.split('/')[1] === 'defend';
 
 /** A learned card's exercises. An older version let the player leave before the defences and saved none of them: they are due now. */
 const learnedTasks = async (card: Card, defences = true) => {
-    const undefended = !itemsOf(card).some(isDefence);
+    const undefended = !itemsOf(card).some(item => isDefence(item) && !item.endsWith('/run'));
     const tasks = await tasksOf(card, defences || undefended);
     // A card may get its run after the player learned its other exercises.
     saveUndone(tasks.filter(t => undefended || t.run).map(t => t.item!));
