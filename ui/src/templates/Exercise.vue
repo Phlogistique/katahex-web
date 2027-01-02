@@ -402,7 +402,7 @@ const redMove = async (i: number) => {
     }
     const made = await call('completed', subject(), before, i);
     if (made.length) {
-        remark += `Completed: ${made.map(m => patternName(m.pattern)).join(', ')}. `;
+        remark += `Completed: ${[...new Set(made.map(m => patternName(m.pattern)))].join(', ')}. `;
     }
     const parts = await call('settledParts', subject(), after);
     showParts(parts);
