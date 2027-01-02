@@ -636,6 +636,15 @@ solver already does; it missed a threat built on a larger template.
   `bench-solver.ts` takes about the same time in all.
   The rest of the time is spread over the double links, the chain search, the red groups and the
   cut tests, none above 12% of the total.
+- **Captured cells, tried and not kept so far.** A red stone on the 2nd row with both cells under it
+  empty has captured them: if Blue plays one, Red's other one kills it. The trial filled every such
+  pair between the same two red groups with Red. It agreed with the solver without it on 606,628
+  random positions, 226,151 of which had captured cells. On the 170 catalogue problems that both
+  decided within 1,500 positions each, it searched 12,438 positions instead of 20,295, in 52 seconds
+  instead of 65, and 9 more problems got a position decided. But the slowest 4th row escapes took as
+  long or longer, and V2h and a king template more positions. `checkProof` and the test for dead
+  answers must not use the rule: 102 of 111 proofs failed a check that did, and all passed one that
+  did not.
 - The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's
   proofs (validity only, up to 40 empty cells), it read 455,000 positions.
 - **The warm-up** (`warmUp` in `worker.ts`) finds Red's winning answers in the exercise's first
