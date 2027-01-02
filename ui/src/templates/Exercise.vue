@@ -621,20 +621,21 @@ const closeLine = async (end: Uint8Array, cells: number[]) => {
 
 /**
  * After an answer that connects with known templates: had Blue intruded anywhere else outside
- * their carriers, the same answer would work. Those cells get a ✓; after the first answer, the
- * intrusions waiting in the queue are settled with this one.
+ * their carriers, the same answer would work. Those cells get a ✓, if they have no colour; after the first
+ * answer, the intrusions waiting in the queue are settled with this one. Returns whether it marked any.
  */
 const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
     const used = new Set(carrier);
     const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
     if (!free.length) return false;
-    free.forEach(i => tints.value.has(i) || played.value.set(i, '✓'));
+    const marks = free.filter(i => !tints.value.has(i) && !back.value.has(hexKey(setup.region.hexes[i])));
+    marks.forEach(i => played.value.set(i, '✓'));
     if (seconds.length === 1) {
         const settled = waiting.filter(q => free.includes(q.intrusion!));
         alsoSettled = settled.map(q => q.item!);
         emit('settled', settled);
     }
-    return true;
+    return marks.length > 0;
 };
 
 /** Blue's other tries from the same position that this answer also beats: dropped, and marked ✓. Those the solver has no time to judge stay. */
@@ -922,11 +923,11 @@ const lookPlay = (h: Hex): CellLook => {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
     }
-    // An arrow goes once a stone takes its cell, and stays over a ✓ on the ladder back.
+    // An arrow goes once a stone takes its cell.
     const gate = setup.position.gates.has(k), open = state.value[i] === EMPTY;
     const look: CellLook = {
         fill: open && gate ? 'gate' : fillOf(state.value[i]),
-        label: gate && !open ? played.value.get(i) : gate && back.value.has(k) ? label : played.value.get(i) ?? label,
+        label: played.value.get(i) ?? (gate && !open ? undefined : label),
         ring: rings.value.get(i),
         tint: back.value.get(k) ?? tints.value.get(i) ?? (task.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
     };
