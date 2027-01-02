@@ -876,7 +876,7 @@ The list of templates links each proven template to `catalogue.html#proof/<id>`,
 validity proof from `data/explained/<id>.json`, written by `ui/scripts/explain-proofs.ts` from the
 stored proof. The page shows one position at a time, with Blue to move. The first one says what
 Red connects; boards show the diagram's arrows and capital letters, and ring a ladder escape's
-ladder stone.
+ladder stone. A ladder escape is drawn as in its defence, without the cells that only the proof gives to Blue.
 
 - Blue's moves that need an answer are lettered. Moves beaten by the same strategy share a letter
   (the script checks it by replaying the strategy with the other move's stone added).

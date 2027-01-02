@@ -76,6 +76,12 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     return { position, region, start, goal, room };
 };
 
+/** Whether a cell is room for a switchback's ladder back that the solver gives to Blue. Boards show it as empty. */
+export const isRoomIn = ({ room, region, start }: Setup, h: Hex): boolean => {
+    const i = region.at(h);
+    return !!room?.some(cell => hexKey(cell) === hexKey(h)) && (i === undefined || start[i] === BLUE);
+};
+
 /** For a template with helper stones: the goal that connects every stone. */
 export const everyStoneOf = (card: Card, { position, region, goal }: Setup): Goal | undefined => {
     if (card.kind !== 'template' || goal.length !== 1 || position.red.length <= position.terminals.length) return undefined;

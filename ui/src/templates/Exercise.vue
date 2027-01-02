@@ -26,7 +26,7 @@ import { CARDS, cardById, goalText, ladderGoal } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { type CardEngine, defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
+import { type CardEngine, defenceSetupOf, drawingMatches, isRoomIn, otherEscape, type Known, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
 import { withRun } from './flanks.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
@@ -289,9 +289,7 @@ const COLOURS = ['#ff9f45', '#b39ddb', '#ffee58', '#a1887f', '#9e9e9e'];
 const TURNED = 'Red turns the ladder back. It now runs to the left, along the red stones, until it meets the stones it came from.';
 /** The legend's name for the ladder back of a switchback. */
 const LADDER_BACK = 'the ladder back';
-const room = new Set(setup.room?.map(hexKey));
-/** Whether the solver gives Blue this cell, which the board shows as empty: room for the ladder back. */
-const isRoom = (h: Hex) => room.has(hexKey(h)) && (setup.region.at(h) === undefined || setup.start[setup.region.at(h)!] === BLUE);
+const isRoom = (h: Hex) => isRoomIn(setup, h);
 /** The ladder back's cells and their colour, once Red has it. */
 const back = ref(new Map<string, string>());
 /** By name of a tinted template, its colour in this exercise. */
