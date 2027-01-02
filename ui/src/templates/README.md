@@ -268,8 +268,8 @@ Decisions about the data:
 - **The ladder comes from further away only in a foldback's run,** and by one column at most. The
   cards hold at two columns too if the row above the ladder is empty, but the solver takes minutes to
   judge some answers in D5. The `distances` of the claim list the runs. The 5th to 3rd row one leaves
-  out 0: one push ends it, and the player never turns back. The 4th to 2nd row one leaves out 1: Blue's
-  moves take the solver too long to judge.
+  out 0: one push ends it, and the player never turns back. The 4th to 2nd row one has no
+  run: after the first push, each of Blue's moves leaves Red at least 5 right answers.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
@@ -708,7 +708,7 @@ should not make the player answer "stupid" moves, such as letting Red connect di
 bridge intrusions. So among the moves outside the settled parts, Blue plays the one that leaves Red the
 fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. A run does not stop
 where a ladder along red stones, an escape or a pivot the player knows would end it. With simulated
-right answers, a switchback's run takes 2 to 11 answers, a foldback's 2 to 8 and a flank's 2.
+right answers, a switchback's run takes 2 to 11 answers, a foldback's 2 or 3 and a flank's 2.
 
 ### Known templates only
 

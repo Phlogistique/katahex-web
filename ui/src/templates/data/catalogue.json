@@ -5559,7 +5559,7 @@
    "visible": "d1--f1 c2--f2 c3--f3 b4--f4 a5--f5",
    "contents": "R arrow(12):c2 f1 f3 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distances": [0]}],
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
   "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
    "foldback-c4",
