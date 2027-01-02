@@ -734,8 +734,7 @@ export class CardEngine {
             const any = [...state.keys()].filter(live);
             return [any[Math.floor(Math.random() * any.length)]];
         }
-        const symmetries = this.symmetries(state);
-        return pool.filter(i => symmetries.every(map => map[i] >= i));
+        return this.onePerSymmetry(state, pool);
     }
 
     /**
@@ -780,8 +779,13 @@ export class CardEngine {
         const open = needed.filter(i => !settled.includes(i));
         const hard = open.length ? open : needed;
         const pool = hard.length || !threats.length ? hard : cells.filter(i => threats[0].area.includes(i));
-        const symmetries = this.symmetries(start);
-        return pool.filter(i => symmetries.every(map => map[i] >= i));
+        return this.onePerSymmetry(start, pool);
+    }
+
+    /** One cell of `pool` for each set of its cells that the position's symmetries swap. A settled part may hold a cell but not its image. */
+    private onePerSymmetry(state: Uint8Array, pool: number[]): number[] {
+        const symmetries = this.symmetries(state);
+        return pool.filter(i => !symmetries.some(map => map[i] < i && pool.includes(map[i])));
     }
 
     /** The maps of cells to cells that leave a position and the goal as they are. */
