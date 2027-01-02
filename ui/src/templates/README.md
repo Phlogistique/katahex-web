@@ -771,7 +771,7 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
   defences (right answers chosen by the solver, every earlier card known, the same choices before
   and after): all of a switchback's first intrusions took 12 answers, now 6 (2-to-4 (2)), 32 and now
   10 (2-to-4 (6)), 32 and now 8 (3-to-5 (2)); the 4th row pivot (a) 21 and now 9, V2g 39 and now
-  28. 2-to-4 (8) still reaches 30: played without a limit it takes about 200, since Red turns the
+  28. 2-to-4 (8) still reaches 30: played without a limit it takes 150 to 180 with lemmas (240 to over 400 without), since Red turns the
   ladder in an area 7 cells wide where Blue has up to 18 tries in one position. We found the parts in 0.7 seconds at most.
 - **Pivots and ladder creation templates too.** Their goal has alternatives: A to the edge, or
   B to the edge. With the former splits, the longest run of hard answers we found in a defence (see
@@ -810,8 +810,15 @@ turns the node's position and cells into lemmas:
   connection A, M1, M2, B gives A to M1, M1 to M2 and M2 to B. One way to share the cells is tried
   per group and per order, not every partition of the cells, which grows exponentially with their
   number. A `learn` makes at most 8 cuts (`MAX_SPLITS`).
+- **Nothing in vain.** Once Blue has no other try and no other first move left on the card, a line
+  records no lemma, which spares the player a wait of up to 2 seconds (`LEARN_ALL_MS`).
 - **Nothing known twice.** A lemma that the player's templates and earlier lemmas already chain is
   not recorded. A whole that its links chain is not recorded either.
+- **Several goals.** In a switchback, a pivot or a ladder creation template, Red may win one of
+  several goals: for a switchback, connect the ladder stone, or turn the ladder back. If Red can
+  win a single one, the lemma joins that goal's stones. If Blue chooses which, the lemma keeps the
+  goals Red can still win (`goal` in `engine.ts`) and holds on its own cells only, neither moved
+  nor mirrored. A cut then goes from a red end to the group, and from the group to one of the goals.
 
 **Use.** A lemma is a pattern for the chain finder, like a template: the stones it joins, its other
 stones as helpers, its carrier. It is placed wherever it fits, turned or mirrored. A lemma with a
@@ -827,7 +834,7 @@ come with different rules than every second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
-highlighted.
+highlighted. One that holds on its own cells only is drawn on the whole board, the other cells greyed.
 
 **Measurements,** from before the settled parts, when a setting split a defence once. A script
 played the solver's winning answers in the browser, every exercise of a card in one session, with the same order of first intrusions before and after lemmas (three

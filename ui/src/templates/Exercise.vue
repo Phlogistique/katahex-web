@@ -20,13 +20,13 @@ export interface Task {
  * One exercise of a session, or a card's introduction. The component lives as long as the
  * exercise is on screen.
  */
-import { onBeforeMount, ref, shallowRef } from 'vue';
+import { nextTick, onBeforeMount, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
 import { CARDS, cardById, goalText, ladderGoal } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { type CardEngine, defenceSetupOf, drawingMatches, isRoomIn, otherEscape, type Known, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
+import { type CardEngine, defenceSetupOf, drawingMatches, isRoomIn, otherEscape, type Known, LEARN_ALL_MS, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
 import { withRun } from './flanks.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
@@ -604,15 +604,18 @@ const lineOver = async () => {
 
 /**
  * A line is over at `end`, connected with `cells`. Every position on the way to it used them. A position whose tries are all over is proven with the
- * cells its lines used: it becomes lemmas (see `learn` in engine.ts).
+ * cells its lines used: it becomes lemmas (see `learn` in engine.ts), if Blue has a move left on this card that they could settle.
  */
 const closeLine = async (end: Uint8Array, cells: number[]) => {
+    // `waiting` no longer holds the defences this answer settled.
+    await nextTick();
+    if (!waiting.length && (!branches.length || seconds.length >= MAX_ANSWERS)) return;
     for (let n = node; n; n = n.parent) {
         cells.forEach(c => n!.cells.add(c));
         end.forEach((c, i) => c !== n!.state[i] && n!.cells.add(i));
     }
-    const learnt: Lemma[] = [];
-    for (let n = node; n && --n.open === 0; n = n.parent) learnt.push(...await call('learn', subject(), n.state, [...n.cells]));
+    const learnt: Lemma[] = [], stop = performance.now() + LEARN_ALL_MS;
+    for (let n = node; n && --n.open === 0; n = n.parent) learnt.push(...await call('learn', subject(), n.state, [...n.cells], stop - performance.now()));
     if (!learnt.length) return;
     // A lemma found higher up the line replaces those that are steps of it.
     lemmas.value = await call('lemmas', subject());
@@ -966,11 +969,15 @@ const glyphs = () => {
     return [labels.get(hexKey(up[0] ?? { c: 0, r: 0 })) ?? '↑', labels.get(hexKey(down[0] ?? { c: 0, r: 0 })) ?? '↓'];
 };
 
-/** A lemma's cells alone: its stones, those it joins ringed, and its carrier. */
-const lemmaHexes = (lemma: Lemma) => [...lemma.stones, ...lemma.carrier].map(i => setup.region.hexes[i]);
+/** A lemma's stones, those it joins ringed, and its carrier: alone, or on the whole board if it holds there only. */
+const lemmaHexes = (lemma: Lemma) => lemma.goal ? setup.position.hexes : [...lemma.stones, ...lemma.carrier].map(i => setup.region.hexes[i]);
 const lookLemma = (lemma: Lemma, h: Hex): CellLook => {
-    const i = setup.region.at(h)!;
-    return lemma.stones.includes(i) ? { fill: 'red', ring: lemma.ends.includes(i) ? '#222' : undefined } : { fill: 'carrier' };
+    const i = setup.region.at(h) ?? -1;
+    return {
+        fill: lemma.stones.includes(i) ? 'red' : lemma.carrier.includes(i) ? 'carrier' : 'off',
+        ring: i >= 0 && lemma.ends.includes(i) ? '#222' : undefined,
+        label: lemma.goal && shownLabel(setup.position.labels.get(hexKey(h))),
+    };
 };
 
 /** In an introduction: another card shown below it, from its "See also". */
@@ -1068,12 +1075,12 @@ const diagramKey = (s: Setup) => [
         </p>
         <details v-if="lemmas.length" class="lemmas" :open="newLemmas.size > 0">
             <summary>Lemmas your lines proved on this card ({{ lemmas.length }})</summary>
-            <p class="small">Each joins the ringed stones{{ setup.position.edge ? ', or a ringed stone and the edge,' : '' }}
-                with its empty cells, wherever it fits on the board, turned or mirrored. A line ends once your templates and lemmas connect Red.</p>
+            <p class="small">Each lemma joins the ringed stones{{ setup.position.edge ? ', or a ringed stone and the edge,' : '' }}
+                with its empty cells, wherever it fits on the board, turned or mirrored{{ lemmas.some(lemma => lemma.goal) ? ', except those marked "on this spot": they reach the goal one way or another, and only there' : '' }}. A line ends once your templates and lemmas connect Red.</p>
             <ul>
-                <li v-for="lemma in lemmas" :key="lemma.number" :class="{ new: newLemmas.has(lemma.number) }">
+                <li v-for="lemma in lemmas" :key="lemma.number" :class="{ new: newLemmas.has(lemma.number), whole: lemma.goal }">
                     <HexBoard :hexes="lemmaHexes(lemma)" :look="h => lookLemma(lemma, h)" :edge="setup.position.edge" />
-                    <span>Lemma {{ lemma.number }}{{ lemma.ends.includes(EDGE) ? ', to the edge' : '' }}{{ newLemmas.has(lemma.number) ? ' (new)' : '' }}</span>
+                    <span>Lemma {{ lemma.number }}{{ lemma.goal ? ', on this spot' : lemma.ends.includes(EDGE) ? ', to the edge' : '' }}{{ newLemmas.has(lemma.number) ? ' (new)' : '' }}</span>
                 </li>
             </ul>
         </details>
@@ -1091,5 +1098,6 @@ const diagramKey = (s: Setup) => [
 .lemmas { margin-top: 1rem; }
 .lemmas ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .lemmas li { flex-direction: column; align-items: center; width: 9.5rem; border: none; font-size: 0.85rem; }
+.lemmas li.whole { width: 19.6rem; }
 .lemmas li.new { background: #eaf6e6; border-radius: 6px; }
 </style>

@@ -217,11 +217,17 @@ export interface Lemma {
     number: number;
     /** A stone of each red group it joins, or EDGE. */
     ends: number[];
+    /**
+     * If Red wins one of several goals, such as a switchback's, but cannot choose which: those goals,
+     * `ends` being all they join. The lemma then holds on these cells only.
+     */
+    goal?: Goal;
     stones: number[];
     carrier: number[];
 }
+type Shape = Omit<Lemma, 'number'>;
 
-/** The lemmas of one card, shared by its engines: as the player sees them, and as patterns for the chain finder. */
+/** The lemmas of one card, shared by its engines: as the player sees them, and those without a `goal` as patterns for the chain finder. */
 export interface LemmaBook {
     lemmas: Lemma[];
     patterns: Pattern[];
@@ -240,16 +246,17 @@ export type Answers = Record<string, { setup: string; positions: Record<string, 
 
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
-/** Milliseconds to turn a position the player's lines proved into lemmas. */
+/** Milliseconds to turn a position the player's lines proved into lemmas, and to do so for all those a line closes. */
 const LEARN_MS = 1000;
+export const LEARN_ALL_MS = 2000;
 
 /**
  * Whether `step` is what is left of `lemma` once Blue plays in its carrier and Red answers: the
  * same ends, every stone of `lemma`, and no cell outside it. A player who knows `lemma` knows it.
  */
-const isStep = (step: Omit<Lemma, 'number'>, lemma: Omit<Lemma, 'number'>): boolean => {
+const isStep = (step: Shape, lemma: Shape): boolean => {
     const cells = new Set([...lemma.stones, ...lemma.carrier]);
-    return step.ends.length === lemma.ends.length && step.ends.every(t => lemma.ends.includes(t))
+    return !step.goal === !lemma.goal && step.ends.length === lemma.ends.length && step.ends.every(t => lemma.ends.includes(t))
         && lemma.stones.every(i => step.stones.includes(i)) && step.carrier.every(i => cells.has(i));
 };
 
@@ -496,7 +503,7 @@ export class CardEngine {
 
     /** The status for a goal, also trying to split it in two links up to `splits` deep. */
     private statusOf(goal: Goal, state: Uint8Array, splits: number): Known {
-        const whole = this.settled(this.knownSolver(goal), state);
+        const whole = this.settled(goal, state);
         if (whole.chain || whole.fork || !splits) return whole;
         for (const [one, other] of this.links2(goal, state)) {
             const a = this.statusOf(one, state, splits - 1);
@@ -534,23 +541,20 @@ export class CardEngine {
      * the cells and the other link in the rest, each link is a lemma too, cut again in turn.
      * Lemmas that the player's templates and earlier lemmas already chain are left out.
      *
-     * It stops trying after `LEARN_MS`: the lemmas may then keep cells they do not need.
+     * It stops trying after `LEARN_MS`, or `ms` if less: the lemmas may then keep cells they do not need.
      */
-    learn(state: Uint8Array, cells: number[]): Lemma[] {
-        const { goal } = this.setup;
-        if (goal.length !== 1) return [];
-        this.learnEnd = performance.now() + LEARN_MS;
+    learn(state: Uint8Array, cells: number[], ms = LEARN_MS): Lemma[] {
+        this.learnEnd = performance.now() + Math.min(ms, LEARN_MS);
         const stones = [...state.keys()].filter(i => state[i] === RED);
         const used = new Set(cells);
         for (const map of this.symmetries(state)) cells.forEach(c => used.add(map[c]));
-        const whole = this.shrink(goal[0], stones, [...used].filter(i => state[i] === EMPTY));
+        const whole = this.shrink(this.setup.goal, stones, [...used].filter(i => state[i] === EMPTY));
         if (!whole) return [];
         const found: Lemma[] = [];
         let splits = MAX_SPLITS;
-        const record = (lemma: Omit<Lemma, 'number'>) => {
+        const record = (lemma: Shape) => {
             const canonical = this.canonical(lemma.stones, lemma.carrier);
-            const known = this.knownSolver([lemma.ends]);
-            const isKnown = () => known.connection(canonical) !== null;
+            const isKnown = () => lemma.goal ? settles(this.statusOf(lemma.goal, canonical, 2)) : this.knownSolver([lemma.ends]).connection(canonical) !== null;
             if (isKnown()) return;
             for (const [one, two] of splits-- > 0 ? this.cuts(lemma) : []) {
                 record(one);
@@ -563,10 +567,10 @@ export class CardEngine {
             const added = { ...lemma, number: (this.book.lemmas.at(-1)?.number ?? 0) + 1 };
             for (const step of this.book.lemmas.filter(known => isStep(known, added))) {
                 this.book.lemmas.splice(this.book.lemmas.indexOf(step), 1);
-                this.book.patterns.splice(this.book.patterns.findIndex(p => p.id === `lemma-${step.number}`), 1);
+                if (!step.goal) this.book.patterns.splice(this.book.patterns.findIndex(p => p.id === `lemma-${step.number}`), 1);
             }
             this.book.lemmas.push(added);
-            this.book.patterns.push(this.patternOfLemma(added));
+            if (!added.goal) this.book.patterns.push(this.patternOfLemma(added));
             found.push(added);
         };
         record(whole);
@@ -574,44 +578,86 @@ export class CardEngine {
     }
 
     /** Ways to cut a lemma in two links through a red group, or the edge, between its ends. */
-    private *cuts(lemma: Omit<Lemma, 'number'>): Generator<[Omit<Lemma, 'number'>, Omit<Lemma, 'number'>]> {
-        if (lemma.ends.length !== 2) return;
+    private *cuts(lemma: Shape): Generator<[Shape, Shape]> {
         const { region } = this.setup;
-        const [a, b] = lemma.ends;
         const group = redGroups(region, this.canonical(lemma.stones, lemma.carrier));
         const node = (t: number) => group[t === EDGE ? region.edgeNode : t];
+        const ends = lemma.goal ? lemma.ends.filter(t => lemma.stones.includes(t)) : lemma.ends;
+        if (!lemma.goal && ends.length !== 2) return;
         const middles = new Map<number, number>();
-        for (const i of lemma.stones) if (node(i) !== node(a) && node(i) !== node(b) && !middles.has(node(i))) middles.set(node(i), i);
+        for (const i of lemma.stones) if (ends.every(t => node(t) !== node(i)) && !middles.has(node(i))) middles.set(node(i), i);
         // The stones touching the edge are in the edge's group: the edge stands for them.
         const edge = region.edgeNode;
-        if (region.onEdge.some(Boolean) && node(a) !== edge && node(b) !== edge) middles.set(edge, EDGE);
+        if (region.onEdge.some(Boolean) && !lemma.ends.includes(EDGE) && ends.every(t => node(t) !== edge)) middles.set(edge, EDGE);
         for (const m of middles.values()) {
-            for (const [first, second] of [[[a, m], [m, b]], [[m, b], [a, m]]]) {
-                const one = this.shrink(first, lemma.stones, lemma.carrier);
-                if (!one) continue;
-                const two = this.shrink(second, lemma.stones, lemma.carrier.filter(i => !one.carrier.includes(i)));
-                if (two) yield first[0] === a ? [one, two] : [two, one];
+            // With several goals, one link joins an end to m, and the other reaches a goal from m.
+            const [a, b] = ends;
+            const pairs: [Goal, Goal][] = lemma.goal ? ends.map(t => [[[t, m]], lemma.goal!.map(alternative => alternative.map(end => end === t ? m : end))])
+                : [[[[a, m]], [[m, b]]]];
+            for (const [one, two] of pairs) for (const [first, second] of [[one, two], [two, one]]) {
+                const near = this.shrink(first, lemma.stones, lemma.carrier);
+                if (!near) continue;
+                const far = this.shrink(second, lemma.stones, lemma.carrier.filter(i => !near.carrier.includes(i)));
+                if (far) yield first === one ? [near, far] : [far, near];
             }
         }
     }
 
     private learnEnd = 0;
     /**
-     * The lemma joining `ends` with some of `stones` and `carrier`: Blue takes each cell, then
-     * each stone but the ends, then each cell again, as long as Red still wins. Null if Red does
-     * not win to begin with.
+     * The lemma that wins `goal` with some of `stones` and `carrier`: one that joins the red ends of
+     * a single alternative if there is one, without the alternative's clear cells, which a chain
+     * needs besides its links; or else one of the whole goal. Null if Red does not win to begin with.
      */
-    private shrink(ends: number[], stones: number[], carrier: number[]): Omit<Lemma, 'number'> | null {
-        const solver = this.fullSolver([ends]);
+    private shrink(goal: Goal, stones: number[], carrier: number[]): Shape | null {
+        if (goal.length === 1) return this.shrinkTo(goal, stones, carrier);
+        const group = redGroups(this.setup.region, this.canonical(stones, carrier));
+        const tried = new Set<string>();
+        for (const alternative of goal) {
+            const open = alternative.filter(t => t < EDGE).map(clear);
+            const groups = new Map(alternative.filter(t => t >= EDGE).reverse().map(t => [group[t === EDGE ? this.setup.region.edgeNode : t], t]));
+            const ends = [...groups.values()].reverse();
+            const key = `${[...groups.keys()].sort()}|${open}`;
+            if (tried.has(key) || groups.size < 2 || groups.has(-1) || open.some(i => !stones.includes(i) && !carrier.includes(i))) continue;
+            tried.add(key);
+            const lemma = this.shrinkTo([ends], stones, carrier.filter(i => !open.includes(i)));
+            if (lemma) return lemma;
+        }
+        return this.shrinkTo(goal, stones, carrier);
+    }
+
+    /**
+     * Blue takes each cell, then each stone but a single goal's ends, then each cell again, as long
+     * as Red still wins.
+     */
+    private shrinkTo(goal: Goal, stones: number[], carrier: number[]): Shape | null {
+        const solver = this.fullSolver(goal);
         const holds = (s: number[], c: number[]) => winsBefore(solver, this.canonical(s, c), BLUE, this.learnEnd) === true;
         if (!holds(stones, carrier)) return null;
         const drop = (list: number[], still: (rest: number[]) => boolean) =>
             list.reduce((kept, x) => still(kept.filter(y => y !== x)) ? kept.filter(y => y !== x) : kept, list);
-        const fixed = ends.filter(t => t !== EDGE);
+        const fixed = goal.length === 1 ? goal[0].filter(t => t !== EDGE) : [];
         let cells = drop(carrier, c => holds(stones, c));
         const kept = [...fixed, ...drop(stones.filter(i => !fixed.includes(i)), s => holds([...fixed, ...s], cells))];
         if (kept.length < stones.length) cells = drop(cells, c => holds(kept, c));
-        return { ends, stones: kept, carrier: cells };
+        if (goal.length === 1) return { ends: goal[0], stones: kept, carrier: cells };
+        const red = (i: number) => kept.includes(i), ours = (i: number) => red(i) || cells.includes(i);
+        const within = goal.filter(alternative => alternative.every(t => t === EDGE || ours(t < EDGE ? clear(t) : t)));
+        return { ends: [...new Set(within.flat().filter(t => t >= EDGE))], goal: within, stones: kept, carrier: cells };
+    }
+
+    /** Red wins `goal` by a lemma of several goals: each of its goals gives one of `goal`'s. */
+    private goalLemma(goal: Goal, state: Uint8Array): Chain | null {
+        const { region } = this.setup;
+        const fits = this.book.lemmas.filter(lemma => lemma.goal && lemma.stones.every(i => state[i] === RED) && lemma.carrier.every(i => state[i] !== BLUE));
+        if (!fits.length) return null;
+        const group = redGroups(region, state);
+        const names = (alternative: number[]) => new Set(alternative.map(t => t >= 0 && state[t] === RED ? `group ${group[t]}` : t === EDGE ? `group ${region.edgeNode}` : `${t}`));
+        const goals = goal.map(names);
+        const lemma = fits.find(lemma => lemma.goal!.map(names).every(won => goals.some(wanted => [...wanted].every(name => won.has(name)))));
+        if (!lemma) return null;
+        const carrier = lemma.carrier.filter(i => state[i] === EMPTY);
+        return { carrier, links: [{ pattern: `lemma-${lemma.number}`, carrier, groups: [] }] };
     }
 
     /** The stones red, the carrier empty, every other cell Blue's. */
@@ -679,8 +725,9 @@ export class CardEngine {
         return this.links.get(key)!;
     }
 
-    private settled(known: Solver, state: Uint8Array): Known {
-        const chain = known.connection(state);
+    private settled(goal: Goal, state: Uint8Array): Known {
+        const known = this.knownSolver(goal);
+        const chain = known.connection(state) ?? this.goalLemma(goal, state);
         if (chain) return { chain, mustplay: [], fork: null, split: null };
         const threats = this.threatsOf(known, state);
         const must = emptyCells(state).filter(i => threats.every(t => t.area.includes(i)));

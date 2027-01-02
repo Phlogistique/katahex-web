@@ -442,17 +442,17 @@
   "hexboard": {
    "size": "4x6",
    "edges": "bottom",
-   "visible": "-(a1--a4 f1)",
-   "contents": "R arrow(12):b1 b2 b3 e2 B b4 c4"
+   "visible": "-(a1--a4 b1 f1)",
+   "contents": "R arrow(12):b2 b3 e2 B b4 c4"
   },
   "claims": [
-   {"connect": [["b1"], "edge"], "toMove": "red"},
-   {"connect": [["b1"], "edge"], "toMove": "red", "hexboard": {"size": "4x7", "edges": "bottom", "visible": "-(a1--a4 g1)", "contents": "R arrow(12):b1 b2 b3 f2 B b4 c4"}},
-   {"connect": [["b1"], "edge"], "toMove": "red", "hexboard": {"size": "4x8", "edges": "bottom", "visible": "-(a1--a4 h1)", "contents": "R arrow(12):b1 b2 b3 g2 B b4 c4"}},
-   {"connect": [["b1"], "edge"], "toMove": "red", "hexboard": {"size": "4x5", "edges": "bottom", "visible": "-(a1--a4 c1--e1)", "contents": "R arrow(12):b1 b2 b3 d2 B b4 c4"}}
+   {"connect": [["b2"], "edge"], "toMove": "red"},
+   {"connect": [["b2"], "edge"], "toMove": "red", "hexboard": {"size": "4x7", "edges": "bottom", "visible": "-(a1--a4 b1 g1)", "contents": "R arrow(12):b2 b3 f2 B b4 c4"}},
+   {"connect": [["b2"], "edge"], "toMove": "red", "hexboard": {"size": "4x8", "edges": "bottom", "visible": "-(a1--a4 b1 h1)", "contents": "R arrow(12):b2 b3 g2 B b4 c4"}},
+   {"connect": [["b3"], "edge"], "toMove": "red", "hexboard": {"size": "4x5", "edges": "bottom", "visible": "-(a1--a4 b1--e1 b2)", "contents": "R arrow(12):b3 d2 B b4 c4"}}
   ],
   "meaning": "Red's 2nd row ladder runs to the right and meets a blue stone on the 1st row. Further along, Red has a stone on the 3rd row. Red to move: connect the stone marked ↑, which is connected upwards, to the edge.",
-  "reason": "Pushing once more loses: the blue stone is already where Blue needs it. So Red jumps ahead on the 2nd row, leaving one cell empty; the stone ahead on the 3rd row is what makes that jump work. If only one cell separates the stone ahead from Red's other stones, she leaves two cells empty. Sometimes another jump works too, and the exercise accepts it. In a game, push until Blue's stones touch the one in the way, then jump.",
+  "reason": "Pushing once more loses: the blue stone is already where Blue needs it. So Red jumps ahead on the 2nd row, leaving one cell empty, or two if the red stone ahead stands right above the blue one. Sometimes another jump works too, and the exercise accepts it. This works however far ahead the red stone is: once it is past the blue one, each step further adds one slanted column of four cells. In a game, push until Blue's stones touch the one in the way, then jump. The 3rd and 4th rows must be clear above the stones you pushed.",
   "prerequisites": [
    "ladder-row-2",
    "ladder-escape-2nd-row-3"
