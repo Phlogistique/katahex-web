@@ -37,20 +37,10 @@
    "needed": 30753,
    "attacked": 18386
   },
-  "domination-example-2c": {
-   "present": 29588,
-   "needed": 29588,
-   "attacked": 18264
-  },
   "ladder-row-3": {
    "present": 32148,
    "needed": 29382,
    "attacked": 17915
-  },
-  "domination-example-2d": {
-   "present": 27939,
-   "needed": 27939,
-   "attacked": 16531
   },
   "iv-1a": {
    "present": 22713,
@@ -62,10 +52,25 @@
    "needed": 23312,
    "attacked": 15244
   },
+  "bolstered-blue-b": {
+   "present": 22849,
+   "needed": 22849,
+   "attacked": 14179
+  },
   "ladder-creation-template-4th-row-a": {
    "present": 31586,
    "needed": 23839,
    "attacked": 12373
+  },
+  "bolstered-red-a": {
+   "present": 21653,
+   "needed": 21653,
+   "attacked": 11572
+  },
+  "bolstered-red-c": {
+   "present": 21653,
+   "needed": 21653,
+   "attacked": 11572
   },
   "ladder-creation-template-3rd-row-a": {
    "present": 31490,
@@ -102,6 +107,11 @@
    "needed": 13676,
    "attacked": 6161
   },
+  "capture-domination-1": {
+   "present": 13676,
+   "needed": 13676,
+   "attacked": 6161
+  },
   "edge-template-v1a": {
    "present": 9338,
    "needed": 9107,
@@ -112,20 +122,15 @@
    "needed": 7793,
    "attacked": 5106
   },
-  "king-a5-9": {
-   "present": 8488,
-   "needed": 8488,
-   "attacked": 4392
-  },
   "pivoting-template-3rd-row-b": {
    "present": 30367,
    "needed": 8728,
    "attacked": 3413
   },
-  "capture-domination-4": {
-   "present": 3681,
-   "needed": 3681,
-   "attacked": 2831
+  "bolstered-bridge-both-sides-b": {
+   "present": 9699,
+   "needed": 9699,
+   "attacked": 3357
   },
   "ladder-creation-template-4th-row-e": {
    "present": 29999,
@@ -147,17 +152,22 @@
    "needed": 5790,
    "attacked": 2445
   },
-  "king-a4-8": {
-   "present": 4698,
-   "needed": 4698,
-   "attacked": 2383
-  },
   "edge-template-iii2b": {
    "present": 10894,
    "needed": 10894,
    "attacked": 2230
   },
   "generous-capture-bridge": {
+   "present": 6592,
+   "needed": 6592,
+   "attacked": 2123
+  },
+  "equivalent-patterns-8": {
+   "present": 6592,
+   "needed": 6592,
+   "attacked": 2123
+  },
+  "bolstered-bridge-both-sides-a": {
    "present": 6592,
    "needed": 6592,
    "attacked": 2123
@@ -195,7 +205,7 @@
   "pivoting-template-5th-row-b": {
    "present": 20916,
    "needed": 3000,
-   "attacked": 1750
+   "attacked": 1749
   },
   "iv-2d": {
    "present": 3447,
@@ -207,15 +217,15 @@
    "needed": 3447,
    "attacked": 1520
   },
-  "king-a5-24": {
-   "present": 2783,
-   "needed": 2783,
-   "attacked": 1397
-  },
   "edge-template-iii2d": {
    "present": 4026,
    "needed": 4026,
    "attacked": 1321
+  },
+  "dead-cell-3": {
+   "present": 1571,
+   "needed": 1571,
+   "attacked": 1289
   },
   "iv-2a": {
    "present": 3765,
@@ -242,6 +252,11 @@
    "needed": 7154,
    "attacked": 1205
   },
+  "equivalent-patterns-5": {
+   "present": 4786,
+   "needed": 4786,
+   "attacked": 1204
+  },
   "edge-template-iv2i": {
    "present": 3040,
    "needed": 3040,
@@ -262,6 +277,11 @@
    "needed": 3104,
    "attacked": 1009
   },
+  "capped-flank-f0-f1-c1": {
+   "present": 3104,
+   "needed": 3104,
+   "attacked": 1009
+  },
   "king-a5-10": {
    "present": 2441,
    "needed": 2441,
@@ -271,6 +291,16 @@
    "present": 4751,
    "needed": 4751,
    "attacked": 961
+  },
+  "edge-template-v-bridge": {
+   "present": 2380,
+   "needed": 2329,
+   "attacked": 947
+  },
+  "equivalent-patterns-6": {
+   "present": 3233,
+   "needed": 3233,
+   "attacked": 945
   },
   "edge-template-iii2c": {
    "present": 2788,
@@ -297,6 +327,11 @@
    "needed": 2122,
    "attacked": 771
   },
+  "kill-domination-bridge-peep": {
+   "present": 2403,
+   "needed": 2403,
+   "attacked": 726
+  },
   "ladder-creation-template-5th-row-d": {
    "present": 3579,
    "needed": 1289,
@@ -312,6 +347,11 @@
    "needed": 2079,
    "attacked": 717
   },
+  "dead-cell-2": {
+   "present": 1615,
+   "needed": 1615,
+   "attacked": 692
+  },
   "edge-template-iv2k": {
    "present": 2501,
    "needed": 1278,
@@ -321,16 +361,6 @@
    "present": 986,
    "needed": 978,
    "attacked": 663
-  },
-  "king-a4-11": {
-   "present": 4149,
-   "needed": 1520,
-   "attacked": 656
-  },
-  "edge-template-iv2r": {
-   "present": 1124,
-   "needed": 1124,
-   "attacked": 644
   },
   "pivoting-template-5th-row-d": {
    "present": 4331,
@@ -352,11 +382,6 @@
    "needed": 787,
    "attacked": 525
   },
-  "dead-cell-2": {
-   "present": 9831,
-   "needed": 9831,
-   "attacked": 521
-  },
   "ladder-creation-template-6th-row-b": {
    "present": 1498,
    "needed": 1420,
@@ -377,11 +402,6 @@
    "needed": 545,
    "attacked": 492
   },
-  "capture-domination-2": {
-   "present": 1234,
-   "needed": 1234,
-   "attacked": 492
-  },
   "ziggurat-bent-left": {
    "present": 1271,
    "needed": 1271,
@@ -396,11 +416,6 @@
    "present": 1384,
    "needed": 1384,
    "attacked": 485
-  },
-  "dead-cell-3": {
-   "present": 7111,
-   "needed": 7111,
-   "attacked": 479
   },
   "interior-ziggurat": {
    "present": 1250,
@@ -417,10 +432,10 @@
    "needed": 935,
    "attacked": 428
   },
-  "ladder-creation-template-5th-row-f": {
-   "present": 3492,
-   "needed": 1023,
-   "attacked": 415
+  "edge-template-iv2l": {
+   "present": 1083,
+   "needed": 1029,
+   "attacked": 422
   },
   "edge-template-iv2o": {
    "present": 1530,
@@ -467,11 +482,6 @@
    "needed": 855,
    "attacked": 313
   },
-  "capture-domination-7": {
-   "present": 494,
-   "needed": 494,
-   "attacked": 309
-  },
   "edge-template-v1d": {
    "present": 2033,
    "needed": 448,
@@ -497,6 +507,11 @@
    "needed": 755,
    "attacked": 290
   },
+  "edge-template-iv2r": {
+   "present": 807,
+   "needed": 433,
+   "attacked": 281
+  },
   "dead-cell-8": {
    "present": 623,
    "needed": 623,
@@ -506,6 +521,11 @@
    "present": 809,
    "needed": 809,
    "attacked": 277
+  },
+  "switchback-b6-3-to-6": {
+   "present": 1646,
+   "needed": 816,
+   "attacked": 271
   },
   "king-a5-13": {
    "present": 522,
@@ -540,11 +560,6 @@
   "ladder-escape-2nd-row-2": {
    "present": 346,
    "needed": 346,
-   "attacked": 239
-  },
-  "ladder-escape-4th-row-10": {
-   "present": 315,
-   "needed": 315,
    "attacked": 239
   },
   "king-a5-2": {
@@ -587,15 +602,15 @@
    "needed": 436,
    "attacked": 192
   },
+  "capped-flank-f0-f2-c2": {
+   "present": 436,
+   "needed": 436,
+   "attacked": 192
+  },
   "edge-template-v2i": {
    "present": 700,
    "needed": 363,
    "attacked": 191
-  },
-  "ladder-escape-2nd-row-15": {
-   "present": 191,
-   "needed": 191,
-   "attacked": 176
   },
   "shopping-cart": {
    "present": 560,
@@ -637,10 +652,10 @@
    "needed": 179,
    "attacked": 147
   },
-  "ladder-escape-3rd-row-4": {
-   "present": 152,
-   "needed": 152,
-   "attacked": 137
+  "king-a5-9": {
+   "present": 1151,
+   "needed": 515,
+   "attacked": 144
   },
   "dead-cell-7": {
    "present": 228,
@@ -652,32 +667,32 @@
    "needed": 235,
    "attacked": 132
   },
-  "ladder-escape-2nd-row-13": {
-   "present": 158,
-   "needed": 158,
-   "attacked": 131
-  },
   "edge-template-iv2e": {
    "present": 2625,
    "needed": 203,
    "attacked": 126
   },
-  "parallel-ladder-escape-2-4-c": {
-   "present": 182,
-   "needed": 182,
-   "attacked": 125
+  "ladder-escape-2nd-row-13": {
+   "present": 149,
+   "needed": 149,
+   "attacked": 124
   },
   "ladder-escape-2nd-row-3": {
    "present": 166,
    "needed": 166,
    "attacked": 123
   },
-  "ladder-escape-3rd-row-15": {
-   "present": 144,
-   "needed": 144,
-   "attacked": 118
+  "equivalent-patterns-7": {
+   "present": 3327,
+   "needed": 3327,
+   "attacked": 117
   },
   "generous-capture-trapezoid": {
+   "present": 394,
+   "needed": 394,
+   "attacked": 113
+  },
+  "bolstered-trapezoid-b": {
    "present": 394,
    "needed": 394,
    "attacked": 113
@@ -686,6 +701,11 @@
    "present": 293,
    "needed": 293,
    "attacked": 112
+  },
+  "edge-template-iv2q": {
+   "present": 877,
+   "needed": 247,
+   "attacked": 105
   },
   "weak-pivoting-template-a": {
    "present": 1588,
@@ -697,6 +717,11 @@
    "needed": 375,
    "attacked": 99
   },
+  "king-a5-24": {
+   "present": 521,
+   "needed": 463,
+   "attacked": 98
+  },
   "king-a6-1": {
    "present": 244,
    "needed": 244,
@@ -706,16 +731,6 @@
    "present": 728,
    "needed": 358,
    "attacked": 95
-  },
-  "ladder-escape-3rd-row-14": {
-   "present": 104,
-   "needed": 104,
-   "attacked": 95
-  },
-  "ladder-escape-3rd-row-3": {
-   "present": 119,
-   "needed": 119,
-   "attacked": 94
   },
   "edge-template-iv2a-corner-clipped": {
    "present": 246,
@@ -727,6 +742,16 @@
    "needed": 324,
    "attacked": 91
   },
+  "bolstered-trapezoid-a": {
+   "present": 297,
+   "needed": 297,
+   "attacked": 91
+  },
+  "king-a4-11": {
+   "present": 680,
+   "needed": 191,
+   "attacked": 89
+  },
   "pivoting-template-6th-row-f": {
    "present": 430,
    "needed": 122,
@@ -737,9 +762,14 @@
    "needed": 210,
    "attacked": 87
   },
-  "king-a5-8": {
-   "present": 351,
-   "needed": 138,
+  "king-a4-8": {
+   "present": 655,
+   "needed": 414,
+   "attacked": 82
+  },
+  "ladder-escape-2nd-row-8": {
+   "present": 77,
+   "needed": 77,
    "attacked": 75
   },
   "edge-template-iv2a-crescented-twice": {
@@ -747,14 +777,19 @@
    "needed": 294,
    "attacked": 75
   },
-  "ladder-escape-2nd-row-8": {
-   "present": 77,
-   "needed": 77,
+  "king-a5-8": {
+   "present": 351,
+   "needed": 138,
    "attacked": 75
   },
   "ladder-escape-3rd-row-2": {
    "present": 116,
    "needed": 116,
+   "attacked": 74
+  },
+  "switchback-template-2-to-4-2": {
+   "present": 78,
+   "needed": 78,
    "attacked": 74
   },
   "two-stones-on-the-fifth-row": {
@@ -787,10 +822,15 @@
    "needed": 151,
    "attacked": 63
   },
-  "parallel-ladder-escape-2-4-b": {
-   "present": 82,
-   "needed": 82,
-   "attacked": 63
+  "ladder-creation-template-5th-row-f": {
+   "present": 676,
+   "needed": 248,
+   "attacked": 58
+  },
+  "switchback-b5-4-to-6": {
+   "present": 110,
+   "needed": 110,
+   "attacked": 57
   },
   "ladder-escape-2nd-row-7": {
    "present": 59,
@@ -822,25 +862,30 @@
    "needed": 506,
    "attacked": 51
   },
+  "foldback-5-to-3": {
+   "present": 201,
+   "needed": 116,
+   "attacked": 51
+  },
   "king-a6-5": {
    "present": 120,
    "needed": 120,
    "attacked": 50
   },
-  "ladder-escape-2nd-row-14": {
-   "present": 52,
-   "needed": 52,
+  "switchback-template-2-to-4-4": {
+   "present": 51,
+   "needed": 51,
+   "attacked": 49
+  },
+  "switchback-c5-without-c1-2-to-4": {
+   "present": 48,
+   "needed": 48,
    "attacked": 47
   },
-  "edge-template-v2n": {
-   "present": 135,
-   "needed": 135,
-   "attacked": 44
-  },
-  "ladder-escape-3rd-row-16": {
-   "present": 44,
-   "needed": 44,
-   "attacked": 44
+  "ladder-escape-2nd-row-14": {
+   "present": 50,
+   "needed": 50,
+   "attacked": 45
   },
   "long-crescent": {
    "present": 123,
@@ -857,14 +902,19 @@
    "needed": 47,
    "attacked": 41
   },
-  "capture-domination-3": {
-   "present": 105,
-   "needed": 105,
+  "switchback-template-3-to-5-2": {
+   "present": 43,
+   "needed": 43,
    "attacked": 41
   },
   "ladder-creation-template-5th-row-e": {
    "present": 2145,
    "needed": 146,
+   "attacked": 41
+  },
+  "foldback-6-to-4": {
+   "present": 87,
+   "needed": 87,
    "attacked": 41
   },
   "ladder-escape-4th-row-2": {
@@ -877,6 +927,11 @@
    "needed": 53,
    "attacked": 39
   },
+  "switchback-template-2-to-4-6": {
+   "present": 39,
+   "needed": 39,
+   "attacked": 38
+  },
   "edge-template-vi1b": {
    "present": 155,
    "needed": 59,
@@ -887,10 +942,10 @@
    "needed": 134,
    "attacked": 37
   },
-  "dead-cell-4": {
-   "present": 326,
-   "needed": 326,
-   "attacked": 37
+  "switchback-template-3-to-5-3": {
+   "present": 35,
+   "needed": 35,
+   "attacked": 35
   },
   "pivoting-template-5th-row-c": {
    "present": 2263,
@@ -902,6 +957,11 @@
    "needed": 79,
    "attacked": 34
   },
+  "switchback-template-2-to-4-1": {
+   "present": 36,
+   "needed": 36,
+   "attacked": 33
+  },
   "edge-template-v2d": {
    "present": 4557,
    "needed": 69,
@@ -910,11 +970,6 @@
   "interior-ziggurat-2": {
    "present": 77,
    "needed": 77,
-   "attacked": 32
-  },
-  "capture-domination-5": {
-   "present": 53,
-   "needed": 53,
    "attacked": 32
   },
   "edge-template-iv1c": {
@@ -927,19 +982,14 @@
    "needed": 52,
    "attacked": 30
   },
-  "edge-template-v2o": {
-   "present": 44,
-   "needed": 44,
-   "attacked": 28
+  "switchback-template-2-to-4-3": {
+   "present": 29,
+   "needed": 29,
+   "attacked": 29
   },
   "king-a6-6": {
    "present": 73,
    "needed": 73,
-   "attacked": 27
-  },
-  "king-a5-27": {
-   "present": 1967,
-   "needed": 121,
    "attacked": 27
   },
   "edge-template-v1c": {
@@ -957,6 +1007,16 @@
    "needed": 32,
    "attacked": 23
   },
+  "domination-example-2c": {
+   "present": 91,
+   "needed": 91,
+   "attacked": 23
+  },
+  "domination-example-2d": {
+   "present": 68,
+   "needed": 68,
+   "attacked": 22
+  },
   "long-span-edge": {
    "present": 43,
    "needed": 43,
@@ -972,10 +1032,25 @@
    "needed": 51,
    "attacked": 20
   },
+  "inferiority-example-1": {
+   "present": 121,
+   "needed": 121,
+   "attacked": 20
+  },
   "switchback": {
    "present": 41,
    "needed": 41,
    "attacked": 19
+  },
+  "ladder-escape-2nd-row-15": {
+   "present": 20,
+   "needed": 20,
+   "attacked": 18
+  },
+  "edge-template-v2o": {
+   "present": 33,
+   "needed": 23,
+   "attacked": 18
   },
   "king-br5": {
    "present": 40,
@@ -1002,15 +1077,35 @@
    "needed": 55,
    "attacked": 14
   },
+  "capture-domination-4": {
+   "present": 22,
+   "needed": 22,
+   "attacked": 14
+  },
+  "capture-domination-7": {
+   "present": 22,
+   "needed": 22,
+   "attacked": 14
+  },
+  "switchback-template-3-to-5-1": {
+   "present": 14,
+   "needed": 14,
+   "attacked": 14
+  },
+  "switchback-a3": {
+   "present": 14,
+   "needed": 14,
+   "attacked": 14
+  },
   "king-a5-18": {
    "present": 160,
    "needed": 60,
    "attacked": 13
   },
-  "capture-domination-6": {
-   "present": 42,
-   "needed": 42,
-   "attacked": 13
+  "dead-cell-4": {
+   "present": 54,
+   "needed": 54,
+   "attacked": 12
   },
   "ladder-escape-3rd-row-10": {
    "present": 12,
@@ -1022,10 +1117,25 @@
    "needed": 19,
    "attacked": 12
   },
+  "own-edge": {
+   "present": 33,
+   "needed": 33,
+   "attacked": 11
+  },
   "edge-template-iv2p": {
    "present": 1686,
    "needed": 25,
    "attacked": 11
+  },
+  "ladder-escape-3rd-row-3": {
+   "present": 16,
+   "needed": 16,
+   "attacked": 11
+  },
+  "ladder-escape-3rd-row-14": {
+   "present": 10,
+   "needed": 10,
+   "attacked": 10
   },
   "ladder-escape-3rd-row-9": {
    "present": 14,
@@ -1052,6 +1162,11 @@
    "needed": 17,
    "attacked": 8
   },
+  "equivalent-patterns-2": {
+   "present": 71,
+   "needed": 71,
+   "attacked": 8
+  },
   "long-trapezoid": {
    "present": 14,
    "needed": 14,
@@ -1062,14 +1177,14 @@
    "needed": 7,
    "attacked": 6
   },
-  "ladder-escape-4th-row-6": {
-   "present": 13,
-   "needed": 13,
-   "attacked": 6
-  },
   "king-a6-9": {
    "present": 17,
    "needed": 17,
+   "attacked": 6
+  },
+  "ladder-escape-4th-row-6": {
+   "present": 13,
+   "needed": 13,
    "attacked": 6
   },
   "edge-template-vii1b": {
@@ -1087,9 +1202,14 @@
    "needed": 5,
    "attacked": 5
   },
-  "edge-template-vi2b": {
-   "present": 10,
-   "needed": 10,
+  "ladder-escape-4th-row-10": {
+   "present": 16,
+   "needed": 16,
+   "attacked": 5
+  },
+  "ladder-escape-3rd-row-4": {
+   "present": 8,
+   "needed": 8,
    "attacked": 5
   },
   "edge-template-v1i": {
@@ -1107,19 +1227,14 @@
    "needed": 4,
    "attacked": 4
   },
+  "ladder-escape-2nd-row-11": {
+   "present": 4,
+   "needed": 4,
+   "attacked": 4
+  },
   "ziggurat-bent-both": {
    "present": 15,
    "needed": 15,
-   "attacked": 4
-  },
-  "ladder-escape-4th-row-3": {
-   "present": 6,
-   "needed": 6,
-   "attacked": 4
-  },
-  "ladder-escape-4th-row-5": {
-   "present": 5,
-   "needed": 5,
    "attacked": 4
   },
   "king-a5-21": {
@@ -1127,14 +1242,29 @@
    "needed": 8,
    "attacked": 4
   },
+  "capture-domination-3": {
+   "present": 9,
+   "needed": 9,
+   "attacked": 4
+  },
+  "edge-template-v2n": {
+   "present": 14,
+   "needed": 10,
+   "attacked": 4
+  },
+  "ladder-escape-4th-row-5": {
+   "present": 5,
+   "needed": 5,
+   "attacked": 4
+  },
   "ladder-escape-5th-row-8": {
    "present": 4,
    "needed": 4,
    "attacked": 4
   },
-  "ladder-escape-2nd-row-11": {
-   "present": 4,
-   "needed": 4,
+  "ladder-escape-4th-row-3": {
+   "present": 6,
+   "needed": 6,
    "attacked": 4
   },
   "edge-template-v1e": {
@@ -1142,14 +1272,19 @@
    "needed": 30,
    "attacked": 4
   },
-  "generous-capture-box": {
-   "present": 12,
-   "needed": 12,
+  "ladder-escape-3rd-row-15": {
+   "present": 8,
+   "needed": 8,
    "attacked": 3
   },
   "ladder-escape-3rd-row-19": {
    "present": 3,
    "needed": 3,
+   "attacked": 3
+  },
+  "generous-capture-box": {
+   "present": 12,
+   "needed": 12,
    "attacked": 3
   },
   "generous-capture-shopping-cart": {
@@ -1172,19 +1307,14 @@
    "needed": 4,
    "attacked": 3
   },
-  "mutual-domination": {
-   "present": 4,
-   "needed": 4,
-   "attacked": 3
-  },
-  "edge-template-vi2c": {
-   "present": 5,
-   "needed": 5,
-   "attacked": 3
-  },
   "edge-template-vii1c": {
    "present": 38,
    "needed": 3,
+   "attacked": 3
+  },
+  "flank-method-4-template-a": {
+   "present": 18,
+   "needed": 18,
    "attacked": 3
   },
   "direct-fork": {
@@ -1217,9 +1347,14 @@
    "needed": 2,
    "attacked": 2
   },
-  "ladder-escape-4th-row-1": {
-   "present": 5,
-   "needed": 5,
+  "switchback-template-2-to-4-8": {
+   "present": 2,
+   "needed": 2,
+   "attacked": 2
+  },
+  "ladder-escape-3rd-row-16": {
+   "present": 1,
+   "needed": 1,
    "attacked": 1
   },
   "long-trapezoid-2": {
@@ -1232,7 +1367,47 @@
    "needed": 1,
    "attacked": 1
   },
+  "capture-domination-2": {
+   "present": 6,
+   "needed": 6,
+   "attacked": 1
+  },
+  "king-a5-27": {
+   "present": 322,
+   "needed": 7,
+   "attacked": 1
+  },
+  "switchback-template-2-to-4-5": {
+   "present": 1,
+   "needed": 1,
+   "attacked": 1
+  },
+  "switchback-template-3-to-5-4": {
+   "present": 1,
+   "needed": 1,
+   "attacked": 1
+  },
+  "capture-domination-6": {
+   "present": 1,
+   "needed": 1,
+   "attacked": 1
+  },
+  "switchback-template-2-to-4-7": {
+   "present": 1,
+   "needed": 1,
+   "attacked": 1
+  },
   "ladder-escape-4th-row-9": {
+   "present": 1,
+   "needed": 1,
+   "attacked": 1
+  },
+  "ladder-escape-4th-row-1": {
+   "present": 5,
+   "needed": 5,
+   "attacked": 1
+  },
+  "edge-template-vi2b": {
    "present": 1,
    "needed": 1,
    "attacked": 1
@@ -1240,11 +1415,6 @@
   "ladder-escape-5th-row-3": {
    "present": 2,
    "needed": 2,
-   "attacked": 1
-  },
-  "parallel-ladder-escape-2-4-a": {
-   "present": 1,
-   "needed": 1,
    "attacked": 1
   },
   "ladder-escape-2nd-row-12": {
@@ -1287,17 +1457,27 @@
    "needed": 1,
    "attacked": 1
   },
+  "equivalent-patterns-9": {
+   "present": 5,
+   "needed": 5,
+   "attacked": 1
+  },
   "pivot-iii-a": {
    "present": 29481,
    "needed": 0,
    "attacked": 0
   },
-  "trapezoid-extension-long": {
-   "present": 1,
-   "needed": 1,
+  "ladder-past-a-blue-stone": {
+   "present": 0,
+   "needed": 0,
    "attacked": 0
   },
-  "ladder-escape-3rd-row-18": {
+  "pivoting-template-4th-row-a": {
+   "present": 29063,
+   "needed": 0,
+   "attacked": 0
+  },
+  "capped-flank-long": {
    "present": 0,
    "needed": 0,
    "attacked": 0
@@ -1307,9 +1487,24 @@
    "needed": 0,
    "attacked": 0
   },
+  "ladder-escape-3rd-row-18": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "ladder-escape-3rd-row-20": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
   "ladder-escape-3rd-row-5": {
    "present": 0,
    "needed": 0,
+   "attacked": 0
+  },
+  "trapezoid-extension-long": {
+   "present": 1,
+   "needed": 1,
    "attacked": 0
   },
   "ladder-creation-template-3rd-row-d": {
@@ -1337,11 +1532,6 @@
    "needed": 0,
    "attacked": 0
   },
-  "pivoting-template-4th-row-a": {
-   "present": 29063,
-   "needed": 0,
-   "attacked": 0
-  },
   "pivoting-template-6th-row-b": {
    "present": 1946,
    "needed": 0,
@@ -1352,33 +1542,8 @@
    "needed": 0,
    "attacked": 0
   },
-  "switchback-template-2-to-4-2": {
-   "present": 525,
-   "needed": 0,
-   "attacked": 0
-  },
   "pivoting-template-6th-row-g": {
    "present": 599,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-2-to-4-4": {
-   "present": 389,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-3-to-5-3": {
-   "present": 353,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-2-to-4-3": {
-   "present": 383,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-2-to-4-1": {
-   "present": 253,
    "needed": 0,
    "attacked": 0
   },
@@ -1387,47 +1552,17 @@
    "needed": 0,
    "attacked": 0
   },
-  "switchback-template-3-to-5-2": {
-   "present": 163,
-   "needed": 0,
+  "capture-domination-5": {
+   "present": 3,
+   "needed": 3,
    "attacked": 0
   },
-  "switchback-template-2-to-4-6": {
-   "present": 81,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-3-to-5-1": {
-   "present": 66,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-2-to-4-5": {
-   "present": 43,
-   "needed": 0,
-   "attacked": 0
-  },
-  "edge-template-iv2l": {
-   "present": 1083,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-3-to-5-4": {
-   "present": 26,
-   "needed": 0,
-   "attacked": 0
-  },
-  "switchback-template-2-to-4-7": {
-   "present": 25,
-   "needed": 0,
-   "attacked": 0
-  },
-  "ladder-escape-3rd-row-20": {
+  "ladder-escape-4th-row-14": {
    "present": 0,
    "needed": 0,
    "attacked": 0
   },
-  "ladder-escape-4th-row-14": {
+  "mutual-domination": {
    "present": 0,
    "needed": 0,
    "attacked": 0
@@ -1462,6 +1597,11 @@
    "needed": 0,
    "attacked": 0
   },
+  "edge-template-vi2c": {
+   "present": 4,
+   "needed": 1,
+   "attacked": 0
+  },
   "interior-iv2a-trapezoid": {
    "present": 1,
    "needed": 1,
@@ -1472,18 +1612,13 @@
    "needed": 5,
    "attacked": 0
   },
-  "edge-template-iv2q": {
-   "present": 877,
-   "needed": 0,
-   "attacked": 0
-  },
   "edge-template-v1k": {
    "present": 45,
    "needed": 1,
    "attacked": 0
   },
-  "edge-template-v-bridge": {
-   "present": 2380,
+  "toms-move-bridge-first": {
+   "present": 0,
    "needed": 0,
    "attacked": 0
   },
@@ -1517,7 +1652,77 @@
    "needed": 0,
    "attacked": 0
   },
-  "switchback-template-2-to-4-8": {
+  "foldback": {
+   "present": 1797,
+   "needed": 0,
+   "attacked": 0
+  },
+  "switchback-a5-4-to-6": {
+   "present": 4,
+   "needed": 0,
+   "attacked": 0
+  },
+  "switchback-a6-parallel-ladder": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "switchback-b3-without-c1": {
+   "present": 98,
+   "needed": 0,
+   "attacked": 0
+  },
+  "switchback-threat": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "foldback-a3-a5-4-to-2": {
+   "present": 26,
+   "needed": 0,
+   "attacked": 0
+  },
+  "domination-example-1": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "equivalent-patterns-1": {
+   "present": 20257,
+   "needed": 20257,
+   "attacked": 0
+  },
+  "equivalent-patterns-3": {
+   "present": 19960,
+   "needed": 19960,
+   "attacked": 0
+  },
+  "equivalent-patterns-4": {
+   "present": 9838,
+   "needed": 9838,
+   "attacked": 0
+  },
+  "flank-method-1-template": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "flank-method-2-template": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "flank-method-3-template": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "flank-method-4-template-b": {
+   "present": 0,
+   "needed": 0,
+   "attacked": 0
+  },
+  "flank-edge-template": {
    "present": 0,
    "needed": 0,
    "attacked": 0

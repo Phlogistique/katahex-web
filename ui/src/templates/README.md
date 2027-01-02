@@ -444,7 +444,7 @@ after the statistics or the learnability measure change. The order is:
 - **The cards the owner asked for first:** the bridge, edge template II, the fork, the ziggurat,
   IV1a, IV2a, IV2b and IV2d.
 - **The 2nd row ladder escapes** that a player can learn. The owner finds them easy and wants them
-  before most 4th row templates. In `data/occurrence.json` they are rare (0.1% to 1% of games),
+  before most 4th row templates. In `data/occurrence.json` they are rare (2% of games or less),
   because a ladder must arrive at them, so the score below would put them later.
 - **Selinger's ladder L_k** comes before the ladder escapes of its row, since they are defined
   from it. Its effort is 1, like a cells card's.
@@ -1052,15 +1052,18 @@ the golden file: start it again until nothing differs.
 
 ## Templates in real games
 
-`data/occurrence.json` gives, for 300 cards and catalogue entries, how many of PlayHex's 566,016
+`data/occurrence.json` gives, for 345 cards and catalogue entries, how many of PlayHex's 566,016
 games (export of 2026-11-15, 94% of them against a bot) show each pattern, for either player:
 
 - **present:** at some moment the player has the pattern's stones and its other cells are empty.
   A ladder escape also needs a ladder arriving (its ladder stone, two earlier ones and Blue's
-  blocks). On an empty board almost every sparse pattern is present, so this count says little.
+  blocks). Stones that the card takes as joined outside its diagram must be joined there, and a
+  stone it takes as connected to the edge must be. On an empty board almost every sparse pattern is
+  present, so this count says little.
 - **needed:** present at a moment when no simpler template connects the same stones (a smaller
   carrier, or a stronger goal: connecting beats a pivot or a ladder). IV1b is needed only when
-  Blue has broken IV1a.
+  Blue has broken IV1a. Where the card takes its stones as joined outside, a template that
+  connects one of them alone is simpler too.
 - **attacked:** the opponent played in the carrier while the pattern was needed. This is the
   trainer's defence exercise, happening in a real game. The file is sorted by it.
 
@@ -1073,15 +1076,15 @@ the move that completes its stones until the first move in its carrier: it reads
 filled each cell, and checks each placement once.
 
 Most attacked templates: ziggurat (69% of games), bridge (68%), edge template II (63%), IV1a
-(46%), V1a (10%), III2b and III2e (8%), V2a, IV2d and IV2b (7%). Ladder creation
+(46%), IV1d (16%), V1a (10%), III2b and III2e (8%), V2a, IV2d and IV2b (7%). Ladder creation
 templates and pivots on rows 2 to 5 are needed in most games: a stone there often cannot connect
-by template but can still get a ladder. Two catalogue entries never occur:
-`parallel-ladder-escape-3-5-b` and `switchback-template-2-to-4-8`.
+by template but can still get a ladder. Five catalogue entries never occur: `switchback-threat`,
+`flank-edge-template` and the flank method templates 2, 3 and 4b.
 
 `data/occurrence-humans.json` counts only the 34,984 games between two humans (75% on 11x11
 against 87% overall, more on 14x14 and 19x19, and a bit shorter). The order barely changes at the
-top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked in 17% of human
-games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to 1.9 times as often.
+top: bridge 63%, ziggurat 62%, edge template II 53%, IV1a 44%. V1a is attacked in 16% of human
+games against 10% overall, and V1d 2.5 times as often.
 Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
 
 These counts say how often a template could matter, not how much it does. "Attacked" and "needed" do not look
