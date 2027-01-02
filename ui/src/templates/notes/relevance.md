@@ -7,6 +7,7 @@ wrong about 1 time in 9, and strong players about 1 time in 28. After a wrong an
 connected at the end of the game much less often than after a right one.
 
 No number here says what a template is worth: losing one may not matter in the game.
+`wins.md` looks at how often winning connections use each template.
 
 ## The words used here
 

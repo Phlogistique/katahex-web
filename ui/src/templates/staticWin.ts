@@ -33,7 +33,7 @@ export interface ProofLink {
  * the top edge. Blue's view transposes the board. `cell(x, y, blue)`: a board cell's index.
  */
 const boards = new Map<number, { solver: Solver; cell: (x: number, y: number, blue: boolean) => number }>();
-const boardOf = (n: number) => {
+export const boardOf = (n: number) => {
     if (!boards.has(n)) {
         const hexes: Hex[] = [];
         for (let y = 1; y <= n; y++) for (let x = 1; x <= n; x++) hexes.push({ c: x + y, r: n - y + 1 });
@@ -86,7 +86,7 @@ type Part = { move?: number; links: Chain['links'] };
  * The proof's chains if the player wins by the static rules, else null: the chain, or with the
  * player to move the threat with the fewest links, or threats that empty the opponent's mustplay.
  */
-const proof = (solver: Solver, s: Uint8Array, empties: number[], toMove: boolean, chainOnly = false): Part[] | null => {
+export const proof = (solver: Solver, s: Uint8Array, empties: number[], toMove: boolean, chainOnly = false): Part[] | null => {
     const chain = solver.connection(s, MAX_LINKS);
     if (chain || chainOnly) return chain && [{ links: chain.links }];
     let must = new Set(empties);

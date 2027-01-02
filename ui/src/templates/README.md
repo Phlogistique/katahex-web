@@ -1146,6 +1146,9 @@ moves before the end. The order of the templates barely changes: needed, the bri
 template II 35%, the ziggurat 24%, III1b 16%, the OR rule 51%; recognized, the bridge 61%, the
 ziggurat 35%, edge template II 20%, IV1a 15%.
 
+These counts come from one proof of each win. `notes/wins.md` counts a template when any winning
+connection goes through it.
+
 ## Findings from the minimality proofs
 
 Minimality checks get ten times the trainer's budget (`MINIMALITY_BUDGET` in
