@@ -8,6 +8,11 @@
 // for the ladder back. To prove n + d from n, ..., n + d - 1, only the d columns next to the ladder stone are drawn, and
 // one cell stands for the rest. Once Red has a ladder stone 1 to d columns further with its cells clear, those cells are
 // a switchback by hypothesis. They then become a choice: at any time Blue takes one of its results, and Blue moves next.
+//
+// Selinger's definition needs one more condition: at n = 0, where the gap lies in P, Blue has neither of its cells.
+// Otherwise the step is false. The trainer's definition does not need it. There the gap is part of the switchback, and
+// Red may use it elsewhere only once a is joined to the edge: Blue is then to move, and the gap is still free, or Blue
+// has low and Red has high.
 #include <cstdio>
 #include <set>
 #include <string>
@@ -48,7 +53,7 @@ struct Step {
             bool clear = r < k ? c >= 1 && c + r <= k + columns : c + r > k && c + r <= k + columns;
             if (clear) cells[at({ c, r })] = '.';
         }
-        // The hypothesis says that the gap of each switchback is free, and that Red does not use it.
+        // The gap of each switchback is free (see above), and the switchback does not use it.
         if (strict) {
             for (int x : known) cells[at(low(x))] = cells[at(high(x))] = '.';
             cells[at(low(0))] = cells[at(high(0))] = '#';
@@ -157,7 +162,7 @@ int main() {
     };
     check(2, 1, { 1 }, true);
     check(3, 2, { 1, 2 }, true);
-    // The test must be able to fail: on row 3, Blue pushes against one hypothesis and yields against the other.
+    // The test must be able to fail. The argument needs both hypotheses on row 3: Blue may push or yield.
     check(3, 2, { 1 }, false);
     check(3, 2, { 2 }, false);
     return !good;
