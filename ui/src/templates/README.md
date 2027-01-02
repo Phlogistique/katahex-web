@@ -526,6 +526,11 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   column of a pass-robust ladder creation template (see "Ladder creation templates"), joining the
   template's stones to the edge. The known solver uses the escapes and creation templates the
   player learned.
+- **Ladders turned back:** a red stone on row 2 or 3 joins the edge if a ladder from it runs through
+  empty columns into a switchback, and if B, where the switchback turns it back, would join the
+  same stones (`Solver.switchbackLinks`). Every other group joined to the ladder stone, apart from
+  those cells, then joins the edge too. In a switchback's own run, the known solver does not use
+  it, so that the player plays the ladder back.
 - **Ladders run along red stones:** a 2nd row ladder along a red group joins it, whatever its length,
   if the ladder ends where its stone touches the group, or a red stone ahead that the group already
   joins (`Solver.runLinks`). The floor may go on along any red group
@@ -1148,7 +1153,7 @@ Map over V2j's cells.
   one file per template because GitHub refuses files over 100 MB. Positions could be shared
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
-- **More ladder links:** lower-row use of escapes, switchbacks, foldbacks and
+- **More ladder links:** lower-row use of escapes, foldbacks and
   parallel ladders ("What is left" in `ladders-notes.md`).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.

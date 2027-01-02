@@ -36,8 +36,8 @@ Each push on the way back threatens to join the ladder below. After a Blue move 
 ## What is checked, and how
 
 - **Every gap from three up:** `notes/two-stones-on-the-fifth-row.cpp` searches the three switchback positions, then all of Blue's first moves against the replies above, then Red's second moves above against all of Blue's. The example after c5 and the switchback moves are searched apart. It also checks that it rejects the losing line d2 d3 e2. It uses neither the trainer's solver nor its templates, and takes about a minute. The trainer's solver, with such ladders added as links, finds the same result in 189 positions.
-- **Gap of three:** also the stored proof, by the solver alone (1,392 and 1,480 positions, one proof per stone).
-- **Gap of two:** only the trainer's solver vouches for it, in 28,827 positions, so over the trainer's budget of 20,000. Not stored. The C++ program does not cover it, and nobody has checked that the strategy above explains it. After Blue d5 the line is long, because B is too close for the 2nd row switchback.
+- **Gap of three:** also the stored proof, by the solver without the switchback link (1,392 and 1,480 positions, one proof per stone).
+- **Gap of two:** only the trainer's solver vouches for it, in 28,827 positions without the switchback link and 1,541 with it. Not stored. The C++ program does not cover it, and nobody has checked that the strategy above explains it. After Blue d5 the line is long, because B is too close for the 2nd row switchback.
 - **Gap of one:** the solver finds that Blue wins.
 - **By reasoning, not by program:** the induction of the switchback lemma, and the argument of "The way back".
 
@@ -48,9 +48,9 @@ Each push on the way back threatens to join the ladder below. After a Blue move 
 
 ## For the trainer
 
-- **Worth a card:** yes, for gaps of three or more. The first two moves follow one rule, bridge down, and the rest is ladders and two switchbacks the player can learn first. With the ladders as links the solver needs about 200 positions, so the trainer could judge the defence in its budget of positions. Each position then costs more (0.3 s or so, on a loaded machine), so that needs work.
-- **What the solver needs from the inland ladder work,** for this family only:
-  - a pattern kind "switchback, row k to k + 2": its boundary column, the cells it needs, and certification by theorem 12 or 13. B alone must be allowed one 5th row cell in the 2-to-4 case;
-  - a link that joins A to the edge when a red stone on row k has clear columns up to such a switchback, and A passes the test of "The way back". Its cells are those the test uses, the clear columns and the switchback. It must not assume that a red stone already on "a" is joined to the edge, nor let Red choose between the two results or play "a" or the cell under the ladder stone as a move of her own. Otherwise the solver proves Blue d2, Red d3, Blue e2, which loses. Keep that line as a test;
-  - only ladders under which Blue has no choice: row k + 2 over red stones on row k. Rows 3 and up above a red row are not needed.
+- **Worth a card:** yes, for gaps of three or more. The first two moves follow one rule, bridge down, and the rest is ladders and two switchbacks the player can learn first. The solver now proves it within the trainer's budget of positions, but judging the answers takes too long (below).
+- **The solver has the link** (`switchbackLinks` in `solver.ts`), from every switchback card. It searches 713 positions for the gap of three, in about 5 s, and it also proves gaps of 2, 4, 5 and 6, in 1,541, 325, 246 and 266. The link needs the clear columns and the switchback, but leaves the two cells between the ladder stone and "a" to the ladder back.
+  - It joins A to the edge only if other links join A to the ladder stone, and would join them to "a" as well, all through cells apart. That is stricter than the test of "The way back", where Red may also answer by search.
+  - Two losing positions are tests, in `switchbacks.test.ts`: Blue d2, Red d3, Blue e2, where A only reaches "a", and one where A only reaches the ladder stone.
+  - **Still no card:** for three of Blue's first moves, the trainer took 1 to 5 minutes to judge every answer.
 - **To state the family itself,** a region with one "beyond" cell, like the pass cell of the ladder creation templates (`robustSetupOf` in `engine.ts`).

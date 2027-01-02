@@ -202,7 +202,7 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
     return {
         region,
         arrivals,
-        ...turns ? { distances: all.slice(0, switchback + 1), pivot: { id, kind: 'pivot', red: [stone], helpers: position.red, carrier, edge: true, pivot: turn(0)[2] } } : {},
+        ...turns ? { distances: all.slice(0, switchback + 1), pivot: { id, kind: 'pivot', red: [stone], helpers: position.red, carrier, edge: true, pivot: turn(0)[2], ladder: { row, step, down } } } : {},
         drills: [...new Set([0, ladders.length - 1])],
         own: position.region.filter(h => h.c + h.r !== stone.c + stone.r).map(at),
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),

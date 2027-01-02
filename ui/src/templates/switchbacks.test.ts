@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { cardById } from './cards.js';
-import { allPatterns, CardEngine } from './engine.js';
+import { cardById, cardOf, type Entry } from './cards.js';
+import catalogue from './data/catalogue.json';
+import { allPatterns, CardEngine, setupOf } from './engine.js';
 import { withRun } from './flanks.js';
 import { escapeOf, ladderRuns } from './ladders.js';
 import { BLUE, EDGE, emptyCells, RED, Region, Solver, withStone } from './solver.js';
@@ -34,5 +35,27 @@ test('an answer keeps a switchback when it connects the ladder to the edge with 
             const state = withStone(withStone(start, block, BLUE), answer, RED);
             expect(turn.tryRedWins(state, BLUE, 5000), `${card.id} ${block} ${answer}`).toBe(run.tryRedWins(Uint8Array.of(...state, RED), BLUE, 5000));
         }
+    }
+});
+
+test('a switchback joins a stone to the edge only if the stone connects with the ladder and with the ladder back', { timeout: 60000 }, () => {
+    // A is e1, and B, on i1, turns the ladder back.
+    const card = cardOf((catalogue as Entry[]).find(({ id }) => id === 'two-stones-on-the-fifth-row')!, () => true)!;
+    const { region, start, goal } = setupOf(card);
+    const solver = new Solver(region, goal, allPatterns().filter(({ id }) => id !== card.id));
+    expect(solver.tryRedWins(start, BLUE, 1500)).toBe(true);
+    const after = (red: [number, number][], blue: [number, number][]) => {
+        const s = start.slice();
+        for (const [c, r] of red) s[region.at({ c, r })!] = RED;
+        for (const [c, r] of blue) s[region.at({ c, r })!] = BLUE;
+        return s;
+    };
+    // Blue d2, Red d3, Blue e2: the ladder back from d3 would reach A, but Blue has cut A from d3.
+    const cutFromLadder = after([[7, 3]], [[6, 4], [7, 4]]);
+    // A is joined to the ladder stone, e4, but Blue can cut the ladder back off.
+    const cutFromB = after([[6, 4], [7, 3], [8, 2]], [[7, 4], [7, 5], [6, 3], [7, 2], [8, 1]]);
+    for (const s of [cutFromLadder, cutFromB]) {
+        expect(solver.chain(s)).toBeNull();
+        expect(solver.tryRedWins(s, BLUE, 1500)).toBe(false);
     }
 });

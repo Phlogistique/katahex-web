@@ -292,7 +292,8 @@ export class CardEngine {
         if (card.kind === 'run' && own && own.kind !== 'run') known.push(own);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
-        this.knownPatterns = patternsOf(known);
+        // The player plays a switchback's run back along the ladder, instead of stopping where it turns.
+        this.knownPatterns = patternsOf(known).map(p => card.kind === 'run' && p.kind === 'pivot' ? { ...p, ladder: undefined } : p);
         this.inland = knownIds.includes('own-edge');
         this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;

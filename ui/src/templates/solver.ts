@@ -62,7 +62,8 @@ export interface Ladder { row: number; step: Hex; down: Hex }
  * A virtual connection, as a library entry: these stones connect to each other (and the edge).
  *   - A template.
  *   - A pivot: Blue moves first, and Red connects its stone A (`red`) to the edge, or plays the
- *     empty cell B (`pivot`) and connects B to the edge.
+ *     empty cell B (`pivot`) and connects B to the edge. A switchback's has a `ladder`, for which A
+ *     is the ladder stone (see `switchbackLinks`).
  *   - A ladder escape: its stone (`red`) is the ladder stone, and `grounded` are red stones that
  *     must already touch the edge, through red stones.
  *   - A ladder creation template, as a link: for each of `ladders`, Red connects its stones to the
@@ -81,7 +82,7 @@ export type Pattern = {
     edge: boolean;
     /** Placed like an edge template, at the same distance from the edge, without joining it. */
     nearEdge?: boolean;
-} & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] }
+} & ({ kind: 'template' } | { kind: 'pivot'; pivot: Hex; ladder?: Ladder } | { kind: 'escape'; ladder: Ladder; grounded: Hex[] }
     | { kind: 'creation'; ladders: (Ladder & { stone: Hex })[] } | { kind: 'run' });
 
 export class Region {
@@ -153,7 +154,7 @@ export type Instance = {
     edge: boolean;
     /** Placed upside down: its edge is the region's top row. */
     top?: boolean;
-} & ({ kind: 'template'; bottom: number[] } | { kind: 'pivot'; pivot: number } | { kind: 'escape'; ladder: Ladder; grounded: number[] }
+} & ({ kind: 'template'; bottom: number[] } | { kind: 'pivot'; pivot: number; ladder?: Ladder } | { kind: 'escape'; ladder: Ladder; grounded: number[] }
     | { kind: 'creation'; ladders: (Ladder & { stone: number })[] });
 
 /** A half turn, which takes an edge pattern to the top edge. */
@@ -190,12 +191,13 @@ export const placePatterns = (region: Region, patterns: Pattern[]): Instance[] =
                 };
                 let instance: Instance;
                 if (pattern.kind === 'template') instance = { ...shape, kind: 'template', bottom: place(bottom) as number[] };
-                else if (pattern.kind === 'pivot') instance = { ...shape, kind: 'pivot', pivot: region.at(move(pattern.pivot))! };
                 else {
                     const origin = move({ c: 0, r: 0 });
                     const vector = (v: Hex) => ({ c: move(v).c - origin.c, r: move(v).r - origin.r });
                     const turned = (ladder: Ladder) => ({ ...ladder, step: vector(ladder.step), down: vector(ladder.down) });
-                    if (pattern.kind === 'creation') {
+                    if (pattern.kind === 'pivot') {
+                        instance = { ...shape, kind: 'pivot', pivot: region.at(move(pattern.pivot))!, ...pattern.ladder && { ladder: turned(pattern.ladder) } };
+                    } else if (pattern.kind === 'creation') {
                         const ladders = pattern.ladders.map(ladder => ({ ...turned(ladder), stone: region.at(move(ladder.stone))! }));
                         instance = { ...shape, kind: 'creation', ladders };
                     } else {
@@ -722,6 +724,12 @@ export class Solver {
     }
 
     private allLinks(board: Board): Link[] {
+        const links = this.plainLinks(board);
+        return [...links, ...this.switchbackLinks(board, links)];
+    }
+
+    /** The links but those of a ladder turned back. */
+    private plainLinks(board: Board): Link[] {
         const { state, group } = board;
         const n = this.region.size;
         const fits = this.lemmaLibrary ? [...board.fits, ...this.fits(board, this.lemmaLibrary)] : board.fits;
@@ -932,6 +940,50 @@ export class Solver {
                     result.push({ groups: [group[stone], side], carrier: [...new Set(cells.filter(i => state[i] === EMPTY))], pattern: escape.pattern });
                 }
                 break;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * A ladder on row k that runs, through empty cells, into a switchback: Red connects its stone L
+     * to the edge, or plays B, two rows above L, and connects B to the edge, without the two cells
+     * between L and B (`gap`). Blue chooses which, so a group is joined to the edge only if links
+     * join it to L, and others would join it to B as well, all through cells apart. See ladders.ts
+     * for why the distance does not matter.
+     */
+    private switchbackLinks({ state, group }: Board, links: Link[]): Link[] {
+        const result: Link[] = [];
+        const n = this.region.size;
+        for (const pivot of this.library.pivots) {
+            if (!pivot.ladder || pivot.helpers.some(i => state[i] !== RED) || pivot.carrier.some(i => state[i] === BLUE)) continue;
+            const { row, step, down } = pivot.ladder;
+            const anchor = this.region.hexes[pivot.red[0]];
+            // The cell on row r, m columns before the switchback's own ladder stone.
+            const cell = (m: number, r: number) => this.region.at(add(add(anchor, m, step), row - r, down)) ?? -1;
+            const column = (m: number, height: number) => Array.from({ length: height }, (_, r) => cell(m, r + 1));
+            const cells = [...pivot.carrier];
+            let m = 0;
+            for (; state[cell(m, row)] === EMPTY; m++) cells.push(...column(m, row + 2));
+            const stone = cell(m, row), edge = this.side(pivot, group);
+            if (state[stone] !== RED || group[stone] === edge) continue;
+            const gap = [cell(m - 1, row + 1), cell(m - 1, row + 2)], b = cell(m - 2, row + 2);
+            const needed = [...cells, ...L_K[row].flatMap((count, k) => column(m + k, count))].filter(i => !gap.includes(i));
+            if (needed.some(i => i === -1 || state[i] === BLUE)) continue;
+            const turn = new Set(needed.filter(i => state[i] === EMPTY));
+            const apart = links.filter(link => this.allows(link.pattern) && !link.groups.includes(edge) && !link.carrier.some(i => turn.has(i)));
+            for (const other of new Set([group[stone], ...apart.flatMap(link => link.groups)])) {
+                const path = linkPath(apart, n + 1, 4, [group[stone]], reached => !!reached[other]);
+                if (!path) continue;
+                const groups = new Set([group[stone], ...path.flatMap(link => link.groups)]);
+                const used = [...turn, ...path.flatMap(link => link.carrier)];
+                // With B red, `groups` as one, and the other cells used Blue's.
+                const turned = state.slice();
+                for (const i of used) turned[i] = BLUE;
+                turned[b] = RED;
+                const joined = redGroups(this.region, turned).map((_, i, all) => i < n && groups.has(group[i]) ? group[stone] : all[i]);
+                const back = linkPath(this.plainLinks(this.board(turned, joined)).filter(link => this.allows(link.pattern)), n + 1, 4, [joined[b]], reached => !!reached[group[stone]]);
+                if (back) result.push({ groups: [...groups, edge], carrier: [...new Set([...used, ...back.flatMap(link => link.carrier)])], pattern: pivot.pattern });
             }
         }
         return result;
