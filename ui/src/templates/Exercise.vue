@@ -421,7 +421,7 @@ const redMove = async (i: number) => {
     showParts(parts);
     const open = known.mustplay.filter(c => !parts.some(part => part.carrier.includes(c)));
     const easy = known.mustplay.length > 0 && !open.length;
-    const turned = easy && ladderBack().length > 0 && toEdge(parts);
+    const turned = easy && ladderBack().length > 0 && toEdge(parts.map(part => part.carrier));
     if (easy && (!setup.room || turned)) {
         if (turned) tint([...parts.map(tintOf), { cells: [], name: LADDER_BACK }]);
         message.value = remark + (turned ? TURNED : 'Connected: outside the coloured cells, wherever Blue plays, one of your easy answers connects at once.');
@@ -472,7 +472,7 @@ const tintParts = (known: Known): Tint[] => {
         : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each ★ connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
-    if (ladderBack().length) parts.splice(0, parts.length, ...parts.filter(part => part.name !== patternName('ladder')), { cells: [], name: LADDER_BACK });
+    if (ladderBack().length && toEdge(parts.map(part => part.cells))) parts.splice(0, parts.length, ...parts.filter(part => part.name !== patternName('ladder')), { cells: [], name: LADDER_BACK });
     // The parts settled earlier stay on the board, except those the connection goes through.
     const used = new Set(parts.flatMap(part => part.cells));
     tint([...parts, ...settled.value.filter(part => !part.carrier.some(c => used.has(c))).map(tintOf)]);
@@ -498,15 +498,15 @@ const ladderBack = (): Hex[] => {
 /** The column of Red's leftmost stone on a row. */
 const headOf = (row: number) => Math.min(...setup.region.hexes.filter((h, i) => h.r === row && state.value[i] === RED).map(h => h.c + h.r));
 
-/** Whether the stone that the ladder back starts from reaches the edge through red stones and these settled parts. */
-const toEdge = (parts: Part[]): boolean => {
+/** Whether the stone that the ladder back starts from reaches the edge through red stones and these parts, given by their cells. */
+const toEdge = (parts: number[][]): boolean => {
     const { hexes, nbrs } = setup.region, top = setup.position.terminals[0].r + 2, head = headOf(top);
     const seen = new Set([setup.region.at({ c: head - top, r: top })!]);
     for (const i of seen) {
         if (hexes[i].r === 1) return true;
         for (const j of nbrs[i]) {
             if (state.value[j] === RED) seen.add(j);
-            else parts.filter(part => part.carrier.includes(j)).forEach(part => part.carrier.forEach(c => seen.add(c)));
+            else parts.filter(cells => cells.includes(j)).flat().forEach(c => seen.add(c));
         }
     }
     return false;
@@ -923,9 +923,11 @@ const lookPlay = (h: Hex): CellLook => {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
     }
+    // An arrow goes once a stone takes its cell, and stays over a ✓ on the ladder back.
+    const gate = setup.position.gates.has(k), open = state.value[i] === EMPTY;
     const look: CellLook = {
-        fill: state.value[i] === EMPTY && setup.position.gates.has(k) ? 'gate' : fillOf(state.value[i]),
-        label: played.value.get(i) ?? label,
+        fill: open && gate ? 'gate' : fillOf(state.value[i]),
+        label: gate && !open ? played.value.get(i) : gate && back.value.has(k) ? label : played.value.get(i) ?? label,
         ring: rings.value.get(i),
         tint: back.value.get(k) ?? tints.value.get(i) ?? (task.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
     };
