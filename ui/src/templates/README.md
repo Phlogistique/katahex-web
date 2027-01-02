@@ -810,6 +810,8 @@ turns the node's position and cells into lemmas:
   connection A, M1, M2, B gives A to M1, M1 to M2 and M2 to B. One way to share the cells is tried
   per group and per order, not every partition of the cells, which grows exponentially with their
   number. A `learn` makes at most 8 cuts (`MAX_SPLITS`).
+- **Nothing in vain.** Once Blue has no other try and no other first move left on the card, a line
+  records no lemma, which spares the player a wait of up to 2 seconds (`LEARN_ALL_MS`).
 - **Nothing known twice.** A lemma that the player's templates and earlier lemmas already chain is
   not recorded. A whole that its links chain is not recorded either.
 - **Several goals.** In a switchback, a pivot or a ladder creation template, Red may win one of
@@ -832,7 +834,7 @@ come with different rules than every second Blue stone?"
 
 **Display.** When a line records lemmas, the message gives their numbers, and the card's lemmas are
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
-highlighted.
+highlighted. One that holds on its own cells only is drawn on the whole board, the other cells greyed.
 
 **Measurements,** from before the settled parts, when a setting split a defence once. A script
 played the solver's winning answers in the browser, every exercise of a card in one session, with the same order of first intrusions before and after lemmas (three
