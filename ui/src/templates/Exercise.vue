@@ -22,7 +22,7 @@ export interface Task {
  */
 import { computed, onBeforeMount, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
-import { CARDS, cardById, goalText } from './cards.js';
+import { CARDS, cardById, goalText, ladderGoal } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
@@ -201,7 +201,7 @@ onBeforeMount(async () => {
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
-        aside.value = task.run && task.card.kind !== 'run' ? 'Goal: Connect the ladder to the edge.' : task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
+        aside.value = task.kind === 'defend' && (task.card.kind === 'escape' || task.run && task.card.kind !== 'run') ? `Goal: ${ladderGoal(task.card, !!task.run)}` : task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
     }
     if (task.kind === 'defend') {
         state.value[task.intrusion!] = BLUE;
@@ -859,10 +859,7 @@ const checkCells = () => {
 const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = setup.region.at(h);
-    const drawn = setup.position.labels.get(k);
-    // A ladder escape's goal names its + cells.
-    const plus = task.card.kind === 'escape' && drawn === '+' && i !== undefined && state.value[i] === EMPTY;
-    const label = plus ? drawn : shownLabel(drawn);
+    const label = shownLabel(setup.position.labels.get(k));
     if (i === undefined) {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };

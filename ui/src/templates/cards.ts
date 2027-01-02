@@ -173,6 +173,11 @@ export const goalText = (card: Card, k = 0): string => {
     return arrows && joined.length > 1 ? `Connect ${named(joined[0])} to ${named(joined[1], true)}${keep}.` : 'Connect all the red stones to each other.';
 };
 
+/** What Red must do once an escape's ladder is on the board, where its + cells and B mean nothing any more. */
+export const ladderGoal = ({ claims: [claim] }: Card, run = false): string => 'Connect the ladder to the edge.'
+    + ('switchback' in claim && !run ? ' Or turn it back: connect a stone two rows higher to the edge, with room for a ladder from it to the left.' : '')
+    + ('grounded' in claim ? ' The stone marked ↓ is already connected to the edge.' : '');
+
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
 export const PROVEN = new Set<string>(provenIds);
 /** Catalogue templates and pivots the solver proves only with a larger budget: lemmas, but no defence exercise. */
