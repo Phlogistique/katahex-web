@@ -45,7 +45,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   lemmas the player proves on the first settle the second's lines that reach it after Blue blocks
   and Red pushes, so only the lines that differ are asked again. Blue dropping the
   ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
-  blocks are drawn behind the ladder stone.
+  blocks are drawn behind the ladder stone. A switchback is defended only from the + cells: the
+  point is easier to see in the smallest pattern (the owner's decision), so the card has no longer
+  ladder and no run that connects the ladder back.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
   defence.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
@@ -60,9 +62,6 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   four red stones, with a bridge in it or not, then the stone that stops the ladder, turned any way.
   Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
   but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
-  A switchback card has a run too: the ladder comes from below a red stone, which the ladder back
-  reaches, and the player connects it to the edge without being told where it turns. So have three of
-  the foldbacks, where a red stone on the 2nd row stops the ladder that runs back.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -265,11 +264,6 @@ Decisions about the data:
   ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
   introduction. In the D5 and the 5th to 3rd row foldbacks, the ladder stone stands one column closer
   to the stones ahead than in HexWiki's diagrams, which drops a column of cells.
-- **The ladder comes from further away only in a foldback's run,** and by one column at most. The
-  cards hold at two columns too if the row above the ladder is empty, but the solver takes minutes to
-  judge some answers in D5. The `distances` of the claim list the runs. The 5th to 3rd row one leaves
-  out 0: one push ends it, and the player never turns back. The 4th to 2nd row one has no
-  run: after the first push, each of Blue's moves leaves Red at least 5 right answers.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
@@ -290,9 +284,6 @@ Decisions about the data:
 - **Two switchbacks stay pivots,** a weaker claim without the ladder back: B3 without c1, where the
   solver does not decide the longer ladder within 30,000 positions, and A5, because Selinger has no
   such theorem for a 4th row ladder.
-- **A switchback card draws the ladder's distance,** from 0 to the number in its claim: 3 columns at
-  most on the 2nd row, 1 on the 3rd. The number is as high as the page can judge the answers in a few
-  seconds, except the first ones, which are stored (see `prove-answers`).
 - **Second-order templates were removed** (six, one of them a ladder creation template). Their
   meaning says Red stays connected "even if Blue moves twice"; the solver only proves one Blue
   move, so the cards claimed more than was proven.
@@ -711,13 +702,12 @@ The defence loop is in `Exercise.vue`. After each Red answer:
 
 A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
 
-**Full runs are one line.** In the run of a switchback, a foldback or a flank, Blue plays one line to
+**Full runs are one line.** In the run of a flank, Blue plays one line to
 the end and has no other tries: those belong to the card's other exercises. The owner's rule: Blue
 should not make the player answer "stupid" moves, such as letting Red connect directly, or pointless
 bridge intrusions. So among the moves outside the settled parts, Blue plays the one that leaves Red the
-fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. A run does not stop
-where a ladder along red stones, an escape or a pivot the player knows would end it. With simulated
-right answers, a switchback's run takes 2 to 11 answers, a foldback's 2 or 3 and a flank's 2.
+fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. With simulated
+right answers, a flank's run takes 2.
 
 ### Known templates only
 

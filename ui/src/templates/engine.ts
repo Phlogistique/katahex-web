@@ -53,7 +53,7 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     if (!escape) return setupOf(card, arrival);
     const diagram = positionFromHexboard(card.hexboard);
     const { region } = escape;
-    const { goal, ladder, ...from } = (escape.distances ?? escape.arrivals)[arrival];
+    const { goal, ladder, ...from } = escape.arrivals[arrival];
     const start = from.start.slice();
     for (const i of ladder.red.map(h => region.at(h)).filter(i => i !== undefined)) if (start[i] === BLUE) start[i] = RED;
     const outside = (h: Hex) => region.at(h) === undefined;
@@ -308,7 +308,6 @@ export class CardEngine {
         this.setup = defenceSetupOf(card, arrival);
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
-        for (const state of escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
@@ -318,10 +317,7 @@ export class CardEngine {
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
-        // The player plays a run to its end, instead of stopping where the ladder turns, even if they know
-        // that it then connects: along red stones, to an escape or back from a pivot.
-        this.knownPatterns = card.kind !== 'run' ? patternsOf(known)
-            : patternsOf(known).filter(p => p.kind !== 'run' && p.kind !== 'escape').map(p => p.kind === 'pivot' ? { ...p, ladder: undefined } : p);
+        this.knownPatterns = patternsOf(known);
         this.inland = knownIds.includes('own-edge');
         this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;

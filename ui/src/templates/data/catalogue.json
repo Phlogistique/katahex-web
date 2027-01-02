@@ -1781,7 +1781,7 @@
    "visible": "b1--d1 b2--d2 a3--c3 a4--c4",
    "contents": "R d1 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a4", "a3"], "switchback": 3}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "meaning": "This is a switchback: when a ladder cannot connect, Red plays ahead of it and turns it around. The ladder back is already connected to the edge, so Red connects if it meets the stones the first ladder came from. In an acute corner, this is the A4 switchback.",
   "prerequisites": [
    "bridge",
@@ -1918,7 +1918,7 @@
    "visible": "b1--d1 b2--d2 a3--c3 a4--c4",
    "contents": "R d2 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a4", "a3"], "switchback": 3}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A3 switchback with an occupied corner.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3336,7 +3336,7 @@
    "visible": "d1--e1 b2--e2 b3--e3 a4--e4 a5--e5",
    "contents": "R d1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"escape": ["a5", "a4"], "switchback": 2}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "In an acute corner, this is the B5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3446,7 +3446,7 @@
    "visible": "b1--d1 b2--d2 a3--d3 a4--d4 a5--d5",
    "contents": "R d1 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": 1}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3463,7 +3463,7 @@
    "visible": "d1--e1 b2--e2 b3--e3 a4--e4 a5--e5",
    "contents": "R e1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"escape": ["a5", "a4"], "switchback": 2}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3602,7 +3602,7 @@
    "visible": "b1--d1 b2--d2 a3--d3 a4--d4 a5--d5",
    "contents": "R d2 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": 1}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A4 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3843,7 +3843,7 @@
    "visible": "b1--f1 b2--f2 a3--e3 a4--e4",
    "contents": "R f1 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a4", "a3"], "switchback": 2}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3899,7 +3899,7 @@
    "visible": "b1--d1 b2--e2 a3--e3 a4--e4 a5--e5",
    "contents": "R e3 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": 0}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ],
@@ -3962,7 +3962,7 @@
    "visible": "d1--e1 b2--c2 e2 b3--e3 a4--e4 a5--e5",
    "contents": "R d1 e1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"escape": ["a5", "a4"], "switchback": 2}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3978,7 +3978,7 @@
    "visible": "b1--d1 b2 d2 a3--d3 a4--d4 a5--d5",
    "contents": "R B:c1 d1 E +:a5 +:a4 +:a3"
   },
-  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": 1}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -4127,7 +4127,7 @@
    "visible": "d1--f1 b2--f2 b3--e3 a4--d4 a5--c5",
    "contents": "R e1 f1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"escape": ["a5", "a4"], "switchback": 2}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5119,7 +5119,7 @@
    "visible": "d1--e1 c2--f2 c3--g3 b4--g4 a5--g5",
    "contents": "R arrow(12):c2 e1 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distances": [0, 1]}],
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
   "meaning": "The stone ahead does not escape the 4th row ladder, but it gives a foldback: when Blue blocks the ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
    "foldback-c4",
@@ -5189,7 +5189,7 @@
    "visible": "b1--d1 b2--e2 a3--e3 a4--e4 a5--e5",
    "contents": "R e3 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": 0}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5463,7 +5463,7 @@
    "visible": "d1--e1 b2--e2 b3--f3 a4--f4 a5--c5 e5--f5",
    "contents": "R d1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"escape": ["a5", "a4"], "switchback": 1}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -5543,7 +5543,7 @@
    "visible": "b1--h1 b2--h2 a3--h3 a4--b4 d4--f4 h4",
    "contents": "R h4 h3 h2 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"escape": ["a4", "a3"], "switchback": 0}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5577,7 +5577,7 @@
    "visible": "d1--e1 d2--e2 c3--e3 b4--e4 a5--e5",
    "contents": "R arrow(12):d1 e1 e3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
   },
-  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}], "distances": [1]}],
+  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}]}],
   "meaning": "A foldback: when Blue blocks the 5th row ladder, Red gets a 3rd row ladder going back the other way.",
   "prerequisites": [
    "foldback-c4",

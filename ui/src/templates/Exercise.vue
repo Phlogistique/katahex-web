@@ -199,7 +199,7 @@ onBeforeMount(async () => {
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
-        aside.value = task.kind === 'defend' && (task.card.kind === 'escape' || task.run && task.card.kind !== 'run') ? `Goal: ${ladderGoal(task.card, !!task.run)}` : task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
+        aside.value = task.kind === 'defend' && task.card.kind === 'escape' ? `Goal: ${ladderGoal(task.card)}` : task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
     }
     if (task.kind === 'defend') {
         state.value[task.intrusion!] = BLUE;

@@ -105,7 +105,7 @@ HexWiki only describes foldbacks ("a ladder changes direction and turns into a l
   - a foldback as a pivot, like the switchback cards: "connect the ladder stone, or play F and join it". Simple, but the returning ladder's cells are not part of the statement, so the lemma cannot be used;
   - a foldback as an escape whose carrier includes the space under the incoming ladder and an escape for the returning ladder: a plain escape, but one pattern per combination of foldback and returning escape;
   - only the move sequences HexWiki shows, as sequence cards.
-- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. The player also runs three of them in full, from up to one column further left: see "Foldbacks" below. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
+- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
 
 ### Bridge ladder
 
@@ -156,7 +156,7 @@ So the owner's reading of the switchback holds: it is an escape and a creation i
 - **Switchback templates, with the solver:** all twelve hold as a ladder in and a ladder out, and so do the A3 switchback, which has the same smallest cells as 3-to-5 (1), and C5 without c1. B3 without c1 holds for the shortest ladder, and is undecided within 30,000 positions for the next one.
 - **The distance, with the solver:** 2-to-4 (1) to (7) also hold 1, 2 and 3 columns away, as theorem 12 says, and so does C5 without c1. 2-to-4 (8) holds 1 column away, and is undecided beyond.
 - **Foldbacks, with the solver:** the longer ladder needs the row above it empty too, between the ladder stone and the foldback. Then D5 and the 5th to 3rd row one hold from up to 3 columns further left, and so does the 4th to 2nd row one of A3 and A5 from 1 column. The 6th to 4th row one holds one and two columns further left only with two more cells at the edge, in the column of its red stones. Without the row above, the solver does not decide D5 within 40,000 positions.
-- **What is behind both:** in each, the ladder out runs below or above the ladder in, and the piece ends there. A red stone that stops the ladder out makes it a connection: above the ladder's start for a switchback, near the edge behind it for a foldback. The full runs are that.
+- **What is behind both:** in each, the ladder out runs below or above the ladder in, and the piece ends there. A red stone that stops the ladder out makes it a connection: above the ladder's start for a switchback, near the edge behind it for a foldback.
 
 ### How often it occurs
 
@@ -185,15 +185,15 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 - **Run a ladder** (built: the card "Ladder along your own stones", `flanks.ts`): a flank of three pieces drawn at random, at most one of them a bridge, its cap, and the leading stone just placed. Blue moves, the player defends. The player learns to run along any floor rather than one diagram.
 - **Does it run?** The same diagram, sometimes with the cap missing or a blue stone on the way. The player says whether the stone is connected. This drills the lack of an escape.
 - **Place the cap:** Red to move, find the cells where a stone makes the ladder run (the c10 move of HexWiki's usage example).
-- **Switchback:** a ladder comes in from a random distance. First drill: connect, or turn the ladder back. Second drill: the whole run, with a cap at the start, or without one and the question of whether it connects.
+- **Switchback:** a ladder comes in at the + cells: connect, or turn the ladder back.
 
 ### Decisions
 
 - **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
 - **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row were to come first. Only the 2nd row is built: rows 3 to 5 cost more than they give (see "What the solver needs"). 3rd row ladders on climbing floors need new theory.
-- **Switchback cards** promise the ladder back (the piece), from a random distance: built, see `ladders.ts`. The full run is a second exercise: the same position with a red stone above the ladder's start, which the ladder back reaches.
+- **Switchback cards** promise the ladder back (the piece): built, see `ladders.ts`. The player defends them at the + cells only. Longer ladders, and full runs to a red stone that stops the ladder back, were built and removed: the owner finds the point easier to see in the smallest pattern.
 - **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle gave way to the random exercise.
-- **Foldbacks,** like switchbacks, are minimal templates with a ladder in and a ladder out, and a full run as a second exercise: built, except the runs of the 6th to 4th row one and of the A3 and A5 one from the 4th to the 2nd row.
+- **Foldbacks,** like switchbacks, are minimal templates with a ladder in and a ladder out.
 
 ## Earlier trials (definition 22)
 

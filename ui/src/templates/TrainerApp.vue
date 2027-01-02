@@ -13,9 +13,9 @@ import kills from './data/kills.json';
 import { defenceSetupOf, setupOf } from './engine.js';
 import { blockOf, randomRun, withRun } from './flanks.js';
 import { type Fluency, fluentNow } from './fluency.js';
-import { type Hex, hexKey } from './geometry.js';
+import { hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
-import { escapeOf, ladderRuns } from './ladders.js';
+import { escapeOf } from './ladders.js';
 import { STORED } from './progress.js';
 import { useQueryParam } from './queryParam.js';
 import SavedProgress from './SavedProgress.vue';
@@ -26,12 +26,18 @@ import StatsView from './StatsView.vue';
 /** Templates whose name says their shape: the player draws them whole. Others are drawn half given: the stones, or the carrier. */
 const DRAWN_WHOLE = new Set(['bridge', 'edge-ii', 'ziggurat', 'wheel', 'crescent', 'trapezoid']);
 const items = useLocalStorage<Record<string, ItemState>>(STORED.items, {});
-/** A template's carrier and stones items, which older versions saved, become its draw item: the one due first. */
+/**
+ * Items that older versions saved get their new name, and of two that get the same, the one due first stays: a
+ * template's carrier and stones items are its draw item, and a switchback's ladder now always stands on the + cells.
+ * The full runs of switchbacks and foldbacks are gone.
+ */
 for (const [id, item] of Object.entries(items.value)) {
-    const [card, kind, ...rest] = id.split('/');
-    if (cardById.get(card)?.kind !== 'template' || !['carrier', 'stones'].includes(kind) || rest.length) continue;
+    const kind = cardById.get(id.split('/')[0])?.kind;
+    const name = kind === 'template' ? id.replace(/^([^/]*)\/(carrier|stones)$/, '$1/draw') : id.replace(/\/defend\/turn\/(ladder\/)?/, '/defend/0/');
+    const dropped = kind && kind !== 'run' && id.endsWith('/defend/run');
+    if (name === id && !dropped) continue;
     delete items.value[id];
-    if (!items.value[`${card}/draw`] || item.due < items.value[`${card}/draw`].due) items.value[`${card}/draw`] = item;
+    if (!dropped && !(items.value[name]?.due <= item.due)) items.value[name] = item;
 }
 const fluency = useLocalStorage<Record<string, Fluency>>(STORED.fluency, {});
 const introduced = useLocalStorage(STORED.introduced, new Set<string>());
@@ -74,10 +80,6 @@ const task = shallowRef<Task>();
 /** Makes each exercise a component of its own, even if two in a row are of the same item. */
 const taskNumber = ref(0);
 
-/** A ladder to run until it connects. */
-const runTask = (card: Card, run: string): Task =>
-    ({ card, kind: 'defend', intrusion: blockOf(setupOf(withRun(card, run)), card.kind !== 'run'), run, item: `${card.id}/defend/run` });
-
 /** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
 const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
     // A ladder escape is drawn half given, like a template: the stones, or the carrier.
@@ -86,26 +88,22 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
     if (card.kind === 'template' || card.kind === 'pivot' || card.kind === 'escape') {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
-        // A switchback's ladder arrives from a new distance each time.
-        const distances = escapeOf(card)?.distances;
-        for (const arrival of !defences ? [] : distances ? [Math.floor(Math.random() * distances.length)] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
+        for (const arrival of !defences ? [] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
             const subject = { cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
-            const side = distances ? 'turn/' : escape || arrival ? `${arrival}/` : '';
-            // The cells next to a switchback's ladder are named by their place from its stone, so that the distance does not change the item.
-            const ladder = s.position.terminals[0];
-            const nameOf = (h: Hex) => distances && h.c + h.r <= ladder.c + ladder.r + 1 ? `ladder/${hexKey({ c: h.c + arrival, r: h.r })}` : hexKey(h);
-            defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${nameOf(s.region.hexes[i])}` })));
+            const side = escape || arrival ? `${arrival}/` : '';
+            defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
         }
-        const runs = ladderRuns(card);
-        if (defences && runs.length) defend.push([runTask(card, randomRun(runs))]);
         // A ladder escape's shortest ladder first: the lemmas its lines prove settle the longer ladder's lines that reach it.
         if (escape) return [...space, ...defend.flatMap(shuffle)];
         const kind = DRAWN_WHOLE.has(card.id) ? 'draw' : Math.random() < 0.5 ? 'carrier' : 'stones';
         const draw = card.kind === 'template' ? [{ card, kind: kind as Task['kind'], item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend.flat())];
     }
-    if (card.kind === 'run') return [runTask(card, randomRun())];
+    if (card.kind === 'run') {
+        const run = randomRun();
+        return [{ card, kind: 'defend', intrusion: blockOf(setupOf(withRun(card, run))), run, item: `${card.id}/defend/run` }];
+    }
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const kill = card.id in kills ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
     // Finding the cells is no exercise when they are all the empty cells: the kill exercise drills those.
@@ -177,10 +175,9 @@ const isDefence = (item: string) => item.split('/')[1] === 'defend';
 
 /** A learned card's exercises. An older version let the player leave before the defences and saved none of them: they are due now. */
 const learnedTasks = async (card: Card, defences = true) => {
-    const undefended = !itemsOf(card).some(item => isDefence(item) && !item.endsWith('/run'));
+    const undefended = !itemsOf(card).some(isDefence);
     const tasks = await tasksOf(card, defences || undefended);
-    // A card may get its run after the player learned its other exercises.
-    saveUndone(tasks.filter(t => undefended || t.run).map(t => t.item!));
+    if (undefended) saveUndone(tasks.map(t => t.item!));
     return tasks;
 };
 
