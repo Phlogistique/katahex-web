@@ -7,6 +7,7 @@
  */
 import type { Card } from './cards.js';
 import { ALL_SYMMETRIES } from './geometry.js';
+import { withSwitchbackRun } from './ladders.js';
 
 type Cell = [x: number, y: number];
 /** A floor's next stone: touching the last one, or a bridge away. */
@@ -24,10 +25,11 @@ const CAPS: Record<string, { stone: Cell; empty: Cell[] }> = {
 export const RUNS = ['F1 F1 F1', 'F2 F1 F1', 'F1 F2 F1', 'F1 F1 F2'].flatMap(floor =>
     Object.keys(CAPS).flatMap(cap => ALL_SYMMETRIES.map((_, turn) => `${floor} ${cap} ${turn}`)));
 
-export const randomRun = () => RUNS[Math.floor(Math.random() * RUNS.length)];
+export const randomRun = (runs = RUNS) => runs[Math.floor(Math.random() * runs.length)];
 
-/** The card with a run as its diagram: Red connects every stone. */
+/** The card with a run as its diagram: Red connects every stone, or for a switchback's run, the ladder stone to the edge. */
 export const withRun = (card: Card, code: string): Card => {
+    if (card.kind === 'escape') return withSwitchbackRun(card, code);
     const pieces = code.split(' ');
     const turn = ALL_SYMMETRIES[Number(pieces.pop())];
     const red: Cell[] = [[0, -2], [0, 0]], empty: Cell[] = [];

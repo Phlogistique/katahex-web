@@ -60,6 +60,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   four red stones, with a bridge in it or not, then the stone that stops the ladder, turned any way.
   Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
   but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
+  A switchback card has a run too: the ladder comes from below a red stone, which the ladder back
+  reaches, and the player connects it to the edge without being told where it turns.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -278,6 +280,7 @@ Decisions about the data:
   positions, and A5 because Selinger has no such theorem for a 4th row ladder.
 - **A switchback card draws the ladder's distance,** 0 to 3 columns on the 2nd row, 0 or 1 on the
   3rd. Longer 3rd row ladders hold too, but the solver takes minutes to judge the player's answers.
+  The 3rd row runs start from distance 0 for the same reason.
 - **Second-order templates were removed** (six, one of them a ladder creation template). Their
   meaning says Red stays connected "even if Blue moves twice"; the solver only proves one Blue
   move, so the cards claimed more than was proven.

@@ -67,6 +67,40 @@ export const escapeOf = (card: Card): Escape | null => {
     return escapeIn(card.id, position, named(claim.escape), named(claim.grounded ?? []), claim.shift ?? 0, claim.switchback);
 };
 
+/**
+ * The full runs of a switchback: the ladder's distance, then how many rows above its own the cap
+ * stands. On row 3 only from distance 0: the solver takes minutes to judge an answer from the next.
+ */
+export const switchbackRuns = ({ pattern, distances }: Escape) =>
+    (pattern.ladder.row === 2 ? distances! : [0]).flatMap((_, m) => [1, 2].map(cap => `${m} ${cap}`));
+
+/**
+ * The card with a full run as its diagram: the ladder has pushed twice, from a stone below a red
+ * cap, where the ladder back connects. Red connects the ladder stone to the edge.
+ */
+export const withSwitchbackRun = (card: Card, code: string): Card => {
+    const [m, cap] = code.split(' ').map(Number);
+    const position = positionFromHexboard(card.hexboard);
+    const { region, distances } = escapeOf(card)!;
+    const { ladder, start, goal: [[stone]] } = distances![m];
+    const { c, r } = region.hexes[stone];
+    // k columns behind the ladder stone, and up rows above it.
+    const above = (k: number, up: number): Hex => ({ c: c - k - up, r: r + up });
+    const top = above(3 - cap, cap);
+    const red = [...position.red, region.hexes[stone], ...ladder.red, top];
+    const empty = [...region.hexes.filter((_, i) => start[i] === EMPTY), ...[0, 1, 2].flatMap(k => [above(k, 1), ...k < 2 ? [above(k, 2)] : []]).filter(h => hexKey(h) !== hexKey(top))];
+    const all = [...red, ...ladder.blue, ...empty];
+    const height = Math.max(...all.map(h => h.r)), left = Math.min(...all.map(h => h.c + h.r));
+    const nameOf = (h: Hex) => `${String.fromCharCode(97 + h.c + h.r - left)}${height + 1 - h.r}`;
+    const names = (hexes: Hex[]) => [...new Set(hexes.map(nameOf))].join(' ');
+    return {
+        ...card,
+        kind: 'run',
+        hexboard: `size="${height}x26" edges="bottom" visible="${names(all)}" contents="R ${names(red)} B ${names(ladder.blue)}"`,
+        claims: [{ connect: [[region.hexes[stone], ...ladder.red, top].map(nameOf), 'edge'] }],
+    };
+};
+
 /** The escape of a diagram, given its + cells, its stones marked ↓ and its shift: see `escapeOf`. */
 export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: Hex[], shift: number, switchback = false): Escape | null => {
     const row = plus.length, height = switchback ? row + 2 : row;

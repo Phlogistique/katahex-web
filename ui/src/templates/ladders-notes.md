@@ -188,7 +188,7 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 
 - **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
 - **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row were to come first. Only the 2nd row is built: rows 3 to 5 cost more than they give (see "What the solver needs"). 3rd row ladders on climbing floors need new theory.
-- **Switchback cards** promise the ladder back (the piece), from a random distance: built, see `ladders.ts`. The full run should become a second exercise.
+- **Switchback cards** promise the ladder back (the piece), from a random distance: built, see `ladders.ts`. The full run is a second exercise: the same position with a red stone above the ladder's start, which the ladder back reaches.
 - **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle gave way to the random exercise.
 - **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.
 

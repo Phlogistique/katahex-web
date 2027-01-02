@@ -15,7 +15,7 @@ import { randomRun, withRun } from './flanks.js';
 import { type Fluency, fluentNow } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
-import { escapeOf } from './ladders.js';
+import { escapeOf, switchbackRuns } from './ladders.js';
 import { STORED } from './progress.js';
 import { useQueryParam } from './queryParam.js';
 import SavedProgress from './SavedProgress.vue';
@@ -75,6 +75,15 @@ const task = shallowRef<Task>();
 const taskNumber = ref(0);
 
 /** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
+/** A ladder to run until it connects. Blue first blocks it: it plays between the ladder stone and the floor. */
+const runTask = (card: Card, run: string): Task => {
+    const { region: { hexes, nbrs }, goal: [[ladder, floor]] } = setupOf(withRun(card, run));
+    const intrusion = card.kind === 'escape'
+        ? nbrs[ladder].find(i => hexes[i].r < hexes[ladder].r && hexes[i].c > hexes[ladder].c)
+        : nbrs[ladder].find(i => nbrs[floor].includes(i));
+    return { card, kind: 'defend', intrusion, run, item: `${card.id}/defend/run` };
+};
+
 const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
     // A ladder escape is drawn half given, like a template: the stones, or the carrier.
     const spaceKind: Task['kind'] = card.kind === 'escape' && Math.random() < 0.5 ? 'stones' : 'carrier';
@@ -83,7 +92,7 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
         // A switchback's ladder arrives from a new distance each time.
-        const distances = escapeOf(card)?.distances;
+        const ladder = escapeOf(card), distances = ladder?.distances;
         for (const arrival of !defences ? [] : distances ? [Math.floor(Math.random() * distances.length)] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
             const subject = { cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
@@ -93,19 +102,14 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
             const nameOf = ({ c, r }: Hex) => hexKey({ c: c + shift, r });
             defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${nameOf(s.region.hexes[i])}` })));
         }
+        if (defences && distances) defend.push([runTask(card, randomRun(switchbackRuns(ladder!)))]);
         // A ladder escape's shortest ladder first: the lemmas its lines prove settle the longer ladder's lines that reach it.
         if (escape) return [...space, ...defend.flatMap(shuffle)];
         const kind = DRAWN_WHOLE.has(card.id) ? 'draw' : Math.random() < 0.5 ? 'carrier' : 'stones';
         const draw = card.kind === 'template' ? [{ card, kind: kind as Task['kind'], item: `${card.id}/draw` }] : [];
         return [...draw, ...space, ...shuffle(defend.flat())];
     }
-    if (card.kind === 'run') {
-        const run = randomRun();
-        // Blue blocks the ladder: it plays between the ladder stone and the floor's first stone.
-        const { region: { nbrs }, goal: [[ladder, floor]] } = setupOf(withRun(card, run));
-        const intrusion = nbrs[ladder].find(i => nbrs[floor].includes(i));
-        return [{ card, kind: 'defend', intrusion, run, item: `${card.id}/defend/run` }];
-    }
+    if (card.kind === 'run') return [runTask(card, randomRun())];
     const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
     const kill = card.id in kills ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
     // Finding the cells is no exercise when they are all the empty cells: the kill exercise drills those.
