@@ -1352,7 +1352,8 @@
   "claims": [{"connect": [["c1"], ["b2"], ["a4"], ["c4"]]}],
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "capped-flank-long"
  },
  {
   "id": "pivoting-template-4th-row-b",
@@ -1608,7 +1609,8 @@
   "claims": [{"connect": [["d1"], ["b2"], ["a4"], ["c4"]]}],
   "prerequisites": [
    "bridge"
-  ]
+  ],
+  "drilledBy": "capped-flank-long"
  },
  {
   "id": "king-a5-2",
@@ -1824,7 +1826,8 @@
   "claims": [{"connect": [["a1"], ["f2"], ["a3"], ["b3"], ["c3"], ["d3"], ["e3"]]}],
   "prerequisites": [
    "crescent"
-  ]
+  ],
+  "drilledBy": "capped-flank-long"
  },
  {
   "id": "king-a6-4",
@@ -2235,7 +2238,8 @@
   "claims": [{"connect": [["a1"], ["f1"], ["a3"], ["b3"], ["c3"], ["d3"], ["e3"]]}],
   "prerequisites": [
    "trapezoid"
-  ]
+  ],
+  "drilledBy": "capped-flank-long"
  },
  {
   "id": "king-br5",
@@ -2424,7 +2428,8 @@
   "claims": [{"connect": [["a1"], ["f1"], ["f2"], ["a3"], ["b3"], ["c3"], ["d3"]]}],
   "prerequisites": [
    "trapezoid"
-  ]
+  ],
+  "drilledBy": "capped-flank-long"
  },
  {
   "id": "ladder-escape-4th-row-11",
@@ -6064,7 +6069,7 @@
   "prerequisites": [
    "bridge"
   ],
-  "drilledBy": "bicycle"
+  "drilledBy": "capped-flank-long"
  },
  {
   "id": "capped-flank-long",

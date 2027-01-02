@@ -7,7 +7,7 @@
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
  * - Ladders: positions joined by a ladder link into a proven escape are won by Red according to
- *   the minimax search.
+ *   the minimax search. The same for ladders along red stones.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
  *   results, the same number of positions searched and the same proofs as when
  *   scripts/solver-golden.json was written. A change that only makes the solver faster keeps
@@ -19,6 +19,7 @@ import catalogue from '../src/templates/data/catalogue.json';
 import { type Card, cardOf, CARDS, type Entry, problemById } from '../src/templates/cards.js';
 import { allPatterns, proofSetupOf, setupOf, type TemplateProofs, withoutCell } from '../src/templates/engine.js';
 import { add, type Hex } from '../src/templates/geometry.js';
+import { RUNS, withRun } from '../src/templates/flanks.js';
 import { type Escape, escapeOf } from '../src/templates/ladders.js';
 import { BLUE, type Colour, EDGE, EMPTY, emptyCells, opponent, type Pattern, RED, Region, Solver, withStone } from '../src/templates/solver.js';
 import { libraryOf, readProofs } from './proofs.js';
@@ -220,6 +221,25 @@ for (const escape of escapes) for (const creation of library) {
     }
 }
 console.log(`ladders: ${created} positions joined by a ladder from a creation template`);
+
+// Ladders along red stones, with random stones added.
+const runCard = CARDS.find(card => card.kind === 'run')!;
+let runs = 0;
+for (const run of RUNS) {
+    const { region, start, goal } = setupOf(withRun(runCard, run));
+    const solver = new Solver(region, goal, library.filter(p => p.kind === 'run'), false);
+    for (let trial = 0; trial < 20; trial++) {
+        const s = start.slice();
+        for (const i of emptyCells(start).sort(() => random() - 0.5).slice(0, 1 + Math.floor(random() * 4))) s[i] = random() < 0.6 ? RED : BLUE;
+        if (solver.connected(s) || !solver.chain(s)) continue;
+        runs++;
+        if (!minimax(solver, s, BLUE, new Map())) {
+            failures++;
+            console.log(`runs: ${run} ${s.join('')}: a run link joins a position Blue wins`);
+        }
+    }
+}
+console.log(`runs: ${runs} positions joined by a ladder along red stones`);
 
 // The engine replaces a lemma by a more general one in the shared list: a solver that already
 // placed the old list sees the new one.

@@ -58,7 +58,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   (the captured cell patterns, the generous captures) has no cells exercise, only the kill one.
 - **Run.** A defence of a ladder along red stones that `flanks.ts` draws at random: a row of
   four red stones, with a bridge in it or not, then the stone that stops the ladder, turned any way.
-  Blue first blocks the ladder. All runs are one item, so they are all of similar length.
+  Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
+  but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -298,7 +299,9 @@ Decisions about the data:
 - **A capped flank's diagram has a red stone at its jumping-off point J,** which HexWiki leaves
   empty: the claim is that Red connects J once it has a stone there. The smallest two are the
   crescent and the bicycle.
-- **The longest flank is a run card:** its exercise draws another flank each time (see "Run").
+- **The longest flank is a run card:** its exercise draws another flank each time (see "Run"). It
+  also drills the long crescent, both long trapezoids, the scooter and the bicycle, which get no
+  card. They keep their stored proofs, whose libraries include them.
 - **The three other long flanks get no card** (`"exercise": null`): the solver proves them, but with 18 to
   22 empty cells each needs 9 to 22 exercises and up to 23 seconds to judge an answer. Nor are they
   lemmas: of the templates the trainer defends, only V2m has room for one, and its search takes as
@@ -334,7 +337,7 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 280 cards: 145 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
+Today the trainer has 275 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 23 pivots,
 58 ladder escapes, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
 
 ## Goals
@@ -507,6 +510,10 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   column of a pass-robust ladder creation template (see "Ladder creation templates"), joining the
   template's stones to the edge. The known solver uses the escapes and creation templates the
   player learned.
+- **Ladders run along red stones:** a 2nd row ladder along a red group joins it, whatever its length,
+  if the ladder ends where its stone touches the group, or a red stone ahead that the group already
+  joins (`Solver.runLinks`). The group may climb by a bridge on the way. The known solver does this
+  once the card "Ladder along your own stones" is introduced. Stored proofs do not use it.
 - **Any red group plays the edge:** each edge template (not pivots or ladders) is placed anywhere
   in the region, in all 12 symmetries. It holds if every cell of its bottom row touches, or is in,
   one connected red group, or the board's edge: a stone there then touches that group as it would
@@ -1083,7 +1090,7 @@ Map over V2j's cells.
   one file per template because GitHub refuses files over 100 MB. Positions could be shared
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
-- **More ladder links:** lower-row use of escapes, inland ladders, switchbacks, foldbacks and
+- **More ladder links:** lower-row use of escapes, inland ladders on rows 3 to 5, switchbacks, foldbacks and
   parallel ladders ("What is left" in `ladders-notes.md`).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.

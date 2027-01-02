@@ -141,9 +141,6 @@
   "crescent",
   "ladder-escape-2nd-row-2"
  ],
- "bicycle": [
-  "fork"
- ],
  "ladder-creation-template-5th-row-d": [
   "fork",
   "ladder-escape-2nd-row-2",
@@ -229,12 +226,6 @@
  "king-a5-14": [
   "ladder-escape-2nd-row-2",
   "ladder-escape-3rd-row-1"
- ],
- "long-trapezoid": [
-  "trapezoid",
-  "fork",
-  "crescent",
-  "edge-template-iii2d"
  ],
  "king-a5-18": [
   "ladder-escape-2nd-row-2",
@@ -477,7 +468,6 @@
   "iii-2a",
   "edge-template-iii2c",
   "shopping-cart",
-  "bicycle",
   "parallelogram",
   "edge-template-iii2b",
   "ziggurat-bent-left",
@@ -504,8 +494,7 @@
   "crescent",
   "edge-template-iii2e",
   "edge-template-iii2c",
-  "pivot-ii",
-  "bicycle"
+  "pivot-ii"
  ],
  "king-a6-7": [
   "shopping-cart",
@@ -514,7 +503,6 @@
   "ziggurat",
   "edge-template-iii2b",
   "fork",
-  "scooter",
   "iii-1b",
   "iii-2a"
  ],

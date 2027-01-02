@@ -91,6 +91,7 @@ export const lemmaOf = (card: Card): Pattern | null => lemmaWith(card, (creation
 export const lemmaWith = (card: Card, sides: CreationSide[]): Pattern | null => {
     const escape = escapeOf(card);
     if (escape) return escape.pattern;
+    if (card.kind === 'run') return { id: card.id, kind: 'run', red: [], carrier: [], edge: false };
     const position = positionOf(card);
     if (card.kind === 'pivot') return patternOf(card.id, position);
     if (card.kind !== 'template' || position.joined.some(group => group.length > 1)) return null;

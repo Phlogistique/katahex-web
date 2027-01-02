@@ -167,7 +167,8 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 ### What the solver needs
 
 - **The pieces as data:** F1 to F3 and the caps as entries with their claims, proven and checked like creation templates (`robustSetupOf` already adds the pass). Switchback claims name their exit.
-- **One walk instead of `escapeLinks`:** start from each stone with a live ladder, or from a creation template's exit, try the pieces whose entry fits, and go on from their exits, never using a cell twice, until a piece without an exit. The result is one link that joins A and F and needs every cell walked. Floors are matched as edge templates are now, in all 12 directions.
+- **Built: 2nd row ladders along red stones** (`runLinks`), with F1 and F2 as steps, and C1 and C2 as ends. It is a walk of its own, since `escapeLinks` walks back from escapes proven at the edge.
+- **Later, one walk instead of both:** start from each stone with a live ladder, or from a creation template's exit, try the pieces whose entry fits, and go on from their exits, never using a cell twice, until a piece without an exit. The result is one link that joins A and F and needs every cell walked. Floors are matched as edge templates are now, in all 12 directions.
 - **Floors of two groups:** the stones of a climbing floor are a bridge apart, and a piece's bottom row may need both groups, as in the second interior ziggurat. A template that joins the two groups through cells the piece does not use makes them one floor. I tried this for edge templates and removed it, since it named that card's connection but changed almost no search. Climbing floors need it.
 - **Stones not yet on the board:** after a switchback the floor includes the stones the first ladder will have placed. The walk adds them, and Blue's blocks, before it goes on.
 - **Limits:** at most one switchback or foldback per walk, and 2nd row ladders only along climbing floors.
@@ -185,7 +186,7 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 - **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
 - **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row come first. 3rd row ladders on climbing floors need new theory.
 - **Switchback cards** should promise the ladder back (the piece), from a random distance. The full run is a second exercise.
-- **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle should give way to the random exercise, once the solver has a link for ladders along red stones.
+- **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle gave way to the random exercise.
 - **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.
 
 ## Earlier trials (definition 22)
