@@ -2,6 +2,8 @@
 import { expect, test, vi } from 'vitest';
 import { cardById } from './cards.js';
 import { type Answers, CardEngine } from './engine.js';
+import { cutHolds } from './reference.js';
+import { RED, withStone } from './solver.js';
 
 const stored = Object.entries(import.meta.glob<Answers>('./data/answers/*.json', { import: 'default', eager: true })).flatMap(([file, arrivals]) =>
     Object.entries(arrivals).map(([arrival, answers]) => ({ id: file.slice('./data/answers/'.length, -'.json'.length), arrival: Number(arrival), answers })));
@@ -17,7 +19,7 @@ test.each(['toms-move', 'edge-template-v2g'])('the engine gives the stored answe
     for (const { arrival, answers } of stored.filter(card => card.id === id)) {
         const engine = new CardEngine(cardById.get(id)!, [], { arrival });
         engine.useAnswers(answers);
-        for (const [position, [wins, all]] of Object.entries(answers.positions)) {
+        for (const [position, { wins: [wins, all] }] of Object.entries(answers.positions)) {
             const state = Uint8Array.from(position, Number);
             expect(engine.redAnswers(state)).toEqual({ wins, unknown: [] });
             if (all && !all.includes(wins[0])) expect(engine.betterAnswers(state, wins[0])).toEqual(all);
@@ -26,9 +28,19 @@ test.each(['toms-move', 'edge-template-v2g'])('the engine gives the stored answe
     }
 });
 
+test('each stored cut answers a losing move, and holds whichever cell of each pair Red takes', SLOW, () => {
+    for (const { id, arrival, answers } of stored) {
+        const { region, goal } = new CardEngine(cardById.get(id)!, [], { arrival }).setup;
+        for (const [position, { wins: [wins], cuts = [] }] of Object.entries(answers.positions)) for (const { after, ...cut } of cuts) {
+            expect(after.filter(i => wins.includes(i))).toEqual([]);
+            for (const i of after) expect(cutHolds(region, goal, withStone(Uint8Array.from(position, Number), i, RED), cut), `${id} ${position} ${i}`).toBe(true);
+        }
+    }
+});
+
 test('the solver still finds the answers stored for IV1a', SLOW, () => {
     const { arrival, answers } = stored.find(({ id }) => id === 'iv-1a')!;
-    const [position, [wins]] = Object.entries(answers.positions)[0];
+    const [position, { wins: [wins] }] = Object.entries(answers.positions)[0];
     const engine = new CardEngine(cardById.get('iv-1a')!, [], { arrival });
     expect(engine.redAnswers(Uint8Array.from(position, Number))).toEqual({ wins, unknown: [] });
 });

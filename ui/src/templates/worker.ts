@@ -26,7 +26,9 @@ export interface Subject {
     outside?: number[];
 }
 
-const STORED = import.meta.glob<StoredAnswers>('./data/answers/*.json', { import: 'default', eager: true });
+const ANSWERS = import.meta.glob<StoredAnswers>('./data/answers/*.json', { import: 'default' });
+/** The stored answers of the cards asked about so far; undefined if a card has none, or they did not load: the solver then searches. */
+const stored = new Map<string, StoredAnswers | undefined>();
 
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved, by card and run. */
@@ -94,7 +96,7 @@ const engine = ({ cardId, known, arrival, run, fluent, link }: Subject) => {
     if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
     if (!engines.has(key)) {
         const made = new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival });
-        made.useAnswers(STORED[`./data/answers/${cardId}.json`]?.[arrival]);
+        made.useAnswers(stored.get(cardId)?.[arrival]);
         engines.set(key, made);
     }
     const result = engines.get(key)!;
@@ -164,6 +166,9 @@ self.onunhandledrejection = event => reportError(event.reason);
 
 self.onmessage = async (event: MessageEvent<{ id: number; method: keyof Methods; args: unknown[] }>) => {
     const { id, method, args } = event.data;
+    const about = args[0] as Subject | string;
+    const cardId = typeof about === 'string' ? about : about.cardId;
+    if (!stored.has(cardId)) stored.set(cardId, await ANSWERS[`./data/answers/${cardId}.json`]?.().catch(() => undefined));
     const result = await (methods[method] as (...a: unknown[]) => unknown)(...args);
     self.postMessage({ id, result });
 };

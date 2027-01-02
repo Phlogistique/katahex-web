@@ -2,9 +2,10 @@
  * Writes src/templates/data/answers/<card>.json: Red's winning answers in the positions where the
  * trainer waits for the player's first answer, if the page is slow to find them: a puzzle's start,
  * or each first intrusion for a player fluent in direct connections only (the trainer drops some of
- * them as the player gets fluent in more). Each position is searched in a process of its own.
- * Positions already stored are kept, unless the card has changed: to search them again, delete the
- * file. Run from ui/, for every card (hours), a shard of them, or some:
+ * them as the player gets fluent in more). And how Blue cuts after each losing answer. Each
+ * position is searched in a process of its own. Positions already stored with their cuts are kept,
+ * unless the card has changed: to search them again, delete the file. Run from ui/, for every card
+ * (hours), a shard of them, or some:
  *   npm run script prove-answers -- [--jobs=1] [--shard=k/n] [ids...]
  */
 import { execFile } from 'child_process';
@@ -19,6 +20,9 @@ import { inShard } from './proofs.js';
 const DIR = 'src/templates/data/answers';
 /** About a second: the page finds the answers by itself in a position that takes no more searched positions. */
 const QUICK = 500;
+/** Milliseconds to look for Blue's cut after one losing answer. */
+const CUT_TIME = 30000;
+type Stored = Answers[string]['positions'][string];
 const args = process.argv.slice(2);
 
 const engineOf = (card: Card, arrival: number) => {
@@ -38,7 +42,18 @@ if (args[0] === '--position') {
         undecided ||= result === undefined;
         return result;
     }));
-    console.log(JSON.stringify({ wins, undecided, nodes: solvers.reduce((sum, solver) => sum + solver.nodes, 0) }));
+    const nodes = solvers.reduce((sum, solver) => sum + solver.nodes, 0);
+    const slow = !undecided && nodes > QUICK;
+    const cuts: NonNullable<Stored['cuts']> = [];
+    for (const i of slow ? emptyCells(state).filter(i => !wins[0].includes(i)) : []) {
+        // A cut with a single move holds against every answer outside its cells.
+        const held = cuts.find(({ moves, pairs }) => moves.length === 1 && ![...moves, ...pairs.flat()].includes(i));
+        const cut = held ?? engine.blueCut(withStone(state, i, RED), CUT_TIME);
+        const same = held ?? cuts.find(({ after: _, ...other }) => JSON.stringify(other) === JSON.stringify(cut));
+        if (same) same.after.push(i);
+        else if (cut) cuts.push({ after: [i], ...cut });
+    }
+    console.log(JSON.stringify({ stored: slow ? { wins, cuts } : undefined, undecided, nodes }));
 } else {
     const ids = args.filter(arg => !arg.startsWith('--'));
     const unknown = ids.filter(id => !cardById.has(id));
@@ -62,8 +77,8 @@ if (args[0] === '--position') {
             const same = before[arrival]?.setup === engine.fingerprint;
             const { positions } = answers[arrival] = same ? before[arrival] : { setup: engine.fingerprint, positions: {} };
             return (card.kind === 'puzzle' ? [start] : engine.intrusions().map(i => withStone(start, i, BLUE)))
-                .map(s => s.join('')).filter(position => !positions[position])
-                .map(position => ({ id: card.id, arrival: `${arrival}`, position, store(wins: number[][]) { positions[position] = wins; save(); } }));
+                .map(s => s.join('')).filter(position => !positions[position]?.cuts)
+                .map(position => ({ id: card.id, arrival: `${arrival}`, position, store(found: Stored) { positions[position] = found; save(); } }));
         });
         save();
         return waiting;
@@ -73,9 +88,9 @@ if (args[0] === '--position') {
         for (const { id, arrival, position, store } of waiting) {
             try {
                 const { stdout } = await promisify(execFile)(process.execPath, [process.argv[1], '--position', id, arrival, position]);
-                const { wins, undecided, nodes } = JSON.parse(stdout) as { wins: number[][]; undecided: boolean; nodes: number };
+                const { stored, undecided, nodes } = JSON.parse(stdout) as { stored?: Stored; undecided: boolean; nodes: number };
                 console.log(id, arrival, position, `${nodes} positions searched`, undecided ? 'undecided' : '');
-                if (!undecided && nodes > QUICK) store(wins);
+                if (stored) store(stored);
             } catch (error) {
                 console.log(id, arrival, position, `failed: ${error}`);
             }
