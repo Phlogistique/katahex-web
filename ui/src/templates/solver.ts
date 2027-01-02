@@ -567,7 +567,7 @@ export class Solver {
         // Blue's templates assume that Red's groups join on the board.
         if (region.base || goal.length !== 1 || !alternative.includes(EDGE) || !region.onEdge.some(Boolean) || region.top !== undefined) return [];
         const blue = this.patterns.filter(p => p.kind === 'template' && !p.helpers?.length);
-        return alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
+        return alternative.filter(t => t >= 0 && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
     }
 
     private readonly alternatives: Alternative[];
