@@ -16,7 +16,8 @@ proof with the cards taught first. Here a template counts if *some* winning conn
 - **After one more move:** the template is not on the board yet. It appears in one of the winner's two threats, when
   the opponent can stop only one of them. The solver keeps only some of the threats, so these numbers are too low.
 
-I took one in five of the human games with a winning position: 5,360 games. All percentages are shares of all human
+I took one in five of the human games with a winning position: 5,430 games. I stopped after 5,360, as one game on a
+17x17 board had run for 20 minutes. The 70 left out are all on large boards. All percentages are shares of all human
 games, 83% of which have one. The standard error is 0.1 point around 0.5%, and 0.5 point for the largest.
 
 ## Edge and interior templates
@@ -77,7 +78,8 @@ solver can rebuild, and not what a player needs to know. I would not use it to c
 
 ## Running it
 
-The games are PlayHex's export of 2026-11-15 (https://playhex.org/export-data/). From `ui/`, in about 10 minutes:
+The games are PlayHex's export of 2026-11-15 (https://playhex.org/export-data/). From `ui/`, in about 15 minutes
+for the first 5,360 games, then stop it:
 
     npx esbuild src/templates/notes/relevance/wins.ts --bundle --platform=node --outfile=build/wins.cjs
     node build/wins.cjs playhex-games-2026-11-15.json.gz wins.jsonl 5 1 10
