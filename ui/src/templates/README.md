@@ -719,7 +719,8 @@ Using every template would shorten the defences a lot but teach less; that desig
   get the same grade. On the ziggurat, 8 intrusions take 3 answers.
 - **Solver ✓ (`settleTries`).** After a correct answer, the solver checks whether the same Red
   move also beats each of Blue's other tries from the same position. Those tries are dropped and
-  marked ✓. This is the trainer's definition of "equivalent" tries.
+  marked ✓. This is the trainer's definition of "equivalent" tries. The check stops after 2 seconds,
+  and the tries it did not reach stay.
 
 Both ✓ mean the same, and one sentence explains them: "This answer would also have worked had Blue
 played at a ✓".
