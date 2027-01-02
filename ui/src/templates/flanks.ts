@@ -7,7 +7,7 @@
  */
 import type { Card } from './cards.js';
 import { ALL_SYMMETRIES } from './geometry.js';
-import { withSwitchbackRun } from './ladders.js';
+import { withFoldbackRun, withSwitchbackRun } from './ladders.js';
 import type { Goal, Region } from './solver.js';
 
 type Cell = [x: number, y: number];
@@ -32,9 +32,10 @@ export const randomRun = (runs = RUNS) => runs[Math.floor(Math.random() * runs.l
 export const blockOf = ({ region: { hexes, nbrs }, goal: [[ladder, floor]] }: { region: Region; goal: Goal }, edge: boolean) =>
     nbrs[ladder].find(i => edge ? hexes[i].r < hexes[ladder].r && hexes[i].c > hexes[ladder].c : nbrs[floor].includes(i))!;
 
-/** The card with a run as its diagram: Red connects every stone, or for a switchback's run, the ladder stone to the edge. */
+/** The card with a run as its diagram: Red connects every stone, or for a switchback or a foldback, the ladder to the edge. */
 export const withRun = (card: Card, code: string): Card => {
     if (card.kind === 'escape') return withSwitchbackRun(card, code);
+    if (card.kind === 'template') return withFoldbackRun(card, code);
     const pieces = code.split(' ');
     const turn = ALL_SYMMETRIES[Number(pieces.pop())];
     const red: Cell[] = [[0, -2], [0, 0]], empty: Cell[] = [];

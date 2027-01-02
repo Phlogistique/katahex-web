@@ -61,7 +61,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
   but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
   A switchback card has a run too: the ladder comes from below a red stone, which the ladder back
-  reaches, and the player connects it to the edge without being told where it turns.
+  reaches, and the player connects it to the edge without being told where it turns. So have three of
+  the foldbacks, where a red stone on the 2nd row stops the ladder that runs back.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -262,7 +263,11 @@ Decisions about the data:
   to each of Blue's moves takes the solver up to a minute.
 - **Foldbacks are stated like ladder creation templates**: Red connects the ladder stone, or gets a
   ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
-  introduction.
+  introduction. In the D5 and the 5th to 3rd row foldbacks, the ladder stone stands one column closer
+  to the stones ahead than in HexWiki's diagrams, which drops a column of cells.
+- **The ladder comes from further away only in a foldback's run.** The cards hold there too if the
+  row above the ladder is empty, but the solver takes up to minutes to judge some answers, so the
+  other exercises keep the diagram's distance. The `distance` of the claim is the furthest run.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).

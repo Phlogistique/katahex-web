@@ -105,7 +105,7 @@ HexWiki only describes foldbacks ("a ladder changes direction and turns into a l
   - a foldback as a pivot, like the switchback cards: "connect the ladder stone, or play F and join it". Simple, but the returning ladder's cells are not part of the statement, so the lemma cannot be used;
   - a foldback as an escape whose carrier includes the space under the incoming ladder and an escape for the returning ladder: a plain escape, but one pattern per combination of foldback and returning escape;
   - only the move sequences HexWiki shows, as sequence cards.
-- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
+- **In the catalogue:** the A3 and A5 foldbacks (4th to 2nd row, 5th to 3rd row), the 6th-to-4th row one and the D5 foldback are stated this way, like ladder creation templates with a ladder going left, with the ladder stone at one distance. The player also runs three of them in full, from up to two columns further left: see "Foldbacks" below. All but the 6th-to-4th row one are also pass-robust, so the solver uses them as lemmas. C4 foldback is the introduction, as a sequence card.
 
 ### Bridge ladder
 
@@ -155,7 +155,8 @@ So the owner's reading of the switchback holds: it is an escape and a creation i
 - **2nd row pieces, by exhaustive play with no template:** F1, F2 and F3 take a ladder in and give it out, and need every cell of their diagrams. C1, C2 and C3 cap it. C4 caps it only if the cell between its two floor stones (b3 in HexWiki's diagram) is not Blue's. F2 fails if Blue already owns both cells of its bridge.
 - **Switchback templates, with the solver:** all twelve hold as a ladder in and a ladder out, and so do the A3 switchback, which has the same smallest cells as 3-to-5 (1), and C5 without c1. B3 without c1 holds for the shortest ladder, and is undecided within 30,000 positions for the next one.
 - **The distance, with the solver:** 2-to-4 (1) to (7) also hold 1, 2 and 3 columns away, as theorem 12 says, and so does C5 without c1. 2-to-4 (8) holds 1 column away, and is undecided beyond.
-- **Foldbacks:** not tried. Their diagrams are game positions with no entry marked.
+- **Foldbacks, with the solver:** the longer ladder needs the row above it empty too, between the ladder stone and the foldback. Then D5 and the 5th to 3rd row one hold from up to 3 columns further left, and so does the 4th to 2nd row one of A3 and A5 from 1 column. The 6th to 4th row one holds one and two columns further left only with two more cells at the edge, in the column of its red stones. Without the row above, the solver does not decide D5 within 40,000 positions.
+- **What is behind both:** in each, the ladder out runs below or above the ladder in, and the piece ends there. A red stone that stops the ladder out makes it a connection: above the ladder's start for a switchback, near the edge behind it for a foldback. The full runs are that.
 
 ### How often it occurs
 
@@ -191,7 +192,7 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 - **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row were to come first. Only the 2nd row is built: rows 3 to 5 cost more than they give (see "What the solver needs"). 3rd row ladders on climbing floors need new theory.
 - **Switchback cards** promise the ladder back (the piece), from a random distance: built, see `ladders.ts`. The full run is a second exercise: the same position with a red stone above the ladder's start, which the ladder back reaches.
 - **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle gave way to the random exercise.
-- **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.
+- **Foldbacks,** like switchbacks, are minimal templates with a ladder in and a ladder out, and a full run as a second exercise: built, except the run of the 6th to 4th row one.
 
 ## Earlier trials (definition 22)
 

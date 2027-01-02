@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { cardById } from './cards.js';
 import { allPatterns, CardEngine } from './engine.js';
-import { escapeOf, switchbackRuns, withSwitchbackRun } from './ladders.js';
+import { withRun } from './flanks.js';
+import { escapeOf, ladderRuns } from './ladders.js';
 import { BLUE, EDGE, emptyCells, RED, Region, Solver, withStone } from './solver.js';
 
 test('a switchback holds from each distance the player meets, also after the pushes the trainer takes as won', { timeout: 60000 }, () => {
@@ -12,12 +13,12 @@ test('a switchback holds from each distance the player meets, also after the pus
     }
 });
 
-// On two quick cards: some others take seconds for each run.
+// Quick cards: some others take seconds for each run.
 const QUICK = ['switchback-template-2-to-4-2', 'switchback-template-3-to-5-4'].map(id => cardById.get(id)!);
 
-test('a switchback below a red cap connects the ladder to the edge', { timeout: 60000 }, () => {
-    for (const card of QUICK) for (const run of switchbackRuns(card)) {
-        const engine = new CardEngine(withSwitchbackRun(card, run), []);
+test('a ladder turned back connects to the edge if a red stone stops it there', { timeout: 60000 }, () => {
+    for (const card of [...QUICK, cardById.get('foldback-5-to-3')!]) for (const run of ladderRuns(card).slice(0, 2)) {
+        const engine = new CardEngine(withRun(card, run), []);
         expect(engine.redWins(engine.setup.start, BLUE), `${card.id} ${run}`).toBe(true);
     }
 });

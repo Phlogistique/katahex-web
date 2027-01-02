@@ -52,6 +52,8 @@ export type Group = string[] | 'edge';
  *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
  *            them, or of both if there are two (see "Ladder creation templates" in README.md).
  *            Red stones in no group are helpers.
+ *            `distance`: a foldback's, which the player also runs with the ladder up to this many
+ *            columns further left (see `withFoldbackRun`).
  *   escape   These cells (edge first) are an escape's + cells: a ladder on the row of the top
  *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
  *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
@@ -64,7 +66,7 @@ export type Group = string[] | 'edge';
  * or which side to get a ladder on.
  */
 export type Claim =
-    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
+    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; distance?: number; toMove?: 'red' }
     | { escape: string[]; grounded?: string[]; shift?: number; switchback?: number }
     | { find: string[]; space?: string[] };
 

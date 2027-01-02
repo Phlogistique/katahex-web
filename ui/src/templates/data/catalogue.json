@@ -5114,12 +5114,12 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x8",
+   "size": "5x7",
    "edges": "bottom",
-   "visible": "d1--f1 c2--g2 c3--h3 b4--h4 a5--h5",
-   "contents": "R arrow(12):c2 f1 S red:(b4 a5) E arrow(9):(b4 a5)"
+   "visible": "d1--e1 c2--f2 c3--g3 b4--g4 a5--g5",
+   "contents": "R arrow(12):c2 e1 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distance": 2}],
   "meaning": "The stone ahead does not escape the 4th row ladder, but it gives a foldback: when Blue blocks the ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
    "foldback-c4"
@@ -5558,7 +5558,7 @@
    "visible": "d1--f1 c2--f2 c3--f3 b4--f4 a5--f5",
    "contents": "R arrow(12):c2 f1 f3 S red:(b4 a5) E arrow(9):(b4 a5)"
   },
-  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}]}],
+  "claims": [{"connect": [["c2"], "edge"], "ladders": [{"arrow": "←", "cells": ["b4", "a5"]}], "distance": 1}],
   "meaning": "A foldback: when Blue blocks the 4th row ladder, Red gets a 2nd row ladder going back the other way.",
   "prerequisites": [
    "foldback-c4"
@@ -5570,12 +5570,12 @@
   "category": "foldbacks",
   "source": "https://www.hexwiki.net/index.php/Foldback",
   "hexboard": {
-   "size": "5x6",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "d1--f1 d2--f2 c3--f3 b4--f4 a5--f5",
-   "contents": "R arrow(12):d1 f1 f3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
+   "visible": "d1--e1 d2--e2 c3--e3 b4--e4 a5--e5",
+   "contents": "R arrow(12):d1 e1 e3 S red:(c3 b4 a5) E arrow(9):(c3 b4 a5)"
   },
-  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}]}],
+  "claims": [{"connect": [["d1"], "edge"], "ladders": [{"arrow": "←", "cells": ["c3", "b4", "a5"]}], "distance": 2}],
   "meaning": "A foldback: when Blue blocks the 5th row ladder, Red gets a 3rd row ladder going back the other way.",
   "prerequisites": [
    "foldback-c4"
