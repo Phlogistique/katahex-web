@@ -13,58 +13,85 @@ proof with the cards taught first. Here a template counts if *some* winning conn
   no empty cell, and none of them can be dropped. A template next to the connection does not count.
 - **Used:** at least one winning connection goes through the template. It does not count if smaller
   links inside its cells do the same job.
-- **After one more move:** the template is not on the board yet. It appears in one of the winner's two threats, when
-  the opponent can stop only one of them. The solver keeps only some of the threats, so these numbers are too low.
+- **No simpler:** used, and nothing with fewer empty cells joins the same stones in a winning connection. That other
+  link is usually a template. It may also be a pivot, a ladder or a pair of threats.
+- **Used or in a threat:** also counts a template that is not on the board yet. It appears after one more move, in one of the
+  winner's two threats, when the opponent can stop only one of them. This number depends on the threats the solver
+  keeps, as it does not keep them all.
 
 I took one in five of the human games with a winning position: 5,430 games. I stopped after 5,360, as one game on a
 17x17 board had run for 20 minutes. The 70 left out are all on large boards. All percentages are shares of all human
-games, 83% of which have one. The standard error is 0.1 point around 0.5%, and 0.5 point for the largest.
+games, 79% of which have a winning position. The standard error is 0.1 point around 0.5%, and 0.5 point for the largest.
 
 ## Edge and interior templates
 
-Used in wins, then the old "recognized" count in the same games:
+After each name: no simpler, used, used or in a threat. The list follows the first number. It shows every template with
+at least 0.4% there, and ten others worth knowing about.
 
-- Bridge: 48%, 61%.
-- Edge template II: 33%, 21%.
-- Ziggurat: 26%, 35%.
-- IV1a: 18%, 15%.
-- III1b: 9.0%, 3.4%.
-- IV1b: 6.0%, 0.7%.
-- IV1d: 3.6%, 1.5%.
-- V1a: 2.5%, 2.6%.
-- V2a: 2.2%, 0.5%.
-- III2b: 2.1%, 0.3%.
-- IV2b: 1.9%, 0.8%.
-- IV2a: 1.8%, 0.3%.
-- IV2d: 1.7%, 1.2%.
-- IV2j: 1.7%, 0.1%.
-- III2e: 1.6%, 0.8%.
-- III2d: 1.0%, 0.6%.
-- Crescent: 0.9%, 2.9%.
-- Trapezoid: 0.7%, 1.5%.
-- Interior ziggurat: 0.4%, 0.5%.
-- Span: 0.2%, 0.2%.
-- Parallelogram: 0.1%, 0.5%.
-- Wheel: never, never.
+- Bridge: 46%, 46%, 65%.
+- Edge template II: 32%, 32%, 58%.
+- Ziggurat: 24%, 25%, 41%.
+- IV1a: 14%, 17%, 17%.
+- V2a: 1.8%, 2.0%, 2.1%.
+- IV2a: 1.6%, 1.7%, 1.9%.
+- IV2d: 1.5%, 1.6%, 3.0%.
+- III2e: 1.5%, 1.5%, 3.0%.
+- V1a: 1.3%, 2.4%, 2.4%.
+- IV2j: 1.3%, 1.6%, 1.6%.
+- IV2i: 1.2%, 1.2%, 1.2%.
+- IV1d: 1.1%, 3.4%, 3.5%.
+- V-bridge: 1.0%, 1.0%, 1.1%.
+- III2g: 1.0%, 1.0%, 1.4%.
+- III2a: 0.8%, 0.9%, 1.1%.
+- III2d: 0.8%, 0.9%, 4.2%.
+- F-2: 0.8%, 0.8%, 2.0%.
+- Crescent: 0.7%, 0.9%, 1.6%.
+- Trapezoid: 0.7%, 0.7%, 1.2%.
+- III2c: 0.7%, 0.8%, 1.6%.
+- V2e: 0.6%, 0.6%, 0.7%.
+- V2b: 0.6%, 0.7%, 0.7%.
+- IV2b: 0.5%, 1.8%, 2.0%.
+- King a5-13: 0.5%, 0.6%, 0.6%.
+- IV2l: 0.5%, 0.5%, 0.6%.
+- King a5-7: 0.5%, 0.6%, 0.6%.
+- V2c: 0.4%, 0.5%, 0.5%.
+- King a5-9: 0.4%, 0.5%, 0.5%.
+- III1b: 0.3%, 8.5%, 17%.
+- Interior ziggurat: 0.3%, 0.3%, 0.3%.
+- III2b: 0.2%, 2.0%, 2.4%.
+- IV1b: 0.1%, 5.7%, 5.9%.
+- Span: 0.1%, 0.1%, 0.2%.
+- V2l: 0.1%, 1.4%, 1.4%.
+- IV2e: 0.06%, 0.9%, 9.4%.
+- Parallelogram: 0.06%, 0.06%, 0.1%.
+- V2d: 0%, 1.3%, 1.3%.
+- Wheel: 0%, 0%, 0%.
 
-**With a threshold at 0.5% of games, 24 of these 154 templates move up and none moves down.** 42 pass instead of 18.
+**III1b and IV1b** are used often, but a simpler template nearly always does the job: the ziggurat for III1b, mostly
+IV1a for IV1b. They matter mostly when the opponent has broken the simpler one. No number here shows that.
 
-- Clearly above: III2b, IV2a, IV2j, V2l, V2d, IV2i, the V-bridge, III2g, IV2e, III2a, III2c, IV2k and F-2.
-- Too close to the threshold to be sure: V2b, IV1c, IV2r, IV2o, V2m, IV2l, V2c, and King a5-10, a5-7, a5-13 and a5-9.
+**Crescent and trapezoid.** Take their numbers as minimums. The solver often needs them only in a threat, and it does not keep
+every threat.
 
-**Crescent and trapezoid.** They are mostly seen after one more move: that adds at least 0.8% and 0.7% of games.
-"Recognized" also counted some where the edge of the board played the part of a stone. That
-explains nearly all of the parallelogram's old count: in 23 of 29 games it was really a template on the edge.
+**David King's templates.** None stands out. The best, a5-13, a5-7 and a5-9, have about 0.5% or less in the first column.
 
-**David King's templates.** None stands out. The four most used, a5-10, a5-7, a5-13 and a5-9, are at 0.6 to
-0.7%, and the other 28 at 0.4% or less.
+## Why "Recognized in wins" differs
+
+It also counts templates seen in a threat, so do not compare it with "used". It has two other flaws:
+
+- **It counts some interior templates that use the edge of the board as a stone.** That explains nearly all of the
+  parallelogram's count: in 23 of 29 games it was really a template on the edge.
+- **Some of the stored proofs are out of date.** I looked at 113 games, on boards up to 14x14, where "recognized" has a crescent and this count has
+  none. In 30 of them, today's proof has no crescent either. In 66, the crescent or the pair of
+  threats it belongs to touches the winner's edge. In the other 17 it does not. So the edge explains only a part.
 
 ## Is any template indispensable?
 
 I removed one template at a time, in 530 of the games, and asked whether the position was still a win without searching.
-Only edge template II is often indispensable (13% of games). Then come IV1d (1.4%), the bridge and V1a (1.1%). The
-ziggurat never was, probably because its smaller parts and the threats they make replace it. So this count says what the
-solver can rebuild, and not what a player needs to know. I would not use it to choose names.
+Edge template II was indispensable in 82 games, IV1d in 9, the bridge and V1a in 7 each, and no other edge or interior
+template in more than 3. The ziggurat never was, probably because its smaller parts and the threats they make
+replace it. So this count says what the solver can rebuild, and not what a player needs to know. I would not use
+it to choose names.
 
 ## What it cannot see
 

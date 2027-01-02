@@ -7,6 +7,8 @@
  * next one after a move of the winner where they hold a chain, if the first is a win by threats only. One line per win:
  *   - later: moves from the first static win to that position; null if there is no such position;
  *   - possible: the templates on the board that some winning chain goes through;
+ *   - simpler: for each of these, a link with fewer empty cells that joins at least the same groups in some winning
+ *     chain; null if some placement of the template has none;
  *   - indispensable: those of them without which no static win is left; null where not looked for;
  *   - threats: templates not among these that only appear after one more move, in a link of threats (the OR
  *     rule, a pivot) that some winning chain goes through. The solver picks the threats, so some are missing;
@@ -162,7 +164,7 @@ const measure = (win: any, checked: boolean) => {
         if (solver.connection(s, MAX_LINKS)) break;
     }
     if (k > moves.length) return { id: win.id, later: null };
-    const result = { id: win.id, later: k - first, possible: [] as string[], threats: [] as string[], indispensable: checked ? [] as string[] : null, unsure: [] as string[] };
+    const result = { id: win.id, later: k - first, possible: [] as string[], simpler: {} as Record<string, string | null>, threats: [] as string[], indispensable: checked ? [] as string[] : null, unsure: [] as string[] };
     if (solver.connected(s)) return result;
     const group = redGroups(region, s);
     const [top, bottom, size] = [group[region.top!], region.size, region.size + 1];
@@ -186,6 +188,11 @@ const measure = (win: any, checked: boolean) => {
             continue;
         }
         result.possible.push(name);
+        const simpler = its.filter((_, i) => answers[i]).map(link => links
+            .filter(other => other.carrier.length < link.carrier.length && link.groups.every(g => other.groups.includes(g)))
+            .sort((a, b) => a.carrier.length - b.carrier.length)
+            .find(other => through(other, links, size, top, bottom)));
+        result.simpler[name] = simpler.every(Boolean) ? simpler[0]!.pattern : null;
         const without = new Set(sameShape.get(name) ?? [name]);
         if (!checked || outside.some(p => p.id === name)) continue;
         solver.restrict(pattern => !without.has(pattern));
