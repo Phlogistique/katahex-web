@@ -142,7 +142,7 @@ All under `ui/src/templates/` unless noted.
 - **`engine.ts`** wraps the solver for one card: `CardEngine` holds a full solver (every proven
   template) and a known solver (the templates the player has been introduced to, and the lemmas
   their lines proved), and answers the trainer's questions (does this answer win, is the line
-  settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
+  settled, which Blue moves to try, is this answer inferior, which parts are settled, which lemmas
   does a proven position give).
 - **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
   call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
@@ -158,7 +158,7 @@ All under `ui/src/templates/` unless noted.
   shows it next to each card's own items.
 - **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
   browser has; **`progress.ts`** checks that a file is such an export.
-- **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
+- **`HexBoard.vue`** draws the board (fills, labels, rings, tints) and handles taps
   and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
@@ -738,18 +738,24 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
 
 - **Static split (always on).** A line ends when the connection splits at a red group into two
   links, each already settled by known templates or a direct fork, with disjoint areas.
-- **Once your answers settle one part** (the owner's idea). The player defends the whole
-  connection as usual and is never told which part to prove. After each answer, if one link
-  through a red group is settled by known templates or lemmas (below), and the solver confirms
-  the other link still wins with that area given to Blue, the area is dimmed and Blue attacks only
-  the other link. An answer that loses that link but wins the card another way is accepted: the whole
-  goal is then defended again (`leaveSplit` in `Exercise.vue`). It was a setting, "Split defences into parts", until the measurements below
-  showed it never costs answers.
-- **Pivots and ladder creation templates split too.** Their goal has alternatives: A to the edge, or
-  B to the edge. If a red group X is joined to A, Blue attacks "X to the edge, or B to the edge"; if X
-  is joined to the edge, Blue attacks "A to X, or B to X", or only "A to X". With these splits, the
-  longest run of hard answers we find in a defence (see "Answer hierarchy" in `learnability.md`)
-  drops from 3 to 2 on the 4th row pivot (b) and from 1 to 0 on (c); it stays at 2 on (a).
+- **Settled parts (`settledParts` in `engine.ts`).** After each answer, and before Blue's first
+  move, the trainer looks for templates the player knows, and lemmas, that join Red's groups through
+  cells apart. A part is settled if Red still wins when those groups count as joined and Blue owns the
+  part's cells. Blue does not play there, whatever the number of parts: Red answers inside the part.
+  An intrusion into a bridge that also threatens something else stays, since Red loses without its
+  cells. The search for parts stops after 2 seconds; a part it had no time to judge is played as usual.
+- **What the player sees.** A settled part gets its colour and its name at once, the ones it keeps in
+  the final picture, so the solution builds up on the board. A first tap on a coloured or ✓ cell says
+  why Blue does not play there; a second tap plays there.
+- **What we replaced.** One part was dimmed at a time, only after an answer and only for two links
+  through one red group. In a switchback, Blue then played into every bridge. In simulated
+  defences (right answers chosen by the solver, every earlier card known, the same choices before
+  and after): all of a switchback's first intrusions took 12 answers, now 6 (2-to-4 (2)), 32 and now
+  10 (2-to-4 (6)), 32 and now 15 (3-to-5 (2)); the 4th row pivot (a) 21 and now 9, V2g 39 and now
+  28. 2-to-4 (8) still reaches 30. We found the parts in 0.6 seconds at most.
+- **Pivots and ladder creation templates too.** Their goal has alternatives: A to the edge, or
+  B to the edge. With the former splits, the longest run of hard answers we found in a defence (see
+  "Answer hierarchy" in `learnability.md`) dropped from 3 to 2 on the 4th row pivot (b) and from 1 to 0 on (c); it stayed at 2 on (a).
 
 A version where the player first proved a link chosen by the trainer, with the area built from
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
@@ -792,7 +798,7 @@ stones as helpers, its carrier. It is placed wherever it fits, turned or mirrore
 cell on the row next to the edge may need the edge to join its groups, so it stays at the same
 distance from the edge (`nearEdge` in `solver.ts`). So a lemma ends a line,
 combines with templates and other lemmas by the AND rule, counts in Blue's mustplay, and settles a
-link in the "once your answers settle one part" mode. The legend names it "your lemma N".
+part. The legend names it "your lemma N".
 
 **Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
 next one: the worker that keeps them stops with the session. Before, each exercise
@@ -803,8 +809,8 @@ come with different rules than every second Blue stone?"
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
 highlighted.
 
-**Measurements.** A script played the solver's winning answers in the browser, every exercise of
-a card in one session, with the same order of first intrusions before and after lemmas (three
+**Measurements,** from before the settled parts, when a setting split a defence once. A script
+played the solver's winning answers in the browser, every exercise of a card in one session, with the same order of first intrusions before and after lemmas (three
 orders), the cards placed before the card known. Counts are answers before, then after.
 
 - **IV1b:** with the split setting off, 107 in each order before; 34, 86 and 35 after. With "once
@@ -817,14 +823,13 @@ orders), the cards placed before the card known. Counts are answers before, then
 - **Tom's move:** 31 before and after with the setting off; 10 before and after with "once your
   answers settle one part". Lemmas are recorded, but none ends a line (see the open items).
 
-**Splits.** The line that led to a split ends once both links do, with the cells either link used,
-the settled link's area included. Before, it never ended, so the nodes above it never became
-lemmas.
+**Settled parts.** Blue's tries in a settled part are not played, so the node's cells start with the
+part's: the lemma needs them.
 
 ### Measurements on Tom's move
 
 Playwright played the solver's winning answers in the browser, with the cards placed before Tom's
-move known.
+move known. We took these before the settled parts.
 
 - **Without pruning, uncapped:** more than 400 answers. A count of the lines as the trainer walks
   them gave 17,175 answers with known templates only; with all 108 proven templates known it only

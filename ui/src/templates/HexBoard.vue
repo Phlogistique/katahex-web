@@ -11,7 +11,6 @@ export interface CellLook {
     ring?: string;
     /** A tint over the cell, for showing which template a cell belongs to. */
     tint?: string;
-    dim?: boolean;
 }
 
 /** A diagram's red shading. */
@@ -158,7 +157,7 @@ const fills: Record<CellLook['fill'], string> = {
         :viewBox="`${box.minX} ${box.minY} ${box.width} ${box.height}`"
         :style="{ maxWidth: `${box.width * (scale ?? 1.7)}px` }">
         <line v-for="(b, k) in bands" :key="k" :x1="b.from.x" :y1="b.from.y" :x2="b.to.x" :y2="b.to.y" :stroke="b.colour" class="edge" />
-        <g v-for="cell in cells" :key="cell.key" class="cell" :class="{ dim: cell.look.dim }" :data-cell="cell.key"
+        <g v-for="cell in cells" :key="cell.key" class="cell" :data-cell="cell.key"
             @pointerdown="press(cell.h)" @click="paint || emit('tap', cell.h)">
             <polygon :points="corners(cell.x, cell.y)" :fill="fills[cell.look.fill]" class="hex" />
             <polygon v-if="cell.look.tint" :points="corners(cell.x, cell.y, SIZE * 0.92)" :fill="cell.look.tint" class="tint" />
@@ -186,7 +185,6 @@ const fills: Record<CellLook['fill'], string> = {
 .hex-board.paint { touch-action: none; }
 .hex { stroke: #555; stroke-width: 1; }
 .cell { cursor: pointer; }
-.cell.dim { opacity: 0.35; }
 .red { fill: #d0312d; stroke: #7a1512; stroke-width: 1.5; }
 .blue { fill: #2f6fd1; stroke: #183b72; stroke-width: 1.5; }
 .ring { fill: none; stroke-width: 3.5; }

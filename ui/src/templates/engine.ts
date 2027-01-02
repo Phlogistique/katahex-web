@@ -247,6 +247,11 @@ const winsBefore = (solver: Solver, state: Uint8Array, toMove: Colour, end: numb
     return wins;
 };
 
+/** A settled part of a position: see `settledParts`. */
+export interface Part { pattern: string; carrier: number[]; groups: number[] }
+/** Positions the solver may search for each part. */
+const PART_BUDGET = 50;
+
 /** Enough of these threats, smallest first, that the cells they all need are those every one needs. */
 const cover = <T extends { area: number[] }>(threats: T[]): T[] => {
     const sorted = [...threats].sort((a, b) => a.area.length - b.area.length);
@@ -291,19 +296,18 @@ export class CardEngine {
 
     readonly book: LemmaBook;
 
-    /** `link`: a goal in place of the card's, for one link of a split. `arrival`: see `defenceSetupOf`. */
-    constructor(readonly card: Card, knownIds: string[], { link, book = { lemmas: [], patterns: [] }, arrival = 0 }: { link?: Goal; book?: LemmaBook; arrival?: number } = {}) {
+    /** `arrival`: see `defenceSetupOf`. */
+    constructor(readonly card: Card, knownIds: string[], { book = { lemmas: [], patterns: [] }, arrival = 0 }: { book?: LemmaBook; arrival?: number } = {}) {
         this.book = book;
-        const setup = defenceSetupOf(card, arrival);
-        this.setup = link ? { ...setup, goal: link } : setup;
+        this.setup = defenceSetupOf(card, arrival);
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
-        for (const state of !link && escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
+        for (const state of escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
         const [alternative] = goal;
-        if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
+        if (goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
         }
-        const everyStone = link ? undefined : everyStoneOf(card, this.setup);
+        const everyStone = everyStoneOf(card, this.setup);
         if (everyStone) this.allStones = new Solver(region, everyStone, allPatterns());
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // The run of a switchback or a foldback comes after the card's other exercises.
@@ -510,23 +514,6 @@ export class CardEngine {
     }
 
     /**
-     * A link through a red group that the player's templates and lemmas already settle, how, its
-     * area, and the other link, which Red still wins outside that area; null if none.
-     */
-    settledLink(state: Uint8Array): { known: Known; area: number[]; other: Goal } | null {
-        for (const pair of this.links2(this.setup.goal, state)) {
-            for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                const known = this.statusOf(one, state, 1);
-                if (!settles(known)) continue;
-                const area = areaOf(known).filter(i => state[i] === EMPTY);
-                const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
-            }
-        }
-        return null;
-    }
-
-    /**
      * A position the player's lines proved: Red joins the goal's ends with `cells`, Blue owning
      * every other cell. Records it as lemmas, and returns those the player did not know yet.
      *
@@ -539,7 +526,8 @@ export class CardEngine {
      *
      * It stops trying after `LEARN_MS`: the lemmas may then keep cells they do not need.
      */
-    learn(goal: Goal, state: Uint8Array, cells: number[]): Lemma[] {
+    learn(state: Uint8Array, cells: number[]): Lemma[] {
+        const { goal } = this.setup;
         if (goal.length !== 1) return [];
         this.learnEnd = performance.now() + LEARN_MS;
         const stones = [...state.keys()].filter(i => state[i] === RED);
@@ -690,6 +678,38 @@ export class CardEngine {
         return { chain: null, mustplay: must, fork: null, split: null };
     }
 
+    private parts = new Map<string, Part[]>();
+    /**
+     * The settled parts of a position, Blue to move: known templates and lemmas, through cells
+     * apart, that join Red's groups, and without whose cells Red still wins if they are joined.
+     * Blue gains nothing there: Red answers inside the part. Larger parts first. A part that
+     * takes longer than `ms` to judge is left out.
+     */
+    settledParts(state: Uint8Array, ms = 2000): Part[] {
+        const end = performance.now() + ms;
+        const key = `${state.join('')}${this.book.patterns.length}`;
+        let parts = this.parts.get(key);
+        if (parts) return parts;
+        parts = [];
+        const { region, goal } = this.setup;
+        const rest = state.slice();
+        const fits = this.known.joining(state, true).sort((a, b) => b.carrier.length - a.carrier.length);
+        for (const { instance, groups, carrier } of fits) {
+            if (performance.now() > end) break;
+            if (!carrier.length || carrier.some(i => rest[i] !== EMPTY)) continue;
+            const joined = region.joining([...parts.map(part => part.groups), groups]);
+            const before = redGroups(region.joining(parts.map(part => part.groups)), state);
+            if (groups.every(g => before[g] === before[groups[0]])) continue;
+            const without = rest.slice();
+            for (const i of carrier) without[i] = BLUE;
+            if (new Solver(joined, goal, allPatterns()).tryRedWins(without, BLUE, PART_BUDGET) !== true) continue;
+            for (const i of carrier) rest[i] = BLUE;
+            parts.push({ pattern: instance.pattern, carrier, groups });
+        }
+        this.parts.set(key, parts);
+        return parts;
+    }
+
     /** Red's moves that connect at once by adding only fluent links, each with the cells it needs. */
     private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain; area: number[] }[] {
         const threats: { move: number; chain: Chain; area: number[] }[] = [];
@@ -721,8 +741,8 @@ export class CardEngine {
 
     /**
      * The first intrusions to drill: the empty cells that are not dead and that every threat of
-     * Red needs, a threat being a move that connects at once by adding only fluent links.
-     * Elsewhere one of them stays. If every cell leaves one, the cells of the smallest threat, so
+     * Red needs, a threat being a move that connects at once by adding only fluent links, and
+     * that are in no settled part (`settledParts`). Elsewhere one of the threats stays. If every cell leaves one, the cells of the smallest threat, so
      * that the card keeps a check. One per set of cells the template's symmetries swap.
      */
     intrusions(): number[] {
@@ -733,7 +753,10 @@ export class CardEngine {
         this.full.fillDead(alive);
         const threats = cover(this.threatsOf(this.known, start));
         const cells = emptyCells(alive);
-        const hard = cells.filter(i => threats.every(t => t.area.includes(i)));
+        const needed = cells.filter(i => threats.every(t => t.area.includes(i)));
+        const settled = this.settledParts(start).flatMap(part => part.carrier);
+        const open = needed.filter(i => !settled.includes(i));
+        const hard = open.length ? open : needed;
         const pool = hard.length || !threats.length ? hard : cells.filter(i => threats[0].area.includes(i));
         const symmetries = this.symmetries(start);
         return pool.filter(i => symmetries.every(map => map[i] >= i));

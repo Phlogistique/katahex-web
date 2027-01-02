@@ -65,10 +65,9 @@ test('answers stored for another goal are not used', SLOW, () => {
     const { answers } = stored.find(({ id }) => id === 'edge-template-v2g')!;
     const card = cardById.get('edge-template-v2g')!;
     const [[stone, edge]] = new CardEngine(card, []).setup.goal;
-    for (const link of [[[stone, edge]], [[stone + 1, edge]]]) {
-        const engine = new CardEngine(card, [], { link });
-        const assume = vi.spyOn(engine.full, 'assume');
-        engine.useAnswers(answers);
-        expect(assume).not.toHaveBeenCalled();
-    }
+    const engine = new CardEngine(card, []);
+    engine.setup.goal = [[stone + 1, edge]];
+    const assume = vi.spyOn(engine.full, 'assume');
+    engine.useAnswers(answers);
+    expect(assume).not.toHaveBeenCalled();
 });

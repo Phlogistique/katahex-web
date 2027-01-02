@@ -135,6 +135,19 @@ export class Region {
         });
     }
 
+    /** Same cells, the region this one is made from. */
+    base?: Region;
+
+    /** This region with more nodes joined: each list of cells, the edge's node included, as one group. */
+    joining(groups: number[][]): Region {
+        const graph = this.graph.map(list => [...list]);
+        for (const [first, ...others] of groups) for (const other of others) {
+            graph[first].push(other);
+            graph[other].push(first);
+        }
+        return Object.assign(Object.create(this) as Region, { graph, base: this.base ?? this });
+    }
+
     at(h: Hex): number | undefined {
         return this.index.get(hexKey(h));
     }
@@ -527,9 +540,10 @@ export class Solver {
         private readonly inland = true,
     ) {
         this.alternatives = goal.map(terminals => alternativeOf(region, terminals));
-        if (!placedLibraries.has(region)) placedLibraries.set(region, new WeakMap());
-        const libraries = placedLibraries.get(region)!;
-        if (!libraries.has(patterns)) libraries.set(patterns, placeLibrary(region, patterns));
+        const cells = region.base ?? region;
+        if (!placedLibraries.has(cells)) placedLibraries.set(cells, new WeakMap());
+        const libraries = placedLibraries.get(cells)!;
+        if (!libraries.has(patterns)) libraries.set(patterns, placeLibrary(cells, patterns));
         this.library = libraries.get(patterns)!;
         const pairs = (region.size + 1) ** 2;
         this.pairCount = new Int32Array(pairs);
@@ -550,7 +564,8 @@ export class Solver {
     private buildWalls(): Walls[] {
         const { region, goal } = this;
         const [alternative] = goal;
-        if (goal.length !== 1 || !alternative.includes(EDGE) || !region.onEdge.some(Boolean) || region.top !== undefined) return [];
+        // Blue's templates assume that Red's groups join on the board.
+        if (region.base || goal.length !== 1 || !alternative.includes(EDGE) || !region.onEdge.some(Boolean) || region.top !== undefined) return [];
         const blue = this.patterns.filter(p => p.kind === 'template' && !p.helpers?.length);
         return alternative.filter(t => t !== EDGE && !region.joined[t]).map(t => new Walls(region, region.hexes[t], blue));
     }
@@ -718,9 +733,11 @@ export class Solver {
         return [...inner, ...edged];
     }
 
-    /** The library's templates that join two groups or more. */
-    joining(state: Uint8Array): Fit[] {
-        return this.board(state, redGroups(this.region, state)).fits.filter(fit => fit.holds && fit.groups.length > 1);
+    /** The library's templates, `lemmas` included if asked, that join two groups or more. */
+    joining(state: Uint8Array, lemmas = false): Fit[] {
+        if (lemmas) this.placeLemmas();
+        const board = this.board(state, redGroups(this.region, state));
+        return [...board.fits, ...lemmas && this.lemmaLibrary ? this.fits(board, this.lemmaLibrary) : []].filter(fit => fit.holds && fit.groups.length > 1);
     }
 
     private allLinks(board: Board): Link[] {
