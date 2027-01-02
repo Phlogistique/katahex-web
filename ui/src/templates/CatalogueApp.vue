@@ -7,7 +7,7 @@
  */
 import { computed } from 'vue';
 import HexBoard, { diagramLook } from './HexBoard.vue';
-import { type Card, CATEGORIES, CATEGORY_ORDER, cardById, type Entry, hexboardOf, problemById } from './cards.js';
+import { type Card, CATEGORIES, CATEGORY_ORDER, cardById, type Entry, problemById } from './cards.js';
 import catalogue from './data/catalogue.json';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
@@ -16,7 +16,7 @@ import humanWins from './data/static-wins-humans.json';
 import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
 import { useQueryParam } from './queryParam.js';
-import { positionFromHexboard } from './template.js';
+import { hexboardOf, positionFromHexboard, positionOf } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
 interface Wins { games: number; templates: Record<string, number>; recognized: Record<string, number> }
@@ -73,7 +73,8 @@ const rows = computed(() => {
 });
 
 const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
-    const position = positionFromHexboard(hexboardOf(entry));
+    const hexboard = hexboardOf(entry);
+    const position = { ...positionFromHexboard(hexboard), gates: positionOf({ hexboard, claims: entry.claims ?? [] }).gates };
     return [entry.id, { position, look: diagramLook(position, false) }];
 }));
 </script>
@@ -135,7 +136,8 @@ const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
                         <HexBoard :hexes="DIAGRAMS.get(row.entry.id)!.position.hexes" :look="DIAGRAMS.get(row.entry.id)!.look" :edge="DIAGRAMS.get(row.entry.id)!.position.edge" :sides="DIAGRAMS.get(row.entry.id)!.position.sides" :scale="0.8" />
                     </td>
                     <td class="about">
-                        <a :href="row.entry.source" target="_blank">{{ row.entry.name }}</a>
+                        <a v-if="row.entry.source" :href="row.entry.source" target="_blank">{{ row.entry.name }}</a>
+                        <span v-else>{{ row.entry.name }}</span>
                         <span class="status">{{ CATEGORIES[row.entry.category] }}</span>
                         <a v-if="row.exercise" class="status" :href="`templates.html#card/${row.exercise.id}`">practise</a>
                         <span v-else class="status">no exercise</span>

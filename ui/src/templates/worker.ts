@@ -91,7 +91,7 @@ const engine = ({ cardId, known, arrival, run, fluent }: Subject) => {
     if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
     if (!engines.has(key)) {
         const made = new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { book: books.get(bookKey), arrival });
-        made.useAnswers(stored.get(cardId)?.[run ?? arrival]);
+        made.useAnswers(stored.get(cardId)?.[arrival]);
         engines.set(key, made);
     }
     const result = engines.get(key)!;

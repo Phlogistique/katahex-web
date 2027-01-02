@@ -20,13 +20,13 @@ export interface Task {
  * One exercise of a session, or a card's introduction. The component lives as long as the
  * exercise is on screen.
  */
-import { computed, onBeforeMount, ref, shallowRef } from 'vue';
+import { onBeforeMount, ref, shallowRef } from 'vue';
 import HexBoard, { type CellLook, diagramLook, fillOf, SHADE, shownLabel } from './HexBoard.vue';
 import { CARDS, cardById, goalText, ladderGoal } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { type CardEngine, defenceSetupOf, drawingMatches, otherEscape, type Known, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
+import { type CardEngine, defenceSetupOf, drawingMatches, isRoomIn, otherEscape, type Known, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
 import { withRun } from './flanks.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
@@ -58,7 +58,7 @@ const emit = defineEmits<{
     next: [];
 }>();
 
-const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.run ? withRun(task.card, task.run) : task.card, task.arrival) : setupOf(task.card);
+const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.run ? withRun(task.card, task.run) : task.card, task.arrival) : setupOf(task.card, task.arrival);
 /** Every card has one: cards.test.ts checks it. */
 const note = task.card.note!;
 const state = ref(setup.start.slice());
@@ -116,20 +116,20 @@ const setFluency = async (next: Record<string, Fluency>) => {
 
 /* Drawing */
 const drawHexes = shallowRef<Hex[]>([]);
-/** `up`, `down`: a stone marked with an arrow, for the side it is connected to outside the diagram. */
-type Drawn = 'carrier' | 'stone' | 'up' | 'down';
+/**
+ * `up`, `down`: a stone marked with an arrow, for the side it is connected to outside the diagram.
+ * `in`, `out`: an empty cell where a ladder escape's ladder comes in, or a switchback's goes out.
+ */
+type Drawn = 'carrier' | 'stone' | 'up' | 'down' | 'in' | 'out';
+const isStone = (v?: Drawn) => v === 'stone' || v === 'up' || v === 'down';
 const drawing = ref(new Map<string, Drawn>());
 const reveal = ref(false);
 /** When painting a carrier: what is already on the board, and what to paint. */
 const given = shallowRef(new Map<string, CellLook>());
 /** Under the instruction of a drawing: what each tap on a cell draws. */
-const taps = shallowRef<{ sign?: string; stone?: boolean; text: string }[]>([]);
-/** In the carrier exercise of a ladder escape: the row of the ladder, whose cells the player paints. */
-let ladderRow = 0;
-/** The diagonal the ladder comes in by: the leftmost one painted on its rows, as ladders arrive from the left. */
-const entryDiagonal = computed(() => Math.min(...[...drawing.value]
-    .filter(([k, v]) => v === 'carrier' && Number(k.split(',')[1]) <= ladderRow)
-    .map(([k]) => k.split(',').map(Number).reduce((c, r) => c + r))));
+const taps = shallowRef<{ sign?: string; look: 'carrier' | 'stone' | 'gate'; text: string }[]>([]);
+/** In the carrier exercise of a ladder escape: the arrows the player marks cells with. */
+let gates: ('in' | 'out')[] = [];
 let wanted = new Map<string, Drawn>();
 const drawRings = ref(new Map<string, string>());
 
@@ -148,42 +148,44 @@ onBeforeMount(async () => {
     if (task.kind === 'draw') {
         drawHexes.value = blankBoard(setup);
         message.value = `Draw ${task.card.name}.`;
-        taps.value = [{ text: 'Tap once, or drag: the empty cells it needs' }, { stone: true, text: 'Tap twice: a red stone' }];
+        taps.value = [{ look: 'carrier', text: 'Tap once, or drag: the empty cells it needs' }, { look: 'stone', text: 'Tap twice: a red stone' }];
     } else if (task.kind === 'carrier') {
         const { position, region, start } = setup;
-        const plus = region.hexes.filter(h => position.labels.get(hexKey(h)) === '+');
-        // How far before the escape the ladder arrives is the point of an escape: the player paints the + cells too.
-        if (task.card.kind === 'escape') ladderRow = plus.length;
-        const entry = task.card.kind === 'template' || ladderRow ? [] : plus;
+        const labelOf = (h: Hex) => position.labels.get(hexKey(h));
+        const escape = task.card.kind === 'escape';
         const stones = [...position.red.map(h => [h, 'red'] as const), ...position.blue.map(h => [h, 'blue'] as const)];
         // A pivot's empty B, and a ladder creation template's arrowed cells: given, already painted.
-        const lettered = region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
+        // How far before the escape the ladder arrives is the point of an escape: the player marks its arrows.
+        const lettered = escape ? [] : region.hexes.filter((h, i) => start[i] === EMPTY && /^[A-Z→←]$/.test(labelOf(h) ?? ''));
         given.value = new Map<string, CellLook>([
             ...stones.map(([h, fill]): [string, CellLook] => {
-                return [hexKey(h), { fill, label: shownLabel(position.labels.get(hexKey(h))) }];
+                return [hexKey(h), { fill, label: shownLabel(labelOf(h)) }];
             }),
-            ...[...entry, ...lettered].map((h): [string, CellLook] => [hexKey(h), { fill: 'carrier', label: position.labels.get(hexKey(h)) }]),
+            ...lettered.map((h): [string, CellLook] => [hexKey(h), { fill: position.gates.has(hexKey(h)) ? 'gate' : 'carrier', label: labelOf(h) }]),
         ]);
-        wanted = new Map(region.hexes.filter((h, i) => start[i] === EMPTY && position.labels.get(hexKey(h)) !== '*').map(h => [hexKey(h), 'carrier'] as const));
+        const drawnAs = (h: Hex) => !escape ? 'carrier' : labelOf(h) === '→' ? 'in' : labelOf(h) === '←' ? 'out' : 'carrier';
+        wanted = new Map(region.hexes.filter((h, i) => start[i] === EMPTY && labelOf(h) !== '*').map(h => [hexKey(h), drawnAs(h)] as const));
+        if (escape) gates = [...wanted.values()].includes('out') ? ['in', 'out'] : ['in'];
         const near = new Set(blankBoard(setup).map(hexKey));
         drawHexes.value = [...blankBoard(setup), ...position.red.filter(h => !near.has(hexKey(h)))];
-        drawing.value = new Map([...entry, ...lettered].map(h => [hexKey(h), 'carrier']));
-        message.value = task.card.kind === 'escape'
-            ? 'Paint the cells this escape needs: tap or drag.'
+        drawing.value = new Map(lettered.map(h => [hexKey(h), 'carrier']));
+        message.value = escape
+            ? `Paint the cells this pattern needs, and mark where the ladder comes in${gates.length > 1 ? ' and where it goes out' : ''}.`
             : task.card.kind === 'pivot'
             ? 'Paint the cells this pattern needs: tap or drag.'
             : task.card.kind === 'template'
             ? `Paint the empty cells that ${task.card.name} needs: tap or drag.`
             : 'Paint the cells this ladder stone needs empty, for a ladder going right: tap or drag.';
-        if (ladderRow) taps.value = [{ sign: '+', text: 'Where your cells let the ladder come in' }];
+        if (escape) taps.value = [{ look: 'carrier', text: 'Tap once, or drag: a cell it needs' }, { look: 'gate', sign: '→', text: 'Tap twice: where the ladder comes in' },
+            ...gates.length > 1 ? [{ look: 'gate' as const, sign: '←', text: 'Tap three times: where it goes out again' }] : []];
     } else if (task.kind === 'stones') {
         const { position, region, start } = setup;
         const marks = marksOf(position);
         const side = (h: Hex) => marks.up.some(m => hexKey(m) === hexKey(h)) ? 'up' : marks.down.some(m => hexKey(m) === hexKey(h)) ? 'down' : 'stone';
-        const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←+]$/.test(position.labels.get(hexKey(h)) ?? ''));
+        const arrowed = region.hexes.filter((h, i) => start[i] === EMPTY && /^[→←]$/.test(position.labels.get(hexKey(h)) ?? ''));
         given.value = new Map<string, CellLook>([
             ...position.blue.map((h): [string, CellLook] => [hexKey(h), { fill: 'blue' }]),
-            ...arrowed.map((h): [string, CellLook] => [hexKey(h), { fill: 'carrier', label: position.labels.get(hexKey(h)) }]),
+            ...arrowed.map((h): [string, CellLook] => [hexKey(h), { fill: position.gates.has(hexKey(h)) ? 'gate' : 'carrier', label: position.labels.get(hexKey(h)) }]),
         ]);
         wanted = new Map(region.hexes.flatMap((h, i) => start[i] === BLUE || position.labels.get(hexKey(h)) === '*' ? []
             : [[hexKey(h), start[i] !== RED ? 'carrier' : side(h)] as const]));
@@ -195,11 +197,11 @@ onBeforeMount(async () => {
         const marked = count ? `, ${red === 1 ? '' : `${count} of them `}marked ${signs.join(' or ')}` : '';
         message.value = `Place the ${red === 1 ? 'red stone' : `${red} red stones`} of ${task.card.name}${marked}.`;
         taps.value = ['Tap once', 'Tap twice', 'Tap three times'].slice(0, 1 + signs.length)
-            .map((tap, k) => ({ stone: true, sign: signs[k - 1], text: `${tap}: a red stone${k ? ` marked ${signs[k - 1]}` : ''}` }));
+            .map((tap, k) => ({ look: 'stone', sign: signs[k - 1], text: `${tap}: a red stone${k ? ` marked ${signs[k - 1]}` : ''}` }));
     }
     if (task.kind === 'carrier' || task.kind === 'stones' || task.kind === 'defend') {
         // A ladder's note describes its carrier: the exercise is to recall it.
-        aside.value = task.kind === 'defend' && (task.card.kind === 'escape' || task.run && task.card.kind !== 'run') ? `Goal: ${ladderGoal(task.card, !!task.run)}` : task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
+        aside.value = task.kind === 'defend' && task.card.kind === 'escape' ? `Goal: ${ladderGoal(task.card)}` : task.card.kind === 'template' || task.card.kind === 'run' ? `Goal: ${goalText(task.card, task.arrival)}` : task.card.kind === 'carrier' ? '' : note;
     }
     if (task.kind === 'defend') {
         state.value[task.intrusion!] = BLUE;
@@ -267,6 +269,7 @@ const elapsed = () => (performance.now() - shownAt) / 1000;
 /** `grade` is null for an answer that does not count. */
 const finish = (grade: Grade | null) => {
     finished.value = true;
+    if (task.kind === 'solve') aside.value = task.card.reason ?? '';
     if (grade !== null) emit('graded', grade, [task.item!, ...alsoSettled]);
 };
 
@@ -283,6 +286,14 @@ const MISSED = '#f28e2b';
 const WRONG = '#d73027';
 /** Tints for the templates that connect Red: no red or blue, the players' colours, and no green, the colour of the rings around good answers. */
 const COLOURS = ['#ff9f45', '#b39ddb', '#ffee58', '#a1887f', '#9e9e9e'];
+const TURNED = 'Red turns the ladder back. It now runs to the left, along the red stones, until it meets the stones it came from.';
+/** The legend's name for the ladder back of a switchback. */
+const LADDER_BACK = 'the ladder back';
+/** Whether Blue plays a single line, his hardest moves: in a full run, and in a puzzle with several diagrams, whose lesson is the first move. */
+const oneLine = !!task.run || task.kind === 'solve' && task.card.claims.length > 1;
+const isRoom = (h: Hex) => isRoomIn(setup, h);
+/** The ladder back's cells and their colour, once Red has it. */
+const back = ref(new Map<string, string>());
 /** By name of a tinted template, its colour in this exercise. */
 const colours = new Map<string, string>();
 const patternName = (id: string) => id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
@@ -296,6 +307,10 @@ const tap = async (h: Hex) => {
         return;
     }
     if (task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones') return tapDrawing(h);
+    if (isRoom(h)) {
+        message.value = 'This is room for a ladder back: the template works without a stone there.';
+        return;
+    }
     if (i === undefined) return;
     if (task.kind === 'cells') {
         const next = new Set(marked.value);
@@ -406,13 +421,18 @@ const redMove = async (i: number) => {
     const parts = await call('settledParts', subject(), after);
     showParts(parts);
     const open = known.mustplay.filter(c => !parts.some(part => part.carrier.includes(c)));
-    if (known.mustplay.length && !open.length) {
-        message.value = `${remark}Connected: outside the coloured cells, wherever Blue plays, one of your easy answers connects at once.`;
+    const easy = known.mustplay.length > 0 && !open.length;
+    const turned = easy && ladderBack().length > 0 && toEdge(parts.map(part => part.carrier));
+    if (easy && (!setup.room || turned)) {
+        if (turned) tint([...parts.map(tintOf), { cells: [], name: LADDER_BACK }]);
+        message.value = remark + (turned ? TURNED : 'Connected: outside the coloured cells, wherever Blue plays, one of your easy answers connects at once.');
         await closeLine(after, [...parts.flatMap(part => part.carrier), ...await call('threatCover', subject(), after)]);
         await lineOver();
         return;
     }
-    await blueIntrudes(after, i, open, parts, `${remark}Blue intrudes again.`);
+    // A switchback's line goes on until Red has turned the ladder: Blue plays his best move.
+    const rest = [...after.keys()].filter(c => after[c] === EMPTY && !parts.some(part => part.carrier.includes(c)));
+    await blueIntrudes(after, i, easy ? rest : open, parts, `${remark}Blue intrudes again.`, oneLine || easy);
 };
 
 /** Rings Red's winning answers, but dead and dominated ones, which would be marked down too; returns every winning answer. */
@@ -453,10 +473,44 @@ const tintParts = (known: Known): Tint[] => {
         : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each ★ connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
+    if (ladderBack().length && toEdge(parts.map(part => part.cells))) parts.splice(0, parts.length, ...parts.filter(part => part.name !== patternName('ladder')), { cells: [], name: LADDER_BACK });
     // The parts settled earlier stay on the board, except those the connection goes through.
     const used = new Set(parts.flatMap(part => part.cells));
     tint([...parts, ...settled.value.filter(part => !part.carrier.some(c => used.has(c))).map(tintOf)]);
     return parts;
+};
+
+/**
+ * In a switchback, the empty cells that Red's ladder back runs along, once Red has turned it: its
+ * first stone is two rows above the ladder, whose stones reach under the cells to its left.
+ */
+const ladderBack = (): Hex[] => {
+    if (!setup.room) return [];
+    const ladder = setup.position.terminals[0], top = ladder.r + 2;
+    const column = (h: Hex) => h.c + h.r;
+    const at = (x: number, r: number) => setup.region.at({ c: x - r, r });
+    const colourAt = (x: number, r: number) => { const i = at(x, r); return i === undefined ? EMPTY : state.value[i]; };
+    const head = headOf(top);
+    for (let x = column(ladder); x <= head - 2; x++) if (colourAt(x, ladder.r) !== RED) return [];
+    if (head === Infinity || [top, top - 1].some(r => colourAt(head - 1, r) === BLUE && !isRoom({ c: head - 1 - r, r }))) return [];
+    return setup.position.hexes.filter(h => h.r > ladder.r && h.r <= top && column(h) < head);
+};
+
+/** The column of Red's leftmost stone on a row. */
+const headOf = (row: number) => Math.min(...setup.region.hexes.filter((h, i) => h.r === row && state.value[i] === RED).map(h => h.c + h.r));
+
+/** Whether the stone that the ladder back starts from reaches the edge through red stones and these parts, given by their cells. */
+const toEdge = (parts: number[][]): boolean => {
+    const { hexes, nbrs } = setup.region, top = setup.position.terminals[0].r + 2, head = headOf(top);
+    const seen = new Set([setup.region.at({ c: head - top, r: top })!]);
+    for (const i of seen) {
+        if (hexes[i].r === 1) return true;
+        for (const j of nbrs[i]) {
+            if (state.value[j] === RED) seen.add(j);
+            else parts.filter(cells => cells.includes(j)).flat().forEach(c => seen.add(c));
+        }
+    }
+    return false;
 };
 
 /** Colours these cells and names them in the legend. A template keeps its colour during the exercise. */
@@ -468,6 +522,7 @@ const tint = (parts: Tint[]) => {
         colours.set(name, COLOURS.find(c => !taken.has(c)) ?? COLOURS.find(c => !here.has(c)) ?? COLOURS[0]);
     }
     tints.value = new Map(parts.flatMap(part => part.cells.map(c => [c, colours.get(part.name)!] as const)));
+    back.value = new Map(shown.has(LADDER_BACK) ? ladderBack().map(h => [hexKey(h), colours.get(LADDER_BACK)!]) : []);
     legend.value = [...shown.values()].map(({ name, card }) => ({ colour: colours.get(name)!, name, card }));
 };
 
@@ -485,20 +540,21 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     forksOf(known).forEach(t => played.value.set(t.move, '★'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
         : known.fork ? 'A fork: each ★ connects Red at once with patterns you use fluently, and no Blue move stops them all.'
+        : parts.some(part => part.name === LADDER_BACK) ? TURNED
         : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
         : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
 };
 
 /**
- * Blue's move after Red's `last`, its other tries kept for later. A full run is one line: Blue has
- * no other tries there, so it proves no lemma. `parts`: the settled parts, already shown.
+ * Blue's move after Red's `last`, its other tries kept for later. With `oneLine`, Blue has no other
+ * tries, so the line proves no lemma. `parts`: the settled parts, already shown.
  */
-const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string) => {
-    const [b, ...others] = task.run ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
+const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string, hardestOnly: boolean) => {
+    const [b, ...others] = hardestOnly ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
     // Blue's tries cover the cells every easy answer needs; elsewhere, one of the threats stays.
     const cover = await call('threatCover', subject(), after);
-    if (!task.run) node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
+    if (!oneLine) node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
     for (const other of others) {
         const branch = after.slice();
         branch[other] = BLUE;
@@ -567,20 +623,21 @@ const closeLine = async (end: Uint8Array, cells: number[]) => {
 
 /**
  * After an answer that connects with known templates: had Blue intruded anywhere else outside
- * their carriers, the same answer would work. Those cells get a ✓; after the first answer, the
- * intrusions waiting in the queue are settled with this one.
+ * their carriers, the same answer would work. Those cells get a ✓, if they have no colour; after the first
+ * answer, the intrusions waiting in the queue are settled with this one. Returns whether it marked any.
  */
 const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
     const used = new Set(carrier);
     const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
     if (!free.length) return false;
-    free.forEach(i => tints.value.has(i) || played.value.set(i, '✓'));
+    const marks = free.filter(i => !tints.value.has(i) && !back.value.has(hexKey(setup.region.hexes[i])));
+    marks.forEach(i => played.value.set(i, '✓'));
     if (seconds.length === 1) {
         const settled = waiting.filter(q => free.includes(q.intrusion!));
         alsoSettled = settled.map(q => q.item!);
         emit('settled', settled);
     }
-    return true;
+    return marks.length > 0;
 };
 
 /** Blue's other tries from the same position that this answer also beats: dropped, and marked ✓. Those the solver has no time to judge stay. */
@@ -632,7 +689,11 @@ const tapDrawing = (h: Hex) => {
     const marks = marksOf(setup.position);
     // On the stones exercise, only the carrier's cells can change, between carrier and stone.
     if (current === undefined) { if (kind !== 'stones') next.set(k, 'carrier'); }
-    else if (current === 'carrier' && kind !== 'carrier') next.set(k, 'stone');
+    else if (kind === 'carrier') {
+        const then = gates[current === 'carrier' ? 0 : gates.indexOf(current as 'in' | 'out') + 1];
+        if (then) next.set(k, then);
+        else next.delete(k);
+    } else if (current === 'carrier') next.set(k, 'stone');
     else if (current === 'stone' && kind === 'stones' && markCount(marks)) next.set(k, marks.up.length ? 'up' : 'down');
     else if (current === 'up' && marks.down.length) next.set(k, 'down');
     else if (kind === 'stones') next.set(k, 'carrier');
@@ -650,7 +711,7 @@ const paintDrawing = (h: Hex) => {
     if (!pressed || busy.value || finished.value) return;
     const stones = task.kind === 'stones';
     const ink: Drawn = stones ? 'stone' : 'carrier', ground = stones ? 'carrier' : undefined;
-    const inked = (v?: Drawn) => stones ? v !== undefined && v !== 'carrier' : v === 'carrier';
+    const inked = (v?: Drawn) => stones ? isStone(v) : v === 'carrier';
     const erase = inked(pressed.before);
     const next = new Map(drawing.value);
     // The drag replaces what the press's tap did to the cell it started on.
@@ -670,8 +731,8 @@ const checkDrawing = async () => {
     const cells = [...drawing.value];
     const parse = (k: string): Hex => { const [c, r] = k.split(',').map(Number); return { c, r }; };
     const { position } = setup;
-    const stones = task.kind === 'carrier' ? position.red : cells.filter(([, v]) => v !== 'carrier').map(([k]) => parse(k));
-    const carrier = cells.filter(([, v]) => v === 'carrier').map(([k]) => parse(k));
+    const stones = task.kind === 'carrier' ? position.red : cells.filter(([, v]) => isStone(v)).map(([k]) => parse(k));
+    const carrier = cells.filter(([, v]) => !isStone(v)).map(([k]) => parse(k));
     // Only the stones exercise asks for marks; elsewhere the stones are given with theirs, or the template has none.
     const side = (s: Drawn) => cells.filter(([, v]) => v === s).map(([k]) => parse(k));
     const marks = task.kind === 'stones' ? { up: side('up'), down: side('down') } : undefined;
@@ -680,12 +741,12 @@ const checkDrawing = async () => {
         message.value = `That is ${escape.name}, a valid escape too, but not ${task.card.name}. Try again.`;
         return;
     }
-    if (task.kind === 'carrier' && ladderRow) {
-        const plus = carrier.filter(h => h.r <= ladderRow && h.c + h.r === entryDiagonal.value);
-        const own = position.region.find(h => position.labels.get(hexKey(h)) === '+')!;
-        const later = entryDiagonal.value - own.c - own.r;
+    if (task.kind === 'carrier' && gates.length) {
+        const entry = side('in');
+        const own = [...wanted].filter(([, v]) => v === 'in').map(([k]) => parse(k));
+        const later = entry.length === own.length ? entry[0].c + entry[0].r - own[0].c - own[0].r : 0;
         busy.value = true;
-        const wins = later > 0 && plus.length === ladderRow && await call('drawnEscapeWins', task.card.id, carrier, plus);
+        const wins = later > 0 && await call('drawnEscapeWins', task.card.id, carrier, entry);
         busy.value = false;
         if (wins) {
             message.value = `That is a valid escape too, but in ${task.card.name} the ladder comes in ${later} column${later > 1 ? 's' : ''} further left. Try again.`;
@@ -730,10 +791,10 @@ const otherTemplate = async (card: Card, stones: Hex[], carrier: Hex[], marks: S
 const checkCarrier = (took: number) => {
     const missing = [...wanted].filter(([k, v]) => drawing.value.get(k) !== v).map(([k]) => k);
     const extra = [...drawing.value.keys()].filter(k => !wanted.has(k));
-    const stone = (v?: Drawn) => v !== undefined && v !== 'carrier';
-    if (missing.length && !extra.length && missing.every(k => stone(wanted.get(k)) && stone(drawing.value.get(k)))) {
+    const marksDiffer = (k: string) => drawing.value.has(k) && isStone(wanted.get(k)) === isStone(drawing.value.get(k));
+    if (missing.length && !extra.length && missing.every(marksDiffer)) {
         drawRings.value = new Map(missing.map(k => [k, MISSED]));
-        message.value = 'Right cells, but the stones ringed in orange need another mark: tap a stone to change its mark, then Check again.';
+        message.value = 'Right cells, but those ringed in orange need another mark: tap one to change its mark, then Check again.';
         return;
     }
     drawRings.value = new Map([...missing.map(k => [k, MISSED] as const), ...extra.map(k => [k, WRONG] as const)]);
@@ -858,15 +919,19 @@ const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = setup.region.at(h);
     const label = shownLabel(setup.position.labels.get(k));
+    // Room for a ladder back is empty on the board, even where the solver gives it to Blue.
+    if (isRoom(h)) return { fill: 'gate', tint: back.value.get(k) };
     if (i === undefined) {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
     }
+    // An arrow goes once a stone takes its cell.
+    const gate = setup.position.gates.has(k), open = state.value[i] === EMPTY;
     const look: CellLook = {
-        fill: fillOf(state.value[i]),
-        label: played.value.get(i) ?? label,
+        fill: open && gate ? 'gate' : fillOf(state.value[i]),
+        label: played.value.get(i) ?? (gate && !open ? undefined : label),
         ring: rings.value.get(i),
-        tint: tints.value.get(i) ?? (task.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
+        tint: back.value.get(k) ?? tints.value.get(i) ?? (task.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
     };
     if (task.kind === 'cells' && marked.value.has(i) && !finished.value) look.ring = '#333';
     if (task.kind === 'defend' || task.kind === 'solve' || task.kind === 'kill') {
@@ -887,11 +952,10 @@ const lookCut = (h: Hex): CellLook => {
 const lookDraw = (h: Hex): CellLook => {
     const k = hexKey(h);
     const v = drawing.value.get(k);
-    const fill = v === 'carrier' ? 'carrier' : v ? 'red' : 'plain';
+    const fill = isStone(v) ? 'red' : v === 'in' || v === 'out' ? 'gate' : v ?? 'plain';
     const stone = given.value.get(k);
     const [up, down] = glyphs();
-    const entry = v === 'carrier' && h.r <= ladderRow && h.c + h.r === entryDiagonal.value;
-    const label = v === 'up' ? up : v === 'down' ? down : v === 'stone' ? undefined : entry ? '+' : stone?.label;
+    const label = v === 'up' ? up : v === 'down' ? down : v === 'stone' ? undefined : v === 'in' ? '→' : v === 'out' ? '←' : stone?.label;
     const ring = drawRings.value.get(k);
     return { ...stone, fill: fixed(k) ? stone!.fill : fill, label: ring === WRONG ? '×' : label, ring };
 };
@@ -919,6 +983,7 @@ const siteOf = (url: string) => new URL(url).host.replace(/^www\./, '');
 const diagramKey = (s: Setup) => [
     task.card.kind !== 'cells' && 'Beige: the pattern\'s empty cells (a template\'s carrier).',
     s.position.hexes.map(diagramLook(s.position)).some(look => look.fill === 'off') && 'Grey: cells outside the pattern, which Blue may own.',
+    s.position.gates.size > 0 && 'Light grey with an arrow: where a ladder comes in or goes out. These cells are the ladder\'s, and have to be empty too.',
     s.position.edge && 'Red band: Red\'s edge.',
 ].filter(Boolean).join(' ');
 </script>
@@ -927,6 +992,7 @@ const diagramKey = (s: Setup) => [
     <template v-if="task.kind === 'intro'">
         <HexBoard :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" :sides="setup.position.sides" />
         <p>{{ task.card.note }}</p>
+        <p v-if="task.card.kind === 'puzzle' && task.card.reason">{{ task.card.reason }}</p>
         <p v-if="diagramKey(setup)" class="small">{{ diagramKey(setup) }}</p>
         <p v-if="task.card.prerequisites.length" class="small">
             Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.
@@ -941,7 +1007,7 @@ const diagramKey = (s: Setup) => [
             <HexBoard :hexes="peek.setup.position.hexes" :look="diagramLook(peek.setup.position)" :edge="peek.setup.position.edge" :sides="peek.setup.position.sides" />
             <p class="small">{{ peek.card.name }}: {{ peek.card.note }}</p>
         </template>
-        <p><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
+        <p v-if="task.card.source"><a :href="task.card.source" target="_blank">Read about it on {{ siteOf(task.card.source) }}</a></p>
         <button @click="$emit('next')">Start</button>
     </template>
 
@@ -949,8 +1015,8 @@ const diagramKey = (s: Setup) => [
         <HexBoard :hexes="drawHexes" :look="lookDraw" :edge="setup.position.edge" paint @tap="tap" @paint="paintDrawing" />
         <p>{{ message }}</p>
         <ul v-if="!finished" class="legend">
-            <li v-for="{ sign, stone, text } in taps" :key="text">
-                <span class="swatch" :class="stone ? 'stone' : 'carrier'">{{ sign }}</span>{{ text }}
+            <li v-for="{ sign, look, text } in taps" :key="text">
+                <span class="swatch" :class="look">{{ sign }}</span>{{ text }}
             </li>
         </ul>
         <p v-if="aside" class="small">{{ aside }}</p>
@@ -1019,7 +1085,8 @@ const diagramKey = (s: Setup) => [
 
 <style>
 .busy { color: #777; }
-.swatch.carrier, .swatch.stone { flex: none; width: 1.4rem; height: 1.4rem; text-align: center; line-height: 1.4rem; background: #e2c48c; }
+.swatch.carrier, .swatch.stone, .swatch.gate { flex: none; width: 1.4rem; height: 1.4rem; text-align: center; line-height: 1.4rem; background: #e2c48c; }
+.swatch.gate { background: #cfcfcf; }
 .swatch.stone { border-radius: 50%; background: #d0312d; color: white; }
 .lemmas { margin-top: 1rem; }
 .lemmas ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }

@@ -7,8 +7,10 @@ import offline from './data/proved-offline.json';
 import proved from './data/proved.json';
 import seeAlso from './data/see-also.json';
 import { CardEngine, setupOf } from './engine.js';
+import { hexKey } from './geometry.js';
 import { killerOf } from './kill.js';
-import { RED } from './solver.js';
+import { BLUE, RED, withStone } from './solver.js';
+import { hexOf, positionOf } from './template.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
 const duplicates = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -37,6 +39,13 @@ test('every diagram sets up', () => {
     for (const card of problemById.values()) expect(() => setupOf(card), card.id).not.toThrow();
 });
 
+test('the → cells of a ladder escape are those of its claim, where the player marks them', () => {
+    const marked = (card: Card) => [...positionOf(card).labels].filter(([, label]) => label === '→').map(([k]) => k).sort();
+    for (const card of CARDS) for (const claim of card.claims) if ('escape' in claim) {
+        expect(marked(card), card.id).toEqual(claim.escape.map(name => hexKey(hexOf(positionOf(card), name))).sort());
+    }
+});
+
 test('every proven template has a proof, and every proof a template', () => {
     const proofs = idsIn('proofs');
     expect([...proved, ...offline].filter(id => !proofs.includes(id))).toEqual([]);
@@ -44,11 +53,21 @@ test('every proven template has a proof, and every proof a template', () => {
 });
 
 test('Red wins every puzzle', () => {
-    const wins = (card: Card) => {
-        const engine = new CardEngine(card, []);
+    const wins = (card: Card, arrival: number) => {
+        const engine = new CardEngine(card, [], { arrival });
         return engine.redWins(engine.setup.start, RED);
     };
-    expect(CARDS.filter(card => card.kind === 'puzzle' && !wins(card)).map(card => card.id)).toEqual([]);
+    expect(CARDS.filter(card => card.kind === 'puzzle' && !card.claims.every((_, k) => wins(card, k))).map(card => card.id)).toEqual([]);
+}, 30_000);
+
+test('past a blue stone, a ladder jumps as its card says', () => {
+    const card = cardById.get('ladder-past-a-blue-stone')!;
+    const jumps = card.claims.map((_, arrival) => {
+        const engine = new CardEngine(card, [], { arrival });
+        const { region, position, start } = engine.setup;
+        return ['c3', 'd2', 'd3', 'e3'].filter(name => engine.redWins(withStone(start, region.at(hexOf(position, name))!, RED), BLUE));
+    });
+    expect(jumps).toEqual([['d3'], ['d3'], ['d2', 'd3'], ['e3']]);
 }, 30_000);
 
 test('the cells of an entry without a kill exercise are dead, or captured for the domination examples and the entries without a card', () => {

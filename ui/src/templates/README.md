@@ -45,9 +45,14 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   lemmas the player proves on the first settle the second's lines that reach it after Blue blocks
   and Red pushes, so only the lines that differ are asked again. Blue dropping the
   ladder to a lower row is one of the first intrusions. Red's earlier ladder stones and Blue's
-  blocks are drawn behind the ladder stone.
+  blocks are drawn behind the ladder stone. A switchback is defended only from the + cells: the
+  point is easier to see in the smallest pattern (the owner's decision), so the card has no longer
+  ladder and no run that connects the ladder back.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
-  defence.
+  defence. A puzzle with several claims has one exercise for each, and a claim may have its own
+  diagram: "Ladder past a blue stone" has the red stone ahead at four distances. There Blue plays a single line,
+  his hardest moves, since the lesson is the first move. A puzzle's `reason`
+  gives the rule in the introduction, and again once the exercise is over.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
   the right one, ringed in green, and the line goes on.
 - **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
@@ -60,16 +65,13 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   four red stones, with a bridge in it or not, then the stone that stops the ladder, turned any way.
   Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
   but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
-  A switchback card has a run too: the ladder comes from below a red stone, which the ladder back
-  reaches, and the player connects it to the edge without being told where it turns. So have three of
-  the foldbacks, where a red stone on the 2nd row stops the ladder that runs back.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
-  pattern needs. A ladder escape is drawn half given like a template, one way or the other at
-  random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
-  the carrier; given the carrier, the player places the stones and marks ↓ the ones already
-  connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
+  pattern needs. A ladder escape or a switchback is drawn half given like a template, one way or the
+  other at random: given the stones, the player paints the carrier and marks where the ladder comes
+  in (→) and, for a switchback, where it goes out (←); given the carrier and the arrows, the player
+  places the stones and marks ↓ the ones already connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
   ringed in green and extra cells in red. Stones on the right cells with the wrong marks are
-  ringed in orange instead, and the player tries again.
+  ringed in orange instead, and so are cells with the wrong arrow, and the player tries again.
   Selinger's ladders L2 to L5 (see "Ladder creation templates") have only this exercise: given the
   ladder stone, the player paints the cells L_k needs empty. There is nothing to defend: Blue
   blocks or yields, and Red pushes. The card's note, Selinger's definition, is not shown during the
@@ -125,7 +127,8 @@ that a winning answer connecting at once needs, and its count goes back to 5 at 
 "Statistics" lists, per pattern, its own exercises and its use inside other templates.
 
 **Introduction.** Under the card's note, the introduction says what the diagram's colours mean:
-beige for the pattern's empty cells, grey for cells outside it, the red band for Red's edge.
+beige for the pattern's empty cells, grey for cells outside it, light grey
+with an arrow for the cells of a ladder that comes in or goes out, the red band for Red's edge.
 
 ## Files
 
@@ -227,7 +230,7 @@ named as in the diagram:
 - `"pivot": "e1"` (with `connect`): or Red plays e1 and joins it to the edge.
 - `"ladders"` (with `connect`): or Red gets a ladder along these cells; with two ladders in one
   claim, Red gets both (see "Ladder creation templates").
-- `{ "escape": ["d5", "d4", "d3", "d2"] }`: the + cells, edge first: a 4th row ladder arriving
+- `{ "escape": ["d5", "d4", "d3", "d2"] }`: the + cells (→ in our diagrams), edge first: a 4th row ladder arriving
   from the left at any distance connects, its stone reaching d2 at the latest (Selinger's
   convention, see `ladders.ts`). `grounded` lists stones joined to the edge outside the diagram;
   `"shift": 1` says the 5th row escape is proven by Selinger's theorem 11 with that shift (5th
@@ -265,11 +268,6 @@ Decisions about the data:
   ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
   introduction. In the D5 and the 5th to 3rd row foldbacks, the ladder stone stands one column closer
   to the stones ahead than in HexWiki's diagrams, which drops a column of cells.
-- **The ladder comes from further away only in a foldback's run,** and by one column at most. The
-  cards hold at two columns too if the row above the ladder is empty, but the solver takes minutes to
-  judge some answers in D5. The `distances` of the claim list the runs. The 5th to 3rd row one leaves
-  out 0: one push ends it, and the player never turns back. The 4th to 2nd row one has no
-  run: after the first push, each of Blue's moves leaves Red at least 5 right answers.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
@@ -290,15 +288,18 @@ Decisions about the data:
 - **Two switchbacks stay pivots,** a weaker claim without the ladder back: B3 without c1, where the
   solver does not decide the longer ladder within 30,000 positions, and A5, because Selinger has no
   such theorem for a 4th row ladder.
-- **A switchback card draws the ladder's distance,** from 0 to the number in its claim: 3 columns at
-  most on the 2nd row, 1 on the 3rd. The number is as high as the page can judge the answers in a few
-  seconds, except the first ones, which are stored (see `prove-answers`).
 - **Second-order templates were removed** (six, one of them a ladder creation template). Their
   meaning says Red stays connected "even if Blue moves twice"; the solver only proves one Blue
   move, so the cards claimed more than was proven.
 - **David King's a5-17 lost cell c5.** King's diagram marks it as needed, but the solver proves
   Red connects with a Blue stone there, also without the OR rule, in a proof of 133 positions
   that check-proofs.ts accepts.
+- **Grey cells with an arrow show where a ladder comes in or goes out** (the owner's choice), in
+  ladder escapes, switchbacks, ladder creation templates and foldbacks: the arrow is the way the
+  ladder runs. They replace HexWiki's + and the letter B, and its red and blue shading. In a
+  switchback, the ← cells are the two between the ladder stone and B. The arrowed cells are the
+  ladder's, which needs them empty (`gates` in `template.ts`). Other diagrams may use arrows
+  on empty cells for something else, which stay beige.
 - **Arrows are written in HexWiki's syntax**, `arrow(12):c1`, in every diagram: 35 diagrams wrote
   them as the symbol, `↑:c1` or `→:(b1 b2)`.
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at
@@ -354,8 +355,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 276 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 11 pivots,
-58 ladder escapes, 13 switchbacks, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
+Today the trainer has 277 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 11 pivots,
+58 ladder escapes, 13 switchbacks, 4 ladders, 8 puzzles, 1 sequence, 1 run card and 41 cells cards.
 
 ## Goals
 
@@ -711,13 +712,12 @@ The defence loop is in `Exercise.vue`. After each Red answer:
 
 A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
 
-**Full runs are one line.** In the run of a switchback, a foldback or a flank, Blue plays one line to
+**Full runs are one line.** In the run of a flank, Blue plays one line to
 the end and has no other tries: those belong to the card's other exercises. The owner's rule: Blue
 should not make the player answer "stupid" moves, such as letting Red connect directly, or pointless
 bridge intrusions. So among the moves outside the settled parts, Blue plays the one that leaves Red the
-fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. A run does not stop
-where a ladder along red stones, an escape or a pivot the player knows would end it. With simulated
-right answers, a switchback's run takes 2 to 11 answers, a foldback's 2 or 3 and a flank's 2.
+fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. With simulated
+right answers, a flank's run takes 2.
 
 ### Known templates only
 
@@ -877,7 +877,7 @@ The list of templates links each proven template to `catalogue.html#proof/<id>`,
 validity proof from `data/explained/<id>.json`, written by `ui/scripts/explain-proofs.ts` from the
 stored proof. The page shows one position at a time, with Blue to move. The first one says what
 Red connects; boards show the diagram's arrows and capital letters, and ring a ladder escape's
-ladder stone.
+ladder stone. A ladder escape is drawn as in its defence, without the cells that only the proof gives to Blue.
 
 - Blue's moves that need an answer are lettered. Moves beaten by the same strategy share a letter
   (the script checks it by replaying the strategy with the other move's stone added).
@@ -891,8 +891,8 @@ ladder stone.
   reached by another line says so and links to the line that first reaches it. The breadcrumb goes
   back.
 
-217 templates have a page (3 MB, about 2 CPU hours to write: 4th row escape 15 alone takes 22 minutes). The script skips the templates in
-`proved-offline.json` and those whose stored proof has more than 600 positions (5 switchbacks):
+233 templates have a page (3 MB, about 2 CPU hours to write: 4th row escape 15 alone takes 22 minutes). The script skips the templates in
+`proved-offline.json` and those whose stored proof has more than 600 positions:
 they take minutes each, and their graphs have thousands of positions. Templates that the chain
 finder proves at once, like the ziggurat (by the OR rule), show a single position with Red's
 threats, or, if the script finds no threats that leave Blue no cell, with the templates that

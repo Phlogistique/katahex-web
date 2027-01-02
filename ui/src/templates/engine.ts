@@ -21,6 +21,8 @@ export interface Setup {
     region: Region;
     start: Uint8Array;
     goal: Goal;
+    /** In a switchback's defence, the cells above the ladder's stones, where the ladder back runs. */
+    room?: Hex[];
 }
 
 /** `claim`: which of the card's claims, when it has several. */
@@ -43,30 +45,41 @@ export const setupOf = (card: Card, claim = 0): Setup => {
  * The position a defence starts from: one of the card's proof positions (`arrival`, an index into
  * its arrivals). For a template, that picks its claim. For a ladder escape, it is where the ladder
  * arrives, with the ladder's earlier stones. In the proof a cell of the region that the arrival
- * does not use is Blue's, even on the ladder's row: here Red owns it, as in a game.
+ * does not use is Blue's, even on the ladder's row: here Red owns it, as in a game. Above the
+ * ladder, the board leaves it out, or shows it as empty if it is room for a ladder back.
  */
 export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     const escape = card.kind === 'escape' ? escapeOf(card) : null;
     if (!escape) return setupOf(card, arrival);
-    const diagram = positionFromHexboard(card.hexboard);
+    const diagram = positionOf(card);
     const { region } = escape;
-    const { goal, ladder, ...from } = (escape.distances ?? escape.arrivals)[arrival];
+    const { goal, ladder, ...from } = escape.arrivals[arrival];
     const start = from.start.slice();
     for (const i of ladder.red.map(h => region.at(h)).filter(i => i !== undefined)) if (start[i] === BLUE) start[i] = RED;
     const outside = (h: Hex) => region.at(h) === undefined;
     const stone = region.hexes[goal[0][0]];
-    const hexes = new Map([...diagram.hexes, ...region.hexes, ...ladder.red, ...ladder.blue].map(h => [hexKey(h), h]));
+    const room = goal.length > 1 ? [stone, ...ladder.red].flatMap(h => [1, 2].map(up => ({ c: h.c - up, r: h.r + up }))) : undefined;
+    const ladderKeys = new Set([...diagram.hexes, ...ladder.blue].map(hexKey));
+    const used = region.hexes.filter((h, i) => start[i] !== BLUE || ladderKeys.has(hexKey(h)));
+    const hexes = new Map([...diagram.hexes, ...used, ...ladder.red, ...ladder.blue, ...room ?? []].map(h => [hexKey(h), h]));
     const position: Position = {
         ...diagram,
         hexes: [...hexes.values()],
         red: [...diagram.red, ...ladder.red.filter(outside)],
         blue: [...diagram.blue, ...ladder.blue.filter(outside)],
-        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B' && label !== '+'), [hexKey(stone), '↑']]),
+        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== '→'), [hexKey(stone), '↑']]),
+        gates: new Set([...diagram.gates].filter(k => diagram.labels.get(k) !== '→')),
         terminals: [stone],
         up: [stone],
         down: [],
     };
-    return { position, region, start, goal };
+    return { position, region, start, goal, room };
+};
+
+/** Whether a cell is room for a switchback's ladder back that the solver gives to Blue. Boards show it as empty. */
+export const isRoomIn = ({ room, region, start }: Setup, h: Hex): boolean => {
+    const i = region.at(h);
+    return !!room?.some(cell => hexKey(cell) === hexKey(h)) && (i === undefined || start[i] === BLUE);
 };
 
 /** For a template with helper stones: the goal that connects every stone. */
@@ -302,7 +315,6 @@ export class CardEngine {
         this.setup = defenceSetupOf(card, arrival);
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
-        for (const state of escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
         const [alternative] = goal;
         if (goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
@@ -312,10 +324,7 @@ export class CardEngine {
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
-        // The player plays a run to its end, instead of stopping where the ladder turns, even if they know
-        // that it then connects: along red stones, to an escape or back from a pivot.
-        this.knownPatterns = card.kind !== 'run' ? patternsOf(known)
-            : patternsOf(known).filter(p => p.kind !== 'run' && p.kind !== 'escape').map(p => p.kind === 'pivot' ? { ...p, ladder: undefined } : p);
+        this.knownPatterns = patternsOf(known);
         this.inland = knownIds.includes('own-edge');
         this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;
@@ -740,7 +749,7 @@ export class CardEngine {
     }
 
     /**
-     * In a full run, Blue's move: the one that leaves Red the fewest right answers, as far as `ms`
+     * Blue's move when he plays a single line: the one that leaves Red the fewest right answers, as far as `ms`
      * allow. Those next to Red's last stone are judged first.
      */
     hardest(state: Uint8Array, mustplay: number[], last: number, ms = 2000): number {
@@ -835,13 +844,13 @@ export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact 
     });
 };
 
-/** Another ladder escape of the card's row that the drawing shows, its + cells on the card's, its other cells all drawn; none if the drawing is the card's. */
+/** Another ladder escape of the card's row that the drawing shows, its → cells on the card's, its other cells all drawn; none if the drawing is the card's. */
 export const otherEscape = (card: Card, stones: Hex[], carrier: Hex[]) => {
     const drawn = new Set(carrier.map(hexKey));
     const placed = new Set(stones.map(hexKey));
     const plusOf = (other: Card) => {
         const position = positionOf(other);
-        const plus = position.region.filter(h => position.labels.get(hexKey(h)) === '+');
+        const plus = position.region.filter(h => position.labels.get(hexKey(h)) === '→');
         return { position, plus, low: plus.reduce((a, h) => h.r < a.r ? h : a) };
     };
     const mine = plusOf(card);

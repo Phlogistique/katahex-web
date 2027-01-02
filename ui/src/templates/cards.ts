@@ -8,7 +8,7 @@
  *
  *   template  Blue moves first and Red stays connected: draw it, then defend it.
  *   pivot     Red connects a stone, or plays the pivot cell and connects it: defend it.
- *   escape    A ladder arrives at the + cells, Blue to move: defend the ladder stone's connection.
+ *   escape    A ladder arrives at the → cells, Blue to move: defend the ladder stone's connection.
  *   puzzle    Red to move connects.
  *   sequence  Play Red's numbered moves; Blue's are played for you.
  *   carrier   Paint the space a pattern needs around its stones (ladders, ladder escapes, switchbacks...).
@@ -23,7 +23,7 @@ import offlineIds from './data/proved-offline.json';
 import kills from './data/kills.json';
 import provenIds from './data/proved.json';
 import { type Hex, hexKey } from './geometry.js';
-import { positionOf } from './template.js';
+import { hexboardOf, positionOf } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells' | 'run';
 
@@ -33,7 +33,7 @@ export interface Card {
     category: string;
     kind: CardKind;
     hexboard: string;
-    source: string;
+    source?: string;
     prerequisites: string[];
     note?: string;
     reason?: string;
@@ -51,14 +51,13 @@ export type Group = string[] | 'edge';
  *   connect  Red joins every group. With `pivot`, Red may instead play that cell and join it to
  *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
  *            them, or of both if there are two (see "Ladder creation templates" in README.md).
- *            Red stones in no group are helpers.
- *            `distances`: a foldback's full runs, by how many columns further left than in the
- *            diagram the ladder is (see `withFoldbackRun`).
- *   escape   These cells (edge first) are an escape's + cells: a ladder on the row of the top
- *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
- *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
- *            Selinger's theorem 11 with this shift. `switchback`: or Red turns the ladder back;
- *            the player meets ladders from 0 to this many columns before the + column.
+ *            Red stones in no group are helpers. `hexboard`: the claim's own diagram, if it is not
+ *            the entry's.
+ *   escape   These cells (edge first), marked → in the diagram, are an escape's + cells: a
+ *            ladder on the row of the top one, arriving from the left at any distance, connects
+ *            (see ladders.ts). `grounded`: stones joined to the edge outside the diagram.
+ *            `shift`: a 5th row escape proven by Selinger's theorem 11 with this shift.
+ *            `switchback`: or Red turns the ladder back.
  *   find     These cells are the answer of a cells card (dead, captured...). `space`: the other
  *            cells Red's answers need to kill Blue's stones there (see kill.ts).
  *
@@ -66,21 +65,21 @@ export type Group = string[] | 'edge';
  * or which side to get a ladder on.
  */
 export type Claim =
-    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; distances?: number[]; toMove?: 'red' }
-    | { escape: string[]; grounded?: string[]; shift?: number; switchback?: number }
+    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red'; hexboard?: Record<string, string> }
+    | { escape: string[]; grounded?: string[]; shift?: number; switchback?: true }
     | { find: string[]; space?: string[] };
 
 export interface Entry {
     id: string;
     name: string;
     category: string;
-    source: string;
+    source?: string;
     hexboard: Record<string, string>;
     /** None if the trainer and the solver cannot use the entry. */
     claims?: Claim[];
     /** The exercise's instruction, the pattern's definition, or a fact that the diagram and the goal (`goalText`) do not show. */
     meaning?: string;
-    /** For a cells card: why these cells are the answer, said after it. */
+    /** For a cells card: why these cells are the answer, said after it. For a puzzle: the answer's rule, said in the introduction and after the exercise. */
     reason?: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
@@ -138,16 +137,14 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
     };
 };
 
-/** An entry's diagram as the attributes of a <hexboard> tag. */
-export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
+const TURN_BACK = ' Or turn it back: connect to the edge a stone from which a ladder runs to the left through the cells marked ←.';
 
 /** What Red must do in a template, a pivot, a ladder escape or a run, for its claim `k`, as the trainer judges it. */
 export const goalText = (card: Card, k = 0): string => {
     const claim = card.claims[k];
     if ('escape' in claim) {
         const row = ['2nd', '3rd', '4th', '5th'][claim.escape.length - 2];
-        return `Connect a ${row} row ladder, arriving from the left at the + cells, to the edge.`
-            + (claim.switchback !== undefined ? ' Or connect B to the edge with room for a ladder back to the left.' : '')
+        return `Connect a ${row} row ladder, arriving from the left at the cells marked →, to the edge.` + (claim.switchback ? TURN_BACK : '')
             + (claim.grounded ? ' The stone marked ↓ is already connected to the edge.' : '');
     }
     if ('connect' in claim && claim.pivot) {
@@ -173,9 +170,9 @@ export const goalText = (card: Card, k = 0): string => {
     return arrows && joined.length > 1 ? `Connect ${named(joined[0])} to ${named(joined[1], true)}${keep}.` : 'Connect all the red stones to each other.';
 };
 
-/** What Red must do once an escape's ladder is on the board, where its + cells and B mean nothing any more. */
-export const ladderGoal = ({ claims: [claim] }: Card, run = false): string => 'Connect the ladder to the edge.'
-    + ('switchback' in claim && !run ? ' Or turn it back: connect a stone two rows higher to the edge, with room for a ladder from it to the left.' : '')
+/** What Red must do once an escape's ladder is on the board. */
+export const ladderGoal = ({ claims: [claim] }: Card): string => 'Connect the ladder to the edge.'
+    + ('switchback' in claim ? TURN_BACK : '')
     + ('grounded' in claim ? ' The stone marked ↓ is already connected to the edge.' : '');
 
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */

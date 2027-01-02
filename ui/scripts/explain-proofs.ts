@@ -52,6 +52,8 @@ interface Group { blue: number[]; line: number[]; next: string }
 const explain = (id: string, patterns: Pattern[], stored: Record<string, number>) => {
     const { region, arrivals: [{ start, goal }] } = proofSetupOf(problemById.get(id)!);
     const key = (s: Uint8Array) => s.join('');
+    /** A link's pattern as the page names it: two cells against a row of red stones are an edge template II to the solver, but not to a reader. */
+    const patternOf = ({ pattern, carrier }: Chain['links'][number]) => pattern === 'edge-ii' && !carrier.some(i => region.onEdge[i]) ? 'double' : pattern;
 
     /** A goal the graph proves: the template's own (0), or a link of a split. */
     interface Part {
@@ -79,7 +81,7 @@ const explain = (id: string, patterns: Pattern[], stored: Record<string, number>
         t[m] = RED;
         if (avoid !== undefined) t[avoid] = BLUE;
         const chain = solver.connection(t);
-        return chain && { move: m, area: [m, ...chain.carrier], patterns: chain.links.map(l => l.pattern) };
+        return chain && { move: m, area: [m, ...chain.carrier], patterns: chain.links.map(patternOf) };
     };
     /** Red's move in s (Red to move) by a strategy. */
     const moveOf = ({ base, proof, from }: Strategy, s: Uint8Array) => from && key(from.state) === key(s) ? from.move : proof[diffKey(base, s)];
@@ -209,7 +211,7 @@ const explain = (id: string, patterns: Pattern[], stored: Record<string, number>
             // threats connect Red only when it is the chain's single link.
             const threats = chain.links.some(l => l.pattern === 'or') && explainMust(p, s, new Set(), chain.links.length === 1 ? chain.links[0].threats : []);
             if (threats) node.threats = threats;
-            else node.chain = chain.links.map(l => ({ pattern: l.pattern, cells: l.carrier }));
+            else node.chain = chain.links.map(l => ({ pattern: patternOf(l), cells: l.carrier }));
             return k;
         }
         const split = moves === true ? null : splitOf(p, s);

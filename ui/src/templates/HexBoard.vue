@@ -4,8 +4,8 @@ import { BLUE, RED } from './solver.js';
 import type { Position } from './template.js';
 
 export interface CellLook {
-    /** Fill: in the template (carrier), outside it (off), or a stone. */
-    fill: 'carrier' | 'off' | 'red' | 'blue' | 'plain';
+    /** Fill: in the template (carrier), outside it (off), where a ladder comes in or goes out (gate), or a stone. */
+    fill: 'carrier' | 'off' | 'gate' | 'red' | 'blue' | 'plain';
     label?: string;
     /** A ring around the cell, for answers and highlights. */
     ring?: string;
@@ -30,9 +30,9 @@ export const diagramLook = (position: Position, shaded = true) => {
         const k = hexKey(h);
         const label = position.labels.get(k);
         return {
-            fill: red.has(k) ? 'red' : blue.has(k) ? 'blue' : region.has(k) ? 'carrier' : 'off',
+            fill: red.has(k) ? 'red' : blue.has(k) ? 'blue' : position.gates.has(k) ? 'gate' : region.has(k) ? 'carrier' : 'off',
             label: label && !/^\d+$/.test(label) ? label : undefined,
-            tint: shaded && position.shades.get(k) === 'red' ? SHADE : undefined,
+            tint: shaded && !position.gates.has(k) && position.shades.get(k) === 'red' ? SHADE : undefined,
         };
     };
 };
@@ -159,6 +159,7 @@ const box = computed(() => {
 const fills: Record<CellLook['fill'], string> = {
     carrier: 'var(--carrier)',
     off: 'var(--off)',
+    gate: 'var(--gate)',
     red: 'var(--carrier)',
     blue: 'var(--carrier)',
     plain: 'var(--plain)',
@@ -187,6 +188,7 @@ const fills: Record<CellLook['fill'], string> = {
 .hex-board {
     --carrier: #e2c48c;
     --off: #9a9a9a;
+    --gate: #cfcfcf;
     --plain: #e6e6e6;
     display: block;
     width: 100%;
