@@ -283,6 +283,14 @@ const MISSED = '#f28e2b';
 const WRONG = '#d73027';
 /** Tints for the templates that connect Red: no red or blue, the players' colours, and no green, the colour of the rings around good answers. */
 const COLOURS = ['#ff9f45', '#b39ddb', '#ffee58', '#a1887f', '#9e9e9e'];
+const TURNED = 'Red turns the ladder back. It now runs to the left, along the red stones, until it meets the stones it came from.';
+/** The legend's name for the ladder back of a switchback. */
+const LADDER_BACK = 'the ladder back';
+const room = new Set(setup.room?.map(hexKey));
+/** Whether the solver gives Blue this cell, which the board shows as empty: room for the ladder back. */
+const isRoom = (h: Hex) => room.has(hexKey(h)) && (setup.region.at(h) === undefined || setup.start[setup.region.at(h)!] === BLUE);
+/** The ladder back's cells and their colour, once Red has it. */
+const back = ref(new Map<string, string>());
 /** By name of a tinted template, its colour in this exercise. */
 const colours = new Map<string, string>();
 const patternName = (id: string) => id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
@@ -296,6 +304,10 @@ const tap = async (h: Hex) => {
         return;
     }
     if (task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones') return tapDrawing(h);
+    if (isRoom(h)) {
+        message.value = 'This is room for a ladder back: the template works without a stone there.';
+        return;
+    }
     if (i === undefined) return;
     if (task.kind === 'cells') {
         const next = new Set(marked.value);
@@ -406,13 +418,18 @@ const redMove = async (i: number) => {
     const parts = await call('settledParts', subject(), after);
     showParts(parts);
     const open = known.mustplay.filter(c => !parts.some(part => part.carrier.includes(c)));
-    if (known.mustplay.length && !open.length) {
-        message.value = `${remark}Connected: outside the coloured cells, wherever Blue plays, one of your easy answers connects at once.`;
+    const easy = known.mustplay.length > 0 && !open.length;
+    const turned = easy && ladderBack().length > 0 && toEdge(parts);
+    if (easy && (!setup.room || turned)) {
+        if (turned) tint([...parts.map(tintOf), { cells: [], name: LADDER_BACK }]);
+        message.value = remark + (turned ? TURNED : 'Connected: outside the coloured cells, wherever Blue plays, one of your easy answers connects at once.');
         await closeLine(after, [...parts.flatMap(part => part.carrier), ...await call('threatCover', subject(), after)]);
         await lineOver();
         return;
     }
-    await blueIntrudes(after, i, open, parts, `${remark}Blue intrudes again.`);
+    // A switchback's line goes on until Red has turned the ladder: Blue plays his best move.
+    const rest = [...after.keys()].filter(c => after[c] === EMPTY && !parts.some(part => part.carrier.includes(c)));
+    await blueIntrudes(after, i, easy ? rest : open, parts, `${remark}Blue intrudes again.`, !!task.run || easy);
 };
 
 /** Rings Red's winning answers, but dead and dominated ones, which would be marked down too; returns every winning answer. */
@@ -453,10 +470,44 @@ const tintParts = (known: Known): Tint[] => {
         : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each ★ connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
+    if (ladderBack().length) parts.splice(0, parts.length, ...parts.filter(part => part.name !== patternName('ladder')), { cells: [], name: LADDER_BACK });
     // The parts settled earlier stay on the board, except those the connection goes through.
     const used = new Set(parts.flatMap(part => part.cells));
     tint([...parts, ...settled.value.filter(part => !part.carrier.some(c => used.has(c))).map(tintOf)]);
     return parts;
+};
+
+/**
+ * In a switchback, the empty cells that Red's ladder back runs along, once Red has turned it: its
+ * first stone is two rows above the ladder, whose stones reach under the cells to its left.
+ */
+const ladderBack = (): Hex[] => {
+    if (!setup.room) return [];
+    const ladder = setup.position.terminals[0], top = ladder.r + 2;
+    const column = (h: Hex) => h.c + h.r;
+    const at = (x: number, r: number) => setup.region.at({ c: x - r, r });
+    const colourAt = (x: number, r: number) => { const i = at(x, r); return i === undefined ? EMPTY : state.value[i]; };
+    const head = headOf(top);
+    for (let x = column(ladder); x <= head - 2; x++) if (colourAt(x, ladder.r) !== RED) return [];
+    if (head === Infinity || [top, top - 1].some(r => colourAt(head - 1, r) === BLUE && !isRoom({ c: head - 1 - r, r }))) return [];
+    return setup.position.hexes.filter(h => h.r > ladder.r && h.r <= top && column(h) < head);
+};
+
+/** The column of Red's leftmost stone on a row. */
+const headOf = (row: number) => Math.min(...setup.region.hexes.filter((h, i) => h.r === row && state.value[i] === RED).map(h => h.c + h.r));
+
+/** Whether the stone that the ladder back starts from reaches the edge through red stones and these settled parts. */
+const toEdge = (parts: Part[]): boolean => {
+    const { hexes, nbrs } = setup.region, top = setup.position.terminals[0].r + 2, head = headOf(top);
+    const seen = new Set([setup.region.at({ c: head - top, r: top })!]);
+    for (const i of seen) {
+        if (hexes[i].r === 1) return true;
+        for (const j of nbrs[i]) {
+            if (state.value[j] === RED) seen.add(j);
+            else parts.filter(part => part.carrier.includes(j)).forEach(part => part.carrier.forEach(c => seen.add(c)));
+        }
+    }
+    return false;
 };
 
 /** Colours these cells and names them in the legend. A template keeps its colour during the exercise. */
@@ -468,6 +519,7 @@ const tint = (parts: Tint[]) => {
         colours.set(name, COLOURS.find(c => !taken.has(c)) ?? COLOURS.find(c => !here.has(c)) ?? COLOURS[0]);
     }
     tints.value = new Map(parts.flatMap(part => part.cells.map(c => [c, colours.get(part.name)!] as const)));
+    back.value = new Map(shown.has(LADDER_BACK) ? ladderBack().map(h => [hexKey(h), colours.get(LADDER_BACK)!]) : []);
     legend.value = [...shown.values()].map(({ name, card }) => ({ colour: colours.get(name)!, name, card }));
 };
 
@@ -485,6 +537,7 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     forksOf(known).forEach(t => played.value.set(t.move, '★'));
     const text = known.split ? 'Connected in two parts that do not overlap: wherever Blue attacks, Red answers in the same part.'
         : known.fork ? 'A fork: each ★ connects Red at once with patterns you use fluently, and no Blue move stops them all.'
+        : parts.some(part => part.name === LADDER_BACK) ? TURNED
         : parts.some(part => part.name === patternName('ladder')) ? 'Red has the ladder, joined by what you know.'
         : parts.length ? 'Connected by templates and lemmas you know.' : 'Connected.';
     return { cells: parts.flatMap(part => part.cells), text };
@@ -494,8 +547,8 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
  * Blue's move after Red's `last`, its other tries kept for later. A full run is one line: Blue has
  * no other tries there, so it proves no lemma. `parts`: the settled parts, already shown.
  */
-const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string) => {
-    const [b, ...others] = task.run ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
+const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string, oneLine: boolean) => {
+    const [b, ...others] = oneLine ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
     // Blue's tries cover the cells every easy answer needs; elsewhere, one of the threats stays.
     const cover = await call('threatCover', subject(), after);
     if (!task.run) node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
@@ -858,6 +911,9 @@ const lookPlay = (h: Hex): CellLook => {
     const k = hexKey(h);
     const i = setup.region.at(h);
     const label = shownLabel(setup.position.labels.get(k));
+    // Room for a ladder back is empty on the board, even where the solver gives it to Blue.
+    const arrow = back.value.size && k === hexKey(setup.room!.at(-1)!) ? '←' : undefined;
+    if (isRoom(h)) return { fill: 'carrier', tint: back.value.get(k), label: arrow };
     if (i === undefined) {
         const off = setup.position.red.some(r => hexKey(r) === k) ? 'red' : setup.position.blue.some(b => hexKey(b) === k) ? 'blue' : 'off';
         return { fill: off, label };
@@ -866,7 +922,7 @@ const lookPlay = (h: Hex): CellLook => {
         fill: fillOf(state.value[i]),
         label: played.value.get(i) ?? label,
         ring: rings.value.get(i),
-        tint: tints.value.get(i) ?? (task.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
+        tint: back.value.get(k) ?? tints.value.get(i) ?? (task.kind === 'kill' && targets.value.has(i) ? SHADE : undefined),
     };
     if (task.kind === 'cells' && marked.value.has(i) && !finished.value) look.ring = '#333';
     if (task.kind === 'defend' || task.kind === 'solve' || task.kind === 'kill') {

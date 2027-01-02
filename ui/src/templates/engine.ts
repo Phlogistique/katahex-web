@@ -21,6 +21,8 @@ export interface Setup {
     region: Region;
     start: Uint8Array;
     goal: Goal;
+    /** In a switchback's defence, the cells above the ladder's stones, where the ladder back runs. */
+    room?: Hex[];
 }
 
 /** `claim`: which of the card's claims, when it has several. */
@@ -43,7 +45,8 @@ export const setupOf = (card: Card, claim = 0): Setup => {
  * The position a defence starts from: one of the card's proof positions (`arrival`, an index into
  * its arrivals). For a template, that picks its claim. For a ladder escape, it is where the ladder
  * arrives, with the ladder's earlier stones. In the proof a cell of the region that the arrival
- * does not use is Blue's, even on the ladder's row: here Red owns it, as in a game.
+ * does not use is Blue's, even on the ladder's row: here Red owns it, as in a game. Above the
+ * ladder, the board leaves it out, or shows it as empty if it is room for a ladder back.
  */
 export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     const escape = card.kind === 'escape' ? escapeOf(card) : null;
@@ -55,7 +58,10 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     for (const i of ladder.red.map(h => region.at(h)).filter(i => i !== undefined)) if (start[i] === BLUE) start[i] = RED;
     const outside = (h: Hex) => region.at(h) === undefined;
     const stone = region.hexes[goal[0][0]];
-    const hexes = new Map([...diagram.hexes, ...region.hexes, ...ladder.red, ...ladder.blue].map(h => [hexKey(h), h]));
+    const room = goal.length > 1 ? [stone, ...ladder.red].flatMap(h => [1, 2].map(up => ({ c: h.c - up, r: h.r + up }))) : undefined;
+    const ladderKeys = new Set([...diagram.hexes, ...ladder.blue].map(hexKey));
+    const used = region.hexes.filter((h, i) => start[i] !== BLUE || ladderKeys.has(hexKey(h)));
+    const hexes = new Map([...diagram.hexes, ...used, ...ladder.red, ...ladder.blue, ...room ?? []].map(h => [hexKey(h), h]));
     const position: Position = {
         ...diagram,
         hexes: [...hexes.values()],
@@ -66,7 +72,7 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
         up: [stone],
         down: [],
     };
-    return { position, region, start, goal };
+    return { position, region, start, goal, room };
 };
 
 /** For a template with helper stones: the goal that connects every stone. */
