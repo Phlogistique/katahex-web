@@ -227,6 +227,8 @@ export type Answers = Record<string, { setup: string; positions: Record<string, 
 
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
+/** Milliseconds to turn a position the player's lines proved into lemmas. */
+const LEARN_MS = 1000;
 
 /**
  * Whether `step` is what is left of `lemma` once Blue plays in its carrier and Red answers: the
@@ -236,6 +238,13 @@ const isStep = (step: Omit<Lemma, 'number'>, lemma: Omit<Lemma, 'number'>): bool
     const cells = new Set([...lemma.stones, ...lemma.carrier]);
     return step.ends.length === lemma.ends.length && step.ends.every(t => lemma.ends.includes(t))
         && lemma.stones.every(i => step.stones.includes(i)) && step.carrier.every(i => cells.has(i));
+};
+
+/** Whether Red wins, or undefined if the solver has not found out at the time `end`. */
+const winsBefore = (solver: Solver, state: Uint8Array, toMove: Colour, end: number): boolean | undefined => {
+    let wins: boolean | undefined;
+    while (wins === undefined && performance.now() < end) wins = solver.tryRedWins(state, toMove, 10);
+    return wins;
 };
 
 /** Enough of these threats, smallest first, that the cells they all need are those every one needs. */
@@ -331,10 +340,7 @@ export class CardEngine {
 
     /** `redWins`, or undefined if that takes longer than `ms`. A later call goes on from there. */
     redWinsWithin(state: Uint8Array, toMove: Colour, ms: number): boolean | undefined {
-        const end = performance.now() + ms;
-        let wins: boolean | undefined;
-        while (wins === undefined && performance.now() < end) wins = this.full.tryRedWins(state, toMove, 10);
-        return wins;
+        return winsBefore(this.full, state, toMove, performance.now() + ms);
     }
 
     /** Red's moves among `cells` that win, and those the solver could not decide. */
@@ -530,9 +536,12 @@ export class CardEngine {
      * cuts the connection through each red group between its ends: if one link holds in some of
      * the cells and the other link in the rest, each link is a lemma too, cut again in turn.
      * Lemmas that the player's templates and earlier lemmas already chain are left out.
+     *
+     * It stops trying after `LEARN_MS`: the lemmas may then keep cells they do not need.
      */
     learn(goal: Goal, state: Uint8Array, cells: number[]): Lemma[] {
         if (goal.length !== 1) return [];
+        this.learnEnd = performance.now() + LEARN_MS;
         const stones = [...state.keys()].filter(i => state[i] === RED);
         const used = new Set(cells);
         for (const map of this.symmetries(state)) cells.forEach(c => used.add(map[c]));
@@ -588,6 +597,7 @@ export class CardEngine {
         }
     }
 
+    private learnEnd = 0;
     /**
      * The lemma joining `ends` with some of `stones` and `carrier`: Blue takes each cell, then
      * each stone but the ends, then each cell again, as long as Red still wins. Null if Red does
@@ -595,7 +605,7 @@ export class CardEngine {
      */
     private shrink(ends: number[], stones: number[], carrier: number[]): Omit<Lemma, 'number'> | null {
         const solver = this.fullSolver([ends]);
-        const holds = (s: number[], c: number[]) => solver.tryRedWins(this.canonical(s, c), BLUE, BUDGET) === true;
+        const holds = (s: number[], c: number[]) => winsBefore(solver, this.canonical(s, c), BLUE, this.learnEnd) === true;
         if (!holds(stones, carrier)) return null;
         const drop = (list: number[], still: (rest: number[]) => boolean) =>
             list.reduce((kept, x) => still(kept.filter(y => y !== x)) ? kept.filter(y => y !== x) : kept, list);
