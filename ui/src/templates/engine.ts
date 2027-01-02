@@ -69,6 +69,19 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     return { position, region, start, goal };
 };
 
+/** For a template with helper stones: the goal that connects every stone. */
+export const everyStoneOf = (card: Card, { position, region, goal }: Setup): Goal | undefined => {
+    if (card.kind !== 'template' || goal.length !== 1 || position.red.length <= position.terminals.length) return undefined;
+    const stones = position.red.map(h => region.at(h)!);
+    return [position.edge ? [...stones, EDGE] : stones];
+};
+
+/** A hash of all that decides who wins a position: the cells, their links, the stones and the goals. */
+export const fingerprintOf = ({ region, start, goal }: Setup, everyStone?: Goal): string => {
+    const text = JSON.stringify([region.graph, [...start], goal, everyStone]);
+    return ([...text].reduce((hash, c) => Math.imul(hash ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0).toString(16);
+};
+
 /** Every template, pivot and ladder escape card, as patterns for the chain finder. */
 const patternsOf = (cards: Card[]): Pattern[] => cards.map(lemmaOf).filter(p => p !== null);
 let full: Pattern[] | undefined;
@@ -277,15 +290,12 @@ export class CardEngine {
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
         for (const state of !link && escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
-        const { position } = this.setup;
         const [alternative] = goal;
         if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
         }
-        if (!link && card.kind === 'template' && goal.length === 1 && position.red.length > position.terminals.length) {
-            const stones = position.red.map(h => region.at(h)!);
-            this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], allPatterns());
-        }
+        const everyStone = link ? undefined : everyStoneOf(card, this.setup);
+        if (everyStone) this.allStones = new Solver(region, everyStone, allPatterns());
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
@@ -295,11 +305,8 @@ export class CardEngine {
         this.known.lemmas = book.patterns;
     }
 
-    /** A hash of all that decides who wins a position: the cells, their links, the stones and the goals. */
     get fingerprint(): string {
-        const { region, start, goal } = this.setup;
-        const text = JSON.stringify([region.graph, [...start], goal, this.allStones?.goal]);
-        return ([...text].reduce((hash, c) => Math.imul(hash ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0).toString(16);
+        return fingerprintOf(this.setup, this.allStones?.goal);
     }
 
     /** Judges every answer in the stored positions without a search, unless they are for another setup. */
