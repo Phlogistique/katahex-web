@@ -379,18 +379,18 @@
   "pivot-iii-a"
  ],
  "edge-template-iv2m": [
-  "pivot-ii",
+  "switchback-template-2-to-4-2",
   "edge-template-iv2i",
   "iii-1b"
  ],
  "edge-template-v2h": [
-  "ladder-escape-3rd-row-1",
   "ziggurat",
   "iii-1b",
-  "fork",
   "ladder-escape-2nd-row-3",
   "edge-template-iii2f",
+  "fork",
   "edge-template-iii2c",
+  "ladder-escape-3rd-row-1",
   "ziggurat-bent-left",
   "trapezoid",
   "pivoting-template-4th-row-c",
@@ -639,21 +639,18 @@
  ],
  "foldback": [
   "ladder-escape-2nd-row-1",
-  "ladder-escape-2nd-row-2",
-  "fork",
-  "edge-template-iii2d",
-  "ladder-escape-2nd-row-3",
-  "ziggurat",
-  "ladder-escape-2nd-row-4",
   "edge-template-iii2e",
+  "ladder-escape-2nd-row-2",
+  "edge-template-iii2d",
+  "ziggurat",
+  "fork",
   "iii-1b",
-  "edge-template-iv2p",
   "pivot-iii-a",
-  "trapezoid",
-  "iii-2a",
-  "edge-template-iii2g",
-  "ziggurat-bent-right",
-  "shopping-cart"
+  "ladder-escape-2nd-row-3",
+  "ladder-escape-2nd-row-4",
+  "edge-template-iv2p",
+  "pivoting-template-3rd-row-b",
+  "trapezoid"
  ],
  "switchback-b6-3-to-6": [
   "ziggurat"
@@ -673,22 +670,13 @@
   "pivot-ii"
  ],
  "foldback-5-to-3": [
-  "ziggurat",
-  "fork",
-  "iii-1b",
-  "edge-template-iii2e",
-  "ladder-escape-2nd-row-1",
-  "edge-template-iv2i",
   "iii-2a",
-  "ladder-escape-2nd-row-4",
-  "edge-template-iii2d",
-  "edge-template-iv2j",
-  "crescent",
   "edge-template-iii2c",
+  "fork",
+  "pivot-ii",
   "ladder-escape-2nd-row-2",
-  "wheel",
-  "edge-template-iv2e",
-  "box"
+  "ladder-escape-2nd-row-1",
+  "iii-1b"
  ],
  "foldback-6-to-4": [
   "ladder-escape-2nd-row-2",

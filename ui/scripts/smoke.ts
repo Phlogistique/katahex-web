@@ -1,8 +1,8 @@
 /*
  * Opens the built template pages (`npm run build:web` first) and plays the bridge card: draws it,
  * then answers Blue's intrusion. Then leaves a wrong answer while the solver checks it, for
- * another card, tries to give up a drawing while the solver checks it, and wins a card through the
- * part of a split that is settled. Fails on any page or console error. Run from ui/:
+ * another card, tries to give up a drawing while the solver checks it, and holds a settled cell, which
+ * says why Blue does not play there. Fails on any page or console error. Run from ui/:
  *   node scripts/smoke.ts
  */
 import { chromium, type Page } from 'playwright';
@@ -74,7 +74,7 @@ try {
     await page.evaluate(() => (window as unknown as { check: () => void }).check());
     await page.getByText('Valid, but this is not Bridge. Try again.').waitFor();
 
-    // A defence that splits, and an answer that loses the link Blue attacks but wins the card.
+    // A defence with a settled part: holding a cell of it explains.
     const pivot = await open('templates.html');
     await pivot.evaluate(() => {
         localStorage['hex-templates-introduced'] = JSON.stringify(['bridge', 'ziggurat', 'pivoting-template-4th-row-a']);
@@ -88,8 +88,10 @@ try {
         await pivot.locator(`svg.hex-board g.cell[data-cell="${key}"]`).click();
         await pivot.getByText(expected).waitFor();
     };
-    await answer('6,2', "Part of Red's connection is settled");
-    await answer('9,2', '3rd Blue move');
+    await answer('6,2', 'Blue no longer plays in the coloured cells');
+    await pivot.locator('p.busy').waitFor({ state: 'detached' });
+    await pivot.locator('svg.hex-board g.cell:has(.tint)').first().click({ delay: 600 });
+    await pivot.getByText('if Blue plays here').waitFor();
     if (errors.length) throw new Error(errors.join('\n'));
     console.log('smoke test passed');
 } finally {

@@ -61,12 +61,25 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
         hexes: [...hexes.values()],
         red: [...diagram.red, ...ladder.red.filter(outside)],
         blue: [...diagram.blue, ...ladder.blue.filter(outside)],
-        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B'), [hexKey(stone), '↑'], ...goal.slice(1, 2).map(([b]): [string, string] => [hexKey(region.hexes[b]), 'B'])]),
+        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B' && label !== '+'), [hexKey(stone), '↑']]),
         terminals: [stone],
         up: [stone],
         down: [],
     };
     return { position, region, start, goal };
+};
+
+/** For a template with helper stones: the goal that connects every stone. */
+export const everyStoneOf = (card: Card, { position, region, goal }: Setup): Goal | undefined => {
+    if (card.kind !== 'template' || goal.length !== 1 || position.red.length <= position.terminals.length) return undefined;
+    const stones = position.red.map(h => region.at(h)!);
+    return [position.edge ? [...stones, EDGE] : stones];
+};
+
+/** A hash of all that decides who wins a position: the cells, their links, the stones and the goals. */
+export const fingerprintOf = ({ region, start, goal }: Setup, everyStone?: Goal): string => {
+    const text = JSON.stringify([region.graph, [...start], goal, everyStone]);
+    return ([...text].reduce((hash, c) => Math.imul(hash ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0).toString(16);
 };
 
 /** Every template, pivot and ladder escape card, as patterns for the chain finder. */
@@ -214,6 +227,8 @@ export type Answers = Record<string, { setup: string; positions: Record<string, 
 
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
+/** Milliseconds to turn a position the player's lines proved into lemmas. */
+const LEARN_MS = 1000;
 
 /**
  * Whether `step` is what is left of `lemma` once Blue plays in its carrier and Red answers: the
@@ -224,6 +239,18 @@ const isStep = (step: Omit<Lemma, 'number'>, lemma: Omit<Lemma, 'number'>): bool
     return step.ends.length === lemma.ends.length && step.ends.every(t => lemma.ends.includes(t))
         && lemma.stones.every(i => step.stones.includes(i)) && step.carrier.every(i => cells.has(i));
 };
+
+/** Whether Red wins, or undefined if the solver has not found out at the time `end`. */
+const winsBefore = (solver: Solver, state: Uint8Array, toMove: Colour, end: number): boolean | undefined => {
+    let wins: boolean | undefined;
+    while (wins === undefined && performance.now() < end) wins = solver.tryRedWins(state, toMove, 10);
+    return wins;
+};
+
+/** A settled part of a position: see `settledParts`. */
+export interface Part { pattern: string; carrier: number[]; groups: number[] }
+/** Positions the solver may search for each part. */
+const PART_BUDGET = 50;
 
 /** Enough of these threats, smallest first, that the cells they all need are those every one needs. */
 const cover = <T extends { area: number[] }>(threats: T[]): T[] => {
@@ -269,37 +296,33 @@ export class CardEngine {
 
     readonly book: LemmaBook;
 
-    /** `link`: a goal in place of the card's, for one link of a split. `arrival`: see `defenceSetupOf`. */
-    constructor(readonly card: Card, knownIds: string[], { link, book = { lemmas: [], patterns: [] }, arrival = 0 }: { link?: Goal; book?: LemmaBook; arrival?: number } = {}) {
+    /** `arrival`: see `defenceSetupOf`. */
+    constructor(readonly card: Card, knownIds: string[], { book = { lemmas: [], patterns: [] }, arrival = 0 }: { book?: LemmaBook; arrival?: number } = {}) {
         this.book = book;
-        const setup = defenceSetupOf(card, arrival);
-        this.setup = link ? { ...setup, goal: link } : setup;
+        this.setup = defenceSetupOf(card, arrival);
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
-        for (const state of !link && escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
-        const { position } = this.setup;
+        for (const state of escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
         const [alternative] = goal;
-        if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
+        if (goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
             this.anyStone = new Solver(region, alternative.filter(t => t !== EDGE).map(t => [t, EDGE]), allPatterns());
         }
-        if (!link && card.kind === 'template' && goal.length === 1 && position.red.length > position.terminals.length) {
-            const stones = position.red.map(h => region.at(h)!);
-            this.allStones = new Solver(region, [position.edge ? [...stones, EDGE] : stones], allPatterns());
-        }
+        const everyStone = everyStoneOf(card, this.setup);
+        if (everyStone) this.allStones = new Solver(region, everyStone, allPatterns());
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
-        this.knownPatterns = patternsOf(known);
+        // The player plays a run to its end, instead of stopping where the ladder turns, even if they know
+        // that it then connects: along red stones, to an escape or back from a pivot.
+        this.knownPatterns = card.kind !== 'run' ? patternsOf(known)
+            : patternsOf(known).filter(p => p.kind !== 'run' && p.kind !== 'escape').map(p => p.kind === 'pivot' ? { ...p, ladder: undefined } : p);
         this.inland = knownIds.includes('own-edge');
         this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;
     }
 
-    /** A hash of all that decides who wins a position: the cells, their links, the stones and the goals. */
     get fingerprint(): string {
-        const { region, start, goal } = this.setup;
-        const text = JSON.stringify([region.graph, [...start], goal, this.allStones?.goal]);
-        return ([...text].reduce((hash, c) => Math.imul(hash ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0).toString(16);
+        return fingerprintOf(this.setup, this.allStones?.goal);
     }
 
     /** Judges every answer in the stored positions without a search, unless they are for another setup. */
@@ -316,6 +339,11 @@ export class CardEngine {
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
         return this.full.tryRedWins(state, toMove, BUDGET);
+    }
+
+    /** `redWins`, or undefined if that takes longer than `ms`. A later call goes on from there. */
+    redWinsWithin(state: Uint8Array, toMove: Colour, ms: number): boolean | undefined {
+        return winsBefore(this.full, state, toMove, performance.now() + ms);
     }
 
     /** Red's moves among `cells` that win, and those the solver could not decide. */
@@ -439,12 +467,14 @@ export class CardEngine {
     /**
      * The answers that would have kept every stone of the template connected, if Red's move
      * does not and some would: the move connects what it must, but gives up more than it needs.
+     * Those found within `ms`.
      */
-    betterAnswers(before: Uint8Array, move: number): number[] {
+    betterAnswers(before: Uint8Array, move: number, ms = 2000): number[] {
         const solver = this.allStones;
         if (!solver) return [];
-        if (solver.tryRedWins(withStone(before, move, RED), BLUE, BUDGET) !== false) return [];
-        return emptyCells(before).filter(i => solver.tryRedWins(withStone(before, i, RED), BLUE, BUDGET) === true);
+        const end = performance.now() + ms;
+        const wins = (i: number) => winsBefore(solver, withStone(before, i, RED), BLUE, end);
+        return wins(move) === false ? emptyCells(before).filter(wins) : [];
     }
 
     /**
@@ -485,23 +515,6 @@ export class CardEngine {
     }
 
     /**
-     * A link through a red group that the player's templates and lemmas already settle, how, its
-     * area, and the other link, which Red still wins outside that area; null if none.
-     */
-    settledLink(state: Uint8Array): { known: Known; area: number[]; other: Goal } | null {
-        for (const pair of this.links2(this.setup.goal, state)) {
-            for (const [one, other] of [pair, [pair[1], pair[0]]]) {
-                const known = this.statusOf(one, state, 1);
-                if (!settles(known)) continue;
-                const area = areaOf(known).filter(i => state[i] === EMPTY);
-                const outside = state.map((c, i) => area.includes(i) ? BLUE : c);
-                if (this.fullSolver(other).tryRedWins(outside, BLUE, BUDGET) === true) return { known, area, other };
-            }
-        }
-        return null;
-    }
-
-    /**
      * A position the player's lines proved: Red joins the goal's ends with `cells`, Blue owning
      * every other cell. Records it as lemmas, and returns those the player did not know yet.
      *
@@ -511,9 +524,13 @@ export class CardEngine {
      * cuts the connection through each red group between its ends: if one link holds in some of
      * the cells and the other link in the rest, each link is a lemma too, cut again in turn.
      * Lemmas that the player's templates and earlier lemmas already chain are left out.
+     *
+     * It stops trying after `LEARN_MS`: the lemmas may then keep cells they do not need.
      */
-    learn(goal: Goal, state: Uint8Array, cells: number[]): Lemma[] {
+    learn(state: Uint8Array, cells: number[]): Lemma[] {
+        const { goal } = this.setup;
         if (goal.length !== 1) return [];
+        this.learnEnd = performance.now() + LEARN_MS;
         const stones = [...state.keys()].filter(i => state[i] === RED);
         const used = new Set(cells);
         for (const map of this.symmetries(state)) cells.forEach(c => used.add(map[c]));
@@ -569,6 +586,7 @@ export class CardEngine {
         }
     }
 
+    private learnEnd = 0;
     /**
      * The lemma joining `ends` with some of `stones` and `carrier`: Blue takes each cell, then
      * each stone but the ends, then each cell again, as long as Red still wins. Null if Red does
@@ -576,7 +594,7 @@ export class CardEngine {
      */
     private shrink(ends: number[], stones: number[], carrier: number[]): Omit<Lemma, 'number'> | null {
         const solver = this.fullSolver([ends]);
-        const holds = (s: number[], c: number[]) => solver.tryRedWins(this.canonical(s, c), BLUE, BUDGET) === true;
+        const holds = (s: number[], c: number[]) => winsBefore(solver, this.canonical(s, c), BLUE, this.learnEnd) === true;
         if (!holds(stones, carrier)) return null;
         const drop = (list: number[], still: (rest: number[]) => boolean) =>
             list.reduce((kept, x) => still(kept.filter(y => y !== x)) ? kept.filter(y => y !== x) : kept, list);
@@ -661,6 +679,38 @@ export class CardEngine {
         return { chain: null, mustplay: must, fork: null, split: null };
     }
 
+    private parts = new Map<string, Part[]>();
+    /**
+     * The settled parts of a position, Blue to move: known templates, ladders with their escape and
+     * lemmas, through cells apart, that join Red's groups, and without whose cells Red still wins if
+     * the groups are joined. Blue gains nothing there: Red answers inside the part. Larger parts
+     * first. A part that takes longer than `ms` to judge is left out.
+     */
+    settledParts(state: Uint8Array, ms = 2000): Part[] {
+        const end = performance.now() + ms;
+        const key = `${state.join('')}${this.book.patterns.length}`;
+        let parts = this.parts.get(key);
+        if (parts) return parts;
+        parts = [];
+        const { region, goal } = this.setup;
+        const rest = state.slice();
+        const links = this.known.joiningLinks(state).sort((a, b) => b.carrier.length - a.carrier.length);
+        for (const { pattern, groups, carrier } of links) {
+            if (performance.now() > end) break;
+            if (!carrier.length || carrier.some(i => rest[i] !== EMPTY)) continue;
+            const joined = region.joining([...parts.map(part => part.groups), groups]);
+            const before = redGroups(region.joining(parts.map(part => part.groups)), state);
+            if (groups.every(g => before[g] === before[groups[0]])) continue;
+            const without = rest.slice();
+            for (const i of carrier) without[i] = BLUE;
+            if (new Solver(joined, goal, allPatterns()).tryRedWins(without, BLUE, PART_BUDGET) !== true) continue;
+            for (const i of carrier) rest[i] = BLUE;
+            parts.push({ pattern, carrier, groups });
+        }
+        this.parts.set(key, parts);
+        return parts;
+    }
+
     /** Red's moves that connect at once by adding only fluent links, each with the cells it needs. */
     private threatsOf(known: Solver, state: Uint8Array): { move: number; chain: Chain; area: number[] }[] {
         const threats: { move: number; chain: Chain; area: number[] }[] = [];
@@ -686,14 +736,36 @@ export class CardEngine {
             const any = [...state.keys()].filter(live);
             return [any[Math.floor(Math.random() * any.length)]];
         }
-        const symmetries = this.symmetries(state);
-        return pool.filter(i => symmetries.every(map => map[i] >= i));
+        return this.onePerSymmetry(state, pool);
+    }
+
+    /**
+     * In a full run, Blue's move: the one that leaves Red the fewest right answers, as far as `ms`
+     * allow. Those next to Red's last stone are judged first.
+     */
+    hardest(state: Uint8Array, mustplay: number[], last: number, ms = 2000): number {
+        const end = performance.now() + ms;
+        const near = new Set(this.setup.region.nbrs[last]);
+        const moves = this.blueMoves(state, mustplay).sort((a, b) => +near.has(b) - +near.has(a));
+        let best = moves[0], fewest = Infinity;
+        for (const blue of moves) {
+            const after = withStone(state, blue, BLUE);
+            let right = 0;
+            for (const i of emptyCells(after)) {
+                if (this.redWinsWithin(withStone(after, i, RED), BLUE, end - performance.now())) right++;
+                if (right >= fewest) break;
+            }
+            if (performance.now() > end) break;
+            if (right < fewest) [best, fewest] = [blue, right];
+            if (fewest === 1) break;
+        }
+        return best;
     }
 
     /**
      * The first intrusions to drill: the empty cells that are not dead and that every threat of
-     * Red needs, a threat being a move that connects at once by adding only fluent links.
-     * Elsewhere one of them stays. If every cell leaves one, the cells of the smallest threat, so
+     * Red needs, a threat being a move that connects at once by adding only fluent links, and
+     * that are in no settled part (`settledParts`). Elsewhere one of the threats stays. If every cell leaves one, the cells of the smallest threat, so
      * that the card keeps a check. One per set of cells the template's symmetries swap.
      */
     intrusions(): number[] {
@@ -704,10 +776,18 @@ export class CardEngine {
         this.full.fillDead(alive);
         const threats = cover(this.threatsOf(this.known, start));
         const cells = emptyCells(alive);
-        const hard = cells.filter(i => threats.every(t => t.area.includes(i)));
+        const needed = cells.filter(i => threats.every(t => t.area.includes(i)));
+        const settled = this.settledParts(start).flatMap(part => part.carrier);
+        const open = needed.filter(i => !settled.includes(i));
+        const hard = open.length ? open : needed;
         const pool = hard.length || !threats.length ? hard : cells.filter(i => threats[0].area.includes(i));
-        const symmetries = this.symmetries(start);
-        return pool.filter(i => symmetries.every(map => map[i] >= i));
+        return this.onePerSymmetry(start, pool);
+    }
+
+    /** One cell of `pool` for each set of its cells that the position's symmetries swap. A settled part may hold a cell but not its image. */
+    private onePerSymmetry(state: Uint8Array, pool: number[]): number[] {
+        const symmetries = this.symmetries(state);
+        return pool.filter(i => !symmetries.some(map => map[i] < i && pool.includes(map[i])));
     }
 
     /** The maps of cells to cells that leave a position and the goal as they are. */

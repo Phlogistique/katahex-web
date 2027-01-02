@@ -91,21 +91,32 @@ test('a line the known templates settle is won', SLOW, () => {
     }
 });
 
-test('a position a split leaves one link to defend is won', SLOW, () => {
-    const pivots = cases.filter(({ engine }) => engine.setup.goal.length > 1);
-    let splits = 0;
-    for (const { card, engine, s } of pivots) for (const b of emptyCells(s)) for (const r of emptyCells(s)) {
+test('on a symmetric template, Blue keeps a move whose mirror image a settled part takes away', SLOW, () => {
+    const symmetric = CARDS.filter(card => card.kind === 'template').map(card => new CardEngine(card, []))
+        .filter(engine => engine.symmetries(engine.setup.start).length > 1);
+    expect(symmetric.length).toBeGreaterThan(10);
+    for (const engine of symmetric) {
+        const { start } = engine.setup, alive = start.slice();
+        engine.full.fillDead(alive);
+        for (const i of emptyCells(alive)) expect(engine.blueMoves(start, [i]), engine.card.id).toEqual([i]);
+    }
+    const overlap = new CardEngine(CARDS.find(({ id }) => id === 'overlap-edge-template-ii')!, all);
+    expect(overlap.intrusions()).not.toEqual([]);
+});
+
+test('Red answers a Blue move in a settled part inside it', SLOW, () => {
+    let several = 0;
+    for (const { card, engine, s } of cases.filter((_, k) => k % 4 === 0)) for (const b of emptyCells(s)) for (const r of emptyCells(s)) {
         if (b === r) continue;
         const after = Object.assign(s.slice(), { [b]: BLUE, [r]: RED });
-        const split = engine.settledLink(after);
-        if (!split) continue;
-        splits++;
-        const { region, goal } = engine.setup;
-        expect(minimax(region, goal, after.slice(), BLUE), `${card} ${after.join('')}`).toBe(true);
-        for (const i of split.area) after[i] = BLUE;
-        expect(minimax(region, split.other, after, BLUE), `${card} ${after.join('')}`).toBe(true);
+        const parts = engine.settledParts(after);
+        if (parts.length > 1) several++;
+        const wins = (...moves: number[][]) => minimax(engine.setup.region, engine.setup.goal, moves.reduce((t, [i, colour]) => Object.assign(t, { [i]: colour }), after.slice()), BLUE);
+        for (const { carrier } of parts) for (const blue of carrier) {
+            expect(carrier.some(red => red !== blue && wins([blue, BLUE], [red, RED])), `${card} ${after.join('')} ${blue}`).toBe(true);
+        }
     }
-    expect(splits).toBeGreaterThan(20);
+    expect(several).toBeGreaterThan(20);
 });
 
 test.each(['ziggurat', 'king-a5-10', 'ladder-creation-template-4th-row-c'])('in %s, Blue\'s cut holds whichever cell of each pair Red takes', SLOW, id => {

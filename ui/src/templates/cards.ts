@@ -52,6 +52,8 @@ export type Group = string[] | 'edge';
  *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
  *            them, or of both if there are two (see "Ladder creation templates" in README.md).
  *            Red stones in no group are helpers.
+ *            `distances`: a foldback's full runs, by how many columns further left than in the
+ *            diagram the ladder is (see `withFoldbackRun`).
  *   escape   These cells (edge first) are an escape's + cells: a ladder on the row of the top
  *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
  *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
@@ -64,7 +66,7 @@ export type Group = string[] | 'edge';
  * or which side to get a ladder on.
  */
 export type Claim =
-    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
+    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; distances?: number[]; toMove?: 'red' }
     | { escape: string[]; grounded?: string[]; shift?: number; switchback?: number }
     | { find: string[]; space?: string[] };
 
@@ -170,6 +172,11 @@ export const goalText = (card: Card, k = 0): string => {
     if (edge) return `Connect ${stones} to the edge${keep}.${other}`;
     return arrows && joined.length > 1 ? `Connect ${named(joined[0])} to ${named(joined[1], true)}${keep}.` : 'Connect all the red stones to each other.';
 };
+
+/** What Red must do once an escape's ladder is on the board, where its + cells and B mean nothing any more. */
+export const ladderGoal = ({ claims: [claim] }: Card, run = false): string => 'Connect the ladder to the edge.'
+    + ('switchback' in claim && !run ? ' Or turn it back: connect a stone two rows higher to the edge, with room for a ladder from it to the left.' : '')
+    + ('grounded' in claim ? ' The stone marked ↓ is already connected to the edge.' : '');
 
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
 export const PROVEN = new Set<string>(provenIds);

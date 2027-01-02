@@ -1,6 +1,6 @@
 /* Plain checks of positions, without the solver's rules, for the tests. */
 import type { Cut } from './engine.js';
-import { BLUE, clear, EDGE, emptyCells, type Goal, RED, type Region, withStone } from './solver.js';
+import { BLUE, clear, EDGE, EMPTY, emptyCells, type Goal, RED, type Region, withStone } from './solver.js';
 
 /** Whether some alternative of the goal has its terminals joined by red stones, and none of its clear cells Blue's. */
 export const joined = (region: Region, goal: Goal, s: Uint8Array) => goal.some(terminals => {
@@ -33,13 +33,14 @@ export const cutHolds = (region: Region, goal: Goal, after: Uint8Array, { moves,
         if (k % 2 && joined(region, goal, s)) return false;
     }
     emptyCells(s).filter(i => !pairs.flat().includes(i)).forEach(i => s[i] = RED);
-    const choices = goal.flat().some(t => t < EDGE) ? 3 : 2;
-    return Array.from({ length: choices ** pairs.length }).every((_, n) => {
-        const t = s.slice();
-        pairs.forEach(([a, b], k) => {
-            const choice = Math.floor(n / choices ** k) % choices;
-            if (choice < 2) [t[a], t[b]] = choice ? [RED, BLUE] : [BLUE, RED];
-        });
-        return [t, ...emptyCells(t).map(i => withStone(t, i, RED))].every(t => !joined(region, goal, t));
-    });
+    const ladder = goal.flat().some(t => t < EDGE);
+    const holds = (t: Uint8Array, [pair, ...others]: number[][]): boolean => {
+        // Red has no more than this, whoever gets the cells still empty.
+        if (!joined(region, goal, t.map(c => c === EMPTY ? RED : c))) return true;
+        if (!pair) return [t, ...emptyCells(t).map(i => withStone(t, i, RED))].every(t => !joined(region, goal, t));
+        const [a, b] = pair;
+        return holds(withStone(withStone(t, a, RED), b, BLUE), others) && holds(withStone(withStone(t, a, BLUE), b, RED), others)
+            && (!ladder || holds(t, others));
+    };
+    return holds(s, pairs);
 };

@@ -9,7 +9,7 @@ import answerCosts from './data/answer-costs.json';
 import { type Answers as StoredAnswers, CardEngine, drawingWins, drawnEscapeWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
 import { withRun } from './flanks.js';
-import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
+import { emptyCells } from './solver.js';
 
 /** What the player is judged on. */
 export interface Subject {
@@ -21,9 +21,6 @@ export interface Subject {
     run?: string;
     /** See `CardEngine.fluent`. */
     fluent: string[];
-    /** While one link of a split is played: its goal, and the empty cells outside it, which count as Blue's. */
-    link?: Goal;
-    outside?: number[];
 }
 
 const ANSWERS = import.meta.glob<StoredAnswers>('./data/answers/*.json', { import: 'default' });
@@ -33,7 +30,6 @@ const stored = new Map<string, StoredAnswers | undefined>();
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved, by card and run. */
 const books = new Map<string, LemmaBook>();
-const masked = ({ outside }: Subject, state: Uint8Array) => state.map((c, i) => c === EMPTY && outside?.includes(i) ? BLUE : c);
 
 /**
  * By card, arrival and position (Red to move, dead cells filled, as the learnability measure keys
@@ -77,25 +73,24 @@ tick.port1.onmessage = () => {
 
 /** Starts finding Red's answers in this position, unless that is already under way or done. */
 const startAnswers = (about: Subject, state: Uint8Array): Answers => {
-    const s = masked(about, state);
     const asked = engine(about);
-    if (answers && answers.engine === asked && `${answers.state}` === `${s}`) return answers;
+    if (answers && answers.engine === asked && `${answers.state}` === `${state}`) return answers;
     // Someone still waiting for the previous position's answers gets them first.
     const previous = answers;
     while (previous?.waiting.length) judgeNext(previous);
-    answers = { engine: asked, state: s, cells: emptyCells(s), done: 0, wins: [], unknown: [], waiting: [] };
+    answers = { engine: asked, state, cells: emptyCells(state), done: 0, wins: [], unknown: [], waiting: [] };
     if (!answers.cells.length) return answers;
     self.postMessage({ progress: { done: 0, total: answers.cells.length } });
     tick.port2.postMessage(null);
     return answers;
 };
 
-const engine = ({ cardId, known, arrival, run, fluent, link }: Subject) => {
+const engine = ({ cardId, known, arrival, run, fluent }: Subject) => {
     const bookKey = `${cardId}|${run}`;
-    const key = `${bookKey}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
+    const key = `${bookKey}|${[...known].sort()}|${arrival}`;
     if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
     if (!engines.has(key)) {
-        const made = new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival });
+        const made = new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { book: books.get(bookKey), arrival });
         made.useAnswers(stored.get(cardId)?.[run ?? arrival]);
         engines.set(key, made);
     }
@@ -103,11 +98,10 @@ const engine = ({ cardId, known, arrival, run, fluent, link }: Subject) => {
     result.fluent = new Set(fluent);
     return result;
 };
-/** The whole card's engine, even while one link of a split is played. */
-const wholeEngine = (about: Subject) => engine({ ...about, link: undefined });
 
 const methods = {
-    redWins: (about: Subject, state: Uint8Array, toMove: 1 | 2) => engine(about).redWins(masked(about, state), toMove),
+    redWins: (about: Subject, state: Uint8Array, toMove: 1 | 2) => engine(about).redWins(state, toMove),
+    redWinsWithin: (about: Subject, state: Uint8Array, toMove: 1 | 2, ms: number) => engine(about).redWinsWithin(state, toMove, ms),
     /** Finds Red's answers in the background, for `redAnswers` to return at once later. */
     warmUp(about: Subject, state: Uint8Array) {
         startAnswers(about, state);
@@ -117,21 +111,22 @@ const methods = {
         if (job.done === job.cells.length) resolve({ wins: job.wins, unknown: job.unknown });
         else job.waiting.push(resolve);
     }),
-    knownStatus: (about: Subject, state: Uint8Array) => engine(about).knownStatus(masked(about, state)),
-    settledLink: (about: Subject, state: Uint8Array) => engine(about).settledLink(masked(about, state)),
-    learn: (about: Subject, goal: Goal, state: Uint8Array, cells: number[]) => engine(about).learn(goal, masked(about, state), cells),
+    knownStatus: (about: Subject, state: Uint8Array) => engine(about).knownStatus(state),
+    settledParts: (about: Subject, state: Uint8Array) => engine(about).settledParts(state),
+    learn: (about: Subject, state: Uint8Array, cells: number[]) => engine(about).learn(state, cells),
     lemmas: (about: Subject) => engine(about).book.lemmas,
-    threatCover: (about: Subject, state: Uint8Array) => engine(about).threatCover(masked(about, state)),
-    blueMoves: (about: Subject, state: Uint8Array, mustplay: number[]) => engine(about).blueMoves(masked(about, state), mustplay),
-    intrusions: (about: Subject) => wholeEngine(about).intrusions(),
+    threatCover: (about: Subject, state: Uint8Array) => engine(about).threatCover(state),
+    blueMoves: (about: Subject, state: Uint8Array, mustplay: number[]) => engine(about).blueMoves(state, mustplay),
+    hardest: (about: Subject, state: Uint8Array, mustplay: number[], last: number) => engine(about).hardest(state, mustplay, last),
+    intrusions: (about: Subject) => engine(about).intrusions(),
     drawingWins: (cardId: string, stones: Hex[], carrier: Hex[], marks: Sides) => drawingWins(cardById.get(cardId)!, stones, carrier, marks),
     drawnEscapeWins: (cardId: string, carrier: Hex[], plus: Hex[]) => drawnEscapeWins(cardById.get(cardId)!, carrier, plus),
-    holdsSome: (about: Subject, after: Uint8Array) => engine(about).holdsSome(masked(about, after)),
-    blueCut: (about: Subject, after: Uint8Array) => engine(about).blueCut(masked(about, after)),
-    inferior: (about: Subject, before: Uint8Array, move: number) => engine(about).inferior(masked(about, before), move),
-    completed: (about: Subject, before: Uint8Array, move: number) => engine(about).completed(masked(about, before), move),
-    practised: (about: Subject, before: Uint8Array, move: number) => engine(about).practised(masked(about, before), move),
-    betterAnswers: (about: Subject, before: Uint8Array, move: number) => engine(about).betterAnswers(masked(about, before), move),
+    holdsSome: (about: Subject, after: Uint8Array) => engine(about).holdsSome(after),
+    blueCut: (about: Subject, after: Uint8Array) => engine(about).blueCut(after),
+    inferior: (about: Subject, before: Uint8Array, move: number) => engine(about).inferior(before, move),
+    completed: (about: Subject, before: Uint8Array, move: number) => engine(about).completed(before, move),
+    practised: (about: Subject, before: Uint8Array, move: number) => engine(about).practised(before, move),
+    betterAnswers: (about: Subject, before: Uint8Array, move: number) => engine(about).betterAnswers(before, move),
     /**
      * The answers that cost strictly less than Red's `move`, with both costs as [highest level,
      * hard answers], or null if none does or the measure did not reach this position.
@@ -139,7 +134,7 @@ const methods = {
     cheaper(about: Subject, before: Uint8Array, move: number): { cells: number[]; best: number[]; yours: number[] } | null {
         const byKey = COSTS[about.cardId]?.[about.arrival];
         if (!byKey) return null;
-        const whole = wholeEngine(about);
+        const whole = engine(about);
         const s = before.slice();
         whole.full.fillDead(s);
         // The measure keeps one position per set its symmetries swap.

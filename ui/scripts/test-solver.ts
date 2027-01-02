@@ -6,6 +6,7 @@
  *   with a plain minimax search that knows no templates.
  * - Links: positions where the chain finder joins the terminals with a pivot are won by Red
  *   according to the minimax search. The exhaustive test alone meets too few of them.
+ * - Switchbacks: each holds without the cells its link leaves to the ladder back.
  * - Ladders: positions joined by a ladder link into a proven escape are won by Red according to
  *   the minimax search. The same for ladders along red stones.
  * - Golden: on the stored templates small enough to solve quickly, the solver gives the same
@@ -150,6 +151,19 @@ for (const card of diagrams) {
     }
 }
 console.log(`links: ${linked} positions joined by a pivot`);
+
+// A switchback's link leaves the two cells between the ladder stone and B to the ladder back: it holds with both Blue's.
+for (const escape of [...problemById.values()].map(escapeOf).filter(e => e?.pivot)) {
+    const { pattern: { id }, region, arrivals } = escape!;
+    arrivals.forEach(({ start, goal: [[stone], [b, ...rest]] }, n) => {
+        const s = start.slice();
+        for (const gap of rest.filter(t => t < EDGE)) s[-2 - gap] = BLUE;
+        if (!new Solver(region, [[stone, EDGE], [b, EDGE]], library).redWins(s, BLUE)) {
+            failures++;
+            console.log(`switchbacks: ${id}, ladder ${n}: Red needs a cell between the ladder stone and B`);
+        }
+    });
+}
 
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.

@@ -14,7 +14,7 @@ import { promisify } from 'util';
 import { type Card, cardById, CARDS } from '../src/templates/cards.js';
 import { type Answers, BUDGET, CardEngine } from '../src/templates/engine.js';
 import { blockOf, withRun } from '../src/templates/flanks.js';
-import { escapeOf, switchbackRuns } from '../src/templates/ladders.js';
+import { escapeOf, ladderRuns } from '../src/templates/ladders.js';
 import { BLUE, emptyCells, RED, withStone } from '../src/templates/solver.js';
 import { inShard } from './proofs.js';
 
@@ -26,7 +26,7 @@ const CUT_TIME = 30000;
 type Stored = Answers[string]['positions'][string];
 const args = process.argv.slice(2);
 
-/** `exercise`: an arrival, or a switchback's run (see ladders.ts). */
+/** `exercise`: an arrival, or a switchback's or a foldback's run (see ladders.ts). */
 const engineOf = (card: Card, exercise: string) => {
     const run = exercise.includes(' ');
     const engine = new CardEngine(run ? withRun(card, exercise) : card, CARDS.slice(0, CARDS.indexOf(card)).map(c => c.id), { arrival: run ? 0 : Number(exercise) });
@@ -74,7 +74,7 @@ if (args[0] === '--position') {
             if (found.length) writeFileSync(file, `${JSON.stringify(Object.fromEntries(found))}\n`);
             else rmSync(file, { force: true });
         };
-        const waiting = [...escapeOf(card)?.distances?.keys() ?? escapeOf(card)?.drills ?? card.claims.keys(), ...switchbackRuns(card)].map(String).flatMap(arrival => {
+        const waiting = [...escapeOf(card)?.distances?.keys() ?? escapeOf(card)?.drills ?? card.claims.keys(), ...ladderRuns(card)].map(String).flatMap(arrival => {
             const engine = engineOf(card, arrival);
             const { start } = engine.setup;
             const same = before[arrival]?.setup === engine.fingerprint;

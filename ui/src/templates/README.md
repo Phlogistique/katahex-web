@@ -61,7 +61,8 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
   but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
   A switchback card has a run too: the ladder comes from below a red stone, which the ladder back
-  reaches, and the player connects it to the edge without being told where it turns.
+  reaches, and the player connects it to the edge without being told where it turns. So have three of
+  the foldbacks, where a red stone on the 2nd row stops the ladder that runs back.
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
   pattern needs. A ladder escape is drawn half given like a template, one way or the other at
   random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
@@ -141,7 +142,7 @@ All under `ui/src/templates/` unless noted.
 - **`engine.ts`** wraps the solver for one card: `CardEngine` holds a full solver (every proven
   template) and a known solver (the templates the player has been introduced to, and the lemmas
   their lines proved), and answers the trainer's questions (does this answer win, is the line
-  settled, which Blue moves to try, is this answer inferior, can the connection split, which lemmas
+  settled, which Blue moves to try, is this answer inferior, which parts are settled, which lemmas
   does a proven position give).
 - **`worker.ts`** and **`client.ts`** run `CardEngine` in a web worker, behind an RPC. Each
   call names the card and what the player knows. The worker keeps each card's lemmas, and lives as
@@ -157,8 +158,8 @@ All under `ui/src/templates/` unless noted.
   shows it next to each card's own items.
 - **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
   browser has; **`progress.ts`** checks that a file is such an export.
-- **`HexBoard.vue`** draws the board (fills, labels, rings, tints, dimmed cells) and handles taps
-  and drags.
+- **`HexBoard.vue`** draws the board (fills, labels, rings, tints) and handles taps,
+  holds and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
 - **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
@@ -262,7 +263,13 @@ Decisions about the data:
   to each of Blue's moves takes the solver up to a minute.
 - **Foldbacks are stated like ladder creation templates**: Red connects the ladder stone, or gets a
   ladder two rows lower going back to the left. C4 foldback stays a sequence card, as an
-  introduction.
+  introduction. In the D5 and the 5th to 3rd row foldbacks, the ladder stone stands one column closer
+  to the stones ahead than in HexWiki's diagrams, which drops a column of cells.
+- **The ladder comes from further away only in a foldback's run,** and by one column at most. The
+  cards hold at two columns too if the row above the ladder is empty, but the solver takes minutes to
+  judge some answers in D5. The `distances` of the claim list the runs. The 5th to 3rd row one leaves
+  out 0: one push ends it, and the player never turns back. The 4th to 2nd row one has no
+  run: after the first push, each of Blue's moves leaves Red at least 5 right answers.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
@@ -520,6 +527,11 @@ cannot decide in its budget is not graded ("I could not check this move in time"
   column of a pass-robust ladder creation template (see "Ladder creation templates"), joining the
   template's stones to the edge. The known solver uses the escapes and creation templates the
   player learned.
+- **Ladders turned back:** a red stone on row 2 or 3 joins the edge if a ladder from it runs through
+  empty columns into a switchback, and if B, where the switchback turns it back, would join the
+  same stones (`Solver.switchbackLinks`). Every other group joined to the ladder stone, apart from
+  those cells, then joins the edge too. In a switchback's own run, the known solver does not use
+  it, so that the player plays the ladder back.
 - **Ladders run along red stones:** a 2nd row ladder along a red group joins it, whatever its length,
   if the ladder ends where its stone touches the group, or a red stone ahead that the group already
   joins (`Solver.runLinks`). The floor may go on along any red group
@@ -624,6 +636,15 @@ solver already does; it missed a threat built on a larger template.
   `bench-solver.ts` takes about the same time in all.
   The rest of the time is spread over the double links, the chain search, the red groups and the
   cut tests, none above 12% of the total.
+- **Captured cells, tried and not kept so far.** A red stone on the 2nd row with both cells under it
+  empty has captured them: if Blue plays one, Red's other one kills it. The trial filled every such
+  pair between the same two red groups with Red. It agreed with the solver without it on 606,628
+  random positions, 226,151 of which had captured cells. On the 170 catalogue problems that both
+  decided within 1,500 positions each, it searched 12,438 positions instead of 20,295, in 52 seconds
+  instead of 65, and 9 more problems got a position decided. But the slowest 4th row escapes took as
+  long or longer, and V2h and a king template more positions. `checkProof` and the test for dead
+  answers must not use the rule: 102 of 111 proofs failed a check that did, and all passed one that
+  did not.
 - The search reads 10 to 30 times more positions than the proof it finds. Over the catalogue's
   proofs (validity only, up to 40 empty cells), it read 455,000 positions.
 - **The warm-up** (`warmUp` in `worker.ts`) finds Red's winning answers in the exercise's first
@@ -690,6 +711,14 @@ The defence loop is in `Exercise.vue`. After each Red answer:
 
 A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
 
+**Full runs are one line.** In the run of a switchback, a foldback or a flank, Blue plays one line to
+the end and has no other tries: those belong to the card's other exercises. The owner's rule: Blue
+should not make the player answer "stupid" moves, such as letting Red connect directly, or pointless
+bridge intrusions. So among the moves outside the settled parts, Blue plays the one that leaves Red the
+fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. A run does not stop
+where a ladder along red stones, an escape or a pivot the player knows would end it. With simulated
+right answers, a switchback's run takes 2 to 11 answers, a foldback's 2 or 3 and a flank's 2.
+
 ### Known templates only
 
 A line ends only on templates the player has been introduced to, minus the current card. A
@@ -713,7 +742,8 @@ Using every template would shorten the defences a lot but teach less; that desig
   get the same grade. On the ziggurat, 8 intrusions take 3 answers.
 - **Solver ✓ (`settleTries`).** After a correct answer, the solver checks whether the same Red
   move also beats each of Blue's other tries from the same position. Those tries are dropped and
-  marked ✓. This is the trainer's definition of "equivalent" tries.
+  marked ✓. This is the trainer's definition of "equivalent" tries. The check stops after 2 seconds,
+  and the tries it did not reach stay.
 
 Both ✓ mean the same, and one sentence explains them: "This answer would also have worked had Blue
 played at a ✓".
@@ -726,18 +756,26 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
 
 - **Static split (always on).** A line ends when the connection splits at a red group into two
   links, each already settled by known templates or a direct fork, with disjoint areas.
-- **Once your answers settle one part** (the owner's idea). The player defends the whole
-  connection as usual and is never told which part to prove. After each answer, if one link
-  through a red group is settled by known templates or lemmas (below), and the solver confirms
-  the other link still wins with that area given to Blue, the area is dimmed and Blue attacks only
-  the other link. An answer that loses that link but wins the card another way is accepted: the whole
-  goal is then defended again (`leaveSplit` in `Exercise.vue`). It was a setting, "Split defences into parts", until the measurements below
-  showed it never costs answers.
-- **Pivots and ladder creation templates split too.** Their goal has alternatives: A to the edge, or
-  B to the edge. If a red group X is joined to A, Blue attacks "X to the edge, or B to the edge"; if X
-  is joined to the edge, Blue attacks "A to X, or B to X", or only "A to X". With these splits, the
-  longest run of hard answers we find in a defence (see "Answer hierarchy" in `learnability.md`)
-  drops from 3 to 2 on the 4th row pivot (b) and from 1 to 0 on (c); it stays at 2 on (a).
+- **Settled parts (`settledParts` in `engine.ts`).** After each answer, and before Blue's first
+  move, the trainer looks for templates the player knows, ladders with their escape, and lemmas, that
+  join Red's groups through cells apart. A part is settled if Red still wins when those groups count as joined and Blue owns the
+  part's cells. Blue does not play there, whatever the number of parts: Red answers inside the part.
+  An intrusion into a bridge that also threatens something else stays, since Red loses without its
+  cells. The search for parts stops after 2 seconds; a part it had no time to judge is played as usual.
+- **What the player sees.** A settled part gets its colour and its name at once and keeps them in
+  the final picture, so the solution builds up on the board. A template has one colour per exercise. Holding a coloured
+  or ✓ cell says why Blue does not play there, as a tap does once the line is over; a tap in the
+  middle of a line plays there, as on any cell.
+- **What we replaced.** One part was dimmed at a time, only after an answer and only for two links
+  through one red group. In a switchback, Blue then played into every bridge. In simulated
+  defences (right answers chosen by the solver, every earlier card known, the same choices before
+  and after): all of a switchback's first intrusions took 12 answers, now 6 (2-to-4 (2)), 32 and now
+  10 (2-to-4 (6)), 32 and now 8 (3-to-5 (2)); the 4th row pivot (a) 21 and now 9, V2g 39 and now
+  28. 2-to-4 (8) still reaches 30: played without a limit it takes about 200, since Red turns the
+  ladder in an area 7 cells wide where Blue has up to 18 tries in one position. We found the parts in 0.7 seconds at most.
+- **Pivots and ladder creation templates too.** Their goal has alternatives: A to the edge, or
+  B to the edge. With the former splits, the longest run of hard answers we found in a defence (see
+  "Answer hierarchy" in `learnability.md`) dropped from 3 to 2 on the 4th row pivot (b) and from 1 to 0 on (c); it stayed at 2 on (a).
 
 A version where the player first proved a link chosen by the trainer, with the area built from
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
@@ -780,7 +818,7 @@ stones as helpers, its carrier. It is placed wherever it fits, turned or mirrore
 cell on the row next to the edge may need the edge to join its groups, so it stays at the same
 distance from the edge (`nearEdge` in `solver.ts`). So a lemma ends a line,
 combines with templates and other lemmas by the AND rule, counts in Blue's mustplay, and settles a
-link in the "once your answers settle one part" mode. The legend names it "your lemma N".
+part. The legend names it "your lemma N".
 
 **Scope.** All the exercises of a card during a session, from "Learn", "Practise" or "Review" to the
 next one: the worker that keeps them stops with the session. Before, each exercise
@@ -791,8 +829,8 @@ come with different rules than every second Blue stone?"
 drawn below the board, each on its own cells only, the stones it joins ringed, the new ones
 highlighted.
 
-**Measurements.** A script played the solver's winning answers in the browser, every exercise of
-a card in one session, with the same order of first intrusions before and after lemmas (three
+**Measurements,** from before the settled parts, when a setting split a defence once. A script
+played the solver's winning answers in the browser, every exercise of a card in one session, with the same order of first intrusions before and after lemmas (three
 orders), the cards placed before the card known. Counts are answers before, then after.
 
 - **IV1b:** with the split setting off, 107 in each order before; 34, 86 and 35 after. With "once
@@ -805,14 +843,13 @@ orders), the cards placed before the card known. Counts are answers before, then
 - **Tom's move:** 31 before and after with the setting off; 10 before and after with "once your
   answers settle one part". Lemmas are recorded, but none ends a line (see the open items).
 
-**Splits.** The line that led to a split ends once both links do, with the cells either link used,
-the settled link's area included. Before, it never ended, so the nodes above it never became
-lemmas.
+**Settled parts.** Blue's tries in a settled part are not played, so the node's cells start with the
+part's: the lemma needs them.
 
 ### Measurements on Tom's move
 
 Playwright played the solver's winning answers in the browser, with the cards placed before Tom's
-move known.
+move known. We took these before the settled parts.
 
 - **Without pruning, uncapped:** more than 400 answers. A count of the lines as the trainer walks
   them gave 17,175 answers with known templates only; with all 108 proven templates known it only
@@ -1143,7 +1180,7 @@ Map over V2j's cells.
   one file per template because GitHub refuses files over 100 MB. Positions could be shared
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
-- **More ladder links:** lower-row use of escapes, switchbacks, foldbacks and
+- **More ladder links:** lower-row use of escapes, foldbacks and
   parallel ladders ("What is left" in `ladders-notes.md`).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.

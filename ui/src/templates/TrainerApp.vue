@@ -15,7 +15,7 @@ import { blockOf, randomRun, withRun } from './flanks.js';
 import { type Fluency, fluentNow } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
-import { escapeOf, switchbackRuns } from './ladders.js';
+import { escapeOf, ladderRuns } from './ladders.js';
 import { STORED } from './progress.js';
 import { useQueryParam } from './queryParam.js';
 import SavedProgress from './SavedProgress.vue';
@@ -76,7 +76,7 @@ const taskNumber = ref(0);
 
 /** A ladder to run until it connects. */
 const runTask = (card: Card, run: string): Task =>
-    ({ card, kind: 'defend', intrusion: blockOf(setupOf(withRun(card, run)), card.kind === 'escape'), run, item: `${card.id}/defend/run` });
+    ({ card, kind: 'defend', intrusion: blockOf(setupOf(withRun(card, run)), card.kind !== 'run'), run, item: `${card.id}/defend/run` });
 
 /** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
 const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
@@ -97,7 +97,8 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
             const nameOf = (h: Hex) => distances && h.c + h.r <= ladder.c + ladder.r + 1 ? `ladder/${hexKey({ c: h.c + arrival, r: h.r })}` : hexKey(h);
             defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${nameOf(s.region.hexes[i])}` })));
         }
-        if (defences && distances) defend.push([runTask(card, randomRun(switchbackRuns(card)))]);
+        const runs = ladderRuns(card);
+        if (defences && runs.length) defend.push([runTask(card, randomRun(runs))]);
         // A ladder escape's shortest ladder first: the lemmas its lines prove settle the longer ladder's lines that reach it.
         if (escape) return [...space, ...defend.flatMap(shuffle)];
         const kind = DRAWN_WHOLE.has(card.id) ? 'draw' : Math.random() < 0.5 ? 'carrier' : 'stones';
@@ -176,9 +177,10 @@ const isDefence = (item: string) => item.split('/')[1] === 'defend';
 
 /** A learned card's exercises. An older version let the player leave before the defences and saved none of them: they are due now. */
 const learnedTasks = async (card: Card, defences = true) => {
-    const undefended = !itemsOf(card).some(isDefence);
+    const undefended = !itemsOf(card).some(item => isDefence(item) && !item.endsWith('/run'));
     const tasks = await tasksOf(card, defences || undefended);
-    if (undefended) saveUndone(tasks.map(t => t.item!));
+    // A card may get its run after the player learned its other exercises.
+    saveUndone(tasks.filter(t => undefended || t.run).map(t => t.item!));
     return tasks;
 };
 
