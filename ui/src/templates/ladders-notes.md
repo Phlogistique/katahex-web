@@ -152,7 +152,8 @@ So the owner's reading of the switchback holds: it is an escape and a creation i
 ### What I checked
 
 - **2nd row pieces, by exhaustive play with no template:** F1, F2 and F3 take a ladder in and give it out, and need every cell of their diagrams. C1, C2 and C3 cap it. C4 caps it only if the cell between its two floor stones (b3 in HexWiki's diagram) is not Blue's. F2 fails if Blue already owns both cells of its bridge.
-- **Switchback cards, with the solver:** the pivot cards prove "connect A, or play B and connect it". I asked for more: that the cell under B, next to A, is then still empty (so a ladder runs back), and that the piece is pass-robust. 9 of the 12 hold as drawn, within 6,000 positions. 2-to-4 (6) and (8) fail, and 3-to-5 (1) exceeds 30,000 positions. I do not know yet whether their diagrams lack cells or the statement asks too much of them.
+- **Switchback templates, with the solver:** ten of the twelve, and the A3 switchback, hold as a ladder in and a ladder out, also if Red passes once. HexWiki's cells are enough, and 2-to-4 (6) needs 8 fewer. 2-to-4 (8) fails in its own cells, and so do the two corner switchbacks without c1, B3 and C5. 3-to-5 (1) holds for the shortest ladder, and is undecided within 30,000 positions for the next one.
+- **The distance, with the solver:** the 2nd row ones also hold 1, 2 and 3 columns away, as theorem 12 says.
 - **Foldbacks:** not tried. Their diagrams are game positions with no entry marked.
 
 ### How often it occurs
@@ -187,7 +188,7 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 
 - **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
 - **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row were to come first. Only the 2nd row is built: rows 3 to 5 cost more than they give (see "What the solver needs"). 3rd row ladders on climbing floors need new theory.
-- **Switchback cards** should promise the ladder back (the piece), from a random distance. The full run is a second exercise.
+- **Switchback cards** promise the ladder back (the piece), from a random distance: built, see `ladders.ts`. The full run should become a second exercise.
 - **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle gave way to the random exercise.
 - **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.
 

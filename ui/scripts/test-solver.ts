@@ -153,7 +153,7 @@ console.log(`links: ${linked} positions joined by a pivot`);
 
 // Ladders up to 3 columns long into each proven escape, with random stones added: positions the chain
 // finder joins with a ladder link are won by Red according to the minimax search.
-const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && library.some(p => p.id === e.pattern.id)) as Escape[];
+const escapes = [...problemById.values()].map(escapeOf).filter(e => e !== null && !e.pivot && library.some(p => p.id === e.pattern.id)) as Escape[];
 let laddered = 0;
 for (const escape of escapes) {
     const { row, step, down } = escape.pattern.ladder;

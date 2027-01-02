@@ -55,7 +55,7 @@ export type Group = string[] | 'edge';
  *   escape   These cells (edge first) are an escape's + cells: a ladder on the row of the top
  *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
  *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
- *            Selinger's theorem 11 with this shift.
+ *            Selinger's theorem 11 with this shift. `switchback`: or Red turns the ladder back.
  *   find     These cells are the answer of a cells card (dead, captured...). `space`: the other
  *            cells Red's answers need to kill Blue's stones there (see kill.ts).
  *
@@ -64,7 +64,7 @@ export type Group = string[] | 'edge';
  */
 export type Claim =
     | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
-    | { escape: string[]; grounded?: string[]; shift?: number }
+    | { escape: string[]; grounded?: string[]; shift?: number; switchback?: true }
     | { find: string[]; space?: string[] };
 
 export interface Entry {
@@ -144,6 +144,7 @@ export const goalText = (card: Card, k = 0): string => {
     if ('escape' in claim) {
         const row = ['2nd', '3rd', '4th', '5th'][claim.escape.length - 2];
         return `Connect a ${row} row ladder, arriving from the left at the + cells, to the edge.`
+            + (claim.switchback ? ` Or connect B to the edge while neither of the two cells between it and the ladder is Blue's: the ladder turns back there, two rows higher, along its own stones.` : '')
             + (claim.grounded ? ' The stone marked ↓ is already connected to the edge.' : '');
     }
     if ('connect' in claim && claim.pivot) {

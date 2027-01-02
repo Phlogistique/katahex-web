@@ -18,26 +18,44 @@
  *     one at n = s and s + 1, a 3rd and a 2nd row one at n = s. The columns between such a ladder
  *     and the + column keep the escape's height.
  * Solver.escapeLinks then joins a ladder stone at any distance to the edge.
+ *
+ * A switchback takes the same ladder, and Red may also turn it back: join B to the edge, the cell
+ * two rows above the ladder and two columns ahead of its stone, while the two cells between them
+ * (the gap) are not Blue's. A ladder then runs back from B along the ladder's own stones. The
+ * columns in between are k + 2 high. Selinger's theorems 12 and 13 reduce every n to n = 0 on row
+ * 2, and to n = 0 and 1 on row 3.
  */
 
 import type { Card } from './cards.js';
 import { add, type Hex, hexKey } from './geometry.js';
-import { BLUE, EDGE, EMPTY, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
+import { BLUE, clear, EDGE, EMPTY, type Goal, L_K, type Pattern, RED, Region } from './solver.js';
 import { hexOf, type Position, positionFromHexboard } from './template.js';
 
 const ROWS = [2, 3, 4, 5];
 
+interface Arrival {
+    start: Uint8Array;
+    goal: Goal;
+    ladder: { red: Hex[]; blue: Hex[] };
+    /** For a switchback: the positions after each push to the + column, if Blue blocks. Red wins them by the theorems. */
+    pushed?: Uint8Array[];
+}
+
 export interface Escape {
     region: Region;
     /** The proof positions: Blue to move, Red connects the ladder stone. `ladder`: the ladder's earlier stones. */
-    arrivals: { start: Uint8Array; goal: Goal; ladder: { red: Hex[]; blue: Hex[] } }[];
+    arrivals: Arrival[];
     /** The arrivals the player defends, in order: the ladder stone on the top + cell, then the longest ladder on the escape's row. */
     drills: number[];
+    /** A switchback's ladders 0 to 3 columns before the + column, or 0 and 1 on row 3, where longer ones take minutes to judge: the player defends one of them. */
+    distances?: Arrival[];
     /** The diagram's own cells but the + cells, which are the ladder's: those the minimality proofs test. */
     own: number[];
     /** For each stone marked ↓, by index: the cells of the path that grounds it in the proof. */
     paths: Map<number, number[]>;
     pattern: Extract<Pattern, { kind: 'escape' }>;
+    /** A switchback's pattern instead: Red connects the ladder stone, or plays B and connects it. */
+    pivot?: Pattern;
 }
 
 /** A ladder escape card's proof positions and pattern, or null if it is not one the solver uses. */
@@ -46,12 +64,12 @@ export const escapeOf = (card: Card): Escape | null => {
     if (!claim || !('escape' in claim)) return null;
     const position = positionFromHexboard(card.hexboard);
     const named = (names: string[]) => names.map(name => hexOf(position, name));
-    return escapeIn(card.id, position, named(claim.escape), named(claim.grounded ?? []), claim.shift ?? 0);
+    return escapeIn(card.id, position, named(claim.escape), named(claim.grounded ?? []), claim.shift ?? 0, claim.switchback);
 };
 
 /** The escape of a diagram, given its + cells, its stones marked ↓ and its shift: see `escapeOf`. */
-export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: Hex[], shift: number): Escape | null => {
-    const row = plus.length;
+export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: Hex[], shift: number, switchback = false): Escape | null => {
+    const row = plus.length, height = switchback ? row + 2 : row;
     if (!ROWS.includes(row) || plus.some(h => h.c + h.r !== plus[0].c + plus[0].r || h.r > row)) return null;
     const step = { c: -1, r: 0 }, down = { c: 1, r: -1 };
     const stone = plus.find(h => h.r === row)!;
@@ -62,11 +80,13 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
     // between, and L_k. The window's other cells are Blue's: with k below the escape's row and
     // m = 0, the + cells above row k.
     const needs = (m: number, k = row) => [
-        ...rows(m).flatMap(i => rows(row).map(r => cell(i - 1, r))),
+        ...rows(m).flatMap(i => rows(height).map(r => cell(i - 1, r))),
         ...L_K[k].flatMap((n, b) => rows(n).map(r => cell(m + b, r))),
     ];
     const arrival = (k: number, m: number) => ({ red: cell(m, k), empty: needs(m, k) });
     const ladders = row === 2 ? [0] : row === 3 ? [0, 1] : rows(row === 4 ? 7 : shift + 3).map(m => m - 1);
+    const proven = ladders.length;
+    if (switchback && row === 2) ladders.push(1, 2, 3);
     const positions = ladders.map(m => arrival(row, m));
     if (row === 5) positions.push(arrival(4, shift), arrival(4, shift + 1), arrival(3, shift), arrival(2, shift));
     const window = [...new Map(positions.flatMap(p => [p.red, ...p.empty]).map(h => [hexKey(h), h])).values()];
@@ -82,19 +102,37 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
     const base = new Uint8Array(region.size);
     for (const h of [...position.red, ...ground]) base[at(h)] = RED;
     for (const h of [...position.blue, ...window]) if (region.at(h) !== undefined) base[at(h)] = BLUE;
-    const arrivals = positions.map(({ red, empty }) => {
+    const isIn = (h: Hex) => region.at(h) !== undefined;
+    // The two cells between a ladder stone m columns before the + column and B, then B.
+    const turn = (m: number) => [cell(m - 1, row + 1), cell(m - 1, row + 2), cell(m - 2, row + 2)];
+    if (switchback && !turn(0).every(isIn)) return null;
+    const all = positions.map(({ red, empty }, m): Arrival => {
         const start = base.slice();
         for (const h of empty) start[at(h)] = EMPTY;
         start[at(red)] = RED;
         // Red pushed along the ladder's row, Blue blocking one row below.
         const behind = [1, 2].map(k => add(red, k, step));
         const ladder = { red: behind, blue: behind.map(h => add(h, 1, down)) };
-        return { start, goal: [[at(red), EDGE]] as Goal, ladder };
+        const goal: Goal = [[at(red), EDGE]];
+        if (!switchback) return { start, goal, ladder };
+        const [low, high, b] = turn(m).map(at);
+        goal.push([b, EDGE, clear(low), clear(high)]);
+        let after = start;
+        const pushed = rows(m).map(k => {
+            after = after.slice();
+            after[at(cell(m - k + 1, row - 1))] = BLUE;
+            after[at(cell(m - k, row))] = RED;
+            return after;
+        });
+        return { start, goal, ladder, pushed };
     });
+    const arrivals = switchback ? all.slice(0, proven) : all;
     const stones = new Set([stone, ...position.red, ...position.blue, ...ground].map(hexKey));
+    const carrier = [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h)));
     return {
         region,
         arrivals,
+        ...switchback ? { distances: all, pivot: { id, kind: 'pivot', red: [stone], helpers: position.red, carrier, edge: true, pivot: turn(0)[2] } } : {},
         drills: [...new Set([0, ladders.length - 1])],
         own: position.region.filter(h => h.c + h.r !== stone.c + stone.r).map(at),
         paths: new Map(grounded.map((h, k) => [at(h), paths[k]!.map(at)])),
@@ -103,7 +141,7 @@ export const escapeIn = (id: string, position: Position, plus: Hex[], grounded: 
             kind: 'escape',
             red: [stone],
             helpers: position.red,
-            carrier: [...position.region, ...needs(0)].filter(h => !stones.has(hexKey(h))),
+            carrier,
             edge: true,
             ladder: { row, step, down },
             grounded,

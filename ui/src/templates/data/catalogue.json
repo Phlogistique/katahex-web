@@ -1778,10 +1778,10 @@
   "hexboard": {
    "size": "4x5",
    "edges": "bottom",
-   "visible": "b1--e1 b2--e2 a3--d3 a4--d4",
-   "contents": "R A:a3 R e1 E B:b1"
+   "visible": "b1 c1 d1 e1 b2 c2 d2 e2 a3 b3 c3 d3 a4 b4 c4 d4",
+   "contents": "R e1 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "meaning": "This is a switchback: when a ladder cannot connect, Red plays ahead of it and turns it around. The ladder back is already connected to the edge, so Red connects if it meets the stones the first ladder came from. In an acute corner, this is the A4 switchback.",
   "prerequisites": [
    "bridge",
@@ -1915,10 +1915,10 @@
   "hexboard": {
    "size": "4x5",
    "edges": "bottom",
-   "visible": "b1--e1 b2--e2 a3--d3 a4--d4",
-   "contents": "R A:a3 R e2 E B:b1"
+   "visible": "b1 c1 d1 e1 b2 c2 d2 e2 a3 b3 c3 d3 a4 b4 c4 d4",
+   "contents": "R e2 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["a3"], "edge"], "pivot": "b1"}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A3 switchback with an occupied corner.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3333,10 +3333,10 @@
   "hexboard": {
    "size": "5x6",
    "edges": "bottom",
-   "visible": "e1--f1 b2--f2 b3--f3 a4--f4 a5--f5",
-   "contents": "R A:a4 R e1 E B:b2"
+   "visible": "e1 f1 b2 c2 d2 e2 f2 b3 c3 d3 e3 f3 a4 b4 c4 d4 e4 f4 a5 b5 c5 d5 e5 f5",
+   "contents": "R e1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "In an acute corner, this is the B5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3441,12 +3441,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x6",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "c1--f1 c2--f2 b3--f3 b4--f4 a5--f5",
-   "contents": "R A:b3 R f1 E B:c1"
+   "visible": "b1 c1 d1 e1 b2 c2 d2 e2 a3 b3 c3 d3 e3 a4 b4 c4 d4 e4 a5 b5 c5 d5 e5",
+   "contents": "R e1 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3460,10 +3460,10 @@
   "hexboard": {
    "size": "5x6",
    "edges": "bottom",
-   "visible": "e1--f1 b2--f2 b3--f3 a4--f4 a5--f5",
-   "contents": "R A:a4 R f1 E B:b2"
+   "visible": "e1 f1 b2 c2 d2 e2 f2 b3 c3 d3 e3 f3 a4 b4 c4 d4 e4 f4 a5 b5 c5 d5 e5 f5",
+   "contents": "R f1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "In an acute corner, this is the A5 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3597,12 +3597,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x6",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "c1--f1 c2--f2 b3--f3 b4--f4 a5--f5",
-   "contents": "R A:b3 R f2 E B:c1"
+   "visible": "b1 c1 d1 e1 b2 c2 d2 e2 a3 b3 c3 d3 e3 a4 b4 c4 d4 e4 a5 b5 c5 d5 e5",
+   "contents": "R e2 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A4 switchback.",
   "prerequisites": [
    "switchback-template-2-to-4-2"
@@ -3838,12 +3838,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x8",
+   "size": "4x7",
    "edges": "bottom",
-   "visible": "e1--g1 b2--g2 b3--h3 a4--h4 a5--h5",
-   "contents": "R A:a4 R g2 E B:b2 S e5"
+   "visible": "b1 c1 d1 e1 f1 g1 b2 c2 d2 e2 f2 g2 a3 b3 c3 d3 e3 f3 a4 b4 c4 d4 e4 f4",
+   "contents": "R g1 E +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3959,10 +3959,10 @@
   "hexboard": {
    "size": "5x6",
    "edges": "bottom",
-   "visible": "e1--f1 b2--f2 b3--f3 a4--f4 a5--f5",
-   "contents": "R A:a4 R e1 f1 E B:b2 S e2"
+   "visible": "e1 f1 b2 c2 d2 f2 b3 c3 d3 e3 f3 a4 b4 c4 d4 e4 f4 a5 b5 c5 d5 e5 f5",
+   "contents": "R e1 f1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -3973,12 +3973,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Theory_of_ladder_escapes",
   "hexboard": {
-   "size": "5x6",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "c1--f1 c2--f2 b3--f3 b4--f4 a5--f5",
-   "contents": "R A:b3 R e1 f1 E B:c1 S e2"
+   "visible": "b1 c1 d1 e1 b2 c2 e2 a3 b3 c3 d3 e3 a4 b4 c4 d4 e4 a5 b5 c5 d5 e5",
+   "contents": "R d1 e1 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["b3"], "edge"], "pivot": "c1"}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -4124,10 +4124,10 @@
   "hexboard": {
    "size": "5x7",
    "edges": "bottom",
-   "visible": "e1--g1 b2--g2 b3--f3 a4--e4 a5--d5",
-   "contents": "R A:a4 R f1 g1 E B:b2"
+   "visible": "e1 f1 g1 b2 c2 d2 e2 f2 g2 b3 c3 d3 e3 f3 a4 b4 c4 d4 e4 a5 b5 c5 d5",
+   "contents": "R f1 g1 E +:a5 +:a4 E B:c2"
   },
-  "claims": [{"connect": [["a4"], "edge"], "pivot": "b2"}],
+  "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]
@@ -5183,12 +5183,12 @@
   "category": "switchbacks",
   "source": "https://www.hexwiki.net/index.php/Switchback",
   "hexboard": {
-   "size": "5x6",
+   "size": "5x5",
    "edges": "bottom",
-   "visible": "d1 e1 d2--f2 b3--f3 b4--f4 a5--f5",
-   "contents": "R A:b3 f3 E B:d1"
+   "visible": "b1 c1 d1 b2 c2 d2 e2 a3 b3 c3 d3 e3 a4 b4 c4 d4 e4 a5 b5 c5 d5 e5",
+   "contents": "R e3 E +:a5 +:a4 +:a3 E B:c1"
   },
-  "claims": [{"connect": [["b3"], "edge"], "pivot": "d1"}],
+  "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
    "switchback-template-2-to-4-2"
   ]

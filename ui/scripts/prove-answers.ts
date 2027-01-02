@@ -71,7 +71,7 @@ if (args[0] === '--position') {
             if (found.length) writeFileSync(file, `${JSON.stringify(Object.fromEntries(found))}\n`);
             else rmSync(file, { force: true });
         };
-        const waiting = [...escapeOf(card)?.drills ?? card.claims.keys()].flatMap(arrival => {
+        const waiting = [...escapeOf(card)?.distances?.keys() ?? escapeOf(card)?.drills ?? card.claims.keys()].flatMap(arrival => {
             const engine = engineOf(card, arrival);
             const { start } = engine.setup;
             const same = before[arrival]?.setup === engine.fingerprint;

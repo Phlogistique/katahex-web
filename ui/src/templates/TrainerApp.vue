@@ -13,7 +13,7 @@ import kills from './data/kills.json';
 import { defenceSetupOf, setupOf } from './engine.js';
 import { randomRun, withRun } from './flanks.js';
 import { type Fluency, fluentNow } from './fluency.js';
-import { hexKey } from './geometry.js';
+import { type Hex, hexKey } from './geometry.js';
 import { cellsOf } from './kill.js';
 import { escapeOf } from './ladders.js';
 import { STORED } from './progress.js';
@@ -82,11 +82,16 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
     if (card.kind === 'template' || card.kind === 'pivot' || card.kind === 'escape') {
         const escape = card.kind === 'escape';
         const defend: Task[][] = [];
-        for (const arrival of !defences ? [] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
+        // A switchback's ladder arrives from a new distance each time.
+        const distances = escapeOf(card)?.distances;
+        for (const arrival of !defences ? [] : distances ? [Math.floor(Math.random() * distances.length)] : escape ? escapeOf(card)!.drills : card.claims.keys()) {
             const subject = { cardId: card.id, known: [...introduced.value], arrival, fluent: fluentNow(fluency.value, introduced.value) };
             const s = defenceSetupOf(card, arrival);
-            const side = escape || arrival ? `${arrival}/` : '';
-            defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${hexKey(s.region.hexes[i])}` })));
+            const side = !distances && (escape || arrival) ? `${arrival}/` : '';
+            // Named by its place from the ladder stone, so that the distance does not change the item.
+            const shift = distances ? arrival : 0;
+            const nameOf = ({ c, r }: Hex) => hexKey({ c: c + shift, r });
+            defend.push((await call('intrusions', subject)).map(i => ({ card, kind: 'defend' as const, intrusion: i, arrival, item: `${card.id}/defend/${side}${nameOf(s.region.hexes[i])}` })));
         }
         // A ladder escape's shortest ladder first: the lemmas its lines prove settle the longer ladder's lines that reach it.
         if (escape) return [...space, ...defend.flatMap(shuffle)];

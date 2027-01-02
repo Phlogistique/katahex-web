@@ -50,8 +50,8 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     if (!escape) return setupOf(card, arrival);
     const diagram = positionFromHexboard(card.hexboard);
     const { region } = escape;
-    const { goal, ladder } = escape.arrivals[arrival];
-    const start = escape.arrivals[arrival].start.slice();
+    const { goal, ladder, ...from } = (escape.distances ?? escape.arrivals)[arrival];
+    const start = from.start.slice();
     for (const i of ladder.red.map(h => region.at(h)).filter(i => i !== undefined)) if (start[i] === BLUE) start[i] = RED;
     const outside = (h: Hex) => region.at(h) === undefined;
     const stone = region.hexes[goal[0][0]];
@@ -61,7 +61,7 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
         hexes: [...hexes.values()],
         red: [...diagram.red, ...ladder.red.filter(outside)],
         blue: [...diagram.blue, ...ladder.blue.filter(outside)],
-        labels: new Map([...diagram.labels, [hexKey(stone), '↑']]),
+        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B'), [hexKey(stone), '↑'], ...goal.slice(1).map(([b]): [string, string] => [hexKey(region.hexes[b]), 'B'])]),
         terminals: [stone],
         up: [stone],
         down: [],
@@ -90,7 +90,7 @@ export interface CreationSide { claim: number; ladder: number; row: number }
 export const lemmaOf = (card: Card): Pattern | null => lemmaWith(card, (creations as Record<string, CreationSide[]>)[card.id] ?? []);
 export const lemmaWith = (card: Card, sides: CreationSide[]): Pattern | null => {
     const escape = escapeOf(card);
-    if (escape) return escape.pattern;
+    if (escape) return escape.pivot ?? escape.pattern;
     if (card.kind === 'run') return { id: card.id, kind: 'run', red: [], carrier: [], edge: false };
     const position = positionOf(card);
     if (card.kind === 'pivot') return patternOf(card.id, position);
@@ -276,6 +276,7 @@ export class CardEngine {
         this.setup = link ? { ...setup, goal: link } : setup;
         const { region, goal } = this.setup;
         this.full = new Solver(region, goal, allPatterns());
+        for (const state of !link && escapeOf(card)?.distances?.[arrival].pushed || []) this.full.assume(state, true);
         const { position } = this.setup;
         const [alternative] = goal;
         if (!link && goal.length === 1 && alternative.includes(EDGE) && alternative.length > 2) {
@@ -765,7 +766,7 @@ export const otherEscape = (card: Card, stones: Hex[], carrier: Hex[]) => {
     };
     const mine = plusOf(card);
     const found = [card, ...CARDS].find(other => {
-        if (other.kind !== 'escape') return false;
+        if (other.kind !== 'escape' || other.category !== card.category) return false;
         const { position, plus, low } = plusOf(other);
         if (plus.length !== mine.plus.length) return false;
         const at = (h: Hex) => hexKey({ c: h.c + mine.low.c - low.c, r: h.r + mine.low.r - low.r });
@@ -783,7 +784,7 @@ export const drawnEscapeWins = (card: Card, carrier: Hex[], plus: Hex[]): boolea
     const diagram = positionOf(card);
     const cells = [...carrier, ...diagram.red, ...diagram.blue];
     const grounded = (claim.grounded ?? []).map(name => hexOf(diagram, name));
-    const escape = escapeIn(card.id, { ...diagram, hexes: cells, region: cells }, plus, grounded, claim.shift ?? 0);
+    const escape = escapeIn(card.id, { ...diagram, hexes: cells, region: cells }, plus, grounded, claim.shift ?? 0, claim.switchback);
     if (!escape) return false;
     const results = escape.arrivals.map(({ start, goal }) => new Solver(escape.region, goal, allPatterns()).tryRedWins(start, BLUE, 10 * BUDGET));
     return results.includes(false) ? false : results.includes(undefined) ? undefined : true;
