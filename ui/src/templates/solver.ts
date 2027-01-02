@@ -1330,7 +1330,8 @@ export class Solver {
             for (const b of empties) {
                 s[b] = BLUE;
                 const bridges = this.cut(s) ? [] : this.bridgeCut(s) ?? this.blueChain(s);
-                const bottlenecks = bridges ? [] : this.bottlenecks(s);
+                // Red can win with a clear cell still empty, so Blue's threat to take one binds nothing.
+                const bottlenecks = bridges ? [] : this.bottlenecks(s, false);
                 s[b] = EMPTY;
                 if (!bridges && bottlenecks.length < 2) continue;
                 const area = new Set([b, ...(bridges ?? bottlenecks)]);
@@ -1414,9 +1415,9 @@ export class Solver {
     /**
      * The empty cells where a Blue stone would cut every alternative: for each alternative, the
      * articulation points of the non-blue graph that separate its first terminal from another,
-     * found with one depth-first search rooted at that terminal.
+     * found with one depth-first search rooted at that terminal; `clears`: and its clear cells.
      */
-    private bottlenecks(s: Uint8Array): number[] {
+    private bottlenecks(s: Uint8Array, clears = true): number[] {
         const n = this.region.size;
         let result: number[] | null = null;
         for (const { nodes, clear } of this.alternatives) {
@@ -1447,7 +1448,7 @@ export class Solver {
             };
             visit(root);
             const alreadyCut = nodes.some(node => disc[node] === -1) || clear.some(i => s[i] === BLUE);
-            const cells = alreadyCut ? emptyCells(s) : [...separators, ...clear.filter(i => s[i] === EMPTY)];
+            const cells = alreadyCut ? emptyCells(s) : [...separators, ...clears ? clear.filter(i => s[i] === EMPTY) : []];
             result = result === null ? cells : result.filter(i => cells.includes(i));
         }
         return result ?? [];
