@@ -1,8 +1,10 @@
 """
 Templates lost per 100 games, by level of player: attacks after which the owner's reply, inside the
-template or elsewhere, loses it by the exact solver and no other template connects the same stones.
-"Wrong" are those lost by a reply inside the template: the owner was defending it, or at least near it.
-"Right" are the replies inside that keep it. Shares are of the replies the solver could judge.
+template or elsewhere, no longer connects its stones, by the exact solver on the real position
+around the template (verdicts.ts), and no other template connects them. "Wrong" are those lost by a
+reply inside the template: the owner was defending it, or at least near it. "Right" are the replies
+inside that keep the connection. Attacks that need no answer, as the stones stay connected if the
+owner passes, are left out. Shares are of the replies the solver could judge.
 
 At the end it sorts the templates whose weak owners answer wrongly inside more often than strong ones,
 by the cost of a wrong answer: in games played to the end, how much less often the stones end up
@@ -30,7 +32,7 @@ RESAMPLINGS = 1000
 ENOUGH = 50
 # Nor is the cost, with fewer wrong or right answers than this on the cells that have both.
 ENOUGH_ENDINGS = 20
-# A template with a larger share of replies not judged is at best possible: those left out may differ.
+# A template with a larger share of replies inside not judged is at best possible: those left out may differ.
 UNJUDGED = .05
 
 
@@ -84,7 +86,7 @@ def main(source, attacks, verdicts, out):
     print({level: (int(count.sum()), len(people[level])) for level, count in sides.items()}, '(player-games, players)')
 
     # For each template and level, by game.
-    columns = ['judged', 'lost', 'inside', 'wrong', 'unknown']
+    columns = ['attacks', 'needed', 'judged', 'lost', 'inside', 'wrong', 'unknown', 'unknownInside', 'lostAndEnded', 'lostAndJoined']
     counts = collections.defaultdict(lambda: collections.defaultdict(lambda: np.zeros(len(columns), int)))
     # And by attacked cell, in games played to the end: wrong answers, those with the stones connected at the end, and the same for right ones.
     endings = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: np.zeros(4, int))))
@@ -93,19 +95,18 @@ def main(source, attacks, verdicts, out):
         if row['reply'] is None:
             continue
         known, name = verdicts[row['id']], row['id']
-        if row['broken'] is not None:
-            # A control only if Blue's stone does break the template.
-            if known[f'{row["broken"]} -1'] is not False:
-                continue
-            name = f'broken:{name}'
-        kept = known[f'{row["attacked"]} {row["reply"]}']
-        judged, inside = kept is not None, row['reply'] >= 0
+        kept = known[f'{row["board"]} {row["at"]}']
+        # A pass has no verdict where the reply loses, as it would lose too.
+        needed = not known.get(f'{row["board"]} -1')
+        judged, inside = needed and kept is not None, needed and row['reply'] >= 0
         lost = kept is False and not row['relinked']
         wrong, right = lost and inside, kept is True and inside
         game = number[row['game']]
+        ended = games[game]['outcome'] == 'path'
         for level in levels(players[game][row['player']]):
-            counts[name, level][game] += [judged, lost, judged and inside, wrong, not judged]
-            if (wrong or right) and games[game]['outcome'] == 'path':
+            counts[name, level][game] += [1, needed, judged, lost, judged and inside, wrong, needed and not judged, inside and not judged,
+                                          lost and ended, lost and ended and row['joined']]
+            if (wrong or right) and ended:
                 endings[name, level][row['attacked']][game] += [wrong, wrong and row['joined'], right, right and row['joined']]
 
     weights = np.random.default_rng(1).poisson(1, (RESAMPLINGS, len(games))).astype(np.float32)
@@ -173,34 +174,32 @@ def report(result):
         """1 or -1 if the change is over two standard errors, else 0."""
         return 0 if change is None or abs(change[0]) <= 2 * change[1] else 1 if change[0] > 0 else -1
 
-    true = sorted((n for n in result if not n.startswith('broken:')), key=lambda n: -result[n]['all']['lostPer100'][0])
-    for name in true:
+    names = sorted(result, key=lambda n: -result[n]['all']['lostPer100'][0])
+    for name in names:
         print(name)
-        for label, level in ((name, 'all'), (name, 'weak'), (name, 'strong'), (f'broken:{name}', 'weak'), (f'broken:{name}', 'strong')):
-            e = result.get(label, {}).get(level)
+        for level in ('all', 'weak', 'strong'):
+            e = result[name].get(level)
             if e:
-                print(f'  {"control, " if label != name else ""}{level}: lost {show(*e["lostPer100"])} per 100 games, {e["lostShare"][0]:.0f}% of {e["judged"]} replies; '
-                      f'wrong {show(*e["wrongPer100"])}, {e["wrongShare"][0]:.0f}% of {e["inside"]} replies inside; {e["unknown"]} not judged; '
-                      f'cost of a wrong answer {points(e["cost"])}')
+                print(f'  {level}: {e["needed"]} of {e["attacks"]} attacks need an answer; lost {show(*e["lostPer100"])} per 100 games, {e["lostShare"][0]:.0f}% of {e["judged"]} replies, '
+                      f'{e["lostAndJoined"]} of {e["lostAndEnded"]} connected at the end; wrong {show(*e["wrongPer100"])}, {e["wrongShare"][0]:.1f}% of {e["inside"]} replies inside; '
+                      f'{e["unknown"]} not judged, {e["unknownInside"]} inside; cost of a wrong answer {points(e["cost"])}')
     for key in ('lostShare', 'wrongShare'):
-        for label, names in (('templates', true), ('their controls', [f'broken:{n}' for n in true if result[n]['fall'][key]])):
-            changes = [result[n]['fall'][key] for n in names if n in result and result[n]['fall'][key]]
-            print(f'{key}, {label}: {len(changes)} compared, lower for strong players in {sum(clear(c) > 0 for c in changes)}, higher in {sum(clear(c) < 0 for c in changes)}')
+        changes = [result[n]['fall'][key] for n in names if result[n]['fall'][key]]
+        print(f'{key}: {len(changes)} compared, lower for strong players in {sum(clear(c) > 0 for c in changes)}, higher in {sum(clear(c) < 0 for c in changes)}')
     groups = collections.defaultdict(list)
-    for name in true:
+    for name in names:
         change = clear(result[name]['fall']['wrongShare'])
         cost = result[name].get('weak', {}).get('cost')
-        known = result[name]['all']['unknown'] <= UNJUDGED * (result[name]['all']['unknown'] + result[name]['all']['judged'])
+        known = result[name]['all']['unknownInside'] <= UNJUDGED * (result[name]['all']['unknownInside'] + result[name]['all']['inside'])
         if change:
             groups['strong players are wrong more often' if change < 0 else 'supported' if clear(cost) > 0 and known else
                    'possible' if cost is None or cost[0] > 0 else 'no sign of a cost'].append(name)
-    for group, names in groups.items():
+    for group, members in groups.items():
         print(f'\n{group}')
-        for name in names:
-            weak, strong, control = result[name]['weak'], result[name]['strong'], result.get(f'broken:{name}', {})
-            print(f'  {name}: wrong {weak["wrongShare"][0]:.0f}% of {weak["inside"]} weak, {strong["wrongShare"][0]:.0f}% of {strong["inside"]} strong '
-                  f'(control {" ".join(f"{control[l]["wrongShare"][0]:.0f}% of {control[l]["inside"]}" for l in ("weak", "strong") if l in control)}); '
-                  f'cost: weak {points(weak["cost"])}, strong {points(strong["cost"])}')
+        for name in members:
+            weak, strong = result[name]['weak'], result[name]['strong']
+            print(f'  {name}: wrong {weak["wrongShare"][0]:.1f}% of {weak["inside"]} weak, {strong["wrongShare"][0]:.1f}% of {strong["inside"]} strong, '
+                  f'not judged {weak["unknownInside"]}, {strong["unknownInside"]}; cost: weak {points(weak["cost"])}, strong {points(strong["cost"])}')
 
 
 if __name__ == '__main__':

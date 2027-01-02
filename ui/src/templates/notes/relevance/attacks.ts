@@ -8,10 +8,12 @@
  * scripts/occurrence.ts, whose search this follows). One line per attack:
  *   - attacked, reply: the cell attacked and the owner's next move, as indexes into the template's
  *     empty cells; -1 for a reply elsewhere, null if the game stopped there;
- *   - broken: for the control, the index of a cell that Blue held before the template's last red
- *     stone came, every other cell being empty and no template connecting these stones; else null;
  *   - relinked: another template connects the same stones after the reply;
- *   - joined: the stones are connected when the game ends.
+ *   - joined: the stones are connected when the game ends;
+ *   - board: the real position around the template after the attack, a character per cell of
+ *     `surroundings`: empty '.', the opponent's or off the board 'x', or a letter for each of the
+ *     owner's groups, 'e' for the one that holds the edge;
+ *   - at: the reply as an index into `surroundings`, or -1.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'fs';
 import { gunzipSync } from 'zlib';
@@ -19,6 +21,7 @@ import { problemById } from '../../cards.js';
 import { ALL_SYMMETRIES, EDGE_SYMMETRIES, type Hex, hexKey, NEIGHBOURS } from '../../geometry.js';
 import { replay } from '../../staticWin.js';
 import { positionOf } from '../../template.js';
+import { surroundings } from './surroundings.js';
 
 const patterns = [...problemById.values()].flatMap(card => {
     if (/(?:"|\s)\d+:/.test(card.hexboard) || !/edges="(bottom|none)"/.test(card.hexboard)) return [];
@@ -31,7 +34,7 @@ const patterns = [...problemById.values()].flatMap(card => {
     const variants = (edge ? EDGE_SYMMETRIES : ALL_SYMMETRIES).flatMap(symmetry => {
         const origin = symmetry(red[0]);
         const place = (hexes: Hex[]) => hexes.map(symmetry).map(h => ({ c: h.c - origin.c, r: edge ? h.r : h.r - origin.r }));
-        const variant = { row: origin.r, own: place(red), opponent: place(blue), carrier: place(carrier), terminals: place(terminals) };
+        const variant = { row: origin.r, own: place(red), opponent: place(blue), carrier: place(carrier), terminals: place(terminals), around: place(surroundings(card)) };
         const key = JSON.stringify([variant.own, variant.opponent, variant.carrier].map(hexes => hexes.map(hexKey).sort()));
         if (seen.has(key)) return [];
         seen.add(key);
@@ -40,9 +43,9 @@ const patterns = [...problemById.values()].flatMap(card => {
     // A pivot or a ladder is a weaker goal than connecting.
     return [{ id: card.id, edge, weak: card.kind === 'pivot' || ladders.length > 0, size: carrier.length, variants }];
 });
-type Found = { id: string; weak: boolean; size: number; first: number; last: number; cells: number[]; broken: number | null; joined: boolean };
+type Found = { id: string; weak: boolean; size: number; first: number; last: number; cells: number[]; around: number[]; joined: boolean };
 
-const simpler = (a: Found, b: Found) => a.broken === null && (b.broken !== null || (a.weak === b.weak ? a.size < b.size : b.weak));
+const simpler = (a: Found, b: Found) => a.weak === b.weak ? a.size < b.size : b.weak;
 /** Whether the template is on the board after `m` moves. */
 const present = (t: Found, m: number) => t.first <= m && t.last >= m;
 
@@ -65,6 +68,8 @@ for (const game of games) {
             const [bx, by] = f < 2 ? turned : [turned[1], turned[0]];
             board[x + y + (n - y + 1) * width] = bx - 1 + (by - 1) * n;
         }
+        // The player's own edges, beyond the board: cells n * n (the bottom one) and n * n + 1.
+        const edgeAt = (c: number, r: number) => r === 0 && c > n && c <= 2 * n + 1 ? n * n : r === n + 1 && c > 0 && c <= n + 1 ? n * n + 1 : -1;
         const cellAt = (c: number, r: number) => r < 1 || r > n || c < 0 || c >= width ? -1 : board[c + r * width];
         const stones = [...board.keys()].filter(i => board[i] >= 0 && owner[board[i]] === player);
         // The player's groups at the end: group 0 touches the bottom edge.
@@ -84,6 +89,31 @@ for (const game of games) {
         stones.filter(i => i < 2 * width).forEach(i => fill(i, 0));
         stones.forEach(i => fill(i, i));
 
+        // The same after move `m`, the letters of the groups by cell.
+        const letters = new Map<number, Map<number, string>>();
+        const lettersAt = (m: number) => {
+            if (letters.has(m)) return letters.get(m)!;
+            const letter = new Map<number, string>([[n * n, 'e']]);
+            const spread = (queue: number[], name: string) => {
+                for (const i of queue) {
+                    if (letter.has(board[i])) continue;
+                    letter.set(board[i], name);
+                    for (const [dc, dr] of NEIGHBOURS) {
+                        const next = cellAt(i % width + dc, Math.floor(i / width) + dr);
+                        if (next >= 0 && owner[next] === player && time[next] <= m) queue.push(i + dc + dr * width);
+                    }
+                }
+            };
+            const placed = stones.filter(i => time[board[i]] <= m);
+            spread(placed.filter(i => i < 2 * width), 'e');
+            const top = placed.filter(i => i >= n * width);
+            letter.set(n * n + 1, top.map(i => letter.get(board[i])).find(name => name) ?? 'f');
+            spread(top, letter.get(n * n + 1)!);
+            placed.forEach((i, k) => spread([i], String.fromCharCode(0x100 + k)));
+            letters.set(m, letter);
+            return letter;
+        };
+
         const byStones = new Map<string, Found[]>();
         for (const { edge, weak, size, id, variants } of patterns) {
             if (!edge && f % 2) continue;
@@ -100,24 +130,34 @@ for (const game of games) {
                 });
                 if (!holds(v.own, player) || !holds(v.opponent, 3 - player)) continue;
                 const cells = v.carrier.map(at);
-                const filled = cells.flatMap((i, k) => i < 0 || time[i] < complete ? [k] : []);
-                if (filled.length > 1 || filled.length && (cells[filled[0]] < 0 || owner[cells[filled[0]]] === player)) continue;
-                const last = Math.min(moves.length, ...cells.flatMap((i, k) => k === filled[0] ? [] : [time[i]]));
+                if (cells.some(i => i < 0 || time[i] < complete)) continue;
+                const last = Math.min(moves.length, ...cells.map(i => time[i]));
                 const ends = v.terminals.map(at);
                 const groups = new Set([...ends.map(i => group.get(i)), ...edge ? [0] : []]);
                 const key = `${edge} ${[...ends].sort((a, b) => a - b)}`;
                 if (!byStones.has(key)) byStones.set(key, []);
-                byStones.get(key)!.push({ id, weak, size, first: complete + 1, last, cells, broken: filled[0] ?? null, joined: groups.size === 1 });
+                byStones.get(key)!.push({ id, weak, size, first: complete + 1, last, cells, around: v.around.map(h => edge || at(h) >= 0 ? at(h) : edgeAt(h.c + c0, h.r + r0)), joined: groups.size === 1 });
             }
         }
         for (const same of byStones.values()) for (const t of same) {
             if (t.last >= moves.length || owner[t.cells.find(i => time[i] === t.last)!] === player) continue;
             if (same.some(o => simpler(o, t) && present(o, t.last))) continue;
             const reply = t.last + 1 < moves.length ? t.cells.findIndex(i => time[i] === t.last + 1) : null;
+            const letter = lettersAt(t.last);
+            const names = new Map([['e', 'e']]);
+            const state = t.around.map(i => {
+                if (i < 0) return 'x';
+                if (i < n * n && time[i] > t.last) return '.';
+                if (i < n * n && owner[i] !== player) return 'x';
+                const name = letter.get(i)!;
+                if (!names.has(name)) names.set(name, String.fromCharCode(0x40 + names.size));
+                return names.get(name)!;
+            });
             lines.push(JSON.stringify({
-                game: game.id, player: player === 1 ? 'red' : 'blue', id: t.id, broken: t.broken,
+                game: game.id, player: player === 1 ? 'red' : 'blue', id: t.id,
                 attacked: t.cells.findIndex(i => time[i] === t.last), reply,
-                relinked: same.some(o => o.broken === null && (t.weak || !o.weak) && present(o, t.last + 2)), joined: t.joined,
+                relinked: same.some(o => (t.weak || !o.weak) && present(o, t.last + 2)), joined: t.joined,
+                board: state.join(''), at: t.around.findIndex(i => i >= 0 && time[i] === t.last + 1),
             }));
         }
     }
