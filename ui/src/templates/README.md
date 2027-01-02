@@ -1085,8 +1085,8 @@ games against 10% overall, V1d 2.5 times as often, and dead cell patterns 1.6 to
 Ladder escapes, Tom's move space and the 5th row pivot (a) are about half as common.
 
 These counts say how often a template could matter, not how much it does. "Attacked" and "needed" do not look
-at the stones next to the template, which may connect it anyway: in human games, 23% of the attacks on the
-ziggurat and 74% of those on III2b need no answer. For how often the owner then loses a template, and what that is
+at the stones next to the template, which may connect it anyway: in human games, at least 21% of the attacks
+on the ziggurat and 76% of those on III2b need no answer. For how often the owner then loses a template, and what that is
 worth trusting, see `notes/relevance.md`.
 
 ## Static wins

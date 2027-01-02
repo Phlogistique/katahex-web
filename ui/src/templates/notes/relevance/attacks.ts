@@ -23,9 +23,12 @@ import { replay } from '../../staticWin.js';
 import { positionOf } from '../../template.js';
 import { surroundings } from './surroundings.js';
 
+const shapes = new Set<string>();
 const patterns = [...problemById.values()].flatMap(card => {
     if (/(?:"|\s)\d+:/.test(card.hexboard) || !/edges="(bottom|none)"/.test(card.hexboard)) return [];
-    if (!['template', 'pivot'].includes(card.kind) || ['Ladders', 'Ladder escapes'].includes(card.category)) return [];
+    if (card.kind !== 'template' || ['Ladders', 'Ladder escapes'].includes(card.category)) return [];
+    // Left out: cards that connect one stone or another, and stones that count as joined outside the diagram.
+    if (new Set(card.claims.map(claim => 'connect' in claim && JSON.stringify(claim.connect))).size > 1 || positionOf(card).joined.some(group => group.length > 1)) return [];
     const { red, blue, region, terminals, edge, ladders } = positionOf(card);
     if (!red.length) return [];
     const stones = new Set([...red, ...blue].map(hexKey));
@@ -35,13 +38,16 @@ const patterns = [...problemById.values()].flatMap(card => {
         const origin = symmetry(red[0]);
         const place = (hexes: Hex[]) => hexes.map(symmetry).map(h => ({ c: h.c - origin.c, r: edge ? h.r : h.r - origin.r }));
         const variant = { row: origin.r, own: place(red), opponent: place(blue), carrier: place(carrier), terminals: place(terminals), around: place(surroundings(card)) };
-        const key = JSON.stringify([variant.own, variant.opponent, variant.carrier].map(hexes => hexes.map(hexKey).sort()));
+        const key = JSON.stringify([edge, ladders, ...[variant.own, variant.opponent, variant.carrier].map(hexes => hexes.map(hexKey).sort())]);
         if (seen.has(key)) return [];
         seen.add(key);
         return [variant];
     });
-    // A pivot or a ladder is a weaker goal than connecting.
-    return [{ id: card.id, edge, weak: card.kind === 'pivot' || ladders.length > 0, size: carrier.length, variants }];
+    // The same shape under another name.
+    if ([...seen].some(key => shapes.has(key))) return [];
+    seen.forEach(key => shapes.add(key));
+    // A ladder is a weaker goal than connecting.
+    return [{ id: card.id, edge, weak: ladders.length > 0, size: carrier.length, variants }];
 });
 type Found = { id: string; weak: boolean; size: number; first: number; last: number; cells: number[]; around: number[]; joined: boolean };
 

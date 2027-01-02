@@ -3,9 +3,10 @@
  * and if the owner had passed, by the exact solver. It sees the template and the cells next to it
  * as they are in the game; every other cell counts as the opponent's, but stones of the owner that
  * are already connected further away count as connected. Bundle it like attacks.ts, then:
- *   node build/verdicts.cjs <attacks.jsonl> <verdicts.json> [seconds per template]
- * Writes { id: { "board at": kept } }, `at` -1 for a pass: null where the solver gave up. A pass gets
- * only the smallest budget, and as many seconds again. A run resumes.
+ *   node build/verdicts.cjs <attacks.jsonl> <verdicts.json> [seconds per template] [ids]
+ * Writes { id: { "board at": kept } }, `at` -1 for a pass: null where the solver gave up. The passes
+ * come last, with as many seconds again. Without `ids`, it does every template not in the file yet. With
+ * them, only those, and it tries again what the solver gave up on.
  */
 import { closeSync, existsSync, openSync, readFileSync, readSync, writeFileSync } from 'fs';
 import { problemById } from '../../cards.js';
@@ -17,7 +18,7 @@ import { surroundings } from './surroundings.js';
 
 /** The positions a verdict may search: every reply gets the first, then those left the next. */
 const BUDGETS = [100, 2000, 20000];
-const [source, out, seconds = '60'] = process.argv.slice(2);
+const [source, out, seconds = '60', ...again] = process.argv.slice(2);
 
 const asked = new Map<string, Map<string, { count: number; board: string; at: number }>>();
 // The file is longer than the longest string.
@@ -56,7 +57,7 @@ const result = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};
 const total = (id: string) => [...asked.get(id)!.values()].reduce((sum, { count }) => sum + count, 0);
 /** A red stone on the 1st row, apart from the rest: what is connected to the edge further away is joined to it. */
 const ANCHOR: Hex = { c: 1000, r: 1 };
-for (const id of [...asked.keys()].filter(id => !(id in result)).sort((a, b) => total(b) - total(a))) {
+for (const id of (again.length ? again : [...asked.keys()].filter(id => !(id in result))).sort((a, b) => total(b) - total(a))) {
     const card = problemById.get(id)!;
     const cells = surroundings(card);
     const positions = card.claims.map((_, claim) => positionOf(card, claim));
@@ -117,6 +118,13 @@ for (const id of [...asked.keys()].filter(id => !(id in result)).sort((a, b) => 
         return verdict;
     };
     const played = (board: string, at: number) => at < 0 ? board : `${board.slice(0, at)}!${board.slice(at + 1)}`;
+    for (const [key, verdict] of Object.entries<boolean | null>(result[id] ?? {})) {
+        const [board, at] = key.split(' ');
+        const after = played(board, Number(at));
+        if (verdict === null || verdicts.has(after)) continue;
+        verdicts.set(after, verdict);
+        settled.get(verdict)!.push(after);
+    }
     // Replies inside the template first, as the note relies on them most.
     const inside = ({ at }: { at: number }) => Number(at >= 0 && at < own);
     const list = [...asked.get(id)!.values()].sort((a, b) => inside(b) - inside(a) || b.count - a.count);
@@ -131,7 +139,7 @@ for (const id of [...asked.keys()].filter(id => !(id in result)).sort((a, b) => 
         const kept = judge(played(board, at), 0);
         known[`${board} ${at}`] = kept;
         // If the reply loses, so would a pass.
-        if (kept && at >= 0) known[`${board} -1`] ??= judge(board, BUDGETS[0]);
+        if (kept && at >= 0) known[`${board} -1`] ??= judge(board, BUDGETS[1]);
     }
     result[id] = known;
     writeFileSync(out, JSON.stringify(result));
