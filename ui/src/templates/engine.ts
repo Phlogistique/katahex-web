@@ -318,6 +318,14 @@ export class CardEngine {
         return this.full.tryRedWins(state, toMove, BUDGET);
     }
 
+    /** `redWins`, or undefined if that takes longer than `ms`. A later call goes on from there. */
+    redWinsWithin(state: Uint8Array, toMove: Colour, ms: number): boolean | undefined {
+        const end = performance.now() + ms;
+        let wins: boolean | undefined;
+        while (wins === undefined && performance.now() < end) wins = this.full.tryRedWins(state, toMove, 10);
+        return wins;
+    }
+
     /** Red's moves among `cells` that win, and those the solver could not decide. */
     redAnswers(state: Uint8Array, cells = emptyCells(state)): { wins: number[]; unknown: number[] } {
         const wins: number[] = [], unknown: number[] = [];

@@ -614,17 +614,18 @@ const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
     return true;
 };
 
-/** Blue's other tries from the same position that this answer also beats: dropped, and marked ✓. */
+/** Blue's other tries from the same position that this answer also beats: dropped, and marked ✓. Those the solver has no time to judge stay. */
 const settleTries = async (before: Uint8Array, i: number): Promise<number> => {
     if (lastBlue.value === undefined) return 0;
     const parent = (s: Uint8Array, blue: number) => s.map((c, j) => j === blue ? EMPTY : c).join();
     const here = parent(before, lastBlue.value);
     const tries = branches.filter(b => parent(b.state, b.blue) === here && b.state[i] === EMPTY);
     let beaten = 0;
+    const end = performance.now() + 2000;
     for (const b of tries) {
         const answered = b.state.slice();
         answered[i] = RED;
-        if (await call('redWins', subject(), answered, BLUE) !== true) continue;
+        if (await call('redWinsWithin', subject(), answered, BLUE, end - performance.now()) !== true) continue;
         branches = branches.filter(other => other !== b);
         if (b.node) b.node.open--;
         played.value.set(b.blue, '✓');

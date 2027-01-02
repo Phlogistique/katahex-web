@@ -108,6 +108,7 @@ const wholeEngine = (about: Subject) => engine({ ...about, link: undefined });
 
 const methods = {
     redWins: (about: Subject, state: Uint8Array, toMove: 1 | 2) => engine(about).redWins(masked(about, state), toMove),
+    redWinsWithin: (about: Subject, state: Uint8Array, toMove: 1 | 2, ms: number) => engine(about).redWinsWithin(masked(about, state), toMove, ms),
     /** Finds Red's answers in the background, for `redAnswers` to return at once later. */
     warmUp(about: Subject, state: Uint8Array) {
         startAnswers(about, state);
