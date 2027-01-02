@@ -168,6 +168,7 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 
 - **The pieces as data:** F1 to F3 and the caps as entries with their claims, proven and checked like creation templates (`robustSetupOf` already adds the pass). Switchback claims name their exit.
 - **Built: 2nd row ladders along red stones** (`runLinks`). The floor may go on along any red group a bridge away from it, and the ladder stone may step or jump by a bridge to follow: F1, F2 and the caps C1 and C2 are cases of this. It is a walk of its own, since `escapeLinks` walks back from escapes proven at the edge.
+- **Tried and left out: ladders on rows 3 to 5 along red stones.** I placed the escapes and creation templates in all 12 directions, with any red group as their floor, as edge templates are. In 9,956 positions of 1,736 games between humans on 10x10 to 14x14 boards (every 8th move from the 24th, both players' views), such a ladder was the only link between two groups in 2 games. For comparison, ladders on rows 3 to 5 along the edge were in 204 games, and 2nd row ladders along red stones in 142. The ten slow cards took 19% longer, and the one profiled searched as many positions.
 - **Later, one walk instead of both:** start from each stone with a live ladder, or from a creation template's exit, try the pieces whose entry fits, and go on from their exits, never using a cell twice, until a piece without an exit. The result is one link that joins A and F and needs every cell walked. Floors are matched as edge templates are now, in all 12 directions.
 - **Floors of two groups:** the stones of a climbing floor are a bridge apart, and a piece's bottom row may need both groups, as in the second interior ziggurat. A template that joins the two groups through cells the piece does not use makes them one floor. I tried this for edge templates and removed it, since it named that card's connection but changed almost no search. Climbing floors need it.
 - **Stones not yet on the board:** after a switchback the floor includes the stones the first ladder will have placed. The walk adds them, and Blue's blocks, before it goes on.
@@ -184,7 +185,7 @@ So from 3 pushes up, ladders along one's own stones are played about half as oft
 ### Decisions
 
 - **One idea:** a ladder runs along a floor; the edge is one floor. Flank, cap and switchback stay as names of pieces.
-- **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row come first. 3rd row ladders on climbing floors need new theory.
+- **Floors:** straight floors on rows 2 to 5 and climbing floors on the 2nd row were to come first. Only the 2nd row is built: rows 3 to 5 cost more than they give (see "What the solver needs"). 3rd row ladders on climbing floors need new theory.
 - **Switchback cards** should promise the ladder back (the piece), from a random distance. The full run is a second exercise.
 - **Fixed-size cards:** the crescent and the trapezoid stay cards. The long crescent, the long trapezoids, the scooter and the bicycle gave way to the random exercise.
 - **Foldbacks,** like switchbacks, should become minimal templates with a ladder in and a ladder out.

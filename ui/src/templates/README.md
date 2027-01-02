@@ -1131,7 +1131,7 @@ Map over V2j's cells.
   one file per template because GitHub refuses files over 100 MB. Positions could be shared
   between cells.
 - **5th and 6th row templates:** compute threats incrementally, add forced lines cheaply.
-- **More ladder links:** lower-row use of escapes, inland ladders on rows 3 to 5, switchbacks, foldbacks and
+- **More ladder links:** lower-row use of escapes, switchbacks, foldbacks and
   parallel ladders ("What is left" in `ladders-notes.md`).
 - **Double threats on advanced templates** play out to the end; restore the old behaviour if it
   gets tedious.
