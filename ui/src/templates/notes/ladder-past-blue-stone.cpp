@@ -92,6 +92,7 @@ struct Search {
         if (!n && !(p.empty & FAR)) return { false, 0, 0 };
         bool pending = p.empty & BEHIND;
         Cells ahead = 0;
+        if (n) for (int c = n; c < WIDTH; c++) ahead |= column(c) & drawn;
         for (int x = n ? n - 1 : columns; x >= 0; x--) {
             if (ahead & ~p.empty & ~X) break;
             Cells bridges = 0, stones = pending ? wall(cut(p)) & wall(joined(p)) : bridged(p, p.empty & ~ahead, bridges);
@@ -202,6 +203,13 @@ int main() {
     Cells redWall = cell(0, 4) | cell(1, 3) | cell(2, 2), jump = cell(4, 2);
     Position first = { redWall | jump, cell(3, 2) | cell(2, 3) | cell(3, 3) | cell(4, 3) | cell(1, 4) | cell(2, 4) | cell(3, 4) | cell(4, 4) };
     report("Behind the first jump stone", Search(Row4, 0, 0).behind(first, 4));
+    // The note's answers there: d4 to c2, and c2 to the others. In these columns c2 is (3, 2) and d4 is (2, 4).
+    bool answered = true;
+    for (Cells rest = first.empty; rest; rest &= rest - 1) {
+        Cells move = rest & -rest, answer = move == cell(3, 2) ? cell(2, 4) : cell(3, 2);
+        answered &= Search(Row4, 0, 0).behind({ first.red | answer, first.empty & ~move & ~answer }, 4);
+    }
+    report("The answers behind the first jump stone", answered);
     Position pushed = { cell(0, 2) | cell(1, 2), BEHIND | cell(1, 3) | cell(1, 4) };
     report("Behind it after one more push", Search(Jump, 0, 0).behind(pushed, 1));
 
