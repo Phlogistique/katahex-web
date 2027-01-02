@@ -12,7 +12,7 @@ This is only a price. What Red gets is often a terraced ladder (two rows of her 
 
 ## One blue stone on the 1st row costs two rows
 
-**A 2nd row ladder that meets a blue stone on the 1st row still connects if there is a lone red stone on the 3rd row further along.** [red stone 1 to 6 columns past the blue one]
+**A 2nd row ladder that meets a blue stone on the 1st row still connects if there is a lone red stone on the 3rd row further along.** [any distance, proven in `ladder-past-blue-stone.md`]
 
 It is Blue's move. The blue stone in the way is c1, and the red stone ahead is g3.
 
@@ -30,10 +30,11 @@ Blue blocks at b1, and his stones now reach c1. Red must not push to c2, which l
 
 - **Blue c2:** Red d4.
 - **Blue d1:** Red e2.
-- **Blue e2:** Red e3.
 - **Blue f2:** Red f3.
+- **Blue c3, d3, e3, c4, d4 or e4:** Red c2.
+- **Blue anywhere else:** Red e3.
 
-These answers work if the red stone is four columns past the blue one, as here, or five. Closer up:
+These answers work if the red stone is four columns past the blue one, as here, or more. Closer up:
 
 - **Three columns (f3):** the same, but answer f2 with e2.
 - **Two columns (e3):** jump to d2. Answer c2 with d4, d1 with f2, and e2 or f2 with d1.
@@ -73,9 +74,9 @@ A wall that stands on the bridge's own last stone is the exception: two stones a
 
 ## How sure this is
 
-- **Two programs that share no code** agree on everything in `ladder-prices.cpp`, a plain search. It has the diagram, the jump, every answer listed, the pushes and jumps said to lose, and each rule above up to three or four columns away. It does not have the chains with more than one step or bridge, or the 3rd row ladder over a step.
+- **Two programs that share no code** agree on everything in `ladder-prices.cpp`, a plain search. It has the diagram, the jump, the main answers, the pushes and jumps said to lose, and each rule above up to three or four columns away. It does not have the chains with more than one step or bridge, or the 3rd row ladder over a step.
 - **One program,** a faster search that I did not keep, covers the distances in brackets.
-- **A red stone up to 14 columns past the blue one** also works, by an argument that joins several searches of the faster program with Selinger's theorems. I expect it to hold at any distance, but have no proof.
+- **The red stone works at any distance past the blue one:** `ladder-past-blue-stone.md` has the proof, with its own checker.
 - **By hand:** that the blue stone may be at any distance (Blue has to answer each push), and the clear rows above a longer ladder.
 - **Only a conjecture:** that prices add up for any mix of obstacles.
 - **"Does not work"** means that Red cannot connect inside the space searched, where everything from row 5 up (row 6 for a 3rd row ladder) is Blue's. More room or other stones may still save her.
