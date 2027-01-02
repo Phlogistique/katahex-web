@@ -201,12 +201,16 @@ export interface LemmaBook {
     patterns: Pattern[];
 }
 
+/** How Blue cuts Red off (see `blueCut`). */
+export interface Cut { moves: number[]; pairs: number[][] }
+
 /**
- * A card's stored answers, by arrival (see `defenceSetupOf`) and position, a digit per cell: Red's
- * winning answers, then for a template with helper stones, those that keep every stone connected.
- * `setup` is the `fingerprint` of the engine they are for.
+ * A card's stored answers, by arrival (see `defenceSetupOf`) and position, a digit per cell. `wins`:
+ * Red's winning answers, then for a template with helper stones, those that keep every stone
+ * connected. `cuts`: Blue's cuts, each `after` the losing answers it refutes; an answer without one
+ * is one whose cut was not found. `setup` is the `fingerprint` of the engine they are for.
  */
-export type Answers = Record<string, { setup: string; positions: Record<string, number[][]> }>;
+export type Answers = Record<string, { setup: string; positions: Record<string, { wins: number[][]; cuts?: (Cut & { after: number[] })[] }> }>;
 
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
@@ -260,6 +264,9 @@ export class CardEngine {
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
     private anyStone?: Solver;
 
+    /** The stored cuts, by position. */
+    private readonly storedCuts = new Map<string, Cut>();
+
     readonly book: LemmaBook;
 
     /** `link`: a goal in place of the card's, for one link of a split. `arrival`: see `defenceSetupOf`. */
@@ -297,11 +304,12 @@ export class CardEngine {
     /** Judges every answer in the stored positions without a search, unless they are for another setup. */
     useAnswers(stored?: Answers[string]) {
         if (stored?.setup !== this.fingerprint) return;
-        for (const [position, lists] of Object.entries(stored.positions)) {
+        for (const [position, { wins, cuts }] of Object.entries(stored.positions)) {
             const state = Uint8Array.from(position, Number);
-            lists.forEach((wins, k) => {
-                for (const i of emptyCells(state)) [this.full, this.allStones!][k].assume(withStone(state, i, RED), wins.includes(i));
+            wins.forEach((list, k) => {
+                for (const i of emptyCells(state)) [this.full, this.allStones!][k].assume(withStone(state, i, RED), list.includes(i));
             });
+            for (const { after, moves, pairs } of cuts ?? []) for (const i of after) this.storedCuts.set(withStone(state, i, RED).join(''), { moves, pairs });
         }
     }
 
@@ -365,14 +373,16 @@ export class CardEngine {
 
     /**
      * After a losing answer: how Blue cuts Red off, by stones and by pairs of cells of which Red
-     * gets only one. `moves` are numbered, Blue's first. Null if it is not found in `CUT_TIME`.
+     * gets only one. `moves` are numbered, Blue's first. Null if it is not found in `time`.
      *
      * Blue leaves Red the fewest moves that stop it from cutting next, and Red plays one. A Red move
      * and Blue's answer then become a pair wherever Blue still cuts whichever of the two Red takes.
      */
-    blueCut(after: Uint8Array): { moves: number[]; pairs: number[][] } | null {
+    blueCut(after: Uint8Array, time = CUT_TIME): Cut | null {
+        const stored = this.storedCuts.get(after.join(''));
+        if (stored) return stored;
         const { full } = this;
-        const end = performance.now() + CUT_TIME;
+        const end = performance.now() + time;
         const lastMove = (s: Uint8Array) => emptyCells(s).flatMap(move => {
             const t = withStone(s, move, BLUE);
             const cells = full.cut(t) ? [] : full.bridgeCut(t);

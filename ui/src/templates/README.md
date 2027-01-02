@@ -622,8 +622,9 @@ solver already does; it missed a threat built on a larger template.
   0.8 s in was judged in 0.8 s, against 3.5 s when the warm-up ran in one block. After a wrong
   answer the trainer says so at once, and rings the right answers when the warm-up ends.
 - **Stored answers.** `data/answers/` holds Red's winning answers in the first positions of the slow
-  cards, a file per card: after each first intrusion, or at a puzzle's start. The worker judges the
-  player's first answer from them without a search (`useAnswers` in `engine.ts`). On V2g, a right
+  cards, and how Blue cuts after each losing one: after each first intrusion, or at a puzzle's start.
+  There is a file per card, which the worker loads with the card. It then judges the player's first
+  answer, and shows Blue's cut, without a search (`useAnswers` in `engine.ts`). On V2g, a right
   answer played at once is judged in 0.1 s, against 11 to 123 s without them on a busy machine with
   4 processors (IV1a: 0.1 s against 1.2 to 1.7 s; Tom's move: 0.2 s against 4.4 s).
   A position that is not stored is searched as before. Later positions are not stored: in two lines
@@ -718,13 +719,14 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
   connection as usual and is never told which part to prove. After each answer, if one link
   through a red group is settled by known templates or lemmas (below), and the solver confirms
   the other link still wins with that area given to Blue, the area is dimmed and Blue attacks only
-  the other link. It was a setting, "Split defences into parts", until the measurements below
+  the other link. An answer that loses that link but wins the card another way is accepted: the whole
+  goal is then defended again (`leaveSplit` in `Exercise.vue`). It was a setting, "Split defences into parts", until the measurements below
   showed it never costs answers.
 - **Pivots and ladder creation templates split too.** Their goal has alternatives: A to the edge, or
   B to the edge. If a red group X is joined to A, Blue attacks "X to the edge, or B to the edge"; if X
-  is joined to the edge, Blue attacks "A to X, or B to X". With these splits, the longest run of hard
-  answers we find in a defence (see "Answer hierarchy" in `learnability.md`) drops from 3 to 2 on the
-  4th row pivot (b) and from 1 to 0 on (c); it stays at 2 on (a).
+  is joined to the edge, Blue attacks "A to X, or B to X", or only "A to X". With these splits, the
+  longest run of hard answers we find in a defence (see "Answer hierarchy" in `learnability.md`)
+  drops from 3 to 2 on the 4th row pivot (b) and from 1 to 0 on (c); it stays at 2 on (a).
 
 A version where the player first proved a link chosen by the trainer, with the area built from
 the player's lines, was tried and removed: the union of all lines covered all 23 empty cells on
@@ -955,8 +957,9 @@ the golden file: start it again until nothing differs.
 
 - **Answers to the first intrusions** (hours). Writes `data/answers/` for the positions that take the
   page more than about a second, each searched in a process of its own. A position where the search
-  leaves an answer undecided is not stored. Stored ones are kept, so a run can be stopped and started
-  again.
+  leaves an answer undecided is not stored. Where Blue's cut is not found in 30 s, only the cut
+  is missing, and the page looks for it. Positions stored with their cuts are kept, so a run can be
+  stopped and started again.
 
       npm run script prove-answers -- --jobs=4 edge-template-v2g
 
@@ -968,7 +971,7 @@ the golden file: start it again until nothing differs.
     old answers: each file holds a hash of the cells, their links, the stones and the goals.
   - **After a change to the solver, nothing:** who wins a position does not depend on how it is
     searched. But if a rule of the solver was wrong, delete `data/answers/` and compute it again:
-    no check tells that the stored answers came from a wrong rule.
+    the tests check the stored cuts without the solver, but not the answers said to win.
 
 - **See also.** Writes `data/see-also.json` from `data/proofs/`. Rerun after regenerating the
   proofs.

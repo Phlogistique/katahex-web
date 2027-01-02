@@ -5,29 +5,12 @@
 import { expect, test } from 'vitest';
 import { CARDS } from './cards.js';
 import { CardEngine, setupOf } from './engine.js';
+import { cutHolds, joined } from './reference.js';
 import { BLUE, type Colour, EDGE, EMPTY, emptyCells, type Goal, opponent, RED, type Region, withStone } from './solver.js';
 
 const MAX_EMPTY = 10;
 /** Each test below takes about 10 s. */
 const SLOW = { timeout: 120000 };
-
-/** Whether some alternative of the goal has its terminals joined by red stones. */
-const joined = (region: Region, goal: Goal, s: Uint8Array) => goal.some(terminals => {
-    const nodes = terminals.map(t => t === EDGE ? region.edgeNode : t);
-    const red = (i: number) => i === region.edgeNode || s[i] === RED;
-    if (!red(nodes[0])) return false;
-    const seen = new Set([nodes[0]]);
-    const stack = [nodes[0]];
-    while (stack.length) {
-        for (const j of region.graph[stack.pop()!]) {
-            if (red(j) && !seen.has(j)) {
-                seen.add(j);
-                stack.push(j);
-            }
-        }
-    }
-    return nodes.every(i => seen.has(i));
-});
 
 const minimax = (region: Region, goal: Goal, s: Uint8Array, toMove: Colour, memo = new Map<string, boolean>()): boolean => {
     const key = s.join('') + toMove;
@@ -136,13 +119,7 @@ test.each(['ziggurat', 'king-a5-10'])('in %s, Blue\'s cut holds whichever cell o
         const cells = [...moves, ...pairs.flat()];
         expect(new Set(cells).size).toBe(cells.length);
         expect(cells.every(i => after[i] === EMPTY)).toBe(true);
-        for (let choice = 0; choice < 2 ** pairs.length; choice++) {
-            // Every cell the cut does not name is Red's.
-            const s = after.map(c => c === EMPTY ? RED : c);
-            moves.forEach((i, k) => s[i] = k % 2 ? RED : BLUE);
-            pairs.forEach((pair, k) => s[pair[choice >> k & 1]] = BLUE);
-            expect(joined(region, goal, s)).toBe(false);
-        }
+        expect(cutHolds(region, goal, after, { moves, pairs })).toBe(true);
     }
 });
 
