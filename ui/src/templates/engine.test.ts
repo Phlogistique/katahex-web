@@ -108,7 +108,7 @@ test('a position a split leaves one link to defend is won', SLOW, () => {
     expect(splits).toBeGreaterThan(20);
 });
 
-test.each(['ziggurat', 'king-a5-10'])('in %s, Blue\'s cut holds whichever cell of each pair Red takes', SLOW, id => {
+test.each(['ziggurat', 'king-a5-10', 'ladder-creation-template-4th-row-c'])('in %s, Blue\'s cut holds whichever cell of each pair Red takes', SLOW, id => {
     const engine = new CardEngine(CARDS.find(card => card.id === id)!, []);
     const { region, goal, start } = engine.setup;
     const intrusions = engine.intrusions().map(i => withStone(start, i, BLUE));
@@ -121,6 +121,12 @@ test.each(['ziggurat', 'king-a5-10'])('in %s, Blue\'s cut holds whichever cell o
         expect(cells.every(i => after[i] === EMPTY)).toBe(true);
         expect(cutHolds(region, goal, after, { moves, pairs })).toBe(true);
     }
+});
+
+test('Blue\'s cut never lets Red reach a ladder on the way', SLOW, () => {
+    const engine = new CardEngine(CARDS.find(card => card.id === 'ladder-creation-template-6th-row-d')!, [], { arrival: 1 });
+    const after = Uint8Array.from('100001000102000000000', Number);
+    expect(cutHolds(engine.setup.region, engine.setup.goal, after, engine.blueCut(after)!)).toBe(true);
 });
 
 test('a red group plays the edge only once the card that explains it is known', () => {

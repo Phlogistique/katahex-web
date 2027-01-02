@@ -376,14 +376,15 @@ export class CardEngine {
      * gets only one. `moves` are numbered, Blue's first. Null if it is not found in `time`.
      *
      * Blue leaves Red the fewest moves that stop it from cutting next, and Red plays one. A Red move
-     * and Blue's answer then become a pair wherever Blue still cuts whichever of the two Red takes.
+     * and Blue's answer then become a pair wherever Blue still cuts whichever of the two Red takes,
+     * unless a ladder is enough for Red.
      */
     blueCut(after: Uint8Array, time = CUT_TIME): Cut | null {
         const stored = this.storedCuts.get(after.join(''));
         if (stored) return stored;
         const { full } = this;
         const end = performance.now() + time;
-        const lastMove = (s: Uint8Array) => emptyCells(s).flatMap(move => {
+        const lastMove = (s: Uint8Array) => full.connected(s) ? undefined : emptyCells(s).flatMap(move => {
             const t = withStone(s, move, BLUE);
             const cells = full.cut(t) ? [] : full.bridgeCut(t);
             return cells ? [{ move, cells }] : [];
@@ -404,12 +405,14 @@ export class CardEngine {
             }
             const next = tries.sort((a, b) => a.replies.length - b.replies.length).find(({ t, replies }) => !replies.length || blueWins(t));
             if (!next) return null;
-            const reply = next.replies[0] ?? lastMove(next.t).move;
+            const reply = next.replies[0] ?? lastMove(next.t)!.move;
             moves.push(next.move, reply);
             s = withStone(next.t, reply, RED);
         }
         moves.push(last.move);
         let pairs = last.cells.flatMap((x, k) => k % 2 ? [] : [[x, last.cells[k + 1]]]);
+        // Below, only finished boards are checked, but Red reaches a ladder while cells are still empty.
+        if (full.goal.flat().some(t => t < EDGE)) return { moves, pairs };
         const cuts = (moves: number[], pairs: number[][]) => {
             const s = after.slice();
             moves.forEach((i, k) => s[i] = k % 2 ? RED : BLUE);
