@@ -113,7 +113,7 @@ const methods = {
     }),
     knownStatus: (about: Subject, state: Uint8Array) => engine(about).knownStatus(state),
     settledParts: (about: Subject, state: Uint8Array) => engine(about).settledParts(state),
-    learn: (about: Subject, state: Uint8Array, cells: number[]) => engine(about).learn(state, cells),
+    learn: (about: Subject, state: Uint8Array, cells: number[], ms: number) => engine(about).learn(state, cells, ms),
     lemmas: (about: Subject) => engine(about).book.lemmas,
     threatCover: (about: Subject, state: Uint8Array) => engine(about).threatCover(state),
     blueMoves: (about: Subject, state: Uint8Array, mustplay: number[]) => engine(about).blueMoves(state, mustplay),

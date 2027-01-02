@@ -26,7 +26,7 @@ import { CARDS, cardById, goalText, ladderGoal } from './cards.js';
 import { call } from './client.js';
 import kills from './data/kills.json';
 import seeAlso from './data/see-also.json';
-import { type CardEngine, defenceSetupOf, drawingMatches, isRoomIn, otherEscape, type Known, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
+import { type CardEngine, defenceSetupOf, drawingMatches, isRoomIn, otherEscape, type Known, LEARN_ALL_MS, type Lemma, markCount, marksOf, type Part, type Setup, setupOf, type Sides } from './engine.js';
 import { withRun } from './flanks.js';
 import { type Fluency, fluentNow, miss, practise as practisePattern } from './fluency.js';
 import { type Hex, hexKey } from './geometry.js';
@@ -611,8 +611,8 @@ const closeLine = async (end: Uint8Array, cells: number[]) => {
         cells.forEach(c => n!.cells.add(c));
         end.forEach((c, i) => c !== n!.state[i] && n!.cells.add(i));
     }
-    const learnt: Lemma[] = [];
-    for (let n = node; n && --n.open === 0; n = n.parent) learnt.push(...await call('learn', subject(), n.state, [...n.cells]));
+    const learnt: Lemma[] = [], stop = performance.now() + LEARN_ALL_MS;
+    for (let n = node; n && --n.open === 0; n = n.parent) learnt.push(...await call('learn', subject(), n.state, [...n.cells], stop - performance.now()));
     if (!learnt.length) return;
     // A lemma found higher up the line replaces those that are steps of it.
     lemmas.value = await call('lemmas', subject());
@@ -1069,11 +1069,12 @@ const diagramKey = (s: Setup) => [
         <details v-if="lemmas.length" class="lemmas" :open="newLemmas.size > 0">
             <summary>Lemmas your lines proved on this card ({{ lemmas.length }})</summary>
             <p class="small">Each joins the ringed stones{{ setup.position.edge ? ', or a ringed stone and the edge,' : '' }}
-                with its empty cells, wherever it fits on the board, turned or mirrored. A line ends once your templates and lemmas connect Red.</p>
+                with its empty cells, wherever it fits on the board, turned or mirrored.
+                <template v-if="lemmas.some(lemma => lemma.goal)">One that says "on this spot" gets the exercise's goal one way or another, on these cells only.</template> A line ends once your templates and lemmas connect Red.</p>
             <ul>
                 <li v-for="lemma in lemmas" :key="lemma.number" :class="{ new: newLemmas.has(lemma.number) }">
                     <HexBoard :hexes="lemmaHexes(lemma)" :look="h => lookLemma(lemma, h)" :edge="setup.position.edge" />
-                    <span>Lemma {{ lemma.number }}{{ lemma.ends.includes(EDGE) ? ', to the edge' : '' }}{{ newLemmas.has(lemma.number) ? ' (new)' : '' }}</span>
+                    <span>Lemma {{ lemma.number }}{{ lemma.goal ? ', on this spot' : lemma.ends.includes(EDGE) ? ', to the edge' : '' }}{{ newLemmas.has(lemma.number) ? ' (new)' : '' }}</span>
                 </li>
             </ul>
         </details>

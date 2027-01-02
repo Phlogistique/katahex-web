@@ -42,3 +42,22 @@ test('a switchback joins a stone to the edge only if the stone connects with the
         expect(solver.tryRedWins(s, BLUE, 1500)).toBe(false);
     }
 });
+
+test('what lemmas say connects Red in a switchback does, by the full solver', { timeout: 120000 }, () => {
+    let several = 0, single = 0, used = 0;
+    for (const card of QUICK) {
+        const engine = new CardEngine(card, []);
+        const { start } = engine.setup;
+        const after = [start, ...emptyCells(start).flatMap(blue => emptyCells(start).filter(i => i !== blue).map(red => withStone(withStone(start, blue, BLUE), red, RED)))];
+        const won = after.filter(s => engine.redWins(s, BLUE));
+        for (const s of won.filter((_, k) => k % 10 === 0).reverse()) for (const lemma of engine.learn(s, emptyCells(s))) lemma.goal ? several++ : single++;
+        for (const s of after.flatMap(s => emptyCells(s).map(i => withStone(s, i, BLUE)))) {
+            const { chain } = engine.knownStatus(s);
+            if (!chain?.links.some(({ pattern }) => pattern.startsWith('lemma-'))) continue;
+            used++;
+            expect(engine.redWins(s, BLUE), `${card.id} ${s.join('')}`).toBe(true);
+        }
+    }
+    expect(Math.min(several, single)).toBeGreaterThan(3);
+    expect(used).toBeGreaterThan(100);
+});

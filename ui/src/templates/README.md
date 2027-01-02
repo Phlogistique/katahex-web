@@ -771,7 +771,7 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
   defences (right answers chosen by the solver, every earlier card known, the same choices before
   and after): all of a switchback's first intrusions took 12 answers, now 6 (2-to-4 (2)), 32 and now
   10 (2-to-4 (6)), 32 and now 8 (3-to-5 (2)); the 4th row pivot (a) 21 and now 9, V2g 39 and now
-  28. 2-to-4 (8) still reaches 30: played without a limit it takes about 200, since Red turns the
+  28. 2-to-4 (8) still reaches 30: played without a limit it takes 150 to 180 with lemmas (240 to over 400 without), since Red turns the
   ladder in an area 7 cells wide where Blue has up to 18 tries in one position. We found the parts in 0.7 seconds at most.
 - **Pivots and ladder creation templates too.** Their goal has alternatives: A to the edge, or
   B to the edge. With the former splits, the longest run of hard answers we found in a defence (see
@@ -812,6 +812,11 @@ turns the node's position and cells into lemmas:
   number. A `learn` makes at most 8 cuts (`MAX_SPLITS`).
 - **Nothing known twice.** A lemma that the player's templates and earlier lemmas already chain is
   not recorded. A whole that its links chain is not recorded either.
+- **Several goals.** In a switchback, a pivot or a ladder creation template, Red may win one of
+  several goals: for a switchback, connect the ladder stone, or turn the ladder back. If Red can
+  win a single one, the lemma joins that goal's stones. If Blue chooses which, the lemma keeps the
+  goals Red can still win (`goal` in `engine.ts`) and holds on its own cells only, neither moved
+  nor mirrored. A cut then goes from a red end to the group, and from the group to one of the goals.
 
 **Use.** A lemma is a pattern for the chain finder, like a template: the stones it joins, its other
 stones as helpers, its carrier. It is placed wherever it fits, turned or mirrored. A lemma with a
