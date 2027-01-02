@@ -283,8 +283,10 @@ const RIGHT = '#1a9850';
 const MISSED = '#f28e2b';
 /** The ring of a wrong answer, or of a cell the player marked and should not have, crossed out. */
 const WRONG = '#d73027';
-/** Tints for the templates that connect Red: no green, the colour of the rings around good answers. */
-const COLOURS = ['#fdc086', '#80b1d3', '#f0a3c8', '#beaed4', '#ffff99'];
+/** Tints for the templates that connect Red: no red or blue, the players' colours, and no green, the colour of the rings around good answers. */
+const COLOURS = ['#ff9f45', '#b39ddb', '#ffee58', '#a1887f', '#9e9e9e'];
+/** By name of a tinted template, its colour in this exercise. */
+const colours = new Map<string, string>();
 const patternName = (id: string) => id === 'ladder' ? 'the cells the ladder needs, which Blue must not take'
     : id.startsWith('lemma-') ? `your lemma ${id.slice('lemma-'.length)}` : nameOf(id);
 
@@ -452,22 +454,29 @@ const tintParts = (known: Known): Tint[] => {
         : k.fork ? [{ cells: k.fork.flatMap(t => [t.move, ...t.chain.carrier]), name: 'each ★ connects Red at once' }]
         : k.split!.flatMap(partsOf);
     const parts = partsOf(known);
-    tint(parts);
+    // The parts settled earlier stay on the board, except those the connection goes through.
+    const used = new Set(parts.flatMap(part => part.cells));
+    tint([...parts, ...settled.value.filter(part => !part.carrier.some(c => used.has(c))).map(tintOf)]);
     return parts;
 };
 
-/** Colours these cells and names them in the legend. Those that were coloured already keep their colour. */
+/** Colours these cells and names them in the legend. A template keeps its colour during the exercise. */
 const tint = (parts: Tint[]) => {
-    const kept = parts.map(({ cells }) => cells.length ? tints.value.get(cells[0]) : undefined);
-    const free = COLOURS.filter(c => !kept.includes(c));
-    const colours = kept.map(c => c ?? free.shift() ?? COLOURS[0]);
-    tints.value = new Map(parts.flatMap((part, k) => part.cells.map(c => [c, colours[k]] as const)));
-    legend.value = parts.map((part, k) => ({ colour: colours[k], name: part.name, card: part.card }));
+    const shown = new Map(parts.map(part => [part.name, part]));
+    for (const name of shown.keys()) {
+        if (colours.has(name)) continue;
+        const taken = new Set(colours.values()), here = new Set([...shown.keys()].map(other => colours.get(other)));
+        colours.set(name, COLOURS.find(c => !taken.has(c)) ?? COLOURS.find(c => !here.has(c)) ?? COLOURS[0]);
+    }
+    tints.value = new Map(parts.flatMap(part => part.cells.map(c => [c, colours.get(part.name)!] as const)));
+    legend.value = [...shown.values()].map(({ name, card }) => ({ colour: colours.get(name)!, name, card }));
 };
+
+const tintOf = ({ pattern, carrier }: Part): Tint => ({ cells: carrier, name: patternName(pattern), card: cardById.get(pattern) });
 
 const showParts = (parts: Part[]) => {
     settled.value = parts;
-    tint(parts.map(({ pattern, carrier }) => ({ cells: carrier, name: patternName(pattern), card: cardById.get(pattern) })));
+    tint(parts.map(tintOf));
 };
 
 /** Colours the templates and threats that connect Red; returns their cells and what to say. */
@@ -563,7 +572,7 @@ const settleOthers = (after: Uint8Array, carrier: number[]): boolean => {
     const used = new Set(carrier);
     const free = [...after.keys()].filter(i => after[i] === EMPTY && !used.has(i));
     if (!free.length) return false;
-    free.forEach(i => played.value.set(i, '✓'));
+    free.forEach(i => tints.value.has(i) || played.value.set(i, '✓'));
     if (seconds.length === 1) {
         const settled = waiting.filter(q => free.includes(q.intrusion!));
         alsoSettled = settled.map(q => q.item!);

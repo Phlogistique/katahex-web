@@ -739,20 +739,21 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
 - **Static split (always on).** A line ends when the connection splits at a red group into two
   links, each already settled by known templates or a direct fork, with disjoint areas.
 - **Settled parts (`settledParts` in `engine.ts`).** After each answer, and before Blue's first
-  move, the trainer looks for templates the player knows, and lemmas, that join Red's groups through
-  cells apart. A part is settled if Red still wins when those groups count as joined and Blue owns the
+  move, the trainer looks for templates the player knows, ladders with their escape, and lemmas, that
+  join Red's groups through cells apart. A part is settled if Red still wins when those groups count as joined and Blue owns the
   part's cells. Blue does not play there, whatever the number of parts: Red answers inside the part.
   An intrusion into a bridge that also threatens something else stays, since Red loses without its
   cells. The search for parts stops after 2 seconds; a part it had no time to judge is played as usual.
-- **What the player sees.** A settled part gets its colour and its name at once, the ones it keeps in
-  the final picture, so the solution builds up on the board. A first tap on a coloured or ✓ cell says
+- **What the player sees.** A settled part gets its colour and its name at once and keeps them in
+  the final picture, so the solution builds up on the board. A template has one colour per exercise. A first tap on a coloured or ✓ cell says
   why Blue does not play there; a second tap plays there.
 - **What we replaced.** One part was dimmed at a time, only after an answer and only for two links
   through one red group. In a switchback, Blue then played into every bridge. In simulated
   defences (right answers chosen by the solver, every earlier card known, the same choices before
   and after): all of a switchback's first intrusions took 12 answers, now 6 (2-to-4 (2)), 32 and now
-  10 (2-to-4 (6)), 32 and now 15 (3-to-5 (2)); the 4th row pivot (a) 21 and now 9, V2g 39 and now
-  28. 2-to-4 (8) still reaches 30. We found the parts in 0.6 seconds at most.
+  10 (2-to-4 (6)), 32 and now 8 (3-to-5 (2)); the 4th row pivot (a) 21 and now 9, V2g 39 and now
+  28. 2-to-4 (8) still reaches 30: played without a limit it takes about 200, since Red turns the
+  ladder in an area 7 cells wide where Blue has up to 18 tries in one position. We found the parts in 0.7 seconds at most.
 - **Pivots and ladder creation templates too.** Their goal has alternatives: A to the edge, or
   B to the edge. With the former splits, the longest run of hard answers we found in a defence (see
   "Answer hierarchy" in `learnability.md`) dropped from 3 to 2 on the 4th row pivot (b) and from 1 to 0 on (c); it stayed at 2 on (a).

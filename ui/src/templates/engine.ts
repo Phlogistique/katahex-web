@@ -680,10 +680,10 @@ export class CardEngine {
 
     private parts = new Map<string, Part[]>();
     /**
-     * The settled parts of a position, Blue to move: known templates and lemmas, through cells
-     * apart, that join Red's groups, and without whose cells Red still wins if they are joined.
-     * Blue gains nothing there: Red answers inside the part. Larger parts first. A part that
-     * takes longer than `ms` to judge is left out.
+     * The settled parts of a position, Blue to move: known templates, ladders with their escape and
+     * lemmas, through cells apart, that join Red's groups, and without whose cells Red still wins if
+     * the groups are joined. Blue gains nothing there: Red answers inside the part. Larger parts
+     * first. A part that takes longer than `ms` to judge is left out.
      */
     settledParts(state: Uint8Array, ms = 2000): Part[] {
         const end = performance.now() + ms;
@@ -693,8 +693,8 @@ export class CardEngine {
         parts = [];
         const { region, goal } = this.setup;
         const rest = state.slice();
-        const fits = this.known.joining(state, true).sort((a, b) => b.carrier.length - a.carrier.length);
-        for (const { instance, groups, carrier } of fits) {
+        const links = this.known.joiningLinks(state).sort((a, b) => b.carrier.length - a.carrier.length);
+        for (const { pattern, groups, carrier } of links) {
             if (performance.now() > end) break;
             if (!carrier.length || carrier.some(i => rest[i] !== EMPTY)) continue;
             const joined = region.joining([...parts.map(part => part.groups), groups]);
@@ -704,7 +704,7 @@ export class CardEngine {
             for (const i of carrier) without[i] = BLUE;
             if (new Solver(joined, goal, allPatterns()).tryRedWins(without, BLUE, PART_BUDGET) !== true) continue;
             for (const i of carrier) rest[i] = BLUE;
-            parts.push({ pattern: instance.pattern, carrier, groups });
+            parts.push({ pattern, carrier, groups });
         }
         this.parts.set(key, parts);
         return parts;

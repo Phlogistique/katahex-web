@@ -733,11 +733,15 @@ export class Solver {
         return [...inner, ...edged];
     }
 
-    /** The library's templates, `lemmas` included if asked, that join two groups or more. */
-    joining(state: Uint8Array, lemmas = false): Fit[] {
-        if (lemmas) this.placeLemmas();
-        const board = this.board(state, redGroups(this.region, state));
-        return [...board.fits, ...lemmas && this.lemmaLibrary ? this.fits(board, this.lemmaLibrary) : []].filter(fit => fit.holds && fit.groups.length > 1);
+    /** The library's templates that join two groups or more. */
+    joining(state: Uint8Array): Fit[] {
+        return this.board(state, redGroups(this.region, state)).fits.filter(fit => fit.holds && fit.groups.length > 1);
+    }
+
+    /** What the chain finder joins groups with, lemmas included, but ladders turned back. */
+    joiningLinks(state: Uint8Array): Link[] {
+        this.placeLemmas();
+        return this.plainLinks(this.board(state, redGroups(this.region, state)));
     }
 
     private allLinks(board: Board): Link[] {
