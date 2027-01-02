@@ -74,7 +74,6 @@ const task = shallowRef<Task>();
 /** Makes each exercise a component of its own, even if two in a row are of the same item. */
 const taskNumber = ref(0);
 
-/** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
 /** A ladder to run until it connects. Blue first blocks it: it plays between the ladder stone and the floor. */
 const runTask = (card: Card, run: string): Task => {
     const { region: { hexes, nbrs }, goal: [[ladder, floor]] } = setupOf(withRun(card, run));
@@ -84,6 +83,7 @@ const runTask = (card: Card, run: string): Task => {
     return { card, kind: 'defend', intrusion, run, item: `${card.id}/defend/run` };
 };
 
+/** A card's exercises. The solver lists the defences, in up to a second or more: only with `defences`. */
 const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
     // A ladder escape is drawn half given, like a template: the stones, or the carrier.
     const spaceKind: Task['kind'] = card.kind === 'escape' && Math.random() < 0.5 ? 'stones' : 'carrier';
