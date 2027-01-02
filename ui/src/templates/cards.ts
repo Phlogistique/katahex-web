@@ -23,7 +23,7 @@ import offlineIds from './data/proved-offline.json';
 import kills from './data/kills.json';
 import provenIds from './data/proved.json';
 import { type Hex, hexKey } from './geometry.js';
-import { positionOf } from './template.js';
+import { hexboardOf, positionOf } from './template.js';
 
 export type CardKind = 'template' | 'pivot' | 'escape' | 'puzzle' | 'sequence' | 'carrier' | 'cells' | 'run';
 
@@ -51,7 +51,8 @@ export type Group = string[] | 'edge';
  *   connect  Red joins every group. With `pivot`, Red may instead play that cell and join it to
  *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
  *            them, or of both if there are two (see "Ladder creation templates" in README.md).
- *            Red stones in no group are helpers.
+ *            Red stones in no group are helpers. `hexboard`: the claim's own diagram, if it is not
+ *            the entry's.
  *   escape   These cells (edge first), marked → in the diagram, are an escape's + cells: a
  *            ladder on the row of the top one, arriving from the left at any distance, connects
  *            (see ladders.ts). `grounded`: stones joined to the edge outside the diagram.
@@ -64,7 +65,7 @@ export type Group = string[] | 'edge';
  * or which side to get a ladder on.
  */
 export type Claim =
-    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red' }
+    | { connect: Group[]; pivot?: string; ladders?: { arrow: '→' | '←'; cells: string[] }[]; toMove?: 'red'; hexboard?: Record<string, string> }
     | { escape: string[]; grounded?: string[]; shift?: number; switchback?: true }
     | { find: string[]; space?: string[] };
 
@@ -78,7 +79,7 @@ export interface Entry {
     claims?: Claim[];
     /** The exercise's instruction, the pattern's definition, or a fact that the diagram and the goal (`goalText`) do not show. */
     meaning?: string;
-    /** For a cells card: why these cells are the answer, said after it. */
+    /** For a cells card: why these cells are the answer, said after it. For a puzzle: the answer's rule, said in the introduction and after the exercise. */
     reason?: string;
     prerequisites: string[];
     /** Why we think the entry is wrong, if we do. */
@@ -135,9 +136,6 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
         space: (kind === 'pivot' || kind === 'escape') && SPACES.has(entry.category) && entry.hexboard.visible !== undefined,
     };
 };
-
-/** An entry's diagram as the attributes of a <hexboard> tag. */
-export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
 const TURN_BACK = ' Or turn it back: connect to the edge a stone from which a ladder runs to the left through the cells marked ←.';
 

@@ -104,7 +104,8 @@ const tasksOf = async (card: Card, defences = true): Promise<Task[]> => {
         const run = randomRun();
         return [{ card, kind: 'defend', intrusion: blockOf(setupOf(withRun(card, run))), run, item: `${card.id}/defend/run` }];
     }
-    const kind = card.kind === 'puzzle' ? 'solve' : card.kind;
+    if (card.kind === 'puzzle') return card.claims.map((_, arrival) => ({ card, kind: 'solve', arrival, item: `${card.id}/solve${arrival ? `/${arrival}` : ''}` }));
+    const { kind } = card;
     const kill = card.id in kills ? [{ card, kind: 'kill' as const, item: `${card.id}/kill` }] : [];
     // Finding the cells is no exercise when they are all the empty cells: the kill exercise drills those.
     const s = setupOf(card);

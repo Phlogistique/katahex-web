@@ -58,7 +58,7 @@ const emit = defineEmits<{
     next: [];
 }>();
 
-const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.run ? withRun(task.card, task.run) : task.card, task.arrival) : setupOf(task.card);
+const setup: Setup = task.kind === 'defend' ? defenceSetupOf(task.run ? withRun(task.card, task.run) : task.card, task.arrival) : setupOf(task.card, task.arrival);
 /** Every card has one: cards.test.ts checks it. */
 const note = task.card.note!;
 const state = ref(setup.start.slice());
@@ -269,6 +269,7 @@ const elapsed = () => (performance.now() - shownAt) / 1000;
 /** `grade` is null for an answer that does not count. */
 const finish = (grade: Grade | null) => {
     finished.value = true;
+    if (task.kind === 'solve') aside.value = task.card.reason ?? '';
     if (grade !== null) emit('graded', grade, [task.item!, ...alsoSettled]);
 };
 
@@ -988,6 +989,7 @@ const diagramKey = (s: Setup) => [
     <template v-if="task.kind === 'intro'">
         <HexBoard :hexes="setup.position.hexes" :look="diagramLook(setup.position)" :edge="setup.position.edge" :sides="setup.position.sides" />
         <p>{{ task.card.note }}</p>
+        <p v-if="task.card.kind === 'puzzle' && task.card.reason">{{ task.card.reason }}</p>
         <p v-if="diagramKey(setup)" class="small">{{ diagramKey(setup) }}</p>
         <p v-if="task.card.prerequisites.length" class="small">
             Builds on: {{ task.card.prerequisites.map(id => cardById.get(id)?.name).join(', ') }}.

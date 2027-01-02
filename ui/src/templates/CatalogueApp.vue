@@ -7,7 +7,7 @@
  */
 import { computed } from 'vue';
 import HexBoard, { diagramLook } from './HexBoard.vue';
-import { type Card, CATEGORIES, CATEGORY_ORDER, cardById, type Entry, hexboardOf, problemById } from './cards.js';
+import { type Card, CATEGORIES, CATEGORY_ORDER, cardById, type Entry, problemById } from './cards.js';
 import catalogue from './data/catalogue.json';
 import allGames from './data/occurrence.json';
 import humanGames from './data/occurrence-humans.json';
@@ -16,7 +16,7 @@ import humanWins from './data/static-wins-humans.json';
 import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
 import { useQueryParam } from './queryParam.js';
-import { positionFromHexboard, positionOf } from './template.js';
+import { hexboardOf, positionFromHexboard, positionOf } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
 interface Wins { games: number; templates: Record<string, number>; recognized: Record<string, number> }

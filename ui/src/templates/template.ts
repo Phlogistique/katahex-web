@@ -88,10 +88,14 @@ export const positionFromHexboard = (tag: string): Position => {
 /** A cell named as in HexWiki ("b3"). */
 export const hexOf = (position: Position, name: string): Hex => fromDiagram(...parseCellName(name), position.rows);
 
+/** An entry's or a claim's diagram as the attributes of a <hexboard> tag. */
+export const hexboardOf = ({ hexboard }: { hexboard: Record<string, string> }) => Object.entries(hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
+
 /** A card's position for one of its claims, by index. */
 export const positionOf = (card: Pick<Card, 'hexboard' | 'claims'>, k = 0): Position => {
-    const position = positionFromHexboard(card.hexboard);
     const claim = card.claims[k];
+    const own = claim && 'connect' in claim ? claim.hexboard : undefined;
+    const position = positionFromHexboard(own ? hexboardOf({ hexboard: own }) : card.hexboard);
     if (!claim) return position;
     if ('escape' in claim || 'ladders' in claim) {
         position.gates = new Set([...position.labels].filter(([, label]) => /^[→←]$/.test(label)).map(([k]) => k));
