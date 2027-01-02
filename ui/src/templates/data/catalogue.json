@@ -263,7 +263,7 @@
   "hexboard": {
    "size": "2x2",
    "edges": "bottom",
-   "contents": "E +:a1 R b1 E +:a2"
+   "contents": "E arrow(3):a1 R b1 E arrow(3):a2"
   },
   "claims": [{"escape": ["a2", "a1"]}],
   "prerequisites": []
@@ -276,7 +276,7 @@
   "hexboard": {
    "size": "2x2",
    "edges": "bottom",
-   "contents": "E +:a1 E +:a2 R b2"
+   "contents": "E arrow(3):a1 E arrow(3):a2 R b2"
   },
   "claims": [{"escape": ["a2", "a1"]}],
   "prerequisites": []
@@ -290,7 +290,7 @@
    "size": "3x3",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "E *:a1 R b1 E +:a2 E +:a3"
+   "contents": "E *:a1 R b1 E arrow(3):a2 E arrow(3):a3"
   },
   "claims": [{"escape": ["a3", "a2"]}],
   "prerequisites": []
@@ -304,7 +304,7 @@
    "size": "2x3",
    "edges": "bottom",
    "visible": "-b2 c2",
-   "contents": "E +:a1 R arrow(6):c1 E +:a2 E *:b2 E *:c2"
+   "contents": "E arrow(3):a1 R arrow(6):c1 E arrow(3):a2 E *:b2 E *:c2"
   },
   "claims": [{"escape": ["a2", "a1"], "grounded": ["c1"]}],
   "prerequisites": []
@@ -318,7 +318,7 @@
    "size": "3x3",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "E *:a1 R c1 E +:a2 E +:a3"
+   "contents": "E *:a1 R c1 E arrow(3):a2 E arrow(3):a3"
   },
   "claims": [{"escape": ["a3", "a2"]}],
   "prerequisites": []
@@ -332,7 +332,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 b1 c1 a2 d2 c3 d3 b4 c4 d4",
-   "contents": "E *:a1 E *:b1 E *:c1 R arrow(6):d1 E *:a2 E *:d2 E +:a3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
+   "contents": "E *:a1 E *:b1 E *:c1 R arrow(6):d1 E *:a2 E *:d2 E arrow(3):a3 E *:c3 E *:d3 E arrow(3):a4 E *:b4 E *:c4 E *:d4"
   },
   "claims": [{"escape": ["a4", "a3"], "grounded": ["d1"]}],
   "prerequisites": []
@@ -346,7 +346,7 @@
    "size": "4x6",
    "edges": "bottom",
    "visible": "-a1 b1 c1 f1 a2",
-   "contents": "E *:a1 E *:b1 E *:c1 R d1 E *:f1 E *:a2 E +:a3 E +:a4"
+   "contents": "E *:a1 E *:b1 E *:c1 R d1 E *:f1 E *:a2 E arrow(3):a3 E arrow(3):a4"
   },
   "claims": [{"escape": ["a4", "a3"]}],
   "prerequisites": []
@@ -360,7 +360,7 @@
    "size": "3x4",
    "edges": "bottom",
    "visible": "-a1 b3 c3 d3",
-   "contents": "E *:a1 E +:a2 R arrow(6):d2 E +:a3 E *:b3 E *:c3 E *:d3"
+   "contents": "E *:a1 E arrow(3):a2 R arrow(6):d2 E arrow(3):a3 E *:b3 E *:c3 E *:d3"
   },
   "claims": [{"escape": ["a3", "a2"], "grounded": ["d2"]}],
   "prerequisites": []
@@ -374,7 +374,7 @@
    "size": "4x6",
    "edges": "bottom",
    "visible": "-a1 b1 c1 f1 a2",
-   "contents": "E *:a1 E *:b1 E *:c1 R e1 E *:f1 E *:a2 E +:a3 E +:a4"
+   "contents": "E *:a1 E *:b1 E *:c1 R e1 E *:f1 E *:a2 E arrow(3):a3 E arrow(3):a4"
   },
   "claims": [{"escape": ["a4", "a3"]}],
   "prerequisites": []
@@ -388,7 +388,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 a2 b1 d3 d4",
-   "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E *:b1 R d1 R d2 E *:d3 E *:d4"
+   "contents": "E *:a1 E *:a2 E arrow(3):a3 E arrow(3):a4 E *:b1 R d1 R d2 E *:d3 E *:d4"
   },
   "claims": [{"escape": ["a4", "a3"]}],
   "prerequisites": []
@@ -402,7 +402,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 a2 b1 d3 d4",
-   "contents": "E +:a3 E +:a4 R c1 R d1"
+   "contents": "E arrow(3):a3 E arrow(3):a4 R c1 R d1"
   },
   "claims": [{"escape": ["a4", "a3"]}],
   "prerequisites": []
@@ -416,7 +416,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1 a2 b1 d4 d5",
-   "contents": "E *:a1 *:a2 *:b1 *:d4 *:d5 +:a4 +:a5 R c1 R d2"
+   "contents": "E *:a1 *:a2 *:b1 *:d4 *:d5 arrow(3):a4 arrow(3):a5 R c1 R d2"
   },
   "claims": [{"escape": ["a5", "a4"]}],
   "prerequisites": []
@@ -430,7 +430,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "-a1--a3 b1",
-   "contents": "E +:(a4 a5) R c1 d1"
+   "contents": "E arrow(3):(a4 a5) R c1 d1"
   },
   "claims": [{"escape": ["a5", "a4"]}],
   "prerequisites": []
@@ -635,7 +635,7 @@
   "hexboard": {
    "size": "3x2",
    "edges": "bottom",
-   "contents": "E +:a1 E +:a2 R b2 E +:a3"
+   "contents": "E arrow(3):a1 E arrow(3):a2 R b2 E arrow(3):a3"
   },
   "claims": [{"escape": ["a3", "a2", "a1"]}],
   "prerequisites": []
@@ -1282,7 +1282,7 @@
   "hexboard": {
    "size": "3x3",
    "edges": "bottom",
-   "contents": "E +:a1 R b1 E +:a2 E +:a3"
+   "contents": "E arrow(3):a1 R b1 E arrow(3):a2 E arrow(3):a3"
   },
   "claims": [{"escape": ["a3", "a2", "a1"]}],
   "prerequisites": []
@@ -1482,7 +1482,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "-a1 b1 c1 e2 e3 e4 e5",
-   "contents": "E +:a3 +:a4 +:a5 E *:a1 *:b1 *:c1 *:e2 *:e3 *:e4 *:e5 R arrow(6):e1 S d2"
+   "contents": "E arrow(3):a3 arrow(3):a4 arrow(3):a5 E *:a1 *:b1 *:c1 *:e2 *:e3 *:e4 *:e5 R arrow(6):e1 S d2"
   },
   "claims": [{"escape": ["a5", "a4", "a3"], "grounded": ["e1"]}],
   "prerequisites": []
@@ -1495,7 +1495,7 @@
   "hexboard": {
    "size": "5x1",
    "edges": "bottom",
-   "contents": "R arrow(6):a1 E +:a2 +:a3 +:a4 +:a5"
+   "contents": "R arrow(6):a1 E arrow(3):a2 arrow(3):a3 arrow(3):a4 arrow(3):a5"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"], "grounded": ["a1"]}],
   "prerequisites": []
@@ -1657,7 +1657,7 @@
    "size": "4x5",
    "edges": "bottom",
    "visible": "-a1 b1 a2 b2 d2 e2 a3 b3 d3 e3 a4 b4 d4 e4",
-   "contents": "R arrow(6):e1 E *:a2 E *:b2 E +:c2 E *:d2 E *:e2 E *:a3 E *:b3 E +:c3 E *:d3 E *:e3 E *:a4 E *:b4 E +:c4 E *:d4 E *:e4"
+   "contents": "R arrow(6):e1 E *:a2 E *:b2 E arrow(3):c2 E *:d2 E *:e2 E *:a3 E *:b3 E arrow(3):c3 E *:d3 E *:e3 E *:a4 E *:b4 E arrow(3):c4 E *:d4 E *:e4"
   },
   "claims": [{"escape": ["c4", "c3", "c2"], "grounded": ["e1"]}],
   "prerequisites": []
@@ -1685,7 +1685,7 @@
    "size": "3x3",
    "edges": "bottom",
    "visible": "-b2 c2 b3 c3",
-   "contents": "E +:a1 R arrow(6):c1 E +:a2 E *:b2 E *:c2 E +:a3 E *:b3 E *:c3"
+   "contents": "E arrow(3):a1 R arrow(6):c1 E arrow(3):a2 E *:b2 E *:c2 E arrow(3):a3 E *:b3 E *:c3"
   },
   "claims": [{"escape": ["a3", "a2", "a1"], "grounded": ["c1"]}],
   "prerequisites": []
@@ -1699,7 +1699,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 b1 d2 b3 c3 d3 b4 c4 d4",
-   "contents": "E *:a1 E *:b1 R arrow(6):d1 E +:a2 E *:d2 E +:a3 E *:b3 E *:c3 E *:d3 E +:a4 E *:b4 E *:c4 E *:d4"
+   "contents": "E *:a1 E *:b1 R arrow(6):d1 E arrow(3):a2 E *:d2 E arrow(3):a3 E *:b3 E *:c3 E *:d3 E arrow(3):a4 E *:b4 E *:c4 E *:d4"
   },
   "claims": [{"escape": ["a4", "a3", "a2"], "grounded": ["d1"]}],
   "prerequisites": []
@@ -1779,7 +1779,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "b1--d1 b2--d2 a3--c3 a4--c4",
-   "contents": "R d1 E +:a4 +:a3 E B:c1"
+   "contents": "R d1 E arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "meaning": "This is a switchback: when a ladder cannot connect, Red plays ahead of it and turns it around. The ladder back is already connected to the edge, so Red connects if it meets the stones the first ladder came from. In an acute corner, this is the A4 switchback.",
@@ -1874,7 +1874,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-area(b3,c2,d2,d4,b4)",
-   "contents": "R arrow(6):d1 E +:a2 +:a3 +:a4"
+   "contents": "R arrow(6):d1 E arrow(3):a2 arrow(3):a3 arrow(3):a4"
   },
   "claims": [{"escape": ["a4", "a3", "a2"], "grounded": ["d1"]}],
   "prerequisites": []
@@ -1888,7 +1888,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-d1",
-   "contents": "R b1 E *:d1 E +:a2 E +:a3 E +:a4"
+   "contents": "R b1 E *:d1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4"
   },
   "claims": [{"escape": ["a4", "a3", "a2"]}],
   "prerequisites": []
@@ -1916,7 +1916,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "b1--d1 b2--d2 a3--c3 a4--c4",
-   "contents": "R d2 E +:a4 +:a3 E B:c1"
+   "contents": "R d2 E arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A3 switchback with an occupied corner.",
@@ -2063,7 +2063,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-d1",
-   "contents": "E +:a2 E +:a3 E +:a4 R c1 E *:d1"
+   "contents": "E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R c1 E *:d1"
   },
   "claims": [{"escape": ["a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2211,7 +2211,7 @@
    "size": "4x3",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "E *:a1 R b1 R c1 E +:a2 E +:a3 E +:a4"
+   "contents": "E *:a1 R b1 R c1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4"
   },
   "claims": [{"escape": ["a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2225,7 +2225,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1 d1 d2",
-   "contents": "E +:(a3 a4 a5) R b1 c1"
+   "contents": "E arrow(3):(a3 a4 a5) R b1 c1"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "prerequisites": []
@@ -2353,7 +2353,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-d1",
-   "contents": "E +:a2 E +:a3 E +:a4 R b1 R c1 E *:d1 S b2"
+   "contents": "E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R b1 R c1 E *:d1 S b2"
   },
   "claims": [{"escape": ["a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2367,7 +2367,7 @@
    "size": "4x3",
    "edges": "bottom",
    "visible": "-c3 c4",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R c2"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R b1 R c2"
   },
   "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -2381,7 +2381,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1 b1",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 E *:b1 R b2 R c1"
+   "contents": "E *:a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E *:b1 R b2 R c1"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2430,7 +2430,7 @@
    "size": "4x4",
    "edges": "bottom",
    "visible": "-a1 d3 d4",
-   "contents": "E +:(a2,a3,a4) R c1 d1"
+   "contents": "E arrow(3):(a2,a3,a4) R c1 d1"
   },
   "claims": [{"escape": ["a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2461,7 +2461,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1 b1",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 E *:b1 R b2 R d1"
+   "contents": "E *:a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E *:b1 R b2 R d1"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2475,7 +2475,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "E +:(a3 a4 a5) R c1 d1"
+   "contents": "E arrow(3):(a3 a4 a5) R c1 d1"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "prerequisites": []
@@ -2489,7 +2489,7 @@
    "size": "5x8",
    "edges": "bottom",
    "visible": "-a1 b1 c1 g1 h1 h2",
-   "contents": "E *:a1 E +:a3 E +:a4 E +:a5 E *:b1 E *:c1 R e1 E *:g1 E *:h1 E *:h2"
+   "contents": "E *:a1 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E *:b1 E *:c1 R e1 E *:g1 E *:h1 E *:h2"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "prerequisites": []
@@ -2503,7 +2503,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1 b1",
-   "contents": "E +:a2 E +:a3 E +:a4 E +:a5 R b4 R c1"
+   "contents": "E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R b4 R c1"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "prerequisites": []
@@ -2517,7 +2517,7 @@
    "size": "6x4",
    "edges": "bottom",
    "visible": "-a1 a2 b1",
-   "contents": "E *:a1 E *:a2 E +:a4 E +:a5 E +:a6 E *:b1 R c1 R d2"
+   "contents": "E *:a1 E *:a2 E arrow(3):a4 E arrow(3):a5 E arrow(3):a6 E *:b1 R c1 R d2"
   },
   "claims": [{"escape": ["a6", "a5", "a4"]}],
   "prerequisites": []
@@ -2531,7 +2531,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-a1 a2 b1 d3",
-   "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E +:a5 E *:b1 R d1 R d2 E *:d3 R d4"
+   "contents": "E *:a1 E *:a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E *:b1 R d1 R d2 E *:d3 R d4"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "prerequisites": []
@@ -3083,10 +3083,10 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "-a1 e1 f1 f2",
-   "contents": "E +:a2 +:a3 +:a4 +:a5"
+   "contents": "E arrow(3):a2 arrow(3):a3 arrow(3):a4 arrow(3):a5"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
-  "meaning": "This empty area is enough for a parallel ladder on the 2nd and 4th rows arriving in the column marked + to connect at least one ladder stone to the bottom edge, by Tom's move.",
+  "meaning": "This empty area is enough for a parallel ladder on the 2nd and 4th rows arriving in the column marked → to connect at least one ladder stone to the bottom edge, by Tom's move.",
   "prerequisites": [
    "toms-move"
   ],
@@ -3101,7 +3101,7 @@
    "size": "4x3",
    "edges": "bottom",
    "visible": "-c1",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b2 E *:c1"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R b2 E *:c1"
   },
   "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -3334,7 +3334,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "d1--e1 b2--e2 b3--e3 a4--e4 a5--e5",
-   "contents": "R d1 E +:a5 +:a4 E B:c2"
+   "contents": "R d1 E arrow(3):a5 arrow(3):a4 E arrow(9):(b2 b3)"
   },
   "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "In an acute corner, this is the B5 switchback.",
@@ -3444,7 +3444,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "b1--d1 b2--d2 a3--d3 a4--d4 a5--d5",
-   "contents": "R d1 E +:a5 +:a4 +:a3 E B:c1"
+   "contents": "R d1 E arrow(3):a5 arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A5 switchback.",
@@ -3461,7 +3461,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "d1--e1 b2--e2 b3--e3 a4--e4 a5--e5",
-   "contents": "R e1 E +:a5 +:a4 E B:c2"
+   "contents": "R e1 E arrow(3):a5 arrow(3):a4 E arrow(9):(b2 b3)"
   },
   "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "In an acute corner, this is the A5 switchback.",
@@ -3600,7 +3600,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "b1--d1 b2--d2 a3--d3 a4--d4 a5--d5",
-   "contents": "R d2 E +:a5 +:a4 +:a3 E B:c1"
+   "contents": "R d2 E arrow(3):a5 arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "meaning": "In an acute corner, this is the A4 switchback.",
@@ -3841,7 +3841,7 @@
    "size": "4x6",
    "edges": "bottom",
    "visible": "b1--f1 b2--f2 a3--e3 a4--e4",
-   "contents": "R f1 E +:a4 +:a3 E B:c1"
+   "contents": "R f1 E arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "prerequisites": [
@@ -3897,7 +3897,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "b1--d1 b2--e2 a3--e3 a4--e4 a5--e5",
-   "contents": "R e3 E +:a5 +:a4 +:a3 E B:c1"
+   "contents": "R e3 E arrow(3):a5 arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
@@ -3960,7 +3960,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "d1--e1 b2--c2 e2 b3--e3 a4--e4 a5--e5",
-   "contents": "R d1 e1 E +:a5 +:a4 E B:c2"
+   "contents": "R d1 e1 E arrow(3):a5 arrow(3):a4 E arrow(9):(b2 b3)"
   },
   "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "prerequisites": [
@@ -3976,7 +3976,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "b1--d1 b2 d2 a3--d3 a4--d4 a5--d5",
-   "contents": "R B:c1 d1 E +:a5 +:a4 +:a3"
+   "contents": "R c1 d1 E arrow(3):a5 arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
@@ -4023,7 +4023,7 @@
    "size": "6x4",
    "edges": "bottom",
    "visible": "-a1 b1 a2",
-   "contents": "E *:a1 E *:b1 R c1 E *:a2 R b2 E +:a4 E +:a5 E +:a6"
+   "contents": "E *:a1 E *:b1 R c1 E *:a2 R b2 E arrow(3):a4 E arrow(3):a5 E arrow(3):a6"
   },
   "claims": [{"escape": ["a6", "a5", "a4"]}],
   "prerequisites": []
@@ -4069,7 +4069,7 @@
    "size": "5x7",
    "edges": "bottom",
    "visible": "-a1 b1 a2 f1 g1 g2",
-   "contents": "R b2 E +:a3 +:a4 +:a5"
+   "contents": "R b2 E arrow(3):a3 arrow(3):a4 arrow(3):a5"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "prerequisites": []
@@ -4097,7 +4097,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "-a1 e1 f1 f2",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R d2 E *:e1 E *:f1 E *:f2"
+   "contents": "E *:a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R d2 E *:e1 E *:f1 E *:f2"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "prerequisites": []
@@ -4125,7 +4125,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "d1--f1 b2--f2 b3--e3 a4--d4 a5--c5",
-   "contents": "R e1 f1 E +:a5 +:a4 E B:c2"
+   "contents": "R e1 f1 E arrow(3):a5 arrow(3):a4 E arrow(9):(b2 b3)"
   },
   "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "prerequisites": [
@@ -4141,7 +4141,7 @@
    "size": "6x5",
    "edges": "bottom",
    "visible": "-a2--a6 e1",
-   "contents": "E *:a2 E *:a3 E *:a4 E *:a5 E *:a6 E +:b2 E +:b3 E +:b4 E +:b5 E +:b6 R c3 E *:e1"
+   "contents": "E *:a2 E *:a3 E *:a4 E *:a5 E *:a6 E arrow(3):b2 E arrow(3):b3 E arrow(3):b4 E arrow(3):b5 E arrow(3):b6 R c3 E *:e1"
   },
   "claims": [{"escape": ["b6", "b5", "b4", "b3", "b2"]}],
   "prerequisites": []
@@ -4186,7 +4186,7 @@
    "size": "5x3",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c1 R c2"
+   "contents": "E *:a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R c1 R c2"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "prerequisites": []
@@ -4200,7 +4200,7 @@
    "size": "5x3",
    "edges": "bottom",
    "visible": "-a1",
-   "contents": "E *:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R c2"
+   "contents": "E *:a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R b1 R c2"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2"]}],
   "prerequisites": []
@@ -4214,7 +4214,7 @@
    "size": "4x3",
    "edges": "bottom",
    "visible": "-c3 c4",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b3 R c1 E *:c3 E *:c4"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R b3 R c1 E *:c3 E *:c4"
   },
   "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4227,7 +4227,7 @@
   "hexboard": {
    "size": "4x2",
    "edges": "bottom",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R b3"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R b1 R b3"
   },
   "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4241,7 +4241,7 @@
    "size": "4x3",
    "edges": "bottom",
    "visible": "-c3 c4",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 R b1 R c1"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 R b1 R c1"
   },
   "claims": [{"escape": ["a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4271,7 +4271,7 @@
    "size": "6x5",
    "edges": "bottom",
    "visible": "-a1 a2 b1 c1",
-   "contents": "E +:a3 E +:a4 E +:a5 E +:a6 R c2 R d1"
+   "contents": "E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E arrow(3):a6 R c2 R d1"
   },
   "claims": [{"escape": ["a6", "a5", "a4", "a3"]}],
   "prerequisites": []
@@ -4285,7 +4285,7 @@
    "size": "5x10",
    "edges": "bottom",
    "visible": "-a1 a2 a3 b1 b2 c1 c2 d1 e1 i1 j1 j2",
-   "contents": "E *:a1 E *:a2 E *:a3 E +:a4 E +:a5 E *:b1 E *:b2 E *:c1 E *:c2 E *:d1 E *:e1 R g1 E *:i1 E *:j1 E *:j2"
+   "contents": "E *:a1 E *:a2 E *:a3 E arrow(3):a4 E arrow(3):a5 E *:b1 E *:b2 E *:c1 E *:c2 E *:d1 E *:e1 R g1 E *:i1 E *:j1 E *:j2"
   },
   "claims": [{"escape": ["a5", "a4"]}],
   "prerequisites": []
@@ -4347,7 +4347,7 @@
    "size": "5x4",
    "edges": "bottom",
    "visible": "-c1 d1 d2",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b1 R b2 E *:c1 E *:d1 E *:d2"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R b1 R b2 E *:c1 E *:d1 E *:d2"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"], "shift": 2}],
   "prerequisites": []
@@ -4361,7 +4361,7 @@
    "size": "5x3",
    "edges": "bottom",
    "visible": "-c4 c5",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c2 R b4 E *:c4 *:c5"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R c2 R b4 E *:c4 *:c5"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4406,7 +4406,7 @@
    "size": "5x3",
    "edges": "bottom",
    "visible": "-c1 c5",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b2 R c3 E *:c1 E *:d1 E *:d2"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R b2 R c3 E *:c1 E *:d1 E *:d2"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"], "shift": 1}],
   "prerequisites": []
@@ -4419,7 +4419,7 @@
   "hexboard": {
    "size": "5x3",
    "edges": "bottom",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c1 R b3"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R c1 R b3"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4461,10 +4461,10 @@
    "size": "6x6",
    "edges": "bottom",
    "visible": "-a1 e1 f1 f2",
-   "contents": "E +:(a2--a6) R f6"
+   "contents": "E arrow(3):(a2--a6) R f6"
   },
   "claims": [{"escape": ["a6", "a5", "a4", "a3", "a2"]}],
-  "meaning": "Escapes a parallel ladder on the 3rd and 5th rows arriving in the + column, although it is not a 3-to-5 switchback and does not escape 3rd, 4th or 5th row ladders.",
+  "meaning": "Escapes a parallel ladder on the 3rd and 5th rows arriving in the column marked →, although it is not a 3-to-5 switchback and does not escape 3rd, 4th or 5th row ladders.",
   "prerequisites": []
  },
  {
@@ -4475,7 +4475,7 @@
   "hexboard": {
    "size": "5x2",
    "edges": "bottom",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R b2 R b4"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R b2 R b4"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4503,7 +4503,7 @@
    "size": "6x5",
    "edges": "bottom",
    "visible": "-a1 a2 b1 c1",
-   "contents": "E +:a3 E +:a4 E +:a5 E +:a6 R c2 R e1"
+   "contents": "E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E arrow(3):a6 R c2 R e1"
   },
   "claims": [{"escape": ["a6", "a5", "a4", "a3"]}],
   "prerequisites": []
@@ -4591,7 +4591,7 @@
    "size": "5x10",
    "edges": "bottom",
    "visible": "-a1 a2 a3 b1 b2 c1 c2 d1 e1 i1 j1 j2",
-   "contents": "E *:a1 E *:a2 E *:a3 E +:a4 E +:a5 E *:b1 E *:b2 E *:c1 E *:c2 E *:d1 E *:e1 R g1 E *:i1 E *:j1 E *:j2 R h1 S g2"
+   "contents": "E *:a1 E *:a2 E *:a3 E arrow(3):a4 E arrow(3):a5 E *:b1 E *:b2 E *:c1 E *:c2 E *:d1 E *:e1 R g1 E *:i1 E *:j1 E *:j2 R h1 S g2"
   },
   "claims": [{"escape": ["a5", "a4"]}],
   "prerequisites": []
@@ -4605,7 +4605,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "-a1 a2 b1 c1 f3 f4 f5",
-   "contents": "E +:a3 +:a4 +:a5 R e3 R f2"
+   "contents": "E arrow(3):a3 arrow(3):a4 arrow(3):a5 R e3 R f2"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "meaning": "In an acute corner, 4th row joseki C leaves these two stones.",
@@ -4620,7 +4620,7 @@
    "size": "6x6",
    "edges": "bottom",
    "visible": "-a1 a2 b1 c1 f3",
-   "contents": "E *:a1 E *:a2 E +:a3 E +:a4 E +:a5 E +:a6 E *:b1 E *:c1 R e3 R f2 E *:f3"
+   "contents": "E *:a1 E *:a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E arrow(3):a6 E *:b1 E *:c1 R e3 R f2 E *:f3"
   },
   "claims": [{"escape": ["a6", "a5", "a4", "a3"]}],
   "prerequisites": []
@@ -4708,7 +4708,7 @@
    "size": "5x3",
    "edges": "bottom",
    "visible": "-c4 c5",
-   "contents": "E +:(a1--a5) R b1 R b4"
+   "contents": "E arrow(3):(a1--a5) R b1 R b4"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4721,7 +4721,7 @@
   "hexboard": {
    "size": "5x4",
    "edges": "bottom",
-   "contents": "E +:a1 E +:a2 E +:a3 E +:a4 E +:a5 R c1 R b4"
+   "contents": "E arrow(3):a1 E arrow(3):a2 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 R c1 R b4"
   },
   "claims": [{"escape": ["a5", "a4", "a3", "a2", "a1"]}],
   "prerequisites": []
@@ -4763,7 +4763,7 @@
    "size": "5x7",
    "edges": "bottom",
    "visible": "-a1 b1 c1 g1 g2",
-   "contents": "E *:a1 E +:a3 E +:a4 E +:a5 E *:b1 E *:c1 R e1 R f3 E *:g1 E *:g2 S e3"
+   "contents": "E *:a1 E arrow(3):a3 E arrow(3):a4 E arrow(3):a5 E *:b1 E *:c1 R e1 R f3 E *:g1 E *:g2 S e3"
   },
   "claims": [{"escape": ["a5", "a4", "a3"]}],
   "prerequisites": []
@@ -4985,10 +4985,10 @@
    "size": "6x8",
    "edges": "bottom",
    "visible": "-a1 e1 f1 f2 g1 g2 h1 h2 h5 h6",
-   "contents": "E +:(a2--a6) R h4"
+   "contents": "E arrow(3):(a2--a6) R h4"
   },
   "claims": [{"escape": ["a6", "a5", "a4", "a3", "a2"]}],
-  "meaning": "Escapes a parallel ladder on the 3rd and 5th rows arriving in the + column, although it is not a 3-to-5 switchback and does not escape 2nd to 5th row ladders.",
+  "meaning": "Escapes a parallel ladder on the 3rd and 5th rows arriving in the column marked →, although it is not a 3-to-5 switchback and does not escape 2nd to 5th row ladders.",
   "prerequisites": []
  },
  {
@@ -5187,7 +5187,7 @@
    "size": "5x5",
    "edges": "bottom",
    "visible": "b1--d1 b2--e2 a3--e3 a4--e4 a5--e5",
-   "contents": "R e3 E +:a5 +:a4 +:a3 E B:c1"
+   "contents": "R e3 E arrow(3):a5 arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a5", "a4", "a3"], "switchback": true}],
   "prerequisites": [
@@ -5461,7 +5461,7 @@
    "size": "5x6",
    "edges": "bottom",
    "visible": "d1--e1 b2--e2 b3--f3 a4--f4 a5--c5 e5--f5",
-   "contents": "R d1 E +:a5 +:a4 E B:c2"
+   "contents": "R d1 E arrow(3):a5 arrow(3):a4 E arrow(9):(b2 b3)"
   },
   "claims": [{"escape": ["a5", "a4"], "switchback": true}],
   "meaning": "Blue may hold the 1st row cell below the red stone ahead.",
@@ -5541,7 +5541,7 @@
    "size": "4x8",
    "edges": "bottom",
    "visible": "b1--h1 b2--h2 a3--h3 a4--b4 d4--f4 h4",
-   "contents": "R h4 h3 h2 E +:a4 +:a3 E B:c1"
+   "contents": "R h4 h3 h2 E arrow(3):a4 arrow(3):a3 E arrow(9):(b1 b2)"
   },
   "claims": [{"escape": ["a4", "a3"], "switchback": true}],
   "prerequisites": [

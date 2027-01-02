@@ -63,12 +63,12 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   Blue first blocks the ladder. All runs are one item. Most take 2 to 10 answers,
   but about 20 if the bridge comes first and B is on the ladder's row (F2 F1 F1 C2).
 - **Carrier.** For ladder patterns, the stones are given and the player paints the region the
-  pattern needs. A ladder escape is drawn half given like a template, one way or the other at
-  random, with its `+` cells (where the ladder arrives) shown: given the stones, the player paints
-  the carrier; given the carrier, the player places the stones and marks ↓ the ones already
-  connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
+  pattern needs. A ladder escape or a switchback is drawn half given like a template, one way or the
+  other at random: given the stones, the player paints the carrier and marks where the ladder comes
+  in (→) and, for a switchback, where it goes out (←); given the carrier and the arrows, the player
+  places the stones and marks ↓ the ones already connected to the edge. After a mistake the trainer shows the expected answer, with missed cells
   ringed in green and extra cells in red. Stones on the right cells with the wrong marks are
-  ringed in orange instead, and the player tries again.
+  ringed in orange instead, and so are cells with the wrong arrow, and the player tries again.
   Selinger's ladders L2 to L5 (see "Ladder creation templates") have only this exercise: given the
   ladder stone, the player paints the cells L_k needs empty. There is nothing to defend: Blue
   blocks or yields, and Red pushes. The card's note, Selinger's definition, is not shown during the
@@ -124,7 +124,8 @@ that a winning answer connecting at once needs, and its count goes back to 5 at 
 "Statistics" lists, per pattern, its own exercises and its use inside other templates.
 
 **Introduction.** Under the card's note, the introduction says what the diagram's colours mean:
-beige for the pattern's empty cells, grey for cells outside it, the red band for Red's edge.
+beige for the pattern's empty cells, grey for cells outside it, light grey
+with an arrow for the cells of a ladder that comes in or goes out, the red band for Red's edge.
 
 ## Files
 
@@ -226,7 +227,7 @@ named as in the diagram:
 - `"pivot": "e1"` (with `connect`): or Red plays e1 and joins it to the edge.
 - `"ladders"` (with `connect`): or Red gets a ladder along these cells; with two ladders in one
   claim, Red gets both (see "Ladder creation templates").
-- `{ "escape": ["d5", "d4", "d3", "d2"] }`: the + cells, edge first: a 4th row ladder arriving
+- `{ "escape": ["d5", "d4", "d3", "d2"] }`: the + cells (→ in our diagrams), edge first: a 4th row ladder arriving
   from the left at any distance connects, its stone reaching d2 at the latest (Selinger's
   convention, see `ladders.ts`). `grounded` lists stones joined to the edge outside the diagram;
   `"shift": 1` says the 5th row escape is proven by Selinger's theorem 11 with that shift (5th
@@ -290,6 +291,12 @@ Decisions about the data:
 - **David King's a5-17 lost cell c5.** King's diagram marks it as needed, but the solver proves
   Red connects with a Blue stone there, also without the OR rule, in a proof of 133 positions
   that check-proofs.ts accepts.
+- **Grey cells with an arrow show where a ladder comes in or goes out** (the owner's choice), in
+  ladder escapes, switchbacks, ladder creation templates and foldbacks: the arrow is the way the
+  ladder runs. They replace HexWiki's + and the letter B, and its red and blue shading. In a
+  switchback, the ← cells are the two between the ladder stone and B. The arrowed cells are the
+  ladder's, which needs them empty (`gates` in `template.ts`). Other diagrams may use arrows
+  on empty cells for something else, which stay beige.
 - **Arrows are written in HexWiki's syntax**, `arrow(12):c1`, in every diagram: 35 diagrams wrote
   them as the symbol, `↑:c1` or `→:(b1 b2)`.
 - **Duplicates of the core patterns were removed** (21 entries) and their prerequisites point at

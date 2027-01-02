@@ -51,7 +51,7 @@ export const setupOf = (card: Card, claim = 0): Setup => {
 export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
     const escape = card.kind === 'escape' ? escapeOf(card) : null;
     if (!escape) return setupOf(card, arrival);
-    const diagram = positionFromHexboard(card.hexboard);
+    const diagram = positionOf(card);
     const { region } = escape;
     const { goal, ladder, ...from } = escape.arrivals[arrival];
     const start = from.start.slice();
@@ -67,7 +67,8 @@ export const defenceSetupOf = (card: Card, arrival = 0): Setup => {
         hexes: [...hexes.values()],
         red: [...diagram.red, ...ladder.red.filter(outside)],
         blue: [...diagram.blue, ...ladder.blue.filter(outside)],
-        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== 'B' && label !== '+'), [hexKey(stone), '↑']]),
+        labels: new Map([...[...diagram.labels].filter(([, label]) => label !== '→'), [hexKey(stone), '↑']]),
+        gates: new Set([...diagram.gates].filter(k => diagram.labels.get(k) !== '→')),
         terminals: [stone],
         up: [stone],
         down: [],
@@ -837,13 +838,13 @@ export const drawingMatches = (card: Card, stones: Hex[], carrier: Hex[], exact 
     });
 };
 
-/** Another ladder escape of the card's row that the drawing shows, its + cells on the card's, its other cells all drawn; none if the drawing is the card's. */
+/** Another ladder escape of the card's row that the drawing shows, its → cells on the card's, its other cells all drawn; none if the drawing is the card's. */
 export const otherEscape = (card: Card, stones: Hex[], carrier: Hex[]) => {
     const drawn = new Set(carrier.map(hexKey));
     const placed = new Set(stones.map(hexKey));
     const plusOf = (other: Card) => {
         const position = positionOf(other);
-        const plus = position.region.filter(h => position.labels.get(hexKey(h)) === '+');
+        const plus = position.region.filter(h => position.labels.get(hexKey(h)) === '→');
         return { position, plus, low: plus.reduce((a, h) => h.r < a.r ? h : a) };
     };
     const mine = plusOf(card);

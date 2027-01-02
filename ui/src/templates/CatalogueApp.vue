@@ -16,7 +16,7 @@ import humanWins from './data/static-wins-humans.json';
 import { lemmaOf } from './engine.js';
 import { EXPLAINED } from './explained.js';
 import { useQueryParam } from './queryParam.js';
-import { positionFromHexboard } from './template.js';
+import { positionFromHexboard, positionOf } from './template.js';
 
 interface Occurrence { games: number; patterns: Record<string, { needed: number; attacked: number }> }
 interface Wins { games: number; templates: Record<string, number>; recognized: Record<string, number> }
@@ -73,7 +73,8 @@ const rows = computed(() => {
 });
 
 const DIAGRAMS = new Map((catalogue as Entry[]).map(entry => {
-    const position = positionFromHexboard(hexboardOf(entry));
+    const hexboard = hexboardOf(entry);
+    const position = { ...positionFromHexboard(hexboard), gates: positionOf({ hexboard, claims: entry.claims ?? [] }).gates };
     return [entry.id, { position, look: diagramLook(position, false) }];
 }));
 </script>

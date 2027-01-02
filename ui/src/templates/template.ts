@@ -35,6 +35,8 @@ export interface Position {
     pivot?: Hex;
     /** A ladder creation template's ladders, from the claim: Red gets one, or both if there are two. */
     ladders: { arrow: string; cells: Hex[] }[];
+    /** By `hexKey`: the arrowed cells where a ladder comes in or goes out, if the claims have ladders. Diagrams show them in grey. */
+    gates: Set<string>;
 }
 
 /** The diagram alone: nothing to connect. */
@@ -79,6 +81,7 @@ export const positionFromHexboard = (tag: string): Position => {
         terminals: [],
         joined: [],
         ladders: [],
+        gates: new Set(),
     };
 };
 
@@ -86,10 +89,14 @@ export const positionFromHexboard = (tag: string): Position => {
 export const hexOf = (position: Position, name: string): Hex => fromDiagram(...parseCellName(name), position.rows);
 
 /** A card's position for one of its claims, by index. */
-export const positionOf = (card: Card, k = 0): Position => {
+export const positionOf = (card: Pick<Card, 'hexboard' | 'claims'>, k = 0): Position => {
     const position = positionFromHexboard(card.hexboard);
     const claim = card.claims[k];
-    if (!claim || !('connect' in claim)) return position;
+    if (!claim) return position;
+    if ('escape' in claim || 'ladders' in claim) {
+        position.gates = new Set([...position.labels].filter(([, label]) => /^[→←]$/.test(label)).map(([k]) => k));
+    }
+    if (!('connect' in claim)) return position;
     const at = (name: string) => hexOf(position, name);
     const joined = claim.connect.filter(group => group !== 'edge').map(group => group.map(at));
     const terminals = new Set(joined.flat().map(hexKey));

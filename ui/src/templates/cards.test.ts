@@ -7,8 +7,10 @@ import offline from './data/proved-offline.json';
 import proved from './data/proved.json';
 import seeAlso from './data/see-also.json';
 import { CardEngine, setupOf } from './engine.js';
+import { hexKey } from './geometry.js';
 import { killerOf } from './kill.js';
 import { RED } from './solver.js';
+import { hexOf, positionOf } from './template.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
 const duplicates = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -35,6 +37,13 @@ test('every card that drills another entry exists', () => {
 
 test('every diagram sets up', () => {
     for (const card of problemById.values()) expect(() => setupOf(card), card.id).not.toThrow();
+});
+
+test('the → cells of a ladder escape are those of its claim, where the player marks them', () => {
+    const marked = (card: Card) => [...positionOf(card).labels].filter(([, label]) => label === '→').map(([k]) => k).sort();
+    for (const card of CARDS) for (const claim of card.claims) if ('escape' in claim) {
+        expect(marked(card), card.id).toEqual(claim.escape.map(name => hexKey(hexOf(positionOf(card), name))).sort());
+    }
 });
 
 test('every proven template has a proof, and every proof a template', () => {

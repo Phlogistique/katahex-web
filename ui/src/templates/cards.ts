@@ -8,7 +8,7 @@
  *
  *   template  Blue moves first and Red stays connected: draw it, then defend it.
  *   pivot     Red connects a stone, or plays the pivot cell and connects it: defend it.
- *   escape    A ladder arrives at the + cells, Blue to move: defend the ladder stone's connection.
+ *   escape    A ladder arrives at the → cells, Blue to move: defend the ladder stone's connection.
  *   puzzle    Red to move connects.
  *   sequence  Play Red's numbered moves; Blue's are played for you.
  *   carrier   Paint the space a pattern needs around its stones (ladders, ladder escapes, switchbacks...).
@@ -52,10 +52,11 @@ export type Group = string[] | 'edge';
  *            the edge. With `ladders`, Red may instead get a ladder along the cells of one of
  *            them, or of both if there are two (see "Ladder creation templates" in README.md).
  *            Red stones in no group are helpers.
- *   escape   These cells (edge first) are an escape's + cells: a ladder on the row of the top
- *            one, arriving from the left at any distance, connects (see ladders.ts). `grounded`:
- *            stones joined to the edge outside the diagram. `shift`: a 5th row escape proven by
- *            Selinger's theorem 11 with this shift. `switchback`: or Red turns the ladder back.
+ *   escape   These cells (edge first), marked → in the diagram, are an escape's + cells: a
+ *            ladder on the row of the top one, arriving from the left at any distance, connects
+ *            (see ladders.ts). `grounded`: stones joined to the edge outside the diagram.
+ *            `shift`: a 5th row escape proven by Selinger's theorem 11 with this shift.
+ *            `switchback`: or Red turns the ladder back.
  *   find     These cells are the answer of a cells card (dead, captured...). `space`: the other
  *            cells Red's answers need to kill Blue's stones there (see kill.ts).
  *
@@ -138,13 +139,14 @@ export const cardOf = (entry: Entry, proven: (id: string) => boolean): Card | nu
 /** An entry's diagram as the attributes of a <hexboard> tag. */
 export const hexboardOf = (entry: Entry) => Object.entries(entry.hexboard).map(([key, value]) => `${key}="${value}"`).join(' ');
 
+const TURN_BACK = ' Or turn it back: connect to the edge a stone from which a ladder runs to the left through the cells marked ←.';
+
 /** What Red must do in a template, a pivot, a ladder escape or a run, for its claim `k`, as the trainer judges it. */
 export const goalText = (card: Card, k = 0): string => {
     const claim = card.claims[k];
     if ('escape' in claim) {
         const row = ['2nd', '3rd', '4th', '5th'][claim.escape.length - 2];
-        return `Connect a ${row} row ladder, arriving from the left at the + cells, to the edge.`
-            + (claim.switchback ? ' Or connect B to the edge with room for a ladder back to the left.' : '')
+        return `Connect a ${row} row ladder, arriving from the left at the cells marked →, to the edge.` + (claim.switchback ? TURN_BACK : '')
             + (claim.grounded ? ' The stone marked ↓ is already connected to the edge.' : '');
     }
     if ('connect' in claim && claim.pivot) {
@@ -170,9 +172,9 @@ export const goalText = (card: Card, k = 0): string => {
     return arrows && joined.length > 1 ? `Connect ${named(joined[0])} to ${named(joined[1], true)}${keep}.` : 'Connect all the red stones to each other.';
 };
 
-/** What Red must do once an escape's ladder is on the board, where its + cells and B mean nothing any more. */
+/** What Red must do once an escape's ladder is on the board. */
 export const ladderGoal = ({ claims: [claim] }: Card): string => 'Connect the ladder to the edge.'
-    + ('switchback' in claim ? ' Or turn it back: connect a stone two rows higher to the edge, with room for a ladder from it to the left.' : '')
+    + ('switchback' in claim ? TURN_BACK : '')
     + ('grounded' in claim ? ' The stone marked ↓ is already connected to the edge.' : '');
 
 /** The catalogue entries the solver proves within the trainer's budget (ladder escapes: at every row they stop). */
