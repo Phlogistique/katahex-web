@@ -1,0 +1,49 @@
+# Searches Red's answers to the first intrusions of the template trainer's slow cards
+# (ui/scripts/prove-answers.ts), by hand only. Each job uploads what it found as data.patch: apply
+# each with `git apply --3way`. Started again after that, it goes on with what is missing.
+name: template-answers
+
+on:
+  workflow_dispatch:
+    inputs:
+      cards:
+        description: Card ids, separated by spaces. Empty for every card.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    # GitHub's limit for a job.
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      # For each of the 4 searches, on 16 GB.
+      NODE_OPTIONS: --max-old-space-size=3500
+      CARDS: ${{ inputs.cards }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+        working-directory: ui
+      # Stopped early enough to upload what it found.
+      - run: timeout 330m npm run script -- prove-answers --jobs=4 --shard=${{ matrix.shard }}/${{ strategy.job-total }} $CARDS || [ $? = 124 ]
+        working-directory: ui
+      - run: |
+          git add --intent-to-add ui/src/templates/data/answers
+          git diff HEAD ui/src/templates/data/answers > data.patch
+          [ -s data.patch ] || rm data.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answers-${{ matrix.shard }}
+          path: data.patch
+          if-no-files-found: ignore

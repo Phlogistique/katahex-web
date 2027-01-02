@@ -1145,6 +1145,11 @@ export class Solver {
         }
     }
 
+    /** Takes as known whether Red wins this position, Blue to move, instead of searching it. */
+    assume(state: Uint8Array, wins: boolean) {
+        this.table.set(keyOf(this.filled(state)) + BLUE, wins ? { proof: 0, disproof: INFINITY } : { proof: INFINITY, disproof: 0 });
+    }
+
     /**
      * After `redWins` or `tryRedWins` has settled this position: the winner's move in every
      * position of the proof, as `checkProof` reads it.

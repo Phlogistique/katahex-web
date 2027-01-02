@@ -201,6 +201,13 @@ export interface LemmaBook {
     patterns: Pattern[];
 }
 
+/**
+ * A card's stored answers, by arrival (see `defenceSetupOf`) and position, a digit per cell: Red's
+ * winning answers, then for a template with helper stones, those that keep every stone connected.
+ * `setup` is the `fingerprint` of the engine they are for.
+ */
+export type Answers = Record<string, { setup: string; positions: Record<string, number[][]> }>;
+
 /** The most cuts one `learn` tries, so that the solver's checks stay quick. */
 const MAX_SPLITS = 8;
 
@@ -249,7 +256,7 @@ export class CardEngine {
     /** Solvers for the links of a split, by goal and by what they know. */
     private links = new Map<string, Solver>();
     /** For a template with helper stones: the solver whose goal connects every stone. */
-    private allStones?: Solver;
+    readonly allStones?: Solver;
     /** For an edge template with several stones to connect: any one of them reaching the edge. */
     private anyStone?: Solver;
 
@@ -278,6 +285,24 @@ export class CardEngine {
         this.inland = knownIds.includes('own-edge');
         this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;
+    }
+
+    /** A hash of all that decides who wins a position: the cells, their links, the stones and the goals. */
+    get fingerprint(): string {
+        const { region, start, goal } = this.setup;
+        const text = JSON.stringify([region.graph, [...start], goal, this.allStones?.goal]);
+        return ([...text].reduce((hash, c) => Math.imul(hash ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0).toString(16);
+    }
+
+    /** Judges every answer in the stored positions without a search, unless they are for another setup. */
+    useAnswers(stored?: Answers[string]) {
+        if (stored?.setup !== this.fingerprint) return;
+        for (const [position, lists] of Object.entries(stored.positions)) {
+            const state = Uint8Array.from(position, Number);
+            lists.forEach((wins, k) => {
+                for (const i of emptyCells(state)) [this.full, this.allStones!][k].assume(withStone(state, i, RED), wins.includes(i));
+            });
+        }
     }
 
     redWins(state: Uint8Array, toMove: Colour): boolean | undefined {
@@ -419,7 +444,7 @@ export class CardEngine {
     /** The status for a goal, also trying to split it in two links up to `splits` deep. */
     private statusOf(goal: Goal, state: Uint8Array, splits: number): Known {
         const whole = this.settled(this.knownSolver(goal), state);
-        if (whole.chain || whole.fork || !splits || goal.length !== 1) return whole;
+        if (whole.chain || whole.fork || !splits) return whole;
         for (const [one, other] of this.links2(goal, state)) {
             const a = this.statusOf(one, state, splits - 1);
             if (!settles(a)) continue;
@@ -432,11 +457,17 @@ export class CardEngine {
         return whole;
     }
 
-    /** Ways to split a goal in two links, through each red group that is not one of its ends. */
+    /**
+     * Ways to split a goal in two links, through each red group x that is not one of its ends. With
+     * several alternatives, such as a pivot's, one link joins x to a stone they name, or to the edge,
+     * and the other is the goal with x in its place.
+     */
     private links2(goal: Goal, state: Uint8Array): [Goal, Goal][] {
-        if (goal.length !== 1) return [];
-        const [[first, ...rest]] = goal;
-        return middleStones(this.setup.region, state, goal[0]).map(x => [[[first, x]], [[x, ...rest]]]);
+        const ends = [...new Set(goal.flat())].filter(t => t === EDGE || state[t] === RED);
+        return middleStones(this.setup.region, state, ends).flatMap((x): [Goal, Goal][] => {
+            if (goal.length === 1) return [[[[goal[0][0], x]], [[x, ...goal[0].slice(1)]]]];
+            return ends.map(t => [[[t, x]], [...goal, ...goal.filter(a => a.includes(t)).map(a => a.map(end => end === t ? x : end))]]);
+        });
     }
 
     /**

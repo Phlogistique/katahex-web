@@ -188,6 +188,27 @@ level (`alternatives.json`). Since the effort depends on the order, the measure 
   - Some efforts changed with the cards known before: V2l from 4 to 1, V2b from 5 to 2, the 2nd
     row escape (6) from 5 to 1.
 
+## Cards too long to learn
+
+Measured on 2027-01-01, on 11 of the 15 pivots and templates that are proven but have no card. The player
+knows every card, reads forks of known cards, and splits the connection in two when known cards
+settle one link, pivots included. Blue plays the first intrusion that resists most. We searched for a
+strategy with at most 3 hard answers in a row (the level of the answer hierarchy).
+
+- **Scale.** With the same search, and only the cards placed before: the 4th row pivot (c) needs 0,
+  pivot III-a 1, IV2a, the 4th row pivots (a) and (b) and switchback 2-to-4 (1) need 2, IV2p 3.
+- **None found** for the 5th row pivot (b), the 6th row pivots (b), (e), (g) and (h), the two weak
+  pivots, switchbacks 2-to-4 (6) and 3-to-5 (1), IV2n and V2n. This is a search, with few
+  positions per answer (200): a winning answer that it did not recognise could be easier. With
+  3,000 positions per answer on the worst intrusion, the result is the same for the 6th row pivot
+  (e) and the two switchbacks; on the others that search did not finish.
+- **V1d:** not settled. The only proof we have needs 8 answers, 5 of them in a row.
+- **Not measured:** IV1c, VI2a (its proof has 157 answers), two stones on the fifth row, and the 28
+  patterns without a card that are not proven.
+- **Played out,** keeping what earlier lines proved (as the trainer's lemmas do), the 6th row pivot
+  (e) took 128 answers and switchback 3-to-5 (1) 146 before we stopped, against 16 on the 4th row
+  pivot (a) and 24 on (b).
+
 ## What the trainer could do with each tier
 
 - **Tier 0:** drill only the drawing, plus one spot check. About 580 items go.

@@ -6,7 +6,7 @@
 
 import { cardById } from './cards.js';
 import answerCosts from './data/answer-costs.json';
-import { CardEngine, drawingWins, drawnEscapeWins, type LemmaBook, type Sides } from './engine.js';
+import { type Answers as StoredAnswers, CardEngine, drawingWins, drawnEscapeWins, type LemmaBook, type Sides } from './engine.js';
 import type { Hex } from './geometry.js';
 import { withRun } from './flanks.js';
 import { BLUE, EMPTY, emptyCells, type Goal } from './solver.js';
@@ -25,6 +25,8 @@ export interface Subject {
     link?: Goal;
     outside?: number[];
 }
+
+const STORED = import.meta.glob<StoredAnswers>('./data/answers/*.json', { import: 'default', eager: true });
 
 const engines = new Map<string, CardEngine>();
 /** The lemmas the player's lines proved, by card and run. */
@@ -90,7 +92,11 @@ const engine = ({ cardId, known, arrival, run, fluent, link }: Subject) => {
     const bookKey = `${cardId}|${run}`;
     const key = `${bookKey}|${[...known].sort()}|${arrival}|${JSON.stringify(link)}`;
     if (!books.has(bookKey)) books.set(bookKey, { lemmas: [], patterns: [] });
-    if (!engines.has(key)) engines.set(key, new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival }));
+    if (!engines.has(key)) {
+        const made = new CardEngine(run ? withRun(cardById.get(cardId)!, run) : cardById.get(cardId)!, known, { link, book: books.get(bookKey), arrival });
+        made.useAnswers(STORED[`./data/answers/${cardId}.json`]?.[arrival]);
+        engines.set(key, made);
+    }
     const result = engines.get(key)!;
     result.fluent = new Set(fluent);
     return result;

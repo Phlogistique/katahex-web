@@ -327,7 +327,11 @@ const redMove = async (i: number) => {
     state.value = after;
     busy.value = true;
     message.value = 'Checking...';
-    const holds = await call('redWins', subject(), after, BLUE);
+    let holds = await call('redWins', subject(), after, BLUE);
+    if (holds !== true && parts) {
+        leaveSplit();
+        holds = await call('redWins', subject(), after, BLUE);
+    }
     if (holds === undefined) {
         const { wins } = await call('redAnswers', subject(), before);
         busy.value = false;
@@ -429,6 +433,7 @@ const missPatterns = async (before: Uint8Array, wins: number[]) => {
 /** In a defence or a puzzle: the player gives up, and sees the answers. */
 const showAnswers = async () => {
     busy.value = true;
+    leaveSplit();
     message.value = 'Looking for the moves that keep Red connected...';
     await missPatterns(state.value, await ringAnswers(state.value));
     busy.value = false;
@@ -520,6 +525,26 @@ const playLink = async (start: Uint8Array, link: Goal, cells: number[], text: st
     }
     await blueIntrudes(start, known.mustplay, `${text}Blue intrudes.`);
     return true;
+};
+
+/**
+ * Red may still win the card where it loses the link: the whole goal is defended again, on the
+ * whole board. The link's lines become part of the line that led to the split.
+ */
+const leaveSplit = () => {
+    if (!parts) return;
+    for (let n = node; n; n = n.parent) {
+        n.goal = setup.goal;
+        parts.cells.forEach(c => n!.cells.add(c));
+        if (!n.parent) {
+            n.parent = parts.node;
+            break;
+        }
+    }
+    branches.unshift(...parts.branches);
+    parts = null;
+    goal = setup.goal;
+    outside.value = new Set();
 };
 
 /** A line is over: next comes another of Blue's tries, or the end. */
