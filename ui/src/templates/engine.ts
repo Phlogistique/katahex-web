@@ -467,12 +467,14 @@ export class CardEngine {
     /**
      * The answers that would have kept every stone of the template connected, if Red's move
      * does not and some would: the move connects what it must, but gives up more than it needs.
+     * Those found within `ms`.
      */
-    betterAnswers(before: Uint8Array, move: number): number[] {
+    betterAnswers(before: Uint8Array, move: number, ms = 2000): number[] {
         const solver = this.allStones;
         if (!solver) return [];
-        if (solver.tryRedWins(withStone(before, move, RED), BLUE, BUDGET) !== false) return [];
-        return emptyCells(before).filter(i => solver.tryRedWins(withStone(before, i, RED), BLUE, BUDGET) === true);
+        const end = performance.now() + ms;
+        const wins = (i: number) => winsBefore(solver, withStone(before, i, RED), BLUE, end);
+        return wins(move) === false ? emptyCells(before).filter(wins) : [];
     }
 
     /**
