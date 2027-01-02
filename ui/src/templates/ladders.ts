@@ -24,7 +24,7 @@
  * (the gap) are not Blue's, or after the ladder back's first push: Blue has the gap's lower cell,
  * Red the upper one. A ladder then runs back from B along the ladder's own stones. The columns in
  * between are k + 2 high. Selinger's theorems 12 and 13 reduce every n to n = 0 on row
- * 2, and to n = 0 and 1 on row 3.
+ * 2, and to n = 0 and 1 on row 3: notes/switchback-step.cpp checks their induction steps.
  */
 
 import type { Card } from './cards.js';

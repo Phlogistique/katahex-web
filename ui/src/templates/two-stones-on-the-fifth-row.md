@@ -28,18 +28,22 @@ Each push on the way back threatens to join the ladder below. After a Blue move 
 ## The proof for a gap of three or more
 
 - **Switchback lemma.** Take a red stone on row k (2 or 3), Blue to move, everything to its right clear up to B, B one column ahead or more. Red connects that stone to the edge, or plays the cell two rows above it ("a") and connects that to the edge, without using the cells to the left. B alone is thus a 2-to-4 and a 3-to-5 switchback in Selinger's sense, except that the 2-to-4 one also needs the 5th row cell next to B.
-  - Selinger's theorem 12 reduces k = 2 to B one column ahead, and theorem 13 reduces k = 3 to one and two columns ahead. The three positions are checked by search.
-  - **Why the 5th row cells change nothing:** both proofs are inductions on the distance. Blue must block or yield, which moves the ladder stone one or two columns. By induction Red then has "a" one or two columns too far. Blue must fill the cell between it and the ladder, and Red steps back on the same row, where the cells were clear. So the added cells are only used where the induction starts, at B. A reviewer redid this induction and agrees.
-- **The way back.** Red keeps the ladder and the cells on A's side apart. Blue alone decides when the switchback ends, and which of its two results Red gets. Red wins if A connects with both results, and can answer every Blue move on A's side before the end, on A's side. So no theory of inland ladders is needed.
+  - **From one distance to the next:** on row 2, if the lemma holds with B at some distance, it holds one column further. On row 3, two distances in a row give the next one. These are the induction steps of Selinger's theorems 12 and 13. A program checks them for anything that may stand on the right, so the 5th row cells next to B need no argument of their own.
+  - **Where it starts:** B one column ahead on row 2, one and two columns ahead on row 3. The three positions are checked by search.
+- **The way back.** The ladder back runs two rows above the edge ladder, along Red's own ladder stones. A and the cells near it are its escape, an interior ladder escape. The lemma already brings the ladder back to "a", so the escape is only needed there.
+  - **An escape is not enough.** Blue may also end the switchback by letting the ladder stone connect to the edge. So the same cells must also join A to the ladder stone. After Blue d2, Red d3, Blue e2, A escapes the ladder back but is cut from the ladder stone, and Red loses.
+  - **The test:** the switchback becomes a choice between its two results, "the ladder stone is joined to the edge" and "a is joined to the edge". Blue takes one whenever he likes, and then moves again. A must connect whatever he does.
 - **Search near A.** The search draws the cells of the gap of three only. Everything beyond is one cell that Blue may take, after which Red must connect without B. A ladder wins if it passes the test above. Red wins, so the same strategy works for every gap from three up.
 
 ## What is checked, and how
 
 - **Every gap from three up:** `notes/two-stones-on-the-fifth-row.cpp` searches the three switchback positions, then all of Blue's first moves against the replies above, then Red's second moves above against all of Blue's. The example after c5 and the switchback moves are searched apart. It also checks that it rejects the losing line d2 d3 e2. It uses neither the trainer's solver nor its templates, and takes about a minute. The trainer's solver, with such ladders added as links, finds the same result in 189 positions.
+- **The step from one distance to the next:** `notes/switchback-step.cpp`, in a few seconds, for Selinger's definition of a switchback and for the one the trainer's cards use. It also checks that on row 3 neither distance is enough alone.
+- **Gaps of one to four:** a separate solver that knows nothing of ladders, not kept, finds that Blue wins with a gap of one and Red with two, three and four. It also finds the lemma true with B one to seven columns ahead, on both rows.
 - **Gap of three:** also the stored proof, by the solver alone (1,392 and 1,480 positions, one proof per stone).
-- **Gap of two:** only the trainer's solver vouches for it, in 28,827 positions, so over the trainer's budget of 20,000. Not stored. The C++ program does not cover it, and nobody has checked that the strategy above explains it. After Blue d5 the line is long, because B is too close for the 2nd row switchback.
+- **Gap of two:** besides the separate solver, the trainer's finds it in 28,827 positions, over its budget of 20,000. Not stored. The C++ program does not cover it, and nobody has checked that the strategy above explains it. After Blue d5 the line is long, because B is too close for the 2nd row switchback.
 - **Gap of one:** the solver finds that Blue wins.
-- **By reasoning, not by program:** the induction of the switchback lemma, and the argument of "The way back".
+- **By reasoning, not by program:** that a switchback may be replaced by Blue's choice. Its cells and the others do not overlap, so Red answers each Blue move among the cells where he plays. Both programs use this, once for each ladder stone. What remains besides is ordinary induction.
 
 ## Open
 
