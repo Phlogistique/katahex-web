@@ -379,18 +379,18 @@
   "pivot-iii-a"
  ],
  "edge-template-iv2m": [
-  "pivot-ii",
+  "switchback-template-2-to-4-2",
   "edge-template-iv2i",
   "iii-1b"
  ],
  "edge-template-v2h": [
-  "ladder-escape-3rd-row-1",
   "ziggurat",
   "iii-1b",
-  "fork",
   "ladder-escape-2nd-row-3",
   "edge-template-iii2f",
+  "fork",
   "edge-template-iii2c",
+  "ladder-escape-3rd-row-1",
   "ziggurat-bent-left",
   "trapezoid",
   "pivoting-template-4th-row-c",
