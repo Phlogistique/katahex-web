@@ -49,7 +49,9 @@ A card has one or more items. SuperMemo 2 schedules each item on its own.
   point is easier to see in the smallest pattern (the owner's decision), so the card has no longer
   ladder and no run that connects the ladder back.
 - **Solve (puzzles, for example Tom's move).** Red moves first, then the line goes on like a
-  defence.
+  defence. A puzzle with several claims has one exercise for each, and a claim may have its own
+  diagram: "Ladder past a blue stone" has the red stone ahead at four distances. A puzzle's `reason`
+  gives the rule in the introduction, and again once the exercise is over.
 - **Sequence.** The player replays a numbered line. After a wrong move the trainer says so, plays
   the right one, ringed in green, and the line goes on.
 - **Cells.** The player finds the empty cells of the card's claim, which the diagram marks with
@@ -352,8 +354,8 @@ Decisions about the data:
 - an entry with `drilledBy` gets no card: the card it names drills the same thing, or is
   what remains once the entry's forced ladder pushes are played.
 
-Today the trainer has 276 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 11 pivots,
-58 ladder escapes, 13 switchbacks, 4 ladders, 7 puzzles, 1 sequence, 1 run card and 41 cells cards.
+Today the trainer has 277 cards: 140 templates (21 ladder creation templates, 4 foldbacks), 11 pivots,
+58 ladder escapes, 13 switchbacks, 4 ladders, 8 puzzles, 1 sequence, 1 run card and 41 cells cards.
 
 ## Goals
 

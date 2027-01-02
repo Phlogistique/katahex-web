@@ -9,7 +9,7 @@ import seeAlso from './data/see-also.json';
 import { CardEngine, setupOf } from './engine.js';
 import { hexKey } from './geometry.js';
 import { killerOf } from './kill.js';
-import { RED } from './solver.js';
+import { BLUE, RED, withStone } from './solver.js';
 import { hexOf, positionOf } from './template.js';
 
 const idsIn = (dir: string) => readdirSync(new URL(`./data/${dir}`, import.meta.url)).map(file => file.replace(/\.json$/, ''));
@@ -53,11 +53,21 @@ test('every proven template has a proof, and every proof a template', () => {
 });
 
 test('Red wins every puzzle', () => {
-    const wins = (card: Card) => {
-        const engine = new CardEngine(card, []);
+    const wins = (card: Card, arrival: number) => {
+        const engine = new CardEngine(card, [], { arrival });
         return engine.redWins(engine.setup.start, RED);
     };
-    expect(CARDS.filter(card => card.kind === 'puzzle' && !wins(card)).map(card => card.id)).toEqual([]);
+    expect(CARDS.filter(card => card.kind === 'puzzle' && !card.claims.every((_, k) => wins(card, k))).map(card => card.id)).toEqual([]);
+}, 30_000);
+
+test('past a blue stone, a ladder jumps as its card says', () => {
+    const card = cardById.get('ladder-past-a-blue-stone')!;
+    const jumps = card.claims.map((_, arrival) => {
+        const engine = new CardEngine(card, [], { arrival });
+        const { region, position, start } = engine.setup;
+        return ['c3', 'd2', 'd3', 'e3'].filter(name => engine.redWins(withStone(start, region.at(hexOf(position, name))!, RED), BLUE));
+    });
+    expect(jumps).toEqual([['d3'], ['d3'], ['d2', 'd3'], ['e3']]);
 }, 30_000);
 
 test('the cells of an entry without a kill exercise are dead, or captured for the domination examples and the entries without a card', () => {
