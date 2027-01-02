@@ -90,6 +90,7 @@ Every ladder concept below is a pattern with a statement, a finite test that pro
 - **Statement:** P is a 2-to-4 switchback if, in L2 + ↑ + ↑ + n + P for every n, Red connects the ladder stone, or plays the switchback cell "a" (row 4, two columns ahead of the ladder stone) connected to the edge without using the gap cells "b" (the column between, rows 3 and 4) or anything left of them. Theorem 12: n = 0 suffices; theorem 13: n = 0 and 1 for 3-to-5 switchbacks.
 - **The trainer's cards differ:** they are pivots, A the ladder stone in a column before the + column, B the upper gap cell, with the weak pivot goal. That is a sound statement but not Selinger's, and it holds at one distance only.
 - **A lone stone on the 5th row** is a switchback of both kinds at any distance, which proves the template "two stones on the fifth row" for every gap: see `two-stones-on-the-fifth-row.md`.
+- **A blue stone in the way, or a floor of red stones that goes up or down,** often raises a ladder by a row or two instead of stopping it: see `notes/ladder-prices.md`.
 - **Use:** a switchback's value is the ladder back, between the incoming ladder's stones (the top group, an inland edge at row 2) and the stone on "a" (the bottom group). Using it needs ladders against an inland edge.
 
 ### Foldback (my definition, a choice for the owner)
