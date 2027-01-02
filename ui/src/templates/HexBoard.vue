@@ -52,6 +52,8 @@ const props = defineProps<{
     edge: boolean;
     sides?: { side: Side; hexes: Hex[] }[];
     paint?: boolean;
+    /** Called when a cell is held: true if that had a meaning, so that letting go is no tap. */
+    hold?: (h: Hex) => boolean;
     /** Pixels per unit of the drawing at most: boards drawn at one scale show their cells at one size. */
     scale?: number;
 }>();
@@ -72,8 +74,18 @@ const cells = computed(() => props.hexes.map(h => ({ h, key: hexKey(h), ...centr
 /** The cells the drag in progress has passed over. */
 let stroke: Set<string> | null = null;
 
+/** How long a press must last to be a hold, in milliseconds. */
+const HOLD = 450;
+let holding: ReturnType<typeof setTimeout> | undefined;
+let held = false;
+
 const press = (h: Hex) => {
-    if (!props.paint) return;
+    held = false;
+    if (!props.paint) {
+        clearTimeout(holding);
+        holding = setTimeout(() => { held = props.hold?.(h) ?? false; }, HOLD);
+        return;
+    }
     stroke = new Set([hexKey(h)]);
     emit('tap', h);
 };
@@ -89,6 +101,7 @@ const drag = (event: PointerEvent) => {
 };
 
 const end = () => {
+    clearTimeout(holding);
     stroke = null;
 };
 
@@ -153,12 +166,12 @@ const fills: Record<CellLook['fill'], string> = {
 </script>
 
 <template>
-    <svg class="hex-board" :class="{ paint }" @pointermove="drag" @pointerup="end" @pointercancel="end"
+    <svg class="hex-board" :class="{ paint }" @pointermove="drag" @pointerup="end" @pointercancel="end" @pointerleave="end" @contextmenu="hold && $event.preventDefault()"
         :viewBox="`${box.minX} ${box.minY} ${box.width} ${box.height}`"
         :style="{ maxWidth: `${box.width * (scale ?? 1.7)}px` }">
         <line v-for="(b, k) in bands" :key="k" :x1="b.from.x" :y1="b.from.y" :x2="b.to.x" :y2="b.to.y" :stroke="b.colour" class="edge" />
         <g v-for="cell in cells" :key="cell.key" class="cell" :data-cell="cell.key"
-            @pointerdown="press(cell.h)" @click="paint || emit('tap', cell.h)">
+            @pointerdown="press(cell.h)" @click="paint || held || emit('tap', cell.h)">
             <polygon :points="corners(cell.x, cell.y)" :fill="fills[cell.look.fill]" class="hex" />
             <polygon v-if="cell.look.tint" :points="corners(cell.x, cell.y, SIZE * 0.92)" :fill="cell.look.tint" class="tint" />
             <circle v-if="cell.look.fill === 'red' || cell.look.fill === 'blue'" :cx="cell.x" :cy="cell.y" :r="SIZE * 0.72"
@@ -181,6 +194,7 @@ const fills: Record<CellLook['fill'], string> = {
     max-height: 55vh;
     touch-action: manipulation;
     user-select: none;
+    -webkit-touch-callout: none;
 }
 .hex-board.paint { touch-action: none; }
 .hex { stroke: #555; stroke-width: 1; }

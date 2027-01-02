@@ -96,8 +96,6 @@ const branchWaiting = ref(0);
 const settled = shallowRef<Part[]>([]);
 /** Those of the starting position. */
 let firstParts: Part[] = [];
-/** The coloured or ✓ cell the player tapped: a second tap plays there. */
-let explained: number | undefined;
 /** Other intrusions the same answer settles, graded with this one. */
 let alsoSettled: string[] = [];
 /** A defence that branches a lot stops after this many answers. */
@@ -293,16 +291,10 @@ const patternName = (id: string) => id === 'ladder' ? 'the cells the ladder need
 const tap = async (h: Hex) => {
     if (busy.value) return;
     const i = setup.region.at(h);
-    const over = finished.value || branchWaiting.value > 0;
-    if (i !== undefined && state.value[i] === EMPTY && explained !== i) {
-        const why = whySkipped(i);
-        if (why) {
-            explained = i;
-            message.value = over ? why : `${why} Tap again to play here.`;
-            return;
-        }
+    if (finished.value || branchWaiting.value > 0) {
+        explain(h);
+        return;
     }
-    if (over) return;
     if (task.kind === 'draw' || task.kind === 'carrier' || task.kind === 'stones') return tapDrawing(h);
     if (i === undefined) return;
     if (task.kind === 'cells') {
@@ -318,6 +310,14 @@ const tap = async (h: Hex) => {
     await redMove(i);
 };
 
+/** Says why Blue does not play in a cell, if there is a reason. */
+const explain = (h: Hex): boolean => {
+    const i = setup.region.at(h);
+    const why = !busy.value && i !== undefined && state.value[i] === EMPTY && whySkipped(i);
+    if (why) message.value = why;
+    return !!why;
+};
+
 /** Why Blue does not play in a coloured or ✓ cell. */
 const whySkipped = (i: number): string | undefined => {
     const part = settled.value.find(p => p.carrier.includes(i));
@@ -328,7 +328,6 @@ const whySkipped = (i: number): string | undefined => {
 /** Red's move in a defence or a puzzle: judged, then answered by Blue unless the line is over. */
 const redMove = async (i: number) => {
     const took = elapsed();
-    explained = undefined;
     rings.value = new Map();
     played.value = new Map([...played.value].filter(([, label]) => label !== '✓'));
     const before = state.value.slice();
@@ -610,7 +609,6 @@ const nextBranch = () => {
     node = from;
     state.value = branch;
     lastBlue.value = blue;
-    explained = undefined;
     tints.value = new Map();
     showParts(from?.parts ?? firstParts);
     played.value = new Map([...played.value].filter(([, label]) => label !== '✓' && label !== '★'));
@@ -964,7 +962,7 @@ const diagramKey = (s: Setup) => [
     </template>
 
     <template v-else>
-        <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" @tap="tap" />
+        <HexBoard :hexes="setup.position.hexes" :look="lookPlay" :edge="setup.position.edge" :sides="setup.position.sides" :hold="explain" @tap="tap" />
         <p :class="{ busy }">{{ message }}</p>
         <template v-if="cut">
             <p>After your move, Blue cuts like this:</p>
@@ -982,7 +980,7 @@ const diagramKey = (s: Setup) => [
             </div>
             <p class="small">● defended, ◉ this line, ○ waiting</p>
         </div>
-        <p v-if="settled.length && !finished" class="small">Blue no longer plays in the coloured cells: what you know settles them. Tap one to see how.</p>
+        <p v-if="settled.length && !finished" class="small">Blue no longer plays in the coloured cells: what you know settles them. Hold one to see how.</p>
         <ul v-if="legend.length" class="legend">
             <li v-for="entry in legend" :key="entry.name + entry.colour">
                 <span class="swatch" :style="{ background: entry.colour }" />

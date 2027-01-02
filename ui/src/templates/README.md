@@ -158,8 +158,8 @@ All under `ui/src/templates/` unless noted.
   shows it next to each card's own items.
 - **`SavedProgress.vue`** exports the player's progress to a file and imports it, replacing what the
   browser has; **`progress.ts`** checks that a file is such an export.
-- **`HexBoard.vue`** draws the board (fills, labels, rings, tints) and handles taps
-  and drags.
+- **`HexBoard.vue`** draws the board (fills, labels, rings, tints) and handles taps,
+  holds and drags.
 - **`TrainerApp.vue`** is the trainer page (`templates.html`, mounted by `main.ts`): home,
   sessions, and what is saved of them. `templates.html#card/<id>` opens a card.
 - **`Exercise.vue`** is one exercise or introduction: it holds the state of the exercise, and tells
@@ -763,8 +763,9 @@ with no common cell, Red answers every Blue move in the part Blue attacks.
   An intrusion into a bridge that also threatens something else stays, since Red loses without its
   cells. The search for parts stops after 2 seconds; a part it had no time to judge is played as usual.
 - **What the player sees.** A settled part gets its colour and its name at once and keeps them in
-  the final picture, so the solution builds up on the board. A template has one colour per exercise. A first tap on a coloured or ✓ cell says
-  why Blue does not play there; a second tap plays there.
+  the final picture, so the solution builds up on the board. A template has one colour per exercise. Holding a coloured
+  or ✓ cell says why Blue does not play there, as a tap does once the line is over; a tap in the
+  middle of a line plays there, as on any cell.
 - **What we replaced.** One part was dimmed at a time, only after an answer and only for two links
   through one red group. In a switchback, Blue then played into every bridge. In simulated
   defences (right answers chosen by the solver, every earlier card known, the same choices before
