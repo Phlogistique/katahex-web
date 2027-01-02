@@ -266,9 +266,10 @@ Decisions about the data:
   introduction. In the D5 and the 5th to 3rd row foldbacks, the ladder stone stands one column closer
   to the stones ahead than in HexWiki's diagrams, which drops a column of cells.
 - **The ladder comes from further away only in a foldback's run,** and by one column at most. The
-  cards hold at two columns too if the row above the ladder is empty, but a run then asks for up to
-  30 answers, and the solver takes minutes to judge some of them in D5. The `distance` of the
-  claim is the furthest run.
+  cards hold at two columns too if the row above the ladder is empty, but the solver takes minutes to
+  judge some answers in D5. The `distances` of the claim list the runs. The 5th to 3rd row one leaves
+  out 0: one push ends it, and the player never turns back. The 4th to 2nd row one leaves out 1: Blue's
+  moves take the solver too long to judge.
 - **Parallel ladder escapes are puzzles**, since a parallel ladder leaves Red to move. Two stones
   joined outside the diagram are one group: either may reach the edge.
 - **Tom's move is an edge template**, not a ladder escape (the subagent first filed it wrong).
@@ -700,6 +701,14 @@ The defence loop is in `Exercise.vue`. After each Red answer:
    tries another move (N waiting)").
 
 A defence stops after 30 answers (`MAX_ANSWERS`), and says how many moves Blue had left to try.
+
+**Full runs are one line.** In the run of a switchback, a foldback or a flank, Blue plays one line to
+the end and has no other tries: those belong to the card's other exercises. The owner's rule: Blue
+should not make the player answer "stupid" moves, such as letting Red connect directly, or pointless
+bridge intrusions. So among the moves outside the settled parts, Blue plays the one that leaves Red the
+fewest right answers (`hardest` in `engine.ts`), or the best found in 2 seconds. A run does not stop
+where a ladder along red stones, an escape or a pivot the player knows would end it. With simulated
+right answers, a switchback's run takes 2 to 11 answers, a foldback's 2 to 8 and a flank's 2.
 
 ### Known templates only
 

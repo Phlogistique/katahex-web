@@ -413,7 +413,7 @@ const redMove = async (i: number) => {
         await lineOver();
         return;
     }
-    await blueIntrudes(after, open, parts, `${remark}Blue intrudes again.`);
+    await blueIntrudes(after, i, open, parts, `${remark}Blue intrudes again.`);
 };
 
 /** Rings Red's winning answers, but dead and dominated ones, which would be marked down too; returns every winning answer. */
@@ -491,12 +491,15 @@ const showConnection = (known: Known): { cells: number[]; text: string } => {
     return { cells: parts.flatMap(part => part.cells), text };
 };
 
-/** Blue's move in a line, its other tries kept for later. `parts`: the settled parts, already shown. */
-const blueIntrudes = async (after: Uint8Array, mustplay: number[], parts: Part[], text: string) => {
-    const [b, ...others] = await call('blueMoves', subject(), after, mustplay);
+/**
+ * Blue's move after Red's `last`, its other tries kept for later. A full run is one line: Blue has
+ * no other tries there, so it proves no lemma. `parts`: the settled parts, already shown.
+ */
+const blueIntrudes = async (after: Uint8Array, last: number, mustplay: number[], parts: Part[], text: string) => {
+    const [b, ...others] = task.run ? [await call('hardest', subject(), after, mustplay, last)] : await call('blueMoves', subject(), after, mustplay);
     // Blue's tries cover the cells every easy answer needs; elsewhere, one of the threats stays.
     const cover = await call('threatCover', subject(), after);
-    node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
+    if (!task.run) node = { state: after, parts, cells: new Set([...cover, ...parts.flatMap(part => part.carrier)]), tries: 1 + others.length, open: 1 + others.length, parent: node };
     for (const other of others) {
         const branch = after.slice();
         branch[other] = BLUE;
@@ -515,7 +518,7 @@ const blueIntrudes = async (after: Uint8Array, mustplay: number[], parts: Part[]
 /** For each Blue move of the line on the board, from the first: Blue's other tries there, defended and waiting. */
 const tries = ref<{ done: number; waiting: number }[]>([]);
 const showTries = () => {
-    if (task.kind !== 'defend') return;
+    if (task.kind !== 'defend' || task.run) return;
     const path: Node[] = [];
     for (let n = node; n; n = n.parent) path.unshift(n);
     tries.value = [

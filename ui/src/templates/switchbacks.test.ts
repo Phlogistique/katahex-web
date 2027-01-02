@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { cardById, cardOf, type Entry } from './cards.js';
+import { cardById, cardOf, CARDS, type Entry } from './cards.js';
 import catalogue from './data/catalogue.json';
-import { allPatterns, CardEngine, setupOf } from './engine.js';
-import { withRun } from './flanks.js';
+import { allPatterns, CardEngine, settles, setupOf } from './engine.js';
+import { blockOf, withRun } from './flanks.js';
 import { escapeOf, ladderRuns } from './ladders.js';
 import { BLUE, EDGE, emptyCells, RED, Region, Solver, withStone } from './solver.js';
 
@@ -22,6 +22,25 @@ test('a ladder turned back connects to the edge if a red stone stops it there', 
         const engine = new CardEngine(withRun(card, run), []);
         expect(engine.redWins(engine.setup.start, BLUE), `${card.id} ${run}`).toBe(true);
     }
+});
+
+test('a switchback\'s run is one line: two more answers, a push and one on the way back, for each column', { timeout: 60000 }, () => {
+    const card = cardById.get('switchback-template-2-to-4-2')!;
+    const known = CARDS.slice(0, CARDS.indexOf(card)).map(({ id }) => id);
+    const answers = ['0 1', '1 1', '2 1'].map(run => {
+        const engine = new CardEngine(withRun(card, run), known);
+        engine.fluent = new Set(['direct', 'bridge', 'edge-ii']);
+        let state = withStone(engine.setup.start, blockOf(engine.setup, true), BLUE);
+        for (let count = 1; ; count++) {
+            const [answer] = engine.redAnswers(state).wins;
+            state = withStone(state, answer, RED);
+            const known = engine.knownStatus(state);
+            if (settles(known)) return count;
+            const settled = engine.settledParts(state).flatMap(part => part.carrier);
+            state = withStone(state, engine.hardest(state, known.mustplay.filter(i => !settled.includes(i)), answer), BLUE);
+        }
+    });
+    expect(answers).toEqual([3, 5, 7]);
 });
 
 test('an answer keeps a switchback when it connects the ladder to the edge with a red stone above it', { timeout: 60000 }, () => {

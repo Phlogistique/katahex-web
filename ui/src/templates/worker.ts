@@ -117,6 +117,7 @@ const methods = {
     lemmas: (about: Subject) => engine(about).book.lemmas,
     threatCover: (about: Subject, state: Uint8Array) => engine(about).threatCover(state),
     blueMoves: (about: Subject, state: Uint8Array, mustplay: number[]) => engine(about).blueMoves(state, mustplay),
+    hardest: (about: Subject, state: Uint8Array, mustplay: number[], last: number) => engine(about).hardest(state, mustplay, last),
     intrusions: (about: Subject) => engine(about).intrusions(),
     drawingWins: (cardId: string, stones: Hex[], carrier: Hex[], marks: Sides) => drawingWins(cardById.get(cardId)!, stones, carrier, marks),
     drawnEscapeWins: (cardId: string, carrier: Hex[], plus: Hex[]) => drawnEscapeWins(cardById.get(cardId)!, carrier, plus),

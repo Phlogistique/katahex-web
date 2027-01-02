@@ -310,13 +310,12 @@ export class CardEngine {
         const everyStone = everyStoneOf(card, this.setup);
         if (everyStone) this.allStones = new Solver(region, everyStone, allPatterns());
         const known = knownIds.filter(id => id !== card.id).map(id => cardById.get(id)!).filter(Boolean);
-        // The run of a switchback or a foldback comes after the card's other exercises.
-        const own = cardById.get(card.id);
-        if (card.kind === 'run' && own && own.kind !== 'run') known.push(own);
         // Two groups with two empty cells in common are connected, but unless they make a bridge
         // the player still has to answer there: the line goes on.
-        // The player plays a switchback's run back along the ladder, instead of stopping where it turns.
-        this.knownPatterns = patternsOf(known).map(p => card.kind === 'run' && p.kind === 'pivot' ? { ...p, ladder: undefined } : p);
+        // The player plays a run to its end, instead of stopping where the ladder turns, even if they know
+        // that it then connects: along red stones, to an escape or back from a pivot.
+        this.knownPatterns = card.kind !== 'run' ? patternsOf(known)
+            : patternsOf(known).filter(p => p.kind !== 'run' && p.kind !== 'escape').map(p => p.kind === 'pivot' ? { ...p, ladder: undefined } : p);
         this.inland = knownIds.includes('own-edge');
         this.known = new Solver(region, goal, this.knownPatterns, false, this.inland);
         this.known.lemmas = book.patterns;
@@ -737,6 +736,29 @@ export class CardEngine {
         }
         const symmetries = this.symmetries(state);
         return pool.filter(i => symmetries.every(map => map[i] >= i));
+    }
+
+    /**
+     * In a full run, Blue's move: the one that leaves Red the fewest right answers, as far as `ms`
+     * allow. Those next to Red's last stone are judged first.
+     */
+    hardest(state: Uint8Array, mustplay: number[], last: number, ms = 2000): number {
+        const end = performance.now() + ms;
+        const near = new Set(this.setup.region.nbrs[last]);
+        const moves = this.blueMoves(state, mustplay).sort((a, b) => +near.has(b) - +near.has(a));
+        let best = moves[0], fewest = Infinity;
+        for (const blue of moves) {
+            const after = withStone(state, blue, BLUE);
+            let right = 0;
+            for (const i of emptyCells(after)) {
+                if (this.redWinsWithin(withStone(after, i, RED), BLUE, end - performance.now())) right++;
+                if (right >= fewest) break;
+            }
+            if (performance.now() > end) break;
+            if (right < fewest) [best, fewest] = [blue, right];
+            if (fewest === 1) break;
+        }
+        return best;
     }
 
     /**

@@ -78,7 +78,7 @@ const boardOf = (hexes: Hex[]) => {
 
 /** The full runs of a foldback, by how many columns further left than in the diagram the ladder is. */
 const foldbackRuns = ({ claims: [claim] }: Card) =>
-    claim && 'connect' in claim && claim.distance !== undefined ? Array.from({ length: claim.distance + 1 }, (_, n) => `${n} back`) : [];
+    claim && 'connect' in claim && claim.distances?.map(n => `${n} back`) || [];
 
 /**
  * The card with a full run as its diagram: the ladder has pushed twice, and a red stone on the 2nd
